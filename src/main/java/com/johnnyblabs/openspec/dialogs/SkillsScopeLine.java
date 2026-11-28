@@ -32,8 +32,8 @@ import java.nio.file.Path;
  */
 public final class SkillsScopeLine {
 
-    static final String IN_PROJECT = "Skills: in this project (.agents/skills)";
-    static final String ON_MACHINE = "Skills: on this machine (~/.agents/skills)";
+    static final String IN_PROJECT = "Skills: in this project";
+    static final String ON_MACHINE = "Skills: on this machine";
     static final String NOT_INSTALLED = "Skills: not installed";
     static final String CHECKING = "Skills: checking…";
     static final String RECORDED = " · recorded in openspec/config.yaml";
@@ -103,8 +103,12 @@ public final class SkillsScopeLine {
         String basePath = project.getBasePath();
         if (basePath == null) return new State(false, ProjectSkillsScope.NONE, false, false);
         Path base = Path.of(basePath);
-        ProjectSkillsScope scope = ProjectSkillsScope.of(base, home);
-        boolean visible = visible(version, DetectionRules.fromDisk(base).is2x(), home.holdsAny(".agents/skills"));
+        com.johnnyblabs.openspec.services.AiToolDetectionService tools =
+                project.getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class);
+        ProjectSkillsScope scope = tools == null ? ProjectSkillsScope.NONE : tools.skillsScope(home);
+        boolean visible = visible(version, DetectionRules.fromDisk(base).is2x(),
+                version != null && !CliVersion.atLeast(version, SCOPE_SINCE) ? home.holdsAny(".agents/skills")
+                        : home.holdsAnyOnMachine(com.johnnyblabs.openspec.services.AiToolRegistry.skillNames(version)));
         return new State(visible, scope, recordsProjectScope(base), canInstall(scope, version));
     }
 

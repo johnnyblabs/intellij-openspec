@@ -17,14 +17,17 @@ import java.util.Set;
  */
 public final class HomeSkills {
 
-    public static final HomeSkills NONE = new HomeSkills(null, Set.of());
+    public static final HomeSkills NONE = new HomeSkills(null, Set.of(), Set.of());
 
     private final @Nullable Path home;
     private final Set<String> present;
+    /** The OpenSpec skill names found in any of the CLI's machine skill folders ({@link MachineSkillFolders}). */
+    private final Set<String> onMachine;
 
-    private HomeSkills(@Nullable Path home, Set<String> present) {
+    private HomeSkills(@Nullable Path home, Set<String> present, Set<String> onMachine) {
         this.home = home;
         this.present = Set.copyOf(present);
+        this.onMachine = Set.copyOf(onMachine);
     }
 
     /** The folders, relative to home, whose skills are looked for. */
@@ -40,6 +43,17 @@ public final class HomeSkills {
 
     /** Reads which skill files exist under {@code home} (links followed: a skill reached through one is there). */
     public static HomeSkills scan(@Nullable Path home) {
+        Path configHome;
+        try {
+            configHome = MachineToolMarkers.configHome(home, System.getenv("XDG_CONFIG_HOME"));
+        } catch (java.nio.file.InvalidPathException e) {
+            configHome = home == null ? null : home.resolve(".config"); // a value Java can't use as a path: the default
+        }
+        return scan(home, configHome);
+    }
+
+    /** {@link #scan(Path)} with the config home given ({@code $XDG_CONFIG_HOME}, else {@code ~/.config}). */
+    public static HomeSkills scan(@Nullable Path home, @Nullable Path configHome) {
         if (home == null) return NONE;
         Set<String> present = new LinkedHashSet<>();
         for (String dir : folders()) {
@@ -48,7 +62,17 @@ public final class HomeSkills {
                 if (Files.isRegularFile(home.resolve(rel))) present.add(rel);
             }
         }
-        return new HomeSkills(home, present);
+        // Upstream's readGlobalSkills: an existing <folder>/<name>/SKILL.md in any machine folder (links followed).
+        Set<String> onMachine = new LinkedHashSet<>();
+        for (MachineSkillFolders.Folder folder : MachineSkillFolders.all()) {
+            Path dir = folder.resolve(home, configHome);
+            // Most of the folders are absent: one check each, not one per skill name.
+            if (dir == null || !Files.isDirectory(dir)) continue;
+            for (String skill : AiToolRegistry.SKILL_NAMES) {
+                if (Files.exists(dir.resolve(skill).resolve("SKILL.md"))) onMachine.add(skill);
+            }
+        }
+        return new HomeSkills(home, present, onMachine);
     }
 
     /** The skill file at {@code dir/skill/SKILL.md} under home, or {@code null} when it wasn't there when scanned. */
@@ -60,6 +84,14 @@ public final class HomeSkills {
     /** Whether any OpenSpec skill was under {@code dir} (relative to home) when scanned. */
     public boolean holdsAny(String dir) {
         return AiToolRegistry.SKILL_NAMES.stream().anyMatch(s -> skill(dir, s) != null);
+    }
+
+    /**
+     * Whether any of {@code skillNames} (the detected release's) was in one of the CLI's machine skill folders when
+     * scanned: upstream's {@code readGlobalSkills} finding skills.
+     */
+    public boolean holdsAnyOnMachine(java.util.Collection<String> skillNames) {
+        return skillNames.stream().anyMatch(onMachine::contains);
     }
 
     public boolean isEmpty() {

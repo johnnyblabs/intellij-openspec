@@ -340,7 +340,7 @@ class OpenSpecUiSmokeTest {
             val dialog = ui.x { byTitle("Manage AI Tools") }
             waitUntil("Manage AI Tools open", timeout = 2.minutes) { dialog.present() }
             waitUntil("scope line filled", timeout = 2.minutes) {
-                dialog.hasSubtext("Skills: on this machine (~/.agents/skills)")
+                dialog.hasSubtext("Skills: on this machine")
             }
             val link = dialog.x { byAccessibleName("Install into this project") }
             waitUntil("install link shown on CLI 2.1") { link.present() }
@@ -438,7 +438,7 @@ class OpenSpecUiSmokeTest {
             val dialog = ui.x { byTitle("Manage AI Tools") }
             waitUntil("Manage AI Tools open", timeout = 2.minutes) { dialog.present() }
             waitUntil("the skills are in the project", timeout = 2.minutes) {
-                dialog.hasSubtext("Skills: in this project (.agents/skills)")
+                dialog.hasSubtext("Skills: in this project")
             }
             waitUntil("Copilot is set up through the shared skills", timeout = 2.minutes) {
                 dialog.hasSubtext("via shared .agents skills")

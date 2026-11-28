@@ -1,113 +1,218 @@
 package com.johnnyblabs.openspec.services;
 
-import com.johnnyblabs.openspec.CliFixtureSuite;
-
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.intellij.openapi.util.io.FileUtil;
+import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import com.johnnyblabs.openspec.util.FixtureLayout;
 import com.johnnyblabs.openspec.util.FixtureVersions;
-import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestFactory;
-import org.junit.jupiter.api.io.TempDir;
 
-import java.io.IOException;
+import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 /**
- * The scope verdict over layouts the real CLI left: each captured init, recreated on disk with its home folder, reads
- * as in the project, only on the machine, or neither, as the CLI put the skills.
+ * The scope line's verdict is upstream's: for every captured layout ({@code skills-scope/*}, {@code detect/scope-*},
+ * {@code machine-wide/*}), recreated with its home folder, the plugin's {@code projectHasOwnSkills} and machine read
+ * equal what the same release's {@code projectHasOwnSkills} and {@code readGlobalSkills} returned for it
+ * ({@code scope-verdict.json}, from {@code scripts/capture-scope-verdicts.py}).
  */
-@CliFixtureSuite
-class ProjectSkillsScopeContractTest {
+public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
 
-    @TempDir
-    Path tmp;
+    static final List<String> RELEASES = List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0");
+    /** The captured layouts whose project is the home folder itself. */
+    static final Set<String> AT_HOME = Set.of("skills-scope/home-project", "machine-wide/project-is-home",
+            "machine-wide/project-is-home-scoped");
 
-    /** Layout (relative to a release's fixtures) → where the CLI put the skills. */
-    static final Map<String, ProjectSkillsScope> CASES = new LinkedHashMap<>();
+    private Path home;
 
-    static {
-        CASES.put("2.1.0/detect/scope-project", ProjectSkillsScope.IN_PROJECT);
-        CASES.put("2.1.1/detect/scope-project", ProjectSkillsScope.IN_PROJECT);
-        CASES.put("2.1.0/detect/scope-default-global", ProjectSkillsScope.ON_MACHINE);
-        CASES.put("2.1.1/detect/scope-default-global", ProjectSkillsScope.ON_MACHINE);
-        for (String v : new String[] {"2.1.0", "2.1.1", "2.2.0"}) {
-            CASES.put(v + "/skills-scope/env-project", ProjectSkillsScope.IN_PROJECT);
-            CASES.put(v + "/skills-scope/machine-only", ProjectSkillsScope.ON_MACHINE);
-            CASES.put(v + "/skills-scope/machine-add-keep", ProjectSkillsScope.ON_MACHINE);
-            CASES.put(v + "/skills-scope/machine-add-project", ProjectSkillsScope.IN_PROJECT);
-            CASES.put(v + "/skills-scope/project-add-keep", ProjectSkillsScope.IN_PROJECT);
+    @Override
+    protected void setUp() throws Exception {
+        super.setUp();
+        home = Files.createTempDirectory("scope-home");
+    }
+
+    @Override
+    protected void tearDown() throws Exception {
+        try {
+            AiToolDetectionService.setHomeForTest(null);
+            service().setCliVersionForTest(null);
+            FileUtil.delete(home.toFile());
+            // The light project is shared by later tests: leave its folder as it was found, empty.
+            Path base = Path.of(getProject().getBasePath());
+            for (File f : base.toFile().listFiles() == null ? new File[0] : base.toFile().listFiles()) FileUtil.delete(f);
+        } finally {
+            super.tearDown();
         }
-        CASES.put("2.0.0/skills-scope/env-ignored", ProjectSkillsScope.IN_PROJECT);
     }
 
-    private static JsonObject layout(String rel) throws IOException {
-        return JsonParser.parseString(Files.readString(FixtureVersions.CLI.resolve(rel).resolve("layout.json")))
-                .getAsJsonObject();
+    private AiToolDetectionService service() {
+        return getProject().getService(AiToolDetectionService.class);
     }
 
-    @TestFactory
-    Stream<DynamicTest> eachCapturedLayoutReadsWhereTheCliPutTheSkills() {
-        return CASES.entrySet().stream().map(c -> DynamicTest.dynamicTest(c.getKey(), () -> {
-            Path project = tmp.resolve(c.getKey()).resolve("project");
-            Path home = tmp.resolve(c.getKey()).resolve("home");
-            FixtureLayout.materialize(layout(c.getKey()), project, home, FixtureLayout.LinkMode.SYMLINK_OR_COPY);
-            assertEquals(c.getValue(), ProjectSkillsScope.of(project, HomeSkills.scan(home)));
-        }));
+    private static List<Path> cases(String release) throws Exception {
+        List<Path> out = new ArrayList<>();
+        for (String group : List.of("skills-scope", "detect", "machine-wide")) {
+            Path dir = FixtureVersions.CLI.resolve(release).resolve(group);
+            if (!Files.isDirectory(dir)) continue;
+            try (Stream<Path> s = Files.list(dir)) {
+                s.filter(c -> Files.isRegularFile(c.resolve("scope-verdict.json"))).sorted().forEach(out::add);
+            }
+        }
+        return out;
+    }
+
+    /** Recreates the case and reads both verdicts; {@code null} when they equal upstream's, else the difference. */
+    private String check(String release, Path caseDir) throws Exception {
+        String rel = FixtureVersions.CLI.resolve(release).relativize(caseDir).toString().replace('\\', '/');
+        Path base = Path.of(getProject().getBasePath());
+        for (File f : base.toFile().listFiles() == null ? new File[0] : base.toFile().listFiles()) FileUtil.delete(f);
+        FileUtil.delete(home.toFile());
+        Files.createDirectories(home);
+        Path caseHome = AT_HOME.contains(rel) ? base : home;
+        FixtureLayout.materialize(JsonParser.parseString(Files.readString(caseDir.resolve("layout.json"))).getAsJsonObject(),
+                base, caseHome, FixtureLayout.LinkMode.SYMLINK_OR_COPY);
+        AiToolDetectionService.setHomeForTest(caseHome);
+        service().setCliVersionForTest(() -> release);
+        JsonObject upstream = JsonParser.parseString(Files.readString(caseDir.resolve("scope-verdict.json"))).getAsJsonObject();
+        boolean own = upstream.get("own").getAsBoolean();
+        boolean global = !upstream.getAsJsonArray("globalSkills").isEmpty();
+        HomeSkills skills = HomeSkills.scan(caseHome, caseHome.resolve(".config"));
+        boolean pluginOwn = service().projectHasOwnSkills();
+        boolean pluginGlobal = skills.holdsAnyOnMachine(AiToolRegistry.skillNames(release));
+        ProjectSkillsScope expected = own ? ProjectSkillsScope.IN_PROJECT
+                : global ? ProjectSkillsScope.ON_MACHINE : ProjectSkillsScope.NONE;
+        ProjectSkillsScope actual = service().skillsScope(skills);
+        if (own == pluginOwn && global == pluginGlobal && expected == actual) return null;
+        return release + " " + rel + ": upstream own=" + own + " global=" + global + ", plugin own=" + pluginOwn
+                + " global=" + pluginGlobal + " (" + actual + ")";
+    }
+
+    public void testEveryCapturedLayoutReadsAsUpstreamDecides() throws Exception {
+        List<String> wrong = new ArrayList<>();
+        int cases = 0, own = 0, machine = 0, atHome = 0;
+        for (String release : RELEASES) {
+            for (Path c : cases(release)) {
+                String diff = check(release, c);
+                if (diff != null) wrong.add(diff);
+                JsonObject v = JsonParser.parseString(Files.readString(c.resolve("scope-verdict.json"))).getAsJsonObject();
+                if (v.get("own").getAsBoolean()) own++;
+                else if (!v.getAsJsonArray("globalSkills").isEmpty()) machine++;
+                if (AT_HOME.contains(c.getParent().getFileName() + "/" + c.getFileName())) atHome++;
+                cases++;
+            }
+        }
+        assertEquals(String.join("\n", wrong), List.of(), wrong);
+        assertTrue("sanity: " + cases + " cases, " + own + " own, " + machine + " machine, " + atHome + " at home",
+                cases >= 45 && own >= 15 && machine >= 15 && atHome >= 6);
+    }
+
+    /** The cases behind the fix, on every 2.1+ release: each reads as upstream decides. */
+    public void testTheHomeFolderCopiesAndCommandsReadAsUpstreamDecides() throws Exception {
+        for (String release : List.of("2.1.0", "2.1.1", "2.2.0")) {
+            Path mw = FixtureVersions.CLI.resolve(release).resolve("machine-wide");
+            for (String c : List.of("project-is-home", "home-copies-only", "project-commands-only", "links-only")) {
+                assertNull(check(release, mw.resolve(c)));
+            }
+            assertNull(check(release, FixtureVersions.CLI.resolve(release).resolve("skills-scope/home-project")));
+        }
     }
 
     /**
-     * CLI 2.2's router is one of OpenSpec's skills: a project whose only skill is the router 2.2.0 wrote (its workflow
-     * skills removed) still holds skills of its own.
+     * In the home folder no row says it installs for the machine: upstream's plain init refuses there (captured; 2.2.0
+     * {@code dist/core/init.js:271}), which Configure then shows. Claude is set up there (as upstream's {@code configured}
+     * says); Cursor, whose folder is added to the captured layout, is only detected: without the rule its row would say
+     * it installs for the machine. The refusal doesn't depend on the tool (upstream checks for the home folder first).
      */
-    @Test
-    void aProjectHoldingOnlyTheRouterHoldsItsOwnSkills() throws IOException {
-        Path dir = FixtureVersions.CLI.resolve("2.2.0/update-migration");
-        JsonObject after = JsonParser.parseString(Files.readString(dir.resolve("router-unedited/after.json"))).getAsJsonObject();
-        JsonObject texts = JsonParser.parseString(Files.readString(dir.resolve("texts.json"))).getAsJsonObject();
-        Path project = tmp.resolve("router-only/project");
-        FixtureLayout.materialize(after, project, tmp.resolve("router-only/home"), FixtureLayout.LinkMode.SYMLINK_OR_COPY,
-                texts);
-        assertTrue(Files.isRegularFile(project.resolve(".agents/skills/openspec/SKILL.md")), "sanity: 2.2.0 wrote the router");
-        for (String folder : new String[] {".agents/skills", ".claude/skills"}) {
-            try (Stream<Path> skills = Files.list(project.resolve(folder))) {
-                for (Path s : skills.filter(s -> s.getFileName().toString().startsWith("openspec-")).toList()) {
-                    try (Stream<Path> walk = Files.walk(s)) {
-                        for (Path f : walk.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(f);
-                    }
-                }
+    public void testInTheHomeFolderNoToolInstallsForTheMachine() throws Exception {
+        for (String release : List.of("2.1.0", "2.1.1", "2.2.0")) {
+            Path mw = FixtureVersions.CLI.resolve(release).resolve("machine-wide");
+            assertEquals(release, "1", Files.readString(mw.resolve("project-is-home/init.exit")).trim());
+            assertNull(check(release, mw.resolve("project-is-home")));
+            Path base = Path.of(getProject().getBasePath());
+            Files.createDirectories(base.resolve(".cursor"));
+            GlobalSkillsCache.getInstance(getProject()).setHomeForTest(() -> base);
+            try {
+                service().detect();
+                List<AiToolDetectionService.ToolInfo> tools = com.intellij.openapi.application.ApplicationManager.getApplication()
+                        .executeOnPooledThread(() -> service().getAllToolsWithStatus()).get(30, java.util.concurrent.TimeUnit.SECONDS);
+                AiToolDetectionService.ToolInfo cursor = tools.stream()
+                        .filter(i -> "cursor".equals(AiToolRegistry.byName(i.name()).id())).findFirst().orElseThrow();
+                assertEquals(release + ": sanity, Cursor is detected", AiToolDetectionService.ToolStatus.DETECTED, cursor.status());
+                assertTrue(release, tools.stream().noneMatch(AiToolDetectionService.ToolInfo::installsForMachine));
+            } finally {
+                GlobalSkillsCache.getInstance(getProject()).setHomeForTest(null);
             }
         }
-        assertEquals(ProjectSkillsScope.IN_PROJECT, ProjectSkillsScope.of(project, HomeSkills.NONE));
     }
 
-    /** A project that is the home folder holds the machine's skills as its own. */
-    @TestFactory
-    Stream<DynamicTest> theHomeFolderAsAProjectIsInTheProject() {
-        return Stream.of("2.1.0", "2.1.1", "2.2.0").map(v -> DynamicTest.dynamicTest(v, () -> {
-            Path home = tmp.resolve(v).resolve("home");
-            FixtureLayout.materialize(layout(v + "/skills-scope/home-project"), home, home,
-                    FixtureLayout.LinkMode.SYMLINK_OR_COPY);
-            assertEquals(ProjectSkillsScope.IN_PROJECT, ProjectSkillsScope.of(home, HomeSkills.scan(home)));
-        }));
+    /**
+     * Below 2.1 the CLI has no machine scope and no home-folder rule (2.0.0 has no {@code global-skills.js}), so these are
+     * the plugin's deliberate rules, recorded in docs/cli-parity.md: the machine side is {@code ~/.agents/skills} only (a
+     * copy in {@code ~/.claude/skills} doesn't count), and a tool set up in the home folder counts as the project's own.
+     */
+    public void testBelow21ThePluginKeepsItsEarlierRules() throws Exception {
+        Path mw = FixtureVersions.CLI.resolve("2.2.0").resolve("machine-wide");
+        for (String release : List.of("2.0.0", "1.17.0")) {
+            assertEquals(release, ProjectSkillsScope.NONE, scopeOf(release, mw.resolve("home-copies-only"), false));
+            assertEquals(release, ProjectSkillsScope.ON_MACHINE, scopeOf(release, mw.resolve("agents-global"), false));
+            assertEquals(release, ProjectSkillsScope.IN_PROJECT, scopeOf(release, mw.resolve("project-is-home"), true));
+        }
+        assertEquals("sanity, 2.1+ reads the copy", ProjectSkillsScope.ON_MACHINE, scopeOf("2.2.0", mw.resolve("home-copies-only"), false));
+        assertEquals("sanity, 2.1+ never counts home", ProjectSkillsScope.ON_MACHINE, scopeOf("2.2.0", mw.resolve("project-is-home"), true));
     }
 
-    /** The machine-scoped layouts again, with the home read left out: nothing anywhere. */
-    @Test
-    void withoutTheHomeFolderAMachineScopedProjectHasNone() throws IOException {
-        Path project = tmp.resolve("p");
-        Path home = tmp.resolve("h");
-        FixtureLayout.materialize(layout("2.1.1/skills-scope/machine-only"), project, home,
-                FixtureLayout.LinkMode.SYMLINK_OR_COPY);
-        assertEquals(ProjectSkillsScope.NONE, ProjectSkillsScope.of(project, HomeSkills.NONE));
-        assertEquals(ProjectSkillsScope.NONE, ProjectSkillsScope.of(tmp.resolve("empty"), HomeSkills.scan(tmp.resolve("e2"))));
+    private ProjectSkillsScope scopeOf(String release, Path caseDir, boolean atHome) throws Exception {
+        Path base = Path.of(getProject().getBasePath());
+        for (File f : base.toFile().listFiles() == null ? new File[0] : base.toFile().listFiles()) FileUtil.delete(f);
+        FileUtil.delete(home.toFile());
+        Files.createDirectories(home);
+        Path caseHome = atHome ? base : home;
+        FixtureLayout.materialize(JsonParser.parseString(Files.readString(caseDir.resolve("layout.json"))).getAsJsonObject(),
+                base, caseHome, FixtureLayout.LinkMode.SYMLINK_OR_COPY);
+        AiToolDetectionService.setHomeForTest(caseHome);
+        service().setCliVersionForTest(() -> release);
+        return service().skillsScope(HomeSkills.scan(caseHome, caseHome.resolve(".config")));
+    }
+
+    /**
+     * A config-home folder ({@code configHome\tgoose/skills} in the captured list) is read under the config home, not
+     * under {@code ~/.config} when {@code $XDG_CONFIG_HOME} points elsewhere.
+     */
+    public void testAConfigHomeFolderIsReadUnderTheConfigHome() throws Exception {
+        Path cfg = Files.createTempDirectory("scope-xdg");
+        try {
+            Files.createDirectories(cfg.resolve("goose/skills/openspec-explore"));
+            Files.writeString(cfg.resolve("goose/skills/openspec-explore/SKILL.md"), "x\n");
+            assertTrue(HomeSkills.scan(home, cfg).holdsAnyOnMachine(List.of("openspec-explore")));
+            assertFalse("not under ~/.config then", HomeSkills.scan(cfg.getParent().resolve("elsewhere"), home)
+                    .holdsAnyOnMachine(List.of("openspec-explore")));
+            Files.createDirectories(home.resolve(".config/goose/skills/openspec-explore"));
+            Files.writeString(home.resolve(".config/goose/skills/openspec-explore/SKILL.md"), "x\n");
+            assertFalse("~/.config is ignored when the config home is elsewhere",
+                    HomeSkills.scan(home, cfg.resolve("empty")).holdsAnyOnMachine(List.of("openspec-explore")));
+        } finally {
+            FileUtil.delete(cfg.toFile());
+        }
+    }
+
+    /** The shipped folder list is each 2.1+ release's own {@code globalDirectories()}. */
+    public void testTheMachineFoldersAreTheClis() throws Exception {
+        List<String> shipped = new ArrayList<>();
+        for (MachineSkillFolders.Folder f : MachineSkillFolders.all()) {
+            shipped.add((f.base() == MachineToolMarkers.Base.HOME ? "home" : "configHome") + "\t" + f.path());
+        }
+        for (String release : List.of("2.1.0", "2.1.1", "2.2.0")) {
+            JsonObject captured = JsonParser.parseString(Files.readString(
+                    FixtureVersions.CLI.resolve(release).resolve("machine-wide/global-directories.json"))).getAsJsonObject();
+            List<String> cli = new ArrayList<>();
+            captured.getAsJsonArray("folders").forEach(e -> cli.add(e.getAsString()));
+            assertEquals(release, cli, shipped);
+        }
+        assertTrue("sanity", shipped.size() > 50 && shipped.contains("home\t.claude/skills") && shipped.contains("home\t.agents/skills"));
     }
 }

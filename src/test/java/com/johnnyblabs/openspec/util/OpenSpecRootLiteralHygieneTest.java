@@ -51,6 +51,8 @@ class OpenSpecRootLiteralHygieneTest {
                     + "\"/openspec/router-reference-fingerprints.txt\"", "a bundled resource"),
             entry("com/johnnyblabs/openspec/services/MachineToolMarkers.java:\"/openspec/machine-tool-markers.txt\"",
                     "a bundled resource"),
+            entry("com/johnnyblabs/openspec/services/MachineSkillFolders.java:\"/openspec/machine-skills-folders.txt\"",
+                    "a bundled resource"),
             entry("com/johnnyblabs/openspec/filetype/OpenSpecIconProvider.java:\"/openspec/changes/\"",
                     "matches any openspec/ tree, a store's included"),
             entry("com/johnnyblabs/openspec/filetype/OpenSpecIconProvider.java:\"/openspec/specs/\"",

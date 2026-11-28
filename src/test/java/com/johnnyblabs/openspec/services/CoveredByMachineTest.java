@@ -11,7 +11,7 @@ class CoveredByMachineTest {
     private static final AiToolRegistry.AiTool CLAUDE = AiToolRegistry.byId("claude");
 
     private static boolean forMachine(String version, boolean ownSkills, String saved, ToolStatus status, AiToolRegistry.AiTool tool) {
-        return AiToolDetectionService.installsForMachine(version, ownSkills, saved, status, tool);
+        return AiToolDetectionService.installsForMachine(version, ownSkills, saved, status, tool, false);
     }
 
     @Test

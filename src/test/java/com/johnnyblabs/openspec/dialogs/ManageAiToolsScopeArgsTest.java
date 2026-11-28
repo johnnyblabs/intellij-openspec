@@ -40,35 +40,83 @@ public class ManageAiToolsScopeArgsTest extends HeavyPlatformTestCase {
         }
     }
 
-    private CliArgs argsFor(String layout) throws Exception {
-        FixtureLayout.materialize(JsonParser.parseString(Files.readString(
-                        FixtureVersions.CLI.resolve(layout).resolve("layout.json"))).getAsJsonObject(),
-                base, home, FixtureLayout.LinkMode.SYMLINK_OR_COPY);
-        return ManageAiToolsDialog.addArgs(base, HomeSkills.scan(home), "claude");
+    // Which scope a layout reads as is upstream's verdict, replayed by ProjectSkillsScopeContractTest; here, each
+    // scope's command.
+    private static CliArgs argsFor(com.johnnyblabs.openspec.services.ProjectSkillsScope scope) {
+        return ManageAiToolsDialog.addArgs(scope, false, null, "claude");
+    }
+
+    /**
+     * In the home folder the plugin runs the plain init the CLI would, and the CLI refuses with its own message (captured
+     * on 2.1.0–2.2.0, on stderr, which the failure notification shows); the plugin doesn't route around it.
+     */
+    public void testTheHomeFolderGetsThePlainInitTheCliRefuses() throws Exception {
+        for (String v : List.of("2.1.0", "2.1.1", "2.2.0")) {
+            Path mw = FixtureVersions.CLI.resolve(v).resolve("machine-wide");
+            assertEquals(v, "1", Files.readString(mw.resolve("project-is-home/init.exit")).trim());
+            String out = Files.readString(mw.resolve("project-is-home/init.out"));
+            assertTrue(v, out.indexOf("--- stderr ---") < out.indexOf("This is your home folder"));
+        }
+        for (var scope : com.johnnyblabs.openspec.services.ProjectSkillsScope.values()) {
+            assertEquals(scope.toString(), List.of("init", "--tools", "claude"),
+                    ManageAiToolsDialog.addArgs(scope, true, null, "claude").resolve("2.2.0").argv());
+        }
+    }
+
+    /** With nothing installed anywhere a saved {@code global} scope is the user's choice: no scope is passed over it. */
+    public void testASavedGlobalScopeIsLeftToTheCli() throws Exception {
+        var none = com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE;
+        assertEquals(List.of("init", "--tools", "claude"), ManageAiToolsDialog.addArgs(none, false, "global", "claude").resolve("2.2.0").argv());
+        assertEquals(Map.of(), ManageAiToolsDialog.addArgs(none, false, " global ", "claude").env());
+        assertEquals(List.of("init", "--tools", "claude", "--scope", "project"),
+                ManageAiToolsDialog.addArgs(none, false, "project", "claude").resolve("2.2.0").argv());
+        assertEquals("a project of its own keeps it", List.of("init", "--tools", "claude", "--scope", "project"),
+                ManageAiToolsDialog.addArgs(com.johnnyblabs.openspec.services.ProjectSkillsScope.IN_PROJECT, false, "global", "claude")
+                        .resolve("2.2.0").argv());
+    }
+
+    /** The project form reads the home folder, the scope and the saved scope from the services. */
+    public void testTheProjectFormReadsTheServices() throws Exception {
+        try {
+            com.johnnyblabs.openspec.services.AiToolDetectionService.setSavedScopeForTest(() -> null);
+            com.johnnyblabs.openspec.services.AiToolDetectionService.setHomeForTest(home);
+            assertEquals("nothing anywhere", List.of("init", "--tools", "claude", "--scope", "project"),
+                    ManageAiToolsDialog.addArgs(getProject(), "claude").resolve("2.2.0").argv());
+            com.johnnyblabs.openspec.services.AiToolDetectionService.setSavedScopeForTest(() -> "global");
+            assertEquals("saved global", List.of("init", "--tools", "claude"),
+                    ManageAiToolsDialog.addArgs(getProject(), "claude").resolve("2.2.0").argv());
+            com.johnnyblabs.openspec.services.AiToolDetectionService.setSavedScopeForTest(() -> null);
+            com.johnnyblabs.openspec.services.AiToolDetectionService.setHomeForTest(base);
+            assertEquals("the home folder", List.of("init", "--tools", "claude"),
+                    ManageAiToolsDialog.addArgs(getProject(), "claude").resolve("2.2.0").argv());
+        } finally {
+            com.johnnyblabs.openspec.services.AiToolDetectionService.setSavedScopeForTest(null);
+            com.johnnyblabs.openspec.services.AiToolDetectionService.setHomeForTest(null);
+        }
     }
 
     public void testAProjectWithItsOwnSkillsGetsTheProjectScope() throws Exception {
-        CliArgs args = argsFor("2.1.1/skills-scope/project-add-keep");
+        CliArgs args = argsFor(com.johnnyblabs.openspec.services.ProjectSkillsScope.IN_PROJECT);
         assertEquals(List.of("init", "--tools", "claude", "--scope", "project"), args.resolve("2.1.1").argv());
         assertEquals(Map.of("OPENSPEC_SKILLS_SCOPE", "project"), args.env());
     }
 
     public void testAMachineScopedProjectGetsNoScope() throws Exception {
-        CliArgs args = argsFor("2.1.1/skills-scope/machine-only");
+        CliArgs args = argsFor(com.johnnyblabs.openspec.services.ProjectSkillsScope.ON_MACHINE);
         assertEquals(List.of("init", "--tools", "claude"), args.resolve("2.1.1").argv());
         assertEquals("no backstop either, or 2.1 would move the project", Map.of(), args.env());
     }
 
     public void testAnEmptyProjectGetsTheProjectScope() throws Exception {
-        CliArgs args = ManageAiToolsDialog.addArgs(base, HomeSkills.scan(home), "claude");
+        CliArgs args = argsFor(com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE);
         assertEquals(List.of("init", "--tools", "claude", "--scope", "project"), args.resolve("2.1.1").argv());
     }
 
     public void testOn200NeitherPassesTheFlag() throws Exception {
         assertEquals(List.of("init", "--tools", "claude"),
-                argsFor("2.1.1/skills-scope/machine-only").resolve("2.0.0").argv());
+                argsFor(com.johnnyblabs.openspec.services.ProjectSkillsScope.ON_MACHINE).resolve("2.0.0").argv());
         assertEquals(List.of("init", "--tools", "claude"),
-                ManageAiToolsDialog.addArgs(null, HomeSkills.NONE, "claude").resolve("2.0.0").argv());
+                argsFor(com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE).resolve("2.0.0").argv());
     }
 
     /** Both buttons build their command through the decision, on the background thread. */

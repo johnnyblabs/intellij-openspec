@@ -82,12 +82,13 @@ public final class AiToolDetectionService {
 
     /** The saved skills scope tests see, in place of the process environment and the CLI's global config. */
     @org.jetbrains.annotations.TestOnly
-    static void setSavedScopeForTest(java.util.function.@Nullable Supplier<String> scope) {
+    public static void setSavedScopeForTest(java.util.function.@Nullable Supplier<String> scope) {
         savedScopeForTest = scope;
     }
 
     /** Test seam for where global tools are looked for; {@code null} restores the user's home. */
-    static void setHomeForTest(@Nullable Path home) {
+    @org.jetbrains.annotations.TestOnly
+    public static void setHomeForTest(@Nullable Path home) {
         homeForTest = home;
     }
 
@@ -195,7 +196,7 @@ public final class AiToolDetectionService {
     /**
      * One row of Manage AI Tools. {@code installsForMachine}: detected, not set up for the project, and
      * {@code openspec init} for it installs into this machine (CLI 2.1+), not the project; see
-     * {@link #installsForMachine(String, boolean, String, ToolStatus, AiToolRegistry.AiTool)}.
+     * {@link #installsForMachine(String, boolean, String, ToolStatus, AiToolRegistry.AiTool, boolean)}.
      */
     public record ToolInfo(String name, ToolStatus status, ToolType type, @Nullable String cliId, boolean viaShared,
                            boolean installsForMachine) {
@@ -213,11 +214,14 @@ public final class AiToolDetectionService {
      * {@code resolveSkillScope} decides it ({@code dist/core/init.js}): CLI 2.1+, the tool is detected but not set up, the
      * project has no skills of its own (no tool set up in it: {@code projectHasOwnSkills}), no saved scope says
      * {@code project}, and the tool supports global skills. Configure then installs or refreshes the tool's skills for
-     * every project on the machine, and the tool stays not set up for the project, as the CLI says. Pure, for tests.
+     * every project on the machine, and the tool stays not set up for the project, as the CLI says. Never in the home
+     * folder: there upstream's machine install refuses ("This is your home folder, where the global skills live";
+     * captured as {@code machine-wide/project-is-home}, 2.2.0 {@code dist/core/init.js:271}), so the row doesn't say it
+     * installs for the machine; Configure still runs the plain init and shows the CLI's refusal. Pure, for tests.
      */
     static boolean installsForMachine(@Nullable String cliVersion, boolean projectHasOwnSkills, @Nullable String savedScope,
-                                      ToolStatus status, AiToolRegistry.AiTool tool) {
-        return cliVersion != null && CliVersion.atLeast(cliVersion, "2.1.0") && status == ToolStatus.DETECTED
+                                      ToolStatus status, AiToolRegistry.AiTool tool, boolean homeFolder) {
+        return !homeFolder && cliVersion != null && CliVersion.atLeast(cliVersion, "2.1.0") && status == ToolStatus.DETECTED
                 && !projectHasOwnSkills && savesMachineOrNothing(savedScope) && AiToolRegistry.supportsGlobalSkills(tool);
     }
 
@@ -236,6 +240,70 @@ public final class AiToolDetectionService {
     public static String getToolDirName(String toolName) {
         AiToolRegistry.AiTool tool = AiToolRegistry.byName(toolName);
         return tool != null ? tool.skillsDir() : null;
+    }
+
+    /**
+     * Upstream's {@code projectHasOwnSkills} (2.1+ {@code dist/core/global-skills.js}): never in the home folder (what
+     * sits there is the machine's install); otherwise whether any tool is set up in the project by
+     * {@code getConfiguredTools}' project-only verdict, so a tool's command files count too. 2.0.0 has no machine scope
+     * and no such rule: there any tool set up counts. Reads the disk: off the EDT.
+     */
+    public boolean projectHasOwnSkills() {
+        String basePath = project.getBasePath();
+        return basePath != null && ownSkills(new Verdict(Path.of(basePath)));
+    }
+
+    private boolean ownSkills(Verdict v) {
+        String version = cliVersion();
+        boolean homeRule = version == null || version.isBlank() || CliVersion.atLeast(version, "2.1.0");
+        if (homeRule && isHomeFolder(v.base, home())) return false;
+        for (AiToolRegistry.AiTool tool : AiToolRegistry.all()) {
+            if (isSetUp(v, tool, false)) return true;
+        }
+        return false;
+    }
+
+    /** Upstream's {@code isHomeFolder}: the two paths are the same once links are resolved. */
+    static boolean isHomeFolder(Path project, @Nullable Path home) {
+        if (home == null) return false;
+        return real(project).equals(real(home));
+    }
+
+    private static Path real(Path p) {
+        try {
+            return p.toRealPath();
+        } catch (java.io.IOException e) {
+            return p.toAbsolutePath().normalize();
+        }
+    }
+
+    /**
+     * The skills scope saved for this user, as upstream's {@code resolveSkillScope} reads it: {@code OPENSPEC_SKILLS_SCOPE},
+     * else the global config's {@code skillsScope} ({@link SavedSkillsScope}); {@code null} when none.
+     */
+    public static @Nullable String savedScope() {
+        return savedScopeForTest != null ? savedScopeForTest.get() : SavedSkillsScope.current();
+    }
+
+    /** Whether the project is the home folder (upstream's {@code isHomeFolder}). */
+    public boolean isHomeFolder() {
+        String basePath = project.getBasePath();
+        return basePath != null && isHomeFolder(Path.of(basePath), home());
+    }
+
+    /**
+     * Where this project's skills are, as upstream reads it ({@link ProjectSkillsScope}). Below 2.1 the CLI has no
+     * machine scope: the machine side keeps the plugin's earlier check, the shared {@code ~/.agents/skills} only (a
+     * deliberate difference). Reads the disk: off the EDT.
+     */
+    public ProjectSkillsScope skillsScope(HomeSkills home) {
+        String version = cliVersion();
+        boolean known = version != null && !version.isBlank();
+        if (known && !CliVersion.atLeast(version, "2.1.0")) {
+            if (projectHasOwnSkills()) return ProjectSkillsScope.IN_PROJECT;
+            return home.holdsAny(".agents/skills") ? ProjectSkillsScope.ON_MACHINE : ProjectSkillsScope.NONE;
+        }
+        return ProjectSkillsScope.of(projectHasOwnSkills(), home, AiToolRegistry.skillNames(known ? version : null));
     }
 
     /**
@@ -440,15 +508,16 @@ public final class AiToolDetectionService {
         String version = cliVersion();
         String basePath = project.getBasePath();
         Verdict verdict = basePath != null ? new Verdict(Path.of(basePath)) : null;
-        String savedScope = savedScopeForTest != null ? savedScopeForTest.get() : SavedSkillsScope.current();
+        String savedScope = savedScope();
         Map<AiToolRegistry.AiTool, ToolStatus> statuses = new LinkedHashMap<>();
         for (AiToolRegistry.AiTool tool : AiToolRegistry.all()) {
             boolean isDetected = detected.contains(tool);
             statuses.put(tool, verdict != null ? status(verdict, tool, isDetected)
                     : isDetected ? ToolStatus.DETECTED : ToolStatus.AVAILABLE);
         }
-        // Upstream's projectHasOwnSkills: a tool set up in the project (the home folder never has its own; #751).
-        boolean ownSkills = statuses.containsValue(ToolStatus.CONFIGURED);
+        // Upstream's projectHasOwnSkills: the project-only verdict, never in the home folder.
+        boolean ownSkills = verdict != null && ownSkills(verdict);
+        boolean atHome = verdict != null && isHomeFolder(verdict.base, home());
         List<ToolInfo> configured = new ArrayList<>();
         List<ToolInfo> found = new ArrayList<>();
         List<ToolInfo> available = new ArrayList<>();
@@ -460,7 +529,7 @@ public final class AiToolDetectionService {
             boolean viaShared = status == ToolStatus.CONFIGURED && project.getBasePath() != null
                     && viaSharedFolder(Path.of(project.getBasePath()), tool);
             ToolInfo info = new ToolInfo(tool.name(), status, tool.type(), accepted ? tool.cliId() : null, viaShared,
-                    installsForMachine(version, ownSkills, savedScope, status, tool));
+                    installsForMachine(version, ownSkills, savedScope, status, tool, atHome));
             switch (status) {
                 case CONFIGURED -> configured.add(info);
                 case DETECTED -> found.add(info);

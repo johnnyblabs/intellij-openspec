@@ -573,20 +573,34 @@ public class ManageAiToolsDialog extends DialogWrapper {
     }
 
     /**
-     * Add and Configure's command: the project scope, unless the project uses only the machine's skills, where no
-     * scope is passed so CLI 2.1+ keeps it on the machine. Reads the project and the home snapshot: off the EDT.
+     * Add's command, and Configure's when the CLI doesn't install that tool for the machine. The project scope for a
+     * project with skills of its own, or with none anywhere and no saved scope; otherwise no scope, and CLI 2.1+ chooses
+     * (its {@code resolveSkillScope}): a project using the machine's skills, a saved {@code global} scope, and the home
+     * folder, where the CLI refuses and says so. Reads the project and the home snapshot: off the EDT.
      */
     static com.johnnyblabs.openspec.util.CliArgs addArgs(Project project, String cliId) {
-        return addArgs(project.getBasePath() == null ? null : java.nio.file.Path.of(project.getBasePath()),
-                com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(project).snapshot(), cliId);
+        com.johnnyblabs.openspec.services.AiToolDetectionService tools =
+                project.getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class);
+        String saved = com.johnnyblabs.openspec.services.AiToolDetectionService.savedScope();
+        if (tools == null || project.getBasePath() == null) {
+            return addArgs(com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE, false, saved, cliId);
+        }
+        return addArgs(tools.skillsScope(com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(project).snapshot()),
+                tools.isHomeFolder(), saved, cliId);
     }
 
-    /** {@link #addArgs(Project, String)} for a project directory and home snapshot already in hand. */
-    static com.johnnyblabs.openspec.util.CliArgs addArgs(@Nullable java.nio.file.Path project,
-                                                         com.johnnyblabs.openspec.services.HomeSkills home, String cliId) {
-        boolean onMachine = project != null && com.johnnyblabs.openspec.services.ProjectSkillsScope.of(project, home)
-                == com.johnnyblabs.openspec.services.ProjectSkillsScope.ON_MACHINE;
-        return onMachine ? com.johnnyblabs.openspec.util.CliCommands.initKeepingScope(cliId)
+    /**
+     * {@link #addArgs(Project, String)} with the scope, the home-folder check and the saved scope already read. The
+     * plugin's one choice of its own is the project scope for a project with no skills anywhere (a plain init would
+     * install for the machine); it yields to a saved {@code global} scope, and never routes around the home-folder
+     * refusal (captured: {@code machine-wide/project-is-home}).
+     */
+    static com.johnnyblabs.openspec.util.CliArgs addArgs(com.johnnyblabs.openspec.services.ProjectSkillsScope scope,
+                                                         boolean homeFolder, @Nullable String savedScope, String cliId) {
+        boolean savedGlobal = savedScope != null && savedScope.trim().equals("global");
+        boolean plain = homeFolder || scope == com.johnnyblabs.openspec.services.ProjectSkillsScope.ON_MACHINE
+                || (scope == com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE && savedGlobal);
+        return plain ? com.johnnyblabs.openspec.util.CliCommands.initKeepingScope(cliId)
                 : com.johnnyblabs.openspec.util.CliCommands.initInProject(cliId);
     }
 

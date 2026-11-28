@@ -21,7 +21,7 @@ Plugin code that re-implements upstream logic. "Release changes" lists each rele
 | `dist/core/config.js` `AI_TOOLS`, `TOOL_ID_ALIASES` | `AiToolRegistry`, `AiToolRegistry.asOf1x` | each `ai-tools.json` release; 1.7.0, 1.8.0, 1.11.0 tool shapes; 2.0.0 Amazon Q retired; 2.1.0 installer tools | `fixtures/cli/<v>/ai-tools.json` on 1.3.0–2.2.0 | `AiToolRegistryContractTest` | 2.2.0 |
 | `dist/core/config.js` `agentsByProjectFolder` | `AiToolRegistry.folderGroup` | 2.1.0 | `fixtures/cli/<v>/ai-tools.json` `agentsByProjectFolder` | `AiToolRegistryContractTest` | 2.2.0 |
 | `dist/core/init.js` `resolveSkillScope`; `global-skills.js` `supportsGlobalSkills` | `AiToolDetectionService.installsForMachine`, `SavedSkillsScope` | 2.1.0 machine scope | `fixtures/cli/<v>/machine-wide/` on 2.1.0–2.2.0 | `ConfiguredToolsContractTest` | 2.2.0 |
-| `dist/core/global-skills.js` `projectHasOwnSkills` (:28), `readGlobalSkills` (:44) | `ProjectSkillsScope`, `HomeSkills` | 2.1.0 introduced; 2.2.0 router name | `fixtures/cli/<v>/skills-scope/`, `fixtures/cli/<v>/machine-wide/` on 2.1.0–2.2.0 | `ProjectSkillsScopeContractTest` | 2.2.0 |
+| `dist/core/global-skills.js` `projectHasOwnSkills` (:28), `readGlobalSkills` (:44), `globalDirectories` (:33) | `AiToolDetectionService.projectHasOwnSkills`, `HomeSkills.holdsAnyOnMachine`, `MachineSkillFolders`, `ProjectSkillsScope` | 2.1.0 introduced; 2.2.0 router name; the folder list is the same on 2.1.0–2.2.0; `projectHasOwnSkills`' `!globalSkillsDir` filter matches no tool on 2.1.0–2.2.0, so it isn't ported | `scope-verdict.json` beside each `skills-scope/`, `detect/scope-*` and `machine-wide/` layout on 2.0.0–2.2.0; `machine-wide/global-directories.json` | `ProjectSkillsScopeContractTest` | 2.2.0 |
 | `dist/core/init.js` `detectAgents` (:622), the picker's preselection (:600–645) | `MachineToolMarkers`, `InstallToolTicks` | 2.1.0 introduced; unchanged to 2.2.0 | `fixtures/cli/<v>/skills-scope/` on 2.1.0–2.2.0 | `MachineToolMarkersContractTest` | 2.2.0 |
 | `dist/core/shared/skill-paths.js` `resolveSkillLinkDir` with `SKILL_LINKED_TOOL_IDS` | `SkillLinkDirs` | 2.0.0 fixed list; 2.1.0 the installer's project folder; 2.2.0 none | `fixtures/cli/<v>/ai-tools.json` `effective` on 2.0.0–2.2.0 | `SkillLinkDirsContractTest` | 2.2.0 |
 | `dist/core/shared/skill-paths.js` `resolveToolSkillsDir`, command adapters' `getFilePath` | `AiToolRegistry` explore paths | 1.8.0; 2.0.0 shared folder, commands retired; 2.1.0 home for global tools | `fixtures/cli/<v>/` explore listings on 1.15.0–2.2.0 | `ExplorePathsContractTest` | 2.2.0 |
@@ -82,6 +82,8 @@ Plugin behavior with no upstream counterpart, kept on purpose. Each names its re
 | Ask the Agent is shown with no CLI detected | Upstream has no mode without a CLI; the click-time lookup of the router skill decides | ask-the-agent |
 | The `sync` workflow has no action of its own | Sync Specs covers it in the plugin's UI | parity sweep |
 | Adding a tool with no CLI (`AiToolRegistry.builtInAdd`) | Upstream needs the CLI to add a tool; the plugin offers a built-in add that approximates `writeSharedSkillTarget`, held by `BuiltInAddContractTest` to leave a layout the CLI then reads as intended | parity sweep |
+| Add passes `--scope project` when no skills are installed anywhere and no saved scope says `global` (`ManageAiToolsDialog.addArgs`) | Upstream's plain `init` would install for the machine; the plugin keeps a new project's skills in the project, as it did before 2.1, and yields to a saved choice | parity sweep: skills scope |
+| Below CLI 2.1 the scope line counts `~/.agents/skills` as machine skills, and a tool set up in the home folder as the project's own (`AiToolDetectionService.skillsScope`) | The older CLI has no machine scope and no home-folder rule; the line says where a 2.1 install left skills | parity sweep: skills scope |
 | The preferred tool is ticked in the install dialog (`InstallToolTicks`) | A plugin preference; upstream preselects from detection only | parity sweep |
 | The router's reference files are recognized as released (`isReleasedRouterReference`) | Upstream's released fingerprint set holds no `references/*.md`; without it a 2.2 project would read as edited | parity sweep |
 
@@ -91,7 +93,7 @@ Divergences found and not yet fixed. Each has a tracker entry; `KnownGaps` keys 
 
 | Gap | Entry |
 |---|---|
-| The skills-scope check reads only `~/.agents/skills`, treats the home folder as a project, and decides "in project" from skill files, not set-up tools | skills-scope-parity |
+| Machine skill folders moved by a tool's variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `HERMES_HOME`, ...) are read at their default spot; on Windows, Reasonix's (`%APPDATA%/reasonix/skills`) too | parity sweep: skills scope |
 | The archive merge applies 1.14.3's behavior on every release: the 1.16.1 misplaced-section refusal and Purpose closing run are ungated; nothing before 1.14.3 is captured | parity sweep: archive merge |
 | Validator: orphan level and scope by release; ungated rename bullets and `skip_specs`; no port of 1.11.0's placeholder-Purpose rule | parity sweep: validator |
 | Task counting uses 1.13.1's grammar on every release and reads only the top-level `tasks.md` | parity sweep: task counting |

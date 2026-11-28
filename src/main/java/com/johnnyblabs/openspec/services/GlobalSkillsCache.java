@@ -76,7 +76,14 @@ public final class GlobalSkillsCache implements Disposable {
 
     private HomeSkills load() {
         long started = generation.get();
-        HomeSkills read = HomeSkills.scan(home.get());
+        HomeSkills read;
+        try {
+            read = HomeSkills.scan(home.get());
+        } catch (RuntimeException | LinkageError e) {
+            // A read that fails is stored as no home skills: rescheduling it would retry without end.
+            com.intellij.openapi.diagnostic.Logger.getInstance(GlobalSkillsCache.class).warn("Reading home skills failed", e);
+            read = HomeSkills.NONE;
+        }
         // Store only if nothing was invalidated meanwhile; otherwise a newer read is on its way.
         synchronized (this) {
             if (generation.get() == started) {
