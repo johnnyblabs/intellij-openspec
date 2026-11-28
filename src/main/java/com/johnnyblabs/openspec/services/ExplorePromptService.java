@@ -155,7 +155,7 @@ public final class ExplorePromptService {
         if (delivery == Delivery.AGENT && instructions.tool() != null) {
             AiTool tool = instructions.tool();
             String invocation = WorkflowInvocation.of(tool.id(), WorkflowInvocation.EXPLORE,
-                    WorkflowInvocation.EXPLORE_SKILL, AiToolRegistry.exploreCommandPath(tool),
+                    WorkflowInvocation.EXPLORE_SKILL, AiToolRegistry.exploreCommandPath(tool, cliVersion()),
                     instructions.hasCommand(), instructions.hasSkill());
             if (invocation != null) {
                 String handoff = WorkflowInvocation.handoff(invocation, WorkflowInvocation.EXPLORE_SKILL, topic);
@@ -184,9 +184,9 @@ public final class ExplorePromptService {
             AiTool preferred = WorkflowInvocation.preferredTool(project);
             for (AiTool tool : candidateTools()) {
                 Path skillFile = SkillLocator.find(base, listed, home, tool, WorkflowInvocation.EXPLORE_SKILL,
-                        tool.equals(preferred));
+                        tool.equals(preferred), cliVersion());
                 String skill = skillFile == null ? null : shown(base, skillFile);
-                String command = AiToolRegistry.exploreCommandPath(tool);
+                String command = AiToolRegistry.exploreCommandPath(tool, cliVersion());
                 boolean hasSkill = skill != null;
                 boolean hasCommand = command != null && Files.isRegularFile(Path.of(basePath, command));
                 for (String relative : new String[] {hasSkill ? skill : null, hasCommand ? command : null}) {
@@ -212,18 +212,6 @@ public final class ExplorePromptService {
         Path abs = file.toAbsolutePath().normalize();
         Path root = base.toAbsolutePath().normalize();
         return abs.startsWith(root) ? root.relativize(abs).toString().replace('\\', '/') : abs.toString();
-    }
-
-    /** Project-relative paths to try, in order, without duplicates. */
-    List<String> candidatePaths() {
-        Set<String> paths = new LinkedHashSet<>();
-        for (AiTool tool : candidateTools()) {
-            String skill = AiToolRegistry.exploreSkillPath(tool);
-            if (skill != null) paths.add(skill);
-            String command = AiToolRegistry.exploreCommandPath(tool);
-            if (command != null) paths.add(command);
-        }
-        return new ArrayList<>(paths);
     }
 
     /** The tools to look for explore files in: {@link WorkflowInvocation#candidateTools}. */

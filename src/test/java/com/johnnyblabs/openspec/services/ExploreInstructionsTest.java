@@ -135,16 +135,6 @@ class ExploreInstructionsTest {
     }
 
     @Test
-    void candidatePathsListEachToolsSkillThenItsCommand() {
-        service.setCandidateToolsForTest(() -> List.of(tool("cursor"), tool("codex")));
-
-        assertEquals(List.of(
-                ".cursor/skills/openspec-explore/SKILL.md",
-                ".cursor/commands/opsx-explore.md",
-                ".agents/skills/openspec-explore/SKILL.md"), service.candidatePaths());
-    }
-
-    @Test
     void theSharedAgentsSkillIsReadForAnyToolThatSharesIt() throws IOException {
         place(".agents/skills/openspec-explore/SKILL.md", "agents-skill.md");
         service.setCandidateToolsForTest(() -> List.of(tool("zed")));

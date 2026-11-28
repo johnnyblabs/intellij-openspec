@@ -1,5 +1,7 @@
 package com.johnnyblabs.openspec.services;
 
+import com.johnnyblabs.openspec.util.CliVersion;
+
 import com.johnnyblabs.openspec.services.AiToolRegistry.AiTool;
 import com.johnnyblabs.openspec.services.SkillSpot.Shape;
 import org.jetbrains.annotations.Nullable;
@@ -40,12 +42,22 @@ public final class SkillLocator {
      */
     public static @Nullable Path find(Path project, @Nullable String cliVersion, HomeSkills home, AiTool tool, String skill,
                                       boolean preferred) {
-        return find(project, SkillToolList.listed(project, cliVersion), home, tool, skill, preferred);
+        return find(project, SkillToolList.listed(project, cliVersion), home, tool, skill, preferred, cliVersion);
     }
 
-    /** {@link #find}, with the project's listed tools already read (one read for many tools). */
+    /** {@link #find(Path, List, HomeSkills, AiTool, String, boolean, String)} with no CLI release known. */
     public static @Nullable Path find(Path project, List<String> listed, HomeSkills home, AiTool tool, String skill,
                                       boolean preferred) {
+        return find(project, listed, home, tool, skill, preferred, null);
+    }
+
+    /**
+     * {@link #find}, with the project's listed tools already read (one read for many tools). On a 1.x {@code release}
+     * the tool's skills folder is also looked in where that release wrote it ({@link AiToolRegistry#asOf1x}: Kimi's
+     * {@code .kimi} before 1.7, Windsurf's {@code .windsurf} for Devin before 1.7).
+     */
+    public static @Nullable Path find(Path project, List<String> listed, HomeSkills home, AiTool tool, String skill,
+                                      boolean preferred, @Nullable String release) {
         Path shared = project.resolve(SHARED).resolve(skill);
         Path sharedFile = shared.resolve("SKILL.md");
 
@@ -74,6 +86,13 @@ public final class SkillLocator {
         for (String legacy : tool.legacySkillsDirs()) {
             Path file = project.resolve(legacy).resolve("skills").resolve(skill).resolve("SKILL.md");
             if (Files.isRegularFile(file)) return file;
+        }
+        if (release != null && !release.isBlank() && !CliVersion.atLeast(release, "2.0.0")) {
+            String then = AiToolRegistry.asOf1x(tool, release).skillsDir();
+            if (then != null && !then.equals(tool.skillsDir()) && !".agents".equals(then)) {
+                Path file = project.resolve(then).resolve("skills").resolve(skill).resolve("SKILL.md");
+                if (Files.isRegularFile(file)) return file;
+            }
         }
         for (String dir : linkDirs) {
             Path file = home.skill(dir, skill);

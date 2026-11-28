@@ -104,9 +104,9 @@ public final class WorkflowInvocation {
         // The tools the shared folder's list (or 1.x owner marker) names, as the detected release reads it.
         List<String> listed = SkillToolList.listed(base, cliVersion);
         for (AiTool tool : candidates) {
-            String commandPath = AiToolRegistry.commandPath(tool, workflowId);
+            String commandPath = AiToolRegistry.commandPath(tool, workflowId, cliVersion);
             boolean hasCommand = commandPath != null && Files.isRegularFile(base.resolve(commandPath));
-            boolean hasSkill = SkillLocator.find(base, listed, home, tool, skillName, tool.equals(preferred)) != null;
+            boolean hasSkill = SkillLocator.find(base, listed, home, tool, skillName, tool.equals(preferred), cliVersion) != null;
             String invocation = of(tool.id(), workflowId, skillName, commandPath, hasCommand, hasSkill);
             if (invocation != null) return new Found(tool, invocation);
         }

@@ -640,12 +640,51 @@ public final class AiToolRegistry {
     }
 
     /**
+     * {@link #skillPath(AiTool, String)} as the CLI {@code release} writes it: on 1.x in the release's own folder for the
+     * tool ({@link #asOf1x}: Codex in {@code .codex} before 1.8, Kimi in {@code .kimi} before 1.7, Antigravity in
+     * {@code .agent} before 1.11), on 2.x in the shared folder ({@link #skillPath(AiTool, String, DetectionRules)}).
+     * With no release, the newest 1.x folder, as before. Contract-tested against {@code init} on every captured release.
+     */
+    public static @Nullable String skillPath(AiTool tool, String skillName, @Nullable String release) {
+        if (release == null || release.isBlank()) return skillPath(tool, skillName);
+        DetectionRules rules = java.util.Objects.requireNonNull(DetectionRules.forVersion(release));
+        return rules.is2x() ? skillPath(tool, skillName, rules) : skillPath(asOf1x(tool, release), skillName);
+    }
+
+    /**
+     * The explore command file the CLI {@code release} writes for this tool, or {@code null}: the releases that moved or
+     * added one (captured in {@code explore/listing-commands.txt}, and each adapter's {@code getFilePath}). With no
+     * release, the newest, as before.
+     */
+    public static @Nullable String exploreCommandPath(AiTool tool, @Nullable String release) {
+        String newest = exploreCommandPath(tool);
+        if (newest == null || release == null || release.isBlank()) return newest;
+        return switch (tool.id()) {
+            case "trae" -> CliVersion.atLeast(release, "1.6.0") ? newest : null;
+            case "qwen" -> CliVersion.atLeast(release, "1.7.0") ? newest : ".qwen/commands/opsx-explore.toml";
+            case "devin" -> CliVersion.atLeast(release, "1.7.0") ? newest : ".windsurf/workflows/opsx-explore.md";
+            case "antigravity" -> CliVersion.atLeast(release, "1.11.0") ? newest : ".agent/workflows/opsx-explore.md";
+            case "kilocode" -> CliVersion.atLeast(release, "1.13.2") ? newest : ".kilocode/workflows/opsx-explore.md";
+            default -> newest;
+        };
+    }
+
+    /** {@link #commandPath(AiTool, String)} as the CLI {@code release} writes it ({@link #exploreCommandPath(AiTool, String)}). */
+    public static @Nullable String commandPath(AiTool tool, String workflowId, @Nullable String release) {
+        return renamed(exploreCommandPath(tool, release), workflowId);
+    }
+
+    /**
      * The command file OpenSpec writes for {@code workflowId}, or {@code null} when the tool has no command adapter. Every
      * adapter names one workflow's file the way it names explore's ({@code opsx/explore.md} → {@code opsx/update.md},
      * {@code opsx-explore.md} → {@code opsx-update.md}); the workflow-invocations contract test checks it per tool.
      */
     public static @Nullable String commandPath(AiTool tool, String workflowId) {
-        String explore = exploreCommandPath(tool);
+        return renamed(exploreCommandPath(tool), workflowId);
+    }
+
+    /** The explore command file {@code explore} renamed for {@code workflowId}, the way every adapter names its files. */
+    private static @Nullable String renamed(@Nullable String explore, String workflowId) {
         if (explore == null) return null;
         int at = explore.lastIndexOf(WorkflowInvocation.EXPLORE);
         return explore.substring(0, at) + workflowId + explore.substring(at + WorkflowInvocation.EXPLORE.length());
