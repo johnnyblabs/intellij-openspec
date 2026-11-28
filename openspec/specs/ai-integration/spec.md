@@ -305,7 +305,8 @@ The plugin SHALL name AI coding agents (Manage AI Tools) and Direct API provider
 
 #### Scenario: The CLI's setup note is passed on
 - **WHEN** that notification is for a tool whose registry entry in the detected CLI release has a setup note (Hermes from 1.7, with its 2.x text from 2.0, and on 2.1 nine existing tools that use the universal skills folder)
-- **THEN** the notification SHALL include that note as that release's captured registry records it, except, as the CLI prints it, for a tool outside the universal skills folder whose skills were installed only for the machine
+- **THEN** the notification SHALL include the setup note exactly as the CLI printed it in that run ("Setup required for <tool>: <note>"), and none when it printed none
+- **AND** a plain `init` that stays in the project, because the project already has skills of its own or a saved scope says project, SHALL pass Hermes's note on, as the CLI prints it there
 
 #### Scenario: The dialog's subtitle names what OpenSpec writes
 - **WHEN** Manage AI Tools opens
