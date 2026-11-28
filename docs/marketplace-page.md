@@ -6,16 +6,6 @@ Reference for filling in the [plugin edit page](https://plugins.jetbrains.com/pl
 
 ---
 
-## Short Description (search results line)
-
-For `build.gradle.kts` `description` field (max ~80 chars, shown in marketplace search):
-
-```
-IDE-native client for the OpenSpec spec-driven development framework by Fission AI
-```
-
----
-
 ## Description (main marketplace page)
 
 Generated, not pasted: the release build takes the text between the `<!-- Plugin description -->` markers in [`README.md`](../README.md) and writes it into `plugin.xml`, and every Marketplace upload replaces the listing's Description with it. Edit README.md to change it.

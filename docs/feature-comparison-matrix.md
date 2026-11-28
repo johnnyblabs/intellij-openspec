@@ -37,6 +37,7 @@ The IntelliJ plugin supports OpenSpec CLI 1.3.0 through 2.2.x, targeting 2.2.0, 
 | Bulk archive (multi-change) | Yes (conflict detection) | No | No | No | No |
 | CLI update (refresh generated skills and commands) | Yes (Update OpenSpec…, previews every planned change on CLI 1.15+) | No | No | No | No |
 | Explore (first step, before a change) | Yes (uses your AI tool's own explore command; panel + copy; per-change Explore) | No | No | No | No |
+| Ask the Agent (CLI 2.2 router) | Yes (a plain-words request to OpenSpec's `/openspec` router, which answers or runs the right skill) | No | No | No | No |
 | Revise a change's plan (agent's own update workflow) | Yes (Revise Change…; optional note or coherence review) | No | No | No | No |
 | Coordination surface (1.4 workspaces/initiatives; 1.5 stores/worksets) | Yes (Coordination tab: read + write, CLI-version-gated) | No | No | No | No |
 
@@ -181,6 +182,7 @@ The IntelliJ plugin supports OpenSpec CLI 1.3.0 through 2.2.x, targeting 2.2.0, 
 - Spec sync: merge delta specs into main specs with preview dialog
 - Bulk archive with conflict detection for multi-change projects
 - Explore as the first step: hands your AI tool its own OpenSpec explore command, or assembles full project context (nested capabilities, every artifact) for the Explore tab
+- Ask the Agent (OpenSpec CLI 2.2): a plain-words request to OpenSpec's `/openspec` router, which answers or runs the right skill (or several in order)
 - Revise Change: send your agent back to a change's plan through OpenSpec's own update workflow
 - Direct API regenerations reviewed before they're written, and every API write labelled in Local History
 - Custom schema management: fork, create, and switch workflow schemas
