@@ -63,7 +63,7 @@ The plugin SHALL support Claude, OpenAI and Gemini as Direct API providers, stor
 
 #### Scenario: Anthropic version header
 - **WHEN** the plugin builds a Claude API request
-- **THEN** the request SHALL carry `anthropic-version: 2023-06-01`
+- **THEN** the request SHALL carry `anthropic-version: 2026-10-21`
 
 #### Scenario: OpenAI reasoning-model token parameter
 - **WHEN** the plugin builds an OpenAI request for a reasoning-family model (for example `o1`, `o4-mini`, `gpt-5`, `gpt-6-luna`)
@@ -110,7 +110,7 @@ The plugin SHALL support Claude, OpenAI and Gemini as Direct API providers, stor
 #### Scenario: Current API contract
 - **WHEN** a provider default is chosen
 - **THEN** it SHALL be a valid current model identifier; Claude defaults SHALL be dateless aliases
-- **AND** Anthropic requests SHALL send `anthropic-version: 2023-06-01`
+- **AND** Anthropic requests SHALL send `anthropic-version: 2026-10-21`
 - **AND** OpenAI requests SHALL send `max_tokens` only to the legacy non-reasoning families (`gpt-3.5`, `gpt-4`, including `gpt-4o` and `gpt-4.1`, and `chatgpt-4o`), and `max_completion_tokens` to every other model, including the reasoning families and later ones; a fine-tuned model SHALL follow its base model
 
 #### Scenario: Response parsing
