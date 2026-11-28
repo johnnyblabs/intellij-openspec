@@ -11,7 +11,7 @@
           "message": "Archive would refuse this delta: demo REMOVED failed for header \"### Requirement: works\" - not found, but \"### Requirement: Works\" exists; fix the header to match it exactly"
         }
       ],
-      "durationMs": 9
+      "durationMs": 10
     }
   ],
   "summary": {

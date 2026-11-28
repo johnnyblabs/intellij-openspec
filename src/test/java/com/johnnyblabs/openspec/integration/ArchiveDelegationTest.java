@@ -88,7 +88,7 @@ public class ArchiveDelegationTest extends OpenSpecIntegrationTestBase {
 
         assertEquals(List.of(List.of("archive", "alpha", "--yes", "--json")), calls);
         assertEquals(List.of(false), onUiThread);
-        assertEquals("<DATE>-c1", outcome.archivedAs());
+        assertEquals("<LOCAL_DATE>-c1", outcome.archivedAs());
         assertTrue(outcome.specsUpdated());
         assertTrue("the CLI does the move; the plugin's own archive must not also run", active("alpha"));
     }

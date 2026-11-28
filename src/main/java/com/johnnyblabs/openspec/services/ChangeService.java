@@ -39,8 +39,6 @@ public final class ChangeService {
         return getChangesFromDir(OpenSpecFileUtil.getArchiveDir(project));
     }
 
-    private static final java.util.regex.Pattern DATED_NAME = java.util.regex.Pattern.compile("^\\d{4}-\\d{2}-\\d{2}-");
-
     private java.time.Clock clock = java.time.Clock.systemDefaultZone();
 
     /** Replaces the clock used for dated archive names; {@code null} restores the system clock. */
@@ -50,17 +48,50 @@ public final class ChangeService {
     }
 
     /**
-     * The folder name a change archives to, as {@code openspec archive} names it: {@code YYYY-MM-DD-<name>} in local
-     * time, or the name unchanged when it already starts with a date.
+     * The folder name a change archives to, as the detected CLI's {@code openspec archive} names it (see
+     * {@link ArchiveRules#targetName(String, java.time.Clock)}); with no CLI, as the target release does.
      */
     public String archiveTargetName(String changeName) {
-        return archiveTargetName(changeName, java.time.LocalDate.now(clock));
+        return ArchiveRules.of(detectedCliVersion()).targetName(changeName, clock);
     }
 
-    /** {@link #archiveTargetName(String)} for a given date. */
-    public static String archiveTargetName(String changeName, java.time.LocalDate date) {
-        return DATED_NAME.matcher(changeName).find() ? changeName : date + "-" + changeName;
+    /** {@code release}'s folder name for a date already in the zone that release dates by (UTC before 1.7). */
+    public static String archiveTargetName(String changeName, java.time.LocalDate date, @org.jetbrains.annotations.Nullable String release) {
+        return ArchiveRules.of(release).targetName(changeName, date);
     }
+
+    /** The rules of the detected CLI, or the target release's with none. */
+    public ArchiveRules archiveRules() {
+        return ArchiveRules.of(detectedCliVersion());
+    }
+
+    private @org.jetbrains.annotations.Nullable String detectedCliVersion() {
+        CliDetectionService cli = project.getService(CliDetectionService.class);
+        return cli != null && cli.isAvailable() ? cli.getDetectedVersion() : null;
+    }
+
+    /** The plugin's lead when a refusal of an existing target came after the main specs were written. */
+    public static String specsWrittenLead(String changeName) {
+        return "The main specs were updated, but '" + changeName + "' was not archived and is still active.";
+    }
+
+    /** The plugin's next step after a refusal of an existing target (OpenSpec gives no fix for it). */
+    public static final String EXISTING_TARGET_HINT = "Rename or remove the existing archive folder, then archive again.";
+
+    /**
+     * The next step when the specs were written before the refusal on a release that would re-apply them (before 1.7):
+     * archiving again with sync would be refused by the merge, so the retry must skip the sync.
+     */
+    public static final String RETRY_WITHOUT_SYNC_HINT =
+            "Rename or remove the existing archive folder, then archive again without syncing: the main specs already have this change.";
+
+    /** The next step after a refusal of an existing target, given whether specs were written before it. */
+    static String existingTargetHint(ArchiveRules rules, boolean specsWritten) {
+        return specsWritten && rules.reappliesWrittenDeltas() ? RETRY_WITHOUT_SYNC_HINT : EXISTING_TARGET_HINT;
+    }
+
+    /** OpenSpec's refusal code for an archive folder that already exists. */
+    public static final String TARGET_EXISTS_CODE = "archive_target_exists";
 
     /** OpenSpec's refusal when the archive folder already exists. */
     public static String archiveExistsMessage(String target) {
@@ -69,15 +100,24 @@ public final class ChangeService {
 
     /** OpenSpec's refusal when the change's archive folder already exists, or {@code null} when it can archive. */
     public @org.jetbrains.annotations.Nullable String archiveConflict(String changeName) {
+        String target = existingArchiveTarget(changeName, archiveRules());
+        return target == null ? null : archiveExistsMessage(target);
+    }
+
+    /**
+     * The archive folder {@code rules} name the change with, when it already exists (on disk or in the VFS); otherwise
+     * {@code null}. The name is computed once, so the folder reported is the folder checked.
+     */
+    public @org.jetbrains.annotations.Nullable String existingArchiveTarget(String changeName, ArchiveRules rules) {
         VirtualFile changesDir = OpenSpecFileUtil.getChangesDir(project);
         if (changesDir == null) return null;
-        String target = archiveTargetName(changeName);
+        String target = rules.targetName(changeName, clock);
         VirtualFile archive = changesDir.findChild("archive");
         // The disk too, not only the VFS cache: a folder the CLI or git just created may not be refreshed yet.
         java.nio.file.Path onDisk = changesDir.getFileSystem().getNioPath(changesDir); // null for in-memory files
         boolean exists = archive != null && archive.findChild(target) != null
                 || onDisk != null && java.nio.file.Files.exists(onDisk.resolve("archive").resolve(target));
-        return exists ? archiveExistsMessage(target) : null;
+        return exists ? target : null;
     }
 
     /** The first CLI version whose {@code archive --json} the plugin delegates to (1.4 has no {@code --json}). */
@@ -92,6 +132,21 @@ public final class ChangeService {
     private static final ArchiveCli REAL_CLI = (p, args) -> com.johnnyblabs.openspec.util.CliRunner.run(p, 120_000, args);
 
     private ArchiveCli archiveCli = REAL_CLI;
+
+    /** The check of whether a sync would write a spec, replaced in tests; {@code null} is the real one. */
+    private java.util.function.@org.jetbrains.annotations.Nullable Predicate<String> syncCheck;
+
+    /** Replaces the check of whether a sync would write a spec; {@code null} restores the real one. */
+    @org.jetbrains.annotations.TestOnly
+    public void setSyncCheckForTest(@org.jetbrains.annotations.Nullable java.util.function.Predicate<String> check) {
+        this.syncCheck = check;
+    }
+
+    private boolean realSyncCheck(String changeName) {
+        SpecSyncService sync = project.getService(SpecSyncService.class);
+        return sync != null && sync.computeSync(changeName).stream()
+                .anyMatch(com.johnnyblabs.openspec.model.SpecSyncResult::hasChanges);
+    }
 
     /** Replaces the CLI runner; {@code null} restores the real one. */
     @org.jetbrains.annotations.TestOnly
@@ -110,15 +165,31 @@ public final class ChangeService {
         if (ApplicationManager.getApplication().isDispatchThread()) {
             throw new IllegalStateException("archiveChange must not run on the UI thread: it may run the OpenSpec CLI");
         }
-        CliDetectionService cli = project.getService(CliDetectionService.class);
-        String version = cli != null && cli.isAvailable() ? cli.getDetectedVersion() : null;
+        String version = detectedCliVersion();
         if (version != null && com.johnnyblabs.openspec.util.CliVersion.atLeast(version, CLI_ARCHIVE_FLOOR)) {
-            return archiveWithCli(change, syncSpecs);
+            return archiveWithCli(change, syncSpecs, ArchiveRules.of(version));
         }
-        return archiveItself(change, syncSpecs);
+        return archiveItself(change, syncSpecs, ArchiveRules.of(version));
     }
 
-    private ArchiveJson.Outcome archiveWithCli(Change change, boolean syncSpecs) throws IOException {
+    /**
+     * Whether syncing {@code changeName} now would write any main spec, as the CLI's own sync would. Only the wording
+     * of a later refusal depends on it, so a sync check that fails says no, and the CLI still runs and decides.
+     */
+    private boolean syncWouldWrite(String changeName) {
+        try {
+            return syncCheck != null ? syncCheck.test(changeName) : realSyncCheck(changeName);
+        } catch (RuntimeException e) {
+            com.intellij.openapi.diagnostic.Logger.getInstance(ChangeService.class)
+                    .warn("Could not tell whether archiving " + changeName + " would write specs", e);
+            return false;
+        }
+    }
+
+    private ArchiveJson.Outcome archiveWithCli(Change change, boolean syncSpecs, ArchiveRules rules) throws IOException {
+        // Through 1.7 the CLI writes the main specs before it refuses an existing target, and its --json refusal doesn't
+        // say so. Whether it will write is decided before it runs: afterwards the deltas are already in the main specs.
+        boolean writesBeforeRefusing = syncSpecs && !rules.checksTargetFirst() && syncWouldWrite(change.getName());
         com.johnnyblabs.openspec.util.CliArgs args = com.johnnyblabs.openspec.util.CliCommands.archive(change.getName(), syncSpecs);
         com.johnnyblabs.openspec.util.CliRunner.CliResult result;
         try {
@@ -128,6 +199,10 @@ public final class ChangeService {
         }
         try {
             return ArchiveJson.parse(result.stdout(), result.stderr(), result.exitCode());
+        } catch (ArchiveRefusedException refused) {
+            if (!TARGET_EXISTS_CODE.equals(refused.code())) throw refused;
+            throw refused.withPluginText(writesBeforeRefusing ? specsWrittenLead(change.getName()) : null,
+                    existingTargetHint(rules, writesBeforeRefusing));
         } finally {
             // Whatever the CLI did on disk (a move, spec edits, or nothing), the tree and editors must see it.
             VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
@@ -138,17 +213,22 @@ public final class ChangeService {
     }
 
     /**
-     * The plugin's own archive (no CLI, or one older than 1.5): refuse an existing target before writing anything,
-     * sync specs when asked (all-or-nothing, as {@code openspec archive}), then move the change to its dated folder.
+     * The plugin's own archive (no CLI, or one older than 1.5), in the release's order. From 1.8, and with no CLI, an
+     * existing target is refused before anything is written; through 1.7 (here, CLI 1.3 and 1.4) the specs are synced
+     * first, as those releases do, and the refusal then says so. Sync is all-or-nothing, as {@code openspec archive}.
      */
-    private ArchiveJson.Outcome archiveItself(Change change, boolean syncSpecs) throws IOException {
+    private ArchiveJson.Outcome archiveItself(Change change, boolean syncSpecs, ArchiveRules rules) throws IOException {
         VirtualFile changesDir = OpenSpecFileUtil.getChangesDir(project);
         if (changesDir == null) throw new IOException("Changes directory not found");
         VirtualFile changeDir = changesDir.findChild(change.getName());
         if (changeDir == null) throw new IOException("Change directory not found: " + change.getName());
 
-        String conflict = archiveConflict(change.getName());
-        if (conflict != null) throw new ArchiveRefusedException(conflict, null);
+        if (rules.checksTargetFirst()) {
+            String conflict = archiveConflict(change.getName());
+            if (conflict != null) {
+                throw new ArchiveRefusedException(conflict, null, TARGET_EXISTS_CODE).withPluginText(null, EXISTING_TARGET_HINT);
+            }
+        }
 
         boolean specsUpdated = false;
         List<String> warnings = new ArrayList<>();
@@ -163,6 +243,15 @@ public final class ChangeService {
             if (results.stream().anyMatch(com.johnnyblabs.openspec.model.SpecSyncResult::hasChanges)) {
                 sync.applySync(results);
                 specsUpdated = true;
+            }
+        }
+
+        if (!rules.checksTargetFirst()) {
+            String conflict = archiveConflict(change.getName());
+            if (conflict != null) {
+                throw new ArchiveRefusedException(conflict, null, TARGET_EXISTS_CODE)
+                        .withPluginText(specsUpdated ? specsWrittenLead(change.getName()) : null,
+                                existingTargetHint(rules, specsUpdated));
             }
         }
 

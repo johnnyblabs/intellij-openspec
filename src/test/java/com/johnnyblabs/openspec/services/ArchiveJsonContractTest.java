@@ -25,7 +25,10 @@ class ArchiveJsonContractTest {
         List<Path> cases = new ArrayList<>();
         for (String v : List.of("archive-1.14.3", "archive-1.5.0", "archive-1.4.1")) {
             try (Stream<Path> dirs = Files.list(FIXTURES.resolve(v))) {
-                dirs.filter(Files::isDirectory).sorted().forEach(cases::add);
+                // A --json run: 1.4.1's archive cases are human-only (it has no --json), all but unknown-json.
+                dirs.filter(Files::isDirectory)
+                        .filter(d -> Files.exists(d.resolve("archive.json")) || Files.exists(d.resolve("stderr.txt")))
+                        .sorted().forEach(cases::add);
             }
         }
         return cases;
@@ -61,6 +64,7 @@ class ArchiveJsonContractTest {
                 JsonObject status = json.getAsJsonArray("status").get(0).getAsJsonObject();
                 assertEquals(status.get("message").getAsString(), e.getMessage(), dir.toString());
                 assertEquals(status.has("fix") ? status.get("fix").getAsString() : null, e.fix(), dir.toString());
+                assertEquals(status.has("code") ? status.get("code").getAsString() : null, e.code(), dir.toString());
             } else {
                 assertEquals(stderr.strip(), e.getMessage(), dir.toString());
             }
@@ -75,10 +79,12 @@ class ArchiveJsonContractTest {
         assertEquals("other MODIFIED failed for header \"### Requirement: Missing\" - not found", refused.getMessage());
         assertEquals("Fix the change delta specs and rerun. No files were changed.", refused.fix());
         assertNull(assertThrows(ArchiveRefusedException.class, () -> ArchiveJson.parse(
-                Files.readString(base.resolve("existing-target/archive.json")), "", 1)).fix(), "existing-target carries no fix");
+                Files.readString(base.resolve("existing-target-local/archive.json")), "", 1)).fix(), "existing-target carries no fix");
+        assertEquals(ChangeService.TARGET_EXISTS_CODE, assertThrows(ArchiveRefusedException.class, () -> ArchiveJson.parse(
+                Files.readString(base.resolve("existing-target-local/archive.json")), "", 1)).code());
 
         assertEquals("2026-01-02-c1", ArchiveJson.parse(Files.readString(base.resolve("already-dated-name/archive.json")), "", 0).archivedAs());
-        assertEquals("<DATE>-c1", ArchiveJson.parse(Files.readString(base.resolve("modified-ok/archive.json")), "", 0).archivedAs());
+        assertEquals("<LOCAL_DATE>-c1", ArchiveJson.parse(Files.readString(base.resolve("modified-ok/archive.json")), "", 0).archivedAs());
         ArchiveJson.Outcome gone = ArchiveJson.parse(Files.readString(base.resolve("removed-gone/archive.json")), "", 0);
         assertEquals(List.of("demo - REMOVED requirement \"Missing\" is not in the current spec; treating it as already removed."), gone.warnings());
         assertFalse(ArchiveJson.parse(Files.readString(base.resolve("skip-specs-ok/archive.json")), "", 0).specsUpdated());

@@ -149,7 +149,8 @@ public class BulkArchiveProductionArchiverTest extends OpenSpecIntegrationTestBa
         myFixture.addFileToProject("openspec/changes/plain/proposal.md", "## Why\n\nx\n");
         myFixture.addFileToProject("openspec/changes/archive/2026-10-17-plain/proposal.md", "## Why\n\nold\n");
 
-        assertEquals(List.of("Archive '2026-10-17-plain' already exists."),
+        // No CLI: the target release's bulk-archive workflow wording, then the folder.
+        assertEquals(List.of("Archive directory already exists: 2026-10-17-plain"),
                 BulkArchiveDialogTestAccess.productionCheck(getProject(), "plain"));
     }
 

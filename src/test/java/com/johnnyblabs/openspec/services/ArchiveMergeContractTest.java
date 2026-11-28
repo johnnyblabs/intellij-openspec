@@ -37,12 +37,16 @@ class ArchiveMergeContractTest {
         return CLI.resolve("archive-" + release);
     }
 
-    /** Every captured case except runs with extra flags (e.g. --skip-specs), whose merge isn't the default archive's. */
+    /**
+     * Every captured case except runs with extra flags (e.g. --skip-specs), whose merge isn't the default archive's, and
+     * the {@code existing-target-*} cases, which {@link ArchiveRulesContractTest} replays on every release.
+     */
     static Stream<org.junit.jupiter.params.provider.Arguments> cases() throws IOException {
         List<org.junit.jupiter.params.provider.Arguments> all = new ArrayList<>();
         for (String release : RELEASES) {
             try (Stream<Path> dirs = Files.list(root(release))) {
                 dirs.filter(Files::isDirectory).filter(p -> !Files.exists(p.resolve("args.txt")))
+                        .filter(p -> !p.getFileName().toString().startsWith("existing-target-"))
                         .map(p -> p.getFileName().toString()).sorted()
                         .forEach(c -> all.add(org.junit.jupiter.params.provider.Arguments.of(release, c)));
             }
@@ -150,8 +154,9 @@ class ArchiveMergeContractTest {
         String change = Files.readString(dir.resolve("change.txt")).strip();
         List<String> layout = Files.readAllLines(dir.resolve("layout.txt"));
         assertEquals("openspec/archive exists: False", layout.get(1), name);
-        // The capture's date is <DATE>; name with a sentinel date and swap it in.
-        String target = ChangeService.archiveTargetName(change, java.time.LocalDate.of(2000, 1, 1)).replace("2000-01-01", "<DATE>");
+        // These releases date the folder in local time (<LOCAL_DATE> in the capture); name with a sentinel date and swap it in.
+        String target = ChangeService.archiveTargetName(change, java.time.LocalDate.of(2000, 1, 1), release)
+                .replace("2000-01-01", "<LOCAL_DATE>");
         Optional<JsonObject> status = status(JsonParser.parseString(Files.readString(dir.resolve("archive.json"))).getAsJsonObject());
         if (status.isEmpty()) {
             assertEquals("changes/archive: " + target, layout.get(0), name + ": archived under a different name");

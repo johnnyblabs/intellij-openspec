@@ -1,8 +1,8 @@
 {
   "archive": {
     "change": "c1",
-    "archivedAs": "<DATE>-c1",
-    "path": "/fixture/openspec/changes/archive/<DATE>-c1",
+    "archivedAs": "<LOCAL_DATE>-c1",
+    "path": "/fixture/openspec/changes/archive/<LOCAL_DATE>-c1",
     "specsUpdated": true,
     "totals": {
       "added": 1,

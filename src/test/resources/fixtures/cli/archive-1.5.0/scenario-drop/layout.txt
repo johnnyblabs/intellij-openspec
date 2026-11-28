@@ -1,2 +1,2 @@
-changes/archive: <DATE>-c1
+changes/archive: <UTC_DATE>-c1
 openspec/archive exists: False

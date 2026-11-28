@@ -53,7 +53,7 @@ public class ArchiveDispatchThreadingTest extends BasePlatformTestCase {
         work.get();
 
         assertEquals("the CLI ran once, off the UI thread", List.of(false), cliOnUi);
-        assertEquals(List.of("<DATE>-c1"), done);
+        assertEquals(List.of("<LOCAL_DATE>-c1"), done);
         assertEquals("reported on the UI thread", List.of(true), doneOnUi);
     }
 
@@ -68,10 +68,10 @@ public class ArchiveDispatchThreadingTest extends BasePlatformTestCase {
     }
 
     public void testSummaryNamesTheArchivedFolderSpecUpdatesAndWarnings() throws Exception {
-        assertEquals("alpha archived as <DATE>-c1; main specs updated.",
+        assertEquals("alpha archived as <LOCAL_DATE>-c1; main specs updated.",
                 ArchiveDispatch.summary("alpha", captured("archive-1.14.3", "modified-ok")));
-        assertEquals("alpha archived as <DATE>-c1.", ArchiveDispatch.summary("alpha", captured("archive-1.14.3", "skip-specs-ok")));
-        assertEquals("alpha archived as <DATE>-c1. demo - REMOVED requirement \"Missing\" is not in the current spec; treating it as already removed.",
+        assertEquals("alpha archived as <LOCAL_DATE>-c1.", ArchiveDispatch.summary("alpha", captured("archive-1.14.3", "skip-specs-ok")));
+        assertEquals("alpha archived as <LOCAL_DATE>-c1. demo - REMOVED requirement \"Missing\" is not in the current spec; treating it as already removed.",
                 ArchiveDispatch.summary("alpha", captured("archive-1.14.3", "removed-gone")));
     }
 }

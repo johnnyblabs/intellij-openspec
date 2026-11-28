@@ -11,7 +11,7 @@
           "message": "Archive would refuse this delta: demo RENAMED failed for header \"### Requirement: Missing\" - source not found"
         }
       ],
-      "durationMs": 11
+      "durationMs": 10
     }
   ],
   "summary": {

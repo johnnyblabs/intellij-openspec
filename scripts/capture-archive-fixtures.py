@@ -7,15 +7,19 @@ src/test/resources/fixtures/cli/archive-<version>/<case>/:
     <cap>/main-before.md    the main spec before archiving (absent for a new capability)
     <cap>/delta.md          the change's delta spec for that capability
     <cap>/main-after.md     the main spec after a successful archive (absent when refused)
+    <cap>/main-after-refusal.md  the main spec after a refused archive (absent when there is none): shows whether the
+                            release wrote specs before refusing
     archive-human.txt       `openspec archive c1 --yes` output
     archive.json            `openspec archive c1 --yes --json` output
-    exit.txt                the archive exit code
+    exit.txt                the archive exit code (the human run's below 1.5, which has no --json)
     validate.json           `openspec validate c1 --json` output
     archive-novalidate.json `--yes --no-validate --json` output, only when validation refused the change
                             (the wording the merge itself would use)
 
 Runs use an isolated HOME and XDG directories, so the real global OpenSpec state is untouched.
-Machine paths are replaced with /fixture and the archive date with <DATE>.
+Machine paths are replaced with /fixture. Runs use TZ=Pacific/Kiritimati (UTC+14), so the local and UTC dates differ;
+the script refuses to run while they're equal. They are replaced with <LOCAL_DATE> and <UTC_DATE>, and dates.txt in the
+release folder records which is which. Below 1.5 there is no --json: only the human run and validate are captured.
 
 Usage: scripts/capture-archive-fixtures.py   (uses the `openspec` on PATH, or $OPENSPEC_BIN)
        CAPTURE_VERSION=2.1.1 scripts/capture-archive-fixtures.py   (a release installed into scratch, never npx)
@@ -28,7 +32,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import date
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -244,9 +249,34 @@ CASES = {
         "args": ["--skip-specs"]},
     "already-dated-name": {"main": {"demo": DEMO}, "delta": {"demo": "## ADDED Requirements\n\n" + req("New")},
         "change": "2026-01-02-c1"},
-    "existing-target": {"main": {"demo": DEMO}, "delta": {"demo": "## ADDED Requirements\n\n" + req("New")},
-        "precreate": "TODAY-c1"},
+    # Which date names the folder: the CLI refuses the folder dated by its own rule and archives past the other.
+    "existing-target-utc": {"main": {"demo": DEMO}, "delta": {"demo": "## ADDED Requirements\n\n" + req("New")},
+        "precreate": ["UTC-c1"]},
+    "existing-target-local": {"main": {"demo": DEMO}, "delta": {"demo": "## ADDED Requirements\n\n" + req("New")},
+        "precreate": ["LOCAL-c1"]},
+    # Both dated folders exist, so the archive is refused on every release, whichever rule names it.
+    "existing-target-skip-specs": {"main": {"demo": DEMO}, "delta": {"demo": "## ADDED Requirements\n\n" + req("New")},
+        "precreate": ["UTC-c1", "LOCAL-c1"], "args": ["--skip-specs"]},
+    # A refused change that has nothing to write: no delta specs, or deltas already in the main spec.
+    "existing-target-no-delta": {"main": {"demo": DEMO}, "delta": {}, "precreate": ["UTC-c1", "LOCAL-c1"]},
+    "existing-target-already-applied": {"main": {"demo": DEMO.replace("Requirement: Works", "Requirement: Working")},
+        "delta": {"demo": "## RENAMED Requirements\n\n- FROM: `### Requirement: Works`\n- TO: `### Requirement: Working`\n"},
+        "precreate": ["UTC-c1", "LOCAL-c1"]},
 }
+
+ZONE = "Pacific/Kiritimati"
+
+
+def dates():
+    """(local, UTC) dates as the CLI under TZ=ZONE sees them now."""
+    now = datetime.now(timezone.utc)
+    return now.astimezone(ZoneInfo(ZONE)).date().isoformat(), now.date().isoformat()
+
+
+def human_only(version):
+    """Below 1.5, `openspec archive` has no --json."""
+    major, minor = (int(x) for x in version.split(".")[:2])
+    return (major, minor) < (1, 5)
 
 
 def build(project, case):
@@ -263,9 +293,10 @@ def build(project, case):
     for cap, content in case["delta"].items():
         (os_dir / "changes" / change / "specs" / cap).mkdir(parents=True)
         (os_dir / "changes" / change / "specs" / cap / "spec.md").write_text(content)
-    if "precreate" in case:
-        name = case["precreate"].replace("TODAY", date.today().isoformat())
-        (os_dir / "changes" / "archive" / name).mkdir(parents=True)
+    local, utc = dates()
+    for name in case.get("precreate", []):
+        name = name.replace("LOCAL", local).replace("UTC", utc)
+        (os_dir / "changes" / "archive" / name).mkdir(parents=True, exist_ok=True)
     return change
 
 
@@ -277,23 +308,24 @@ def run(project, env, *args):
 def sanitize(text, roots):
     for r in roots:
         text = text.replace(r, "/fixture")
-    return text.replace(date.today().isoformat(), "<DATE>")
+    local, utc = dates()
+    return text.replace(local, "<LOCAL_DATE>").replace(utc, "<UTC_DATE>")
 
 
-def capture(name, case, out_root, work):
+def capture(name, case, out_root, work, human):
     out = out_root / name
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     results = {}
-    for mode in ("human", "json", "validate", "novalidate"):
+    for mode in (("human", "validate") if human else ("human", "json", "validate", "novalidate")):
         project = work / f"{name}-{mode}"
         env_root = work / f"{name}-{mode}-env"
         for d in ("home", "cfg", "data", "state", "cache"):
             (env_root / d).mkdir(parents=True)
         env = dict(os.environ, HOME=str(env_root / "home"), XDG_CONFIG_HOME=str(env_root / "cfg"),
                    XDG_DATA_HOME=str(env_root / "data"), XDG_STATE_HOME=str(env_root / "state"),
-                   XDG_CACHE_HOME=str(env_root / "cache"), OPENSPEC_TELEMETRY="0", NO_COLOR="1", CI="1")
+                   XDG_CACHE_HOME=str(env_root / "cache"), OPENSPEC_TELEMETRY="0", NO_COLOR="1", CI="1", TZ=ZONE)
         change = build(project, case)
         roots = sorted({str(project), os.path.realpath(project)}, key=len, reverse=True)
         if mode == "human":
@@ -306,10 +338,12 @@ def capture(name, case, out_root, work):
             results[mode] = run(project, env, "archive", change, "--yes", "--no-validate", "--json", *case.get("args", [])) + (project, roots)
 
     code_h, text_h, _, proj_h, roots_h = results["human"]
-    code_j, _, stdout_j, proj_j, roots_j = results["json"]
+    # Below 1.5 the human run is the only archive run, and its exit code and disk state are the record.
+    code_j, _, stdout_j, proj_j, roots_j = results["human"] if human else results["json"]
     _, _, stdout_v, _, roots_v = results["validate"]
     (out / "archive-human.txt").write_text(sanitize(text_h, roots_h))
-    (out / "archive.json").write_text(sanitize(stdout_j, roots_j))
+    if not human:
+        (out / "archive.json").write_text(sanitize(stdout_j, roots_j))
     (out / "exit.txt").write_text(f"{code_j}\n")
     (out / "change.txt").write_text(case.get("change", "c1") + "\n")
     if case.get("args"):
@@ -322,7 +356,7 @@ def capture(name, case, out_root, work):
         validated = json.loads(stdout_v)["items"][0]["valid"]
     except (ValueError, KeyError, IndexError):
         validated = True
-    if not validated:
+    if not validated and not human:
         _, _, stdout_n, _, roots_n = results["novalidate"]
         (out / "archive-novalidate.json").write_text(sanitize(stdout_n, roots_n))
 
@@ -338,6 +372,11 @@ def capture(name, case, out_root, work):
             if after_h.exists() and after_h.read_text() != after_j.read_text():
                 sys.exit(f"{name}/{cap}: human and json runs wrote different specs")
             (out / cap / "main-after.md").write_text(after_j.read_text())
+        elif code_j != 0 and after_j.exists():
+            # A refusal: what the release left in the main spec (equal to main-before when it wrote nothing first).
+            if after_h.exists() and after_h.read_text() != after_j.read_text():
+                sys.exit(f"{name}/{cap}: human and json refusals left different specs")
+            (out / cap / "main-after-refusal.md").write_text(after_j.read_text())
     # Record where the change went, so the archive-folder rules are captured too.
     archived = sorted(p.name for p in (proj_j / "openspec" / "changes" / "archive").glob("*")) \
         if (proj_j / "openspec" / "changes" / "archive").exists() else []
@@ -354,12 +393,19 @@ def main():
     out_root = REPO / "src/test/resources/fixtures/cli" / f"archive-{version}"
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / "version.txt").write_text(version + "\n")
+    start = dates()
+    if start[0] == start[1]:
+        sys.exit(f"the local date in {ZONE} equals the UTC date now ({start[1]}); run between 10:00 and 24:00 UTC")
+    (out_root / "dates.txt").write_text(f"zone: {ZONE}\nlocal: <LOCAL_DATE>\nutc: <UTC_DATE>\n"
+                                        "local is one day after utc\n")
     with tempfile.TemporaryDirectory() as tmp:
         wanted = os.environ.get("CAPTURE_CASES")
         for name, case in CASES.items():
             if wanted and name not in wanted.split(","):
                 continue
-            capture(name, case, out_root, Path(tmp))
+            capture(name, case, out_root, Path(tmp), human_only(version))
+            if dates() != start:
+                sys.exit("the date changed during the capture; run it again")
     leaks = subprocess.run(["grep", "-rnE", "/Users/|/private/|/var/folders", str(out_root)],
                            capture_output=True, text=True).stdout
     if leaks:

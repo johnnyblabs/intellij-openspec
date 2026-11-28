@@ -18,6 +18,7 @@ import com.johnnyblabs.openspec.model.ChangeArtifactDag;
 import com.johnnyblabs.openspec.model.SpecSyncResult;
 import com.johnnyblabs.openspec.services.ArtifactOrchestrationService;
 import com.johnnyblabs.openspec.services.ArchiveDispatch;
+import com.johnnyblabs.openspec.services.ArchiveRules;
 import com.johnnyblabs.openspec.services.ChangeService;
 import com.johnnyblabs.openspec.services.SpecSyncService;
 import com.johnnyblabs.openspec.util.OpenSpecNotifier;
@@ -289,8 +290,28 @@ public class BulkArchiveDialog extends DialogWrapper {
         List<String> check(String changeName) throws Exception;
 
         /**
-         * Last check before archiving the change. Throws {@link Blocked} if a blocking problem has appeared since
-         * {@link #check}. Called off the EDT.
+         * {@link #check} for every selected change at once, so problems between changes (two resolving to the same
+         * archive folder) can be found too. Keys follow the order of {@code changeNames}. Called off the EDT.
+         */
+        default java.util.Map<String, List<String>> checkSelection(List<String> changeNames) throws Exception {
+            java.util.Map<String, List<String>> problems = new java.util.LinkedHashMap<>();
+            for (String name : changeNames) problems.put(name, new ArrayList<>(check(name)));
+            sharedTargets(changeNames).forEach((name, reason) -> problems.get(name).add(0, reason));
+            return problems;
+        }
+
+        /**
+         * The changes that resolve to another selected change's archive folder, with the reason to block each, where
+         * the release blocks them; empty by default. Found apart from {@link #check}, so a check that fails for one
+         * change can't hide a shared folder. Called off the EDT.
+         */
+        default java.util.Map<String, String> sharedTargets(List<String> changeNames) {
+            return java.util.Map.of();
+        }
+
+        /**
+         * Last check before archiving the change. Throws if its archive folder appeared since {@link #check}, where the
+         * release checks the folder before writing; the row then shows it as Failed. Called off the EDT.
          */
         void sync(String changeName) throws Exception;
 
@@ -305,20 +326,48 @@ public class BulkArchiveDialog extends DialogWrapper {
             return new Archiver() {
                 @Override
                 public List<String> check(String changeName) {
-                    // The archive-folder collision is checked here, before any spec is synced, as OpenSpec does.
+                    // From 1.8 (and with no CLI) the archive refuses an existing folder before any spec is written, so
+                    // the collision is checked here first; before 1.8 the CLI writes the specs first, and decides.
                     List<String> problems = new ArrayList<>();
-                    String conflict = project.getService(ChangeService.class).archiveConflict(changeName);
-                    if (conflict != null) problems.add(conflict);
+                    String exists = existingTarget(changeName);
+                    if (exists != null) problems.add(exists);
                     problems.addAll(blockers(project.getService(SpecSyncService.class).computeSync(changeName)));
                     return problems;
                 }
 
                 @Override
-                public void sync(String changeName) throws Exception {
-                    String conflict = project.getService(ChangeService.class).archiveConflict(changeName);
-                    if (conflict != null) {
-                        throw new Blocked(conflict);
+                public java.util.Map<String, String> sharedTargets(List<String> changeNames) {
+                    ChangeService changes = project.getService(ChangeService.class);
+                    java.util.Map<String, String> reasons = new java.util.LinkedHashMap<>();
+                    if (!changes.archiveRules().blocksSharedTarget()) return reasons;
+                    // From 1.13.1 the bulk-archive workflow blocks every change that resolves to another's folder.
+                    java.util.Map<String, List<String>> byTarget = new java.util.LinkedHashMap<>();
+                    for (String name : changeNames) {
+                        byTarget.computeIfAbsent(changes.archiveTargetName(name), k -> new ArrayList<>()).add(name);
                     }
+                    for (java.util.Map.Entry<String, List<String>> e : byTarget.entrySet()) {
+                        if (e.getValue().size() < 2) continue;
+                        for (String name : e.getValue()) {
+                            String others = String.join(", ", e.getValue().stream().filter(n -> !n.equals(name)).toList());
+                            reasons.put(name, ArchiveRules.sharedTargetReason(e.getKey(), others));
+                        }
+                    }
+                    return reasons;
+                }
+
+                @Override
+                public void sync(String changeName) throws Exception {
+                    String exists = existingTarget(changeName);
+                    if (exists != null) throw new java.io.IOException(exists);
+                }
+
+                /** The early-block reason for an existing archive folder, where the release checks it first. */
+                private @org.jetbrains.annotations.Nullable String existingTarget(String changeName) {
+                    ChangeService changes = project.getService(ChangeService.class);
+                    ArchiveRules rules = changes.archiveRules();
+                    if (!rules.checksTargetFirst()) return null;
+                    String target = changes.existingArchiveTarget(changeName, rules);
+                    return target == null ? null : rules.bulkExistsReason(target);
                 }
 
                 @Override
@@ -370,9 +419,29 @@ public class BulkArchiveDialog extends DialogWrapper {
                            Runnable onRowChanged, Progress progress) {
         // Phase 1: check every change before writing anything (upstream archive refuses the same cases).
         List<ChangeRow> clear = new ArrayList<>();
+        java.util.Map<String, List<String>> checked = null;
+        try {
+            checked = archiver.checkSelection(selected.stream().map(r -> r.change.getName()).toList());
+        } catch (Exception selectionFailed) {
+            // Check each change on its own instead, so one change's failure fails only that change.
+            com.intellij.openapi.diagnostic.Logger.getInstance(BulkArchiveDialog.class)
+                    .warn("Bulk Archive's selection check failed; checking each change on its own", selectionFailed);
+        }
+        java.util.Map<String, String> shared = java.util.Map.of();
+        if (checked == null) {
+            try {
+                shared = archiver.sharedTargets(selected.stream().map(r -> r.change.getName()).toList());
+            } catch (RuntimeException sharedFailed) {
+                com.intellij.openapi.diagnostic.Logger.getInstance(BulkArchiveDialog.class)
+                        .warn("Bulk Archive could not compare the changes' archive folders", sharedFailed);
+            }
+        }
         for (ChangeRow row : selected) {
             try {
-                List<String> problems = archiver.check(row.change.getName());
+                String sharedReason = shared.get(row.change.getName());
+                List<String> problems = checked != null
+                        ? checked.getOrDefault(row.change.getName(), List.of())
+                        : sharedReason != null ? List.of(sharedReason) : archiver.check(row.change.getName());
                 if (problems.isEmpty()) {
                     clear.add(row);
                 } else {

@@ -1,0 +1,6 @@
+Target name: use the change name as-is when it already starts with a `YYYY-MM-DD-` prefix; otherwise prepend the current date as `YYYY-MM-DD-<name>` (same rule as `openspec archive`).
+mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"
+- some-change: Archive directory already exists
+- <change-3>: Archive directory already exists
+- Archive directory target uses current date: YYYY-MM-DD-<name>; a name that already starts with a `YYYY-MM-DD-` prefix is used as-is (never stack a second date)
+- If archive target exists, fail that change but continue with others

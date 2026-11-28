@@ -46,7 +46,7 @@ public final class ArchiveJson {
         if (exitCode != 0) {
             JsonObject status = firstStatus(json);
             if (status != null && status.has("message")) {
-                throw new ArchiveRefusedException(status.get("message").getAsString(), string(status, "fix"));
+                throw new ArchiveRefusedException(status.get("message").getAsString(), string(status, "fix"), string(status, "code"));
             }
             String err = stderr == null ? "" : stderr.strip();
             throw new ArchiveRefusedException(err.isEmpty() ? "openspec archive exited with code " + exitCode : err, null);

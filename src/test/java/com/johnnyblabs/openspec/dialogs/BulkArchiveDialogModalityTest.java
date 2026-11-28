@@ -202,6 +202,62 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
         assertEquals("Failed: spec write failed", rows.get(0).archiveStatus);
     }
 
+    public void testACheckFailureForOneChangeFailsOnlyThatChange() throws Exception {
+        List<BulkArchiveDialog.ChangeRow> rows = rows("broken", "beta");
+        List<String> archived = new java.util.ArrayList<>();
+        BulkArchiveDialog.Archiver archiver = new BulkArchiveDialog.Archiver() {
+            @Override
+            public List<String> check(String changeName) throws Exception {
+                if (changeName.equals("broken")) throw new java.io.IOException("check failed");
+                return List.of();
+            }
+
+            @Override
+            public void sync(String changeName) {
+            }
+
+            @Override
+            public void archive(Change change) {
+                archived.add(change.getName());
+            }
+        };
+        runOffTheEdt(() -> BulkArchiveDialog.archiveAll(rows, ModalityState.nonModal(), archiver, () -> { }, (i, n) -> { }));
+        assertEquals("Failed: check failed", rows.get(0).archiveStatus);
+        assertEquals("Done", rows.get(1).archiveStatus);
+        assertEquals(List.of("beta"), archived);
+    }
+
+    public void testWhenOneCheckFailsASharedFolderIsStillBlocked() throws Exception {
+        List<BulkArchiveDialog.ChangeRow> rows = rows("broken", "x", "dated-x");
+        List<String> archived = new java.util.ArrayList<>();
+        BulkArchiveDialog.Archiver archiver = new BulkArchiveDialog.Archiver() {
+            @Override
+            public List<String> check(String changeName) throws Exception {
+                if (changeName.equals("broken")) throw new java.io.IOException("check failed");
+                return List.of();
+            }
+
+            @Override
+            public java.util.Map<String, String> sharedTargets(List<String> changeNames) {
+                return java.util.Map.of("x", "shared with dated-x", "dated-x", "shared with x");
+            }
+
+            @Override
+            public void sync(String changeName) {
+            }
+
+            @Override
+            public void archive(Change change) {
+                archived.add(change.getName());
+            }
+        };
+        runOffTheEdt(() -> BulkArchiveDialog.archiveAll(rows, ModalityState.nonModal(), archiver, () -> { }, (i, n) -> { }));
+        assertEquals("Failed: check failed", rows.get(0).archiveStatus);
+        assertEquals("Blocked: shared with dated-x", rows.get(1).archiveStatus);
+        assertEquals("Blocked: shared with x", rows.get(2).archiveStatus);
+        assertEquals(List.of(), archived);
+    }
+
     public void testAStatusFailureForOneChangeDoesNotStrandTheRest() throws Exception {
         ChangeArtifactDag dag = capturedStatus();
         List<BulkArchiveDialog.ChangeRow> rows = rows("broken", "beta");

@@ -1,0 +1,66 @@
+package com.johnnyblabs.openspec.services;
+
+import com.johnnyblabs.openspec.CliFixtureSuite;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Contract test: the bulk-archive workflow's archive-target lines, captured from each release
+ * ({@code fixtures/cli/bulk-archive-template/<version>/}, by {@code scripts/capture-bulk-archive-template.py}), against
+ * {@link ArchiveRules}: the early block for an existing or shared target starts in 1.13.1, and its wording.
+ */
+@CliFixtureSuite
+class BulkArchiveTemplateContractTest {
+
+    private static final Path ROOT = Path.of("src/test/resources/fixtures/cli/bulk-archive-template");
+    static final List<String> RELEASES = List.of("1.7.0", "1.8.0", "1.13.0", "1.13.1", "2.2.0");
+    private static final String SHARED_TARGET = "another selected change resolves to the same target name";
+
+    private static String lines(String release) throws IOException {
+        return Files.readString(ROOT.resolve(release).resolve("collision.txt"));
+    }
+
+    @Test
+    void holdsExactlyTheBoundaryReleases() throws IOException {
+        Set<String> present = new TreeSet<>();
+        try (Stream<Path> dirs = Files.list(ROOT)) {
+            dirs.filter(Files::isDirectory).map(p -> p.getFileName().toString()).forEach(present::add);
+        }
+        assertEquals(new TreeSet<>(RELEASES), present, "a missing release would turn \"absent\" into a pass");
+        for (String release : RELEASES) {
+            assertEquals(release, Files.readString(ROOT.resolve(release).resolve("version.txt")).strip(), release);
+        }
+    }
+
+    @Test
+    void theEarlyBlockForASharedTargetStartsWhereTheRulesSay() throws IOException {
+        for (String release : RELEASES) {
+            assertEquals(ArchiveRules.of(release).blocksSharedTarget(), lines(release).contains(SHARED_TARGET), release);
+        }
+    }
+
+    @Test
+    void theWorkflowsWordingIsTheRulesWording() throws IOException {
+        for (String release : RELEASES) {
+            assertTrue(lines(release).contains("`" + ArchiveRules.WORKFLOW_EXISTS + "`")
+                    || lines(release).contains(": " + ArchiveRules.WORKFLOW_EXISTS), release);
+        }
+        assertTrue(lines("1.13.1").contains("mark every such change `Blocked` with `" + ArchiveRules.WORKFLOW_EXISTS + "`"));
+    }
+
+    @Test
+    void everyCapturedReleaseStatesTheDatedNameRule() throws IOException {
+        for (String release : RELEASES) {
+            assertTrue(lines(release).contains("already starts with a `YYYY-MM-DD-` prefix"), release);
+        }
+    }
+}

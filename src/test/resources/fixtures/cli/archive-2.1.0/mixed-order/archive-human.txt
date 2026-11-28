@@ -9,4 +9,4 @@ Applying changes to openspec/specs/demo/spec.md:
   → 1 renamed
 Totals: + 1, ~ 1, - 1, → 1
 Specs updated successfully.
-Change 'c1' archived as '<DATE>-c1'.
+Change 'c1' archived as '<LOCAL_DATE>-c1'.

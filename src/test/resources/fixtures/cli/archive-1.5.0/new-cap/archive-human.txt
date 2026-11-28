@@ -6,4 +6,4 @@ Applying changes to openspec/specs/newcap/spec.md:
   + 1 added
 Totals: + 1, ~ 0, - 0, → 0
 Specs updated successfully.
-Change 'c1' archived as '<DATE>-c1'.
+Change 'c1' archived as '<UTC_DATE>-c1'.

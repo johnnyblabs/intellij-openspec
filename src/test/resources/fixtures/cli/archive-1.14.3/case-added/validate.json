@@ -11,7 +11,7 @@
           "message": "Archive would refuse this delta: demo ADDED failed for header \"### Requirement: works\" - \"### Requirement: Works\" already exists and differs only in case or spacing; use MODIFIED with that exact header to change it, or choose a distinct name"
         }
       ],
-      "durationMs": 9
+      "durationMs": 11
     }
   ],
   "summary": {
