@@ -520,10 +520,11 @@ public class ManageAiToolsDialog extends DialogWrapper {
      * What adding or configuring {@code tool} did, the CLI's setup note for it when there is one, and, without Direct
      * API, how to generate inside the IDE instead.
      */
-    static String toolSetUpNotice(String tool, boolean directApiConfigured, boolean cli2x, @Nullable String setupNote) {
+    static String toolSetUpNotice(String tool, boolean directApiConfigured, boolean cli2x, @Nullable String setupLine) {
         String notice = tool + " is set up: OpenSpec wrote its " + (cli2x ? "skills" : "/opsx commands")
                 + " to this project. Prompts are labeled \"Copy for " + tool + "\"; paste them into the agent.";
-        if (setupNote != null) notice += " Setup required for " + tool + ": " + setupNote;
+        // The CLI's own line, whole: its wording and its name for the tool.
+        if (setupLine != null) notice += " " + setupLine;
         return directApiConfigured ? notice : notice + " To generate inside the IDE instead, set up Direct API.";
     }
 
@@ -608,8 +609,9 @@ public class ManageAiToolsDialog extends DialogWrapper {
                         boolean twoX = cli2x(version, project.getBasePath() == null ? null : java.nio.file.Path.of(project.getBasePath()));
                         com.johnnyblabs.openspec.services.AiToolRegistry.AiTool entry =
                                 setUpTool == null ? null : com.johnnyblabs.openspec.services.AiToolRegistry.byName(setUpTool);
-                        String note = entry == null ? null
-                                : com.johnnyblabs.openspec.services.AiToolRegistry.setupNoteAfter(entry, version, command);
+                        // The note the CLI itself printed: whether it prints one follows the scope init chose.
+                        String note = setUpTool == null ? null
+                                : com.johnnyblabs.openspec.services.AiToolRegistry.setupLineFrom(result.stdout());
                         // The CLI wrote files outside the VFS. A synchronous refresh is illegal here (off the EDT),
                         // so refresh the project directory asynchronously and reload the list once it finishes.
                         // loadTools() rebuilds every row, which also replaces the "..." button.

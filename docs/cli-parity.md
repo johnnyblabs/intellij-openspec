@@ -28,7 +28,6 @@ Plugin code that re-implements upstream logic. "Release changes" lists each rele
 | `dist/core/shared-skill-target.js` `readListFileTools`, `readListedToolsWithOwnFiles` | `SkillToolList` | 1.8.0 one id; 2.0.0 lines, first token, `own-files`, `keep`; 2.1.0 aliases | `fixtures/cli/<v>/detect/` | `OpenSpecTargetListContractTest` | 2.2.0 |
 | `dist/core/shared/skill-links.js` `classifySkillLinkSpot` (:54) | `SkillSpot` | 2.0.0 introduced; 2.1.0 no behavior change | `fixtures/cli/<v>/skill-spots/` on 2.0.0–2.2.0 | `SkillFolderShapeTest` | 2.2.0 |
 | `dist/core/shared/generated-fingerprint.js`, `released-generated-fingerprints.js` | `ReleasedSkillFingerprints` | 1.17.0 introduced; 2.1.0 refactor, same behavior | `fixtures/cli/<v>/fingerprints/` on 2.0.0–2.2.0 | `ReleasedSkillFingerprintsContractTest` | 2.2.0 |
-| `dist/core/config.js` `AI_TOOLS.setupNote`, the `init.js` print filter | setup notes (`setupNoteAfter`) | 1.7.0 Hermes note; 2.0.0 Hermes text; 2.1.0 universal note and init filter | `fixtures/cli/<v>/ai-tools.json`; init output on 1.17.0, 2.1.0–2.2.0 | `SetupNotesContractTest` | 2.2.0 |
 | `dist/core/specs-apply.js`, `parsers/requirement-blocks.js` | `SpecMerge` | many releases from 1.3.1; 1.11.0 retirement; 1.16.1 refuses a misplaced section, Purpose closing run; 2.1.1 front matter, raw-HTML interrupt, Purpose blank line | `fixtures/cli/archive-1.14.3/`, `archive-2.1.0/`, `archive-2.1.1/`, `archive-2.2.0/` | `ArchiveMergeContractTest`, `NestedCapabilitySyncContractTest` | 2.2.0 |
 | `dist/core/archive.js` archive target and collision | `ChangeService.archiveTargetName`, `archiveConflict` | 2.1.1 checks the target before syncing | none | none | 2.2.0 |
 | `dist/core/archive.js` `contentTheMergeCannotName` | `RetirementAudit` | 1.8.0 retirement; 1.13.0 and 2.1.1 check variants; 1.11.0 description | `fixtures/cli/<v>/retire/` on 1.7.0–2.2.0 | `RetirementContractTest` | 2.2.0 |
@@ -51,6 +50,7 @@ Plugin code that parses what the CLI prints. It must match every release's shape
 
 | CLI output | Plugin | Captures | Contract test |
 |---|---|---|---|
+| `init`'s "Setup required for" note | `AiToolRegistry.setupLineFrom` | `fixtures/cli/<v>/setup-notes/` on 1.17.0–2.2.0 | `SetupNoteReaderContractTest` |
 | `archive --json` | `ArchiveJson` | `fixtures/cli/1.14.3/` and the floor releases | `ArchiveJsonContractTest` |
 | `update --dry-run --json` | `UpdatePlanParser` | `fixtures/cli/<v>/update-dry-run/` | `UpdatePlanContractTest` |
 | `update` legacy cleanup | update output parser | `fixtures/cli/1.4.1/` | `UpdateOutputParserContractTest` |
@@ -92,7 +92,6 @@ Divergences found and not yet fixed. Each has a tracker entry; `KnownGaps` keys 
 | Gap | Entry |
 |---|---|
 | The skills-scope check reads only `~/.agents/skills`, treats the home folder as a project, and decides "in project" from skill files, not set-up tools | skills-scope-parity |
-| Hermes's setup note is hidden when `init` picks the project scope with no `--scope` | parity sweep: setup notes |
 | The archive merge applies 1.14.3's behavior on every release: the 1.16.1 misplaced-section refusal and Purpose closing run are ungated; nothing before 1.14.3 is captured | parity sweep: archive merge |
 | Validator: orphan level and scope by release; ungated rename bullets and `skip_specs`; no port of 1.11.0's placeholder-Purpose rule | parity sweep: validator |
 | Task counting uses 1.13.1's grammar on every release and reads only the top-level `tasks.md` | parity sweep: task counting |

@@ -110,24 +110,21 @@ public class ManageAiToolsSetUpNoticeTest extends BasePlatformTestCase {
     }
 
     /** The CLI's setup note is passed on as it prints it: Hermes on 1.x and 2.x, GSD on 2.1, none after a machine add. */
-    public void testTheCliSetupNoteIsPassedOn() {
+    public void testTheCliSetupNoteIsPassedOn() throws Exception {
         var hermes = com.johnnyblabs.openspec.services.AiToolRegistry.byId("hermes");
-        var gsd = com.johnnyblabs.openspec.services.AiToolRegistry.byId("gsd");
-        var cursor = com.johnnyblabs.openspec.services.AiToolRegistry.byId("cursor");
-        var inProject = com.johnnyblabs.openspec.util.CliCommands.initInProject("hermes");
-        var keeping = com.johnnyblabs.openspec.util.CliCommands.initKeepingScope("hermes");
-
-        String on211 = com.johnnyblabs.openspec.services.AiToolRegistry.setupNoteAfter(hermes, "2.1.1", inProject);
+        // The note is the one the CLI printed (a captured 2.1.1 run, project already set up, plain init).
+        String on211 = com.johnnyblabs.openspec.services.AiToolRegistry.setupLineFrom(java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/test/resources/fixtures/cli/2.1.1/setup-notes/hermes-default-keep-existing.out")));
         assertNotNull(on211);
         assertTrue(on211, on211.contains("hermes skills trust"));
-        assertTrue(com.johnnyblabs.openspec.services.AiToolRegistry.setupNoteAfter(hermes, "1.17.0", inProject).contains("skills.external_dirs"));
-        assertNull("not for a non-universal tool kept on the machine", com.johnnyblabs.openspec.services.AiToolRegistry.setupNoteAfter(hermes, "2.1.1", keeping));
-        assertNotNull("a universal-folder tool keeps it on the machine too",
-                com.johnnyblabs.openspec.services.AiToolRegistry.setupNoteAfter(gsd, "2.1.1", com.johnnyblabs.openspec.util.CliCommands.initKeepingScope("gsd")));
-        assertNull(com.johnnyblabs.openspec.services.AiToolRegistry.setupNoteAfter(gsd, "2.0.0", inProject));
-        assertNull(com.johnnyblabs.openspec.services.AiToolRegistry.setupNoteAfter(cursor, "2.1.1", inProject));
+        assertNull("no note printed, none passed on", com.johnnyblabs.openspec.services.AiToolRegistry.setupLineFrom(
+                java.nio.file.Files.readString(java.nio.file.Path.of("src/test/resources/fixtures/cli/2.1.1/setup-notes/hermes-default.out"))));
 
         String notice = ManageAiToolsDialog.toolSetUpNotice("Hermes Agent", true, true, on211);
-        assertTrue(notice, notice.contains("Setup required for Hermes Agent: " + on211));
+        assertTrue(notice, notice.endsWith(" " + on211));
+        assertTrue(on211, on211.startsWith("Setup required for Hermes Agent: "));
+        // The CLI's name for the tool is kept, even where the plugin's would differ.
+        String asPrinted = "Setup required for Hermes (CLI name): run hermes skills trust.";
+        assertTrue(ManageAiToolsDialog.toolSetUpNotice("Hermes Agent", true, true, asPrinted).endsWith(" " + asPrinted));
     }
 }

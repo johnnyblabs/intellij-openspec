@@ -581,45 +581,20 @@ public final class AiToolRegistry {
         return group.size() > 1 ? group : List.of();
     }
 
-    /** Hermes's setup note in the CLI's registry from 1.7.0 until 2.0.0. */
-    static final String HERMES_NOTE_1X = "Hermes only loads skills from ~/.hermes/skills by default. Add this project's .hermes/skills directory to skills.external_dirs in ~/.hermes/config.yaml so Hermes picks up the generated OpenSpec skills.";
-    /** Hermes's setup note from 2.0.0. */
-    static final String HERMES_NOTE_2X = "Hermes loads this project's .hermes/skills only once you trust the repo: run `hermes skills trust` in this project (Hermes v2026.6.5 or later). On older versions, add this project's .hermes/skills directory to skills.external_dirs in ~/.hermes/config.yaml instead.";
-    /** The note 2.1 gives every tool its installer treats as universal, except {@code agents} itself. */
-    static final String UNIVERSAL_FOLDER_NOTE = "Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool";
+    private static final java.util.regex.Pattern SETUP_LINE =
+            java.util.regex.Pattern.compile("(?m)^\\s*(Setup required for [^:\\n]+:\\s*.+?)\\s*$");
+    private static final java.util.regex.Pattern ANSI = java.util.regex.Pattern.compile("\\u001B\\[[0-9;]*[A-Za-z]");
 
     /**
-     * The tools 2.1's installer treats as universal: they read the shared skills folder as their own. The CLI's
-     * {@code installerAgent} maps them to {@code universal}; the skills-scope capture's {@code skipped} list records it.
+     * The setup line the CLI printed for the tool a run set up, whole ("Setup required for <tool>: <note>", the tool
+     * named as the CLI names it), from {@code init}'s output, or {@code null} when it printed none. Read, not worked out: from 2.1 whether a note is
+     * printed follows the scope {@code init} chose (its {@code resolveSkillScope}), which the plugin can't see from the
+     * flags alone. Contract-tested against every captured run ({@code setup-notes/*.out}).
      */
-    public static final Set<String> UNIVERSAL_INSTALLER_TOOLS = Set.of("agents", "atomcode", "codeassistant",
-            "costrict", "dsh", "easycode", "gigacode", "gsd", "oh-my-pi", "veai");
-
-    /**
-     * The setup note the CLI's registry of {@code version} gives {@code tool}, which its {@code init} and
-     * {@code update} print as "Setup required for <tool>", or {@code null}.
-     */
-    public static @Nullable String setupNote(AiTool tool, @Nullable String version) {
-        if (version == null || version.isBlank()) return null;
-        if ("hermes".equals(tool.id())) {
-            if (CliVersion.atLeast(version, "2.0.0")) return HERMES_NOTE_2X;
-            return CliVersion.atLeast(version, "1.7.0") ? HERMES_NOTE_1X : null;
-        }
-        boolean universal = UNIVERSAL_INSTALLER_TOOLS.contains(tool.id()) && !UNIVERSAL_ID.equals(tool.id());
-        return universal && CliVersion.atLeast(version, "2.1.0") ? UNIVERSAL_FOLDER_NOTE : null;
-    }
-
-    /**
-     * The setup note to pass on after {@code args} set {@code tool} up, as the CLI's {@code init} prints it (captured
-     * in {@code setup-notes.json}): none for a tool outside the universal skills folder when the run kept the skills
-     * on the machine.
-     */
-    public static @Nullable String setupNoteAfter(AiTool tool, @Nullable String cliVersion,
-                                                  com.johnnyblabs.openspec.util.CliArgs args) {
-        boolean keptOnMachine = cliVersion != null && CliVersion.atLeast(cliVersion, "2.1.0")
-                && !com.johnnyblabs.openspec.util.CliCommands.asksForProjectScope(args);
-        if (keptOnMachine && !UNIVERSAL_INSTALLER_TOOLS.contains(tool.id())) return null;
-        return setupNote(tool, cliVersion);
+    public static @Nullable String setupLineFrom(@Nullable String initOutput) {
+        if (initOutput == null) return null;
+        java.util.regex.Matcher m = SETUP_LINE.matcher(ANSI.matcher(initOutput).replaceAll(""));
+        return m.find() ? m.group(1) : null;
     }
 
     /** Whether CLI 2.1 added the tool, from its bundled installer. */
