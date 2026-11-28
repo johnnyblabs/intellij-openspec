@@ -216,9 +216,9 @@ class DirectApiServiceTest {
         @Test
         void setsCurrentAnthropicVersionHeader() {
             var request = DirectApiService.buildClaudeRequest("claude-sonnet-4-5", "k", "p", ProviderRequestSettings.NONE);
-            assertEquals("2023-06-01",
+            assertEquals("2026-10-21",
                     request.headers().firstValue("anthropic-version").orElse(null),
-                    "anthropic-version must be the current required value 2023-06-01");
+                    "anthropic-version must be the latest API version, 2026-10-21");
         }
 
         @Test
@@ -310,6 +310,22 @@ class DirectApiServiceTest {
                     "store inside generationConfig is rejected by Google with 400");
             assertEquals(java.util.Set.of("contents", "generationConfig", "store"), body.keySet());
         }
+    }
+
+    /**
+     * The Claude body holds exactly what anthropic-version 2026-10-21 accepts: no temperature, top_p or top_k (a 400 on
+     * that version), and one user message of plain text (no document or cited blocks).
+     */
+    @Test
+    void theClaudeBodyCarriesOnlyWhat20261021Accepts() {
+        JsonObject body = bodyJson(DirectApiService.buildClaudeRequest("claude-sonnet-5-5", "k", "p", ProviderRequestSettings.NONE));
+        assertEquals(java.util.Set.of("model", "max_tokens", "messages"), body.keySet());
+        var messages = body.getAsJsonArray("messages");
+        assertEquals(1, messages.size());
+        JsonObject message = messages.get(0).getAsJsonObject();
+        assertEquals(java.util.Set.of("role", "content"), message.keySet());
+        assertEquals("user", message.get("role").getAsString());
+        assertTrue(message.get("content").isJsonPrimitive(), "plain text, no content blocks: " + message.get("content"));
     }
 
     @Test
@@ -416,7 +432,7 @@ class DirectApiServiceTest {
             assertTrue(request.headers().firstValue("x-api-key").isEmpty(), "the legacy x-api-key must not be sent");
             assertTrue(request.headers().firstValue("anthropic-workspace-id").isEmpty(),
                     "no workspace header when none is configured");
-            assertEquals("2023-06-01", request.headers().firstValue("anthropic-version").orElse(null));
+            assertEquals("2026-10-21", request.headers().firstValue("anthropic-version").orElse(null));
             assertFalse(request.uri().toString().contains("test-secret-key"),
                     "URL must not contain the API key: " + request.uri());
         }

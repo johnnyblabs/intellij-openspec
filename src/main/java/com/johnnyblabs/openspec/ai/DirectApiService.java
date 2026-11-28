@@ -175,11 +175,13 @@ public final class DirectApiService {
     }
 
     /**
-     * The Anthropic API version the request and response shapes here were written against. Newer
-     * versions exist (2026-10-21), but no end date for this one is announced and the plugin uses
-     * none of the fields they changed. Move to a newer version deliberately, not as a routine bump.
+     * The Anthropic API version every Claude request sends: the latest, which the versions page
+     * recommends. Its changes from 2023-06-01 are request fields the plugin never sends
+     * ({@code temperature}, {@code top_p}, {@code top_k}, a {@code document} block in an assistant
+     * message, {@code citations} on user text) and Admin API fields it never reads; the Models API is
+     * unchanged. Move to a newer version deliberately, checking its changes against these requests.
      */
-    static final String ANTHROPIC_VERSION = "2023-06-01";
+    static final String ANTHROPIC_VERSION = "2026-10-21";
 
     /** Header that selects the workspace for a Claude key that isn't scoped to one. */
     static final String ANTHROPIC_WORKSPACE_HEADER = "anthropic-workspace-id";

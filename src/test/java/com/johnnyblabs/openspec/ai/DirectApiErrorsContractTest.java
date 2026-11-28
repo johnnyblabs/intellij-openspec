@@ -291,6 +291,17 @@ public class DirectApiErrorsContractTest {
             assertTrue(ex.getMessage().endsWith(" (request ID: " + id + ")"), ex.getMessage());
         }
 
+        /** The live 401 captures carry the same request ID in the header and the body, as the README says. */
+        @Test
+        void theLiveClaudeCapturesCarryOneRequestId() {
+            for (String fixture : java.util.List.of("claude/errors/messages-401-invalid-key", "claude/errors/models-401-invalid-key")) {
+                String header = headers(fixture).firstValue("request-id").orElseThrow();
+                String inBody = JsonParser.parseString(body(fixture)).getAsJsonObject().get("request_id").getAsString();
+                assertTrue(header.startsWith("req_"), fixture + ": " + header);
+                assertEquals(header, inBody, fixture);
+            }
+        }
+
         @Test
         void claudeHeaderWinsOverTheBody() {
             String fixture = "claude/errors/messages-401-header-and-body-ids";
