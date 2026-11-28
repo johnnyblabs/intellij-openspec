@@ -1,0 +1,45 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :compileKotlin NO-SOURCE
+> Task :compileJava FROM-CACHE
+> Task :generateBuildInfo
+
+> Task :initializeIntellijPlatformPlugin
+[org.jetbrains.intellij.platform] IntelliJ Platform Gradle Plugin is outdated: 2.19.0. Update `org.jetbrains.intellij.platform` to: 2.20.1
+
+> Task :patchPluginXml FROM-CACHE
+> Task :processResources
+> Task :classes
+> Task :generateManifest FROM-CACHE
+> Task :jar
+> Task :compileTestKotlin NO-SOURCE
+> Task :compileTestJava FROM-CACHE
+> Task :processTestResources
+> Task :testClasses
+> Task :instrumentTestCode FROM-CACHE
+> Task :instrumentCode FROM-CACHE
+> Task :instrumentedJar FROM-CACHE
+> Task :composedJar FROM-CACHE
+> Task :prepareTestSandbox
+> Task :prepareTest
+
+> Task :cliFixtureTest
+[0.005s][warning][cds] Archived non-system classes are disabled because the java.system.class.loader property is specified (value = "com.intellij.util.lang.PathClassLoader"). To use archived non-system classes, this property must not be set
+
+> Task :cliFixtureTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':cliFixtureTest'.
+> No tests found for given includes: [*NoSuchTestAnywhere*](--tests filter)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 13s
+15 actionable tasks: 7 executed, 8 from cache

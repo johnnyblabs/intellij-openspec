@@ -1,0 +1,62 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :compileKotlin NO-SOURCE
+> Task :compileJava FROM-CACHE
+> Task :generateBuildInfo UP-TO-DATE
+> Task :initializeIntellijPlatformPlugin
+> Task :patchPluginXml UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :generateManifest UP-TO-DATE
+> Task :jar
+> Task :compileTestKotlin NO-SOURCE
+> Task :compileTestJava UP-TO-DATE
+> Task :processTestResources UP-TO-DATE
+> Task :testClasses UP-TO-DATE
+> Task :instrumentTestCode UP-TO-DATE
+> Task :instrumentCode FROM-CACHE
+> Task :instrumentedJar FROM-CACHE
+> Task :composedJar FROM-CACHE
+> Task :prepareTestSandbox
+> Task :prepareTest
+
+> Task :cliFixtureTest
+[0.005s][warning][cds] Archived non-system classes are disabled because the java.system.class.loader property is specified (value = "com.intellij.util.lang.PathClassLoader"). To use archived non-system classes, this property must not be set
+
+SkillToolListReleaseContractTest > theListIsReadAsEachReleaseReadsIt() FAILED
+    org.opentest4j.AssertionFailedError: 1.8.0 {"content":"﻿codex\n","target":"codex","group":["agents","codex"],"active":["codex"]}: plugin owner [agents]
+    1.10.0 {"content":"﻿codex\n","target":"codex","group":["agents","codex","zed"],"active":["codex"]}: plugin owner [agents]
+    1.11.0 {"content":"﻿codex\n","target":"codex","group":["agents","antigravity","codex","zed"],"active":["codex"]}: plugin owner [agents]
+    1.14.3 {"content":"﻿codex\n","target":"codex","group":["agents","amp","antigravity","codex","gsd","zed"],"active":["codex"]}: plugin owner [agents]
+    1.17.0 {"content":"﻿codex\n","target":"codex","group":["agents","amp","antigravity","codex","gsd","zed"],"active":["codex"]}: plugin owner [agents]
+    2.0.0 {"content":"﻿claude\n","listed":["claude"],"ownFiles":[]}: plugin listed []
+    2.0.0 {"content":"﻿codex\n","listed":["codex"],"ownFiles":[]}: plugin listed []
+    2.1.0 {"content":"﻿claude\n","listed":["claude"],"ownFiles":[]}: plugin listed []
+    2.1.0 {"content":"﻿codex\n","listed":["codex"],"ownFiles":[]}: plugin listed []
+    2.1.1 {"content":"﻿claude\n","listed":["claude"],"ownFiles":[]}: plugin listed []
+    2.1.1 {"content":"﻿codex\n","listed":["codex"],"ownFiles":[]}: plugin listed []
+    2.2.0 {"content":"﻿claude\n","listed":["claude"],"ownFiles":[]}: plugin listed []
+    2.2.0 {"content":"﻿codex\n","listed":["codex"],"ownFiles":[]}: plugin listed [] ==> expected: <[]> but was: <[1.8.0 {"content":"﻿codex\n","target":"codex","group":["agents","codex"],"active":["codex"]}: plugin owner [agents], 1.10.0 {"content":"﻿codex\n","target":"codex","group":["agents","codex","zed"],"active":["codex"]}: plugin owner [agents], 1.11.0 {"content":"﻿codex\n","target":"codex","group":["agents","antigravity","codex","zed"],"active":["codex"]}: plugin owner [agents], 1.14.3 {"content":"﻿codex\n","target":"codex","group":["agents","amp","antigravity","codex","gsd","zed"],"active":["codex"]}: plugin owner [agents], 1.17.0 {"content":"﻿codex\n","target":"codex","group":["agents","amp","antigravity","codex","gsd","zed"],"active":["codex"]}: plugin owner [agents], 2.0.0 {"content":"﻿claude\n","listed":["claude"],"ownFiles":[]}: plugin listed [], 2.0.0 {"content":"﻿codex\n","listed":["codex"],"ownFiles":[]}: plugin listed [], 2.1.0 {"content":"﻿claude\n","listed":["claude"],"ownFiles":[]}: plugin listed [], 2.1.0 {"content":"﻿codex\n","listed":["codex"],"ownFiles":[]}: plugin listed [], 2.1.1 {"content":"﻿claude\n","listed":["claude"],"ownFiles":[]}: plugin listed [], 2.1.1 {"content":"﻿codex\n","listed":["codex"],"ownFiles":[]}: plugin listed [], 2.2.0 {"content":"﻿claude\n","listed":["claude"],"ownFiles":[]}: plugin listed [], 2.2.0 {"content":"﻿codex\n","listed":["codex"],"ownFiles":[]}: plugin listed []]>
+        at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+        at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+        at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+        at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+        at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1199)
+        at com.johnnyblabs.openspec.services.SkillToolListReleaseContractTest.theListIsReadAsEachReleaseReadsIt(SkillToolListReleaseContractTest.java:93)
+
+3 tests completed, 1 failed
+
+> Task :cliFixtureTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':cliFixtureTest'.
+> There were failing tests. See the report at: file:///fixture/tree/build/reports/tests/cliFixtureTest/index.html
+
+* Try:
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+
+BUILD FAILED in 8s
+15 actionable tasks: 4 executed, 4 from cache, 7 up-to-date

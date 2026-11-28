@@ -1,0 +1,36 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.0.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :compileKotlin NO-SOURCE
+
+> Task :compileJava FAILED
+/fixture/tree/src/main/java/com/johnnyblabs/openspec/services/SkillToolList.java:73: error: illegal start of expression
+        if (!CliVersion.atLeast(version, "1.8.0")) return List.of(;
+                                                                  ^
+1 error
+
+> Task :generateBuildInfo UP-TO-DATE
+> Task :initializeIntellijPlatformPlugin
+> Task :patchPluginXml UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :generateManifest UP-TO-DATE
+> Task :processTestResources UP-TO-DATE
+
+[Incubating] Problems report is available at: file:///fixture/tree/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /fixture/tree/src/main/java/com/johnnyblabs/openspec/services/SkillToolList.java:73: error: illegal start of expression
+          if (!CliVersion.atLeast(version, "1.8.0")) return List.of(;
+                                                                    ^
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (Powered by Develocity).
+
+BUILD FAILED in 5s
+7 actionable tasks: 2 executed, 5 up-to-date

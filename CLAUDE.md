@@ -99,7 +99,11 @@ OpenSpec's `tasks` rules already mandate tests for every change and that *"each 
 
 ## Agent routing — consult the project subagents at their trigger points
 
-Project subagents live in `.claude/agents/`. Their descriptions state when to invoke them; the failure mode to avoid is doing the work inline when a designated agent exists for it. Standing trigger points:
+Project subagents live in `.claude/agents/`. Their descriptions state when to invoke them; the failure mode to avoid is doing the work inline when a designated agent exists for it.
+
+**Run the gates through the `change-review` skill** (`.claude/skills/change-review/`): `change-review plan` once the proposal validates and before the first code edit, and `change-review pr` before opening the PR. It runs every gate below that applies, in parallel and read-only, and says why any gate doesn't apply; size is never the reason. Mutation checks run through `scripts/mutation-check.py`, which works in a temporary worktree, never by editing the main tree. The list below stays the reference for what each gate checks.
+
+Standing trigger points:
 
 - **test-engineer** — PLAN mode at the *start* of implementing every OpenSpec change (fixture strategy, what only verifyPlugin/uiSmoke can catch); AUDIT mode alongside code review whenever a diff touches parsers of external output or adds tests with inline expected-shape literals.
 - **openspec-guru** — before any design decision that turns on what upstream OpenSpec models or emits (CLI shapes, config schemas, lifecycle procedure). Rule of thumb: if the proposal would introduce a concept, verify upstream has it first.
