@@ -24,6 +24,8 @@ through a link is listed where the link sits, followed by ` -> <target>`, and th
 The real global OpenSpec state is never touched.
 
 Usage: scripts/capture-explore-fixtures.py        (uses the `openspec` on PATH, or $OPENSPEC_BIN)
+       OPENSPEC_BIN="node <package>/bin/openspec.js" scripts/capture-explore-fixtures.py   (an older release, from the
+       scripts/lib package cache; never a pinned npx)
 """
 import json
 import re
@@ -38,6 +40,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 DELIVERIES = ("both", "skills", "commands")
 VERSION = None  # set in main(): the CLI under test
+INIT_FLAGS = []  # set in main(): the quiet-init flags this release's `init --help` lists
 
 
 def at_least(version: str) -> bool:
@@ -71,7 +74,7 @@ def init_project(tmp: Path, tool: str, delivery: str, workflows=None) -> tuple:
         run(["config", "set", "profile", "custom"], project, env)
         run(["config", "set", "workflows", json.dumps(workflows)], project, env)
     scope = ["--scope", "project"] if at_least("2.1.0") else []
-    result = run(["init", "--tools", tool, "--no-copilot-cloud", "--no-animation", *scope, "."], project, env)
+    result = run(["init", "--tools", tool, *INIT_FLAGS, *scope, "."], project, env)
     if result.returncode != 0:
         sys.exit(f"init --tools {tool} ({delivery}) failed:\n{result.stdout}\n{result.stderr}")
     return project, home
@@ -112,8 +115,22 @@ def sanitize(text: str, home: Path) -> str:
 def main() -> None:
     global VERSION
     version = VERSION = run(["--version"], REPO, os.environ.copy()).stdout.strip()
-    tools = [t["value"] for t in json.loads((REPO / f"src/test/resources/fixtures/cli/{version}/ai-tools.json")
-                                           .read_text())["tools"]]
+    # Older releases lack some quiet flags (1.7.0 has no --no-copilot-cloud): pass only the ones init lists.
+    init_help = run(["init", "--help"], REPO, os.environ.copy()).stdout
+    INIT_FLAGS[:] = [f for f in ("--no-copilot-cloud", "--no-animation") if f in init_help]
+    dump = REPO / f"src/test/resources/fixtures/cli/{version}/ai-tools.json"
+    tools = [t["value"] for t in json.loads(dump.read_text())["tools"]] if dump.is_file() else None
+    # Before 2.1 init takes only its own tool list, which it prints when refusing an unknown one ("Available values:
+    # ..."). The registry dump can hold a tool that release's init doesn't take yet (1.6/1.7 list `agents`, added to
+    # init in 1.8), and a release with no dump (1.13.2) takes its whole list from there. From 2.1 the dump is used as is.
+    if not at_least("2.1.0"):
+        with tempfile.TemporaryDirectory() as probe:
+            refused = run(["init", "--tools", "no-such-tool", *INIT_FLAGS, "."], Path(probe), isolated_env(Path(probe) / "home"))
+        listed = re.search(r"Available values:\s*([^\n]*)", refused.stdout + refused.stderr)
+        offered = [x.strip() for x in listed.group(1).split(",") if x.strip() not in ("all", "none")] if listed else []
+        tools = [x for x in (tools if tools is not None else offered) if x in offered]
+    if not tools:
+        sys.exit(f"no tools to capture for {version}: no ai-tools.json, and init's refusal lists none")
     out = REPO / f"src/test/resources/fixtures/cli/{version}/explore"
     out.mkdir(parents=True, exist_ok=True)
     update_out = REPO / f"src/test/resources/fixtures/cli/{version}/update"
@@ -135,6 +152,8 @@ def main() -> None:
         def keep(delivery, tool, rel, name, home_based=False):
             project, home = tmp / f"{delivery}-{tool}" / "project", tmp / f"{delivery}-{tool}" / "home"
             source = (home if home_based else project) / rel
+            if not source.exists() and not at_least("1.8.0") and rel.startswith(".agents/"):
+                return  # before 1.8 there is no shared .agents folder: nothing to keep
             (out / name).write_text(sanitize(source.read_text(), home))
 
         if at_least("2.0.0"):
@@ -153,8 +172,9 @@ def main() -> None:
 
         delivery = "skills" if at_least("2.0.0") else "both"
         project, home = init_project(tmp / "explore-only", "claude", delivery, workflows=["explore"])
-        (out / "claude-skill-explore-only.md").write_text(
-            sanitize((project / ".claude/skills/openspec-explore/SKILL.md").read_text(), home))  # via the link on 2.x
+        explore_only = project / ".claude/skills/openspec-explore/SKILL.md"  # via the link on 2.x
+        if explore_only.exists():  # releases before custom profiles (1.3, 1.4) install their full set instead
+            (out / "claude-skill-explore-only.md").write_text(sanitize(explore_only.read_text(), home))
 
     print(f"Wrote explore fixtures for {len(tools)} tools to {out.relative_to(REPO)}")
 
