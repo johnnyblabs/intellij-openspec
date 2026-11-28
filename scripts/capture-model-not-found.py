@@ -33,7 +33,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 FIXTURES = REPO / "src/test/resources/fixtures/ai"
-ANTHROPIC_VERSION = "2023-06-01"  # DirectApiService.ANTHROPIC_VERSION
+ANTHROPIC_VERSION = "2026-10-21"  # DirectApiService.ANTHROPIC_VERSION
 NEVER_EXISTED = "openspec-probe-no-such-model"
 
 # provider -> (fixture dir, key env var, retired model id). Each retired id was a real model the provider has since

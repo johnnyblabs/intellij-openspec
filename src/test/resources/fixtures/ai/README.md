@@ -105,6 +105,8 @@ header). They replaced the earlier doc-sourced `messages-response.json` and `mod
 predated two live behaviors the parser must handle: keys that need a workspace header, and models that
 think by default.
 
+**API version.** The plugin sends `anthropic-version: 2026-10-21` (`DirectApiService.ANTHROPIC_VERSION`). The captures in this section were made under `2023-06-01`: no valid key was available when the version moved (the one tried returned `invalid x-api-key` under both versions, 2026-11-28). They stand under the new version because its version history and migration guide (checked 2026-11-28) list no Messages or Models response change: every Messages change in `2026-10-21` is on the request side (`temperature`, `top_p`, `top_k`; a `document` block in an assistant message; `citations` on user text), none of which the plugin sends. That is read from the docs, not checked with a live call under the new version. With a valid key, `CLAUDE_API_KEY_FOR_OPENSPEC=… CLAUDE_API_WORKSPACE_FOR_OPENSPEC=… scripts/capture-claude-live.py` re-captures the free ones (the models list and the three 400s), and `--paid` the three Messages responses (billed, a few cents). The script refuses to write anything that holds the key or workspace ID; only its refusal path has run so far.
+
 **Sanitization applied:** `id` / `request_id` → `msg_SANITIZED` / `req_SANITIZED`, thinking
 `signature` → `SIGNATURE_SANITIZED`; no key or workspace ID appears in any file. Before committing a
 re-capture, `grep -rnE "sk-ant|wrkspc_[A-Za-z0-9]{6}" claude/` must return nothing.
@@ -149,8 +151,8 @@ These back `DirectApiErrorsContractTest`, which classifies each body and reads e
 
 | File | Provenance | What it shows |
 |------|------------|---------------|
-| `claude/errors/models-401-invalid-key` | LIVE (`GET /v1/models`) | `authentication_error`; `request-id` header equals body `request_id` |
-| `claude/errors/messages-401-invalid-key` | LIVE (`POST /v1/messages`) | same, from generation |
+| `claude/errors/models-401-invalid-key` | LIVE (`GET /v1/models`; re-captured under `2026-10-21` on 2026-11-28 by `scripts/capture-claude-key-free.py`, same shape and message) | `authentication_error`; `request-id` header equals body `request_id` |
+| `claude/errors/messages-401-invalid-key` | LIVE (`POST /v1/messages`; re-captured likewise) | same, from generation |
 | `claude/errors/messages-401-header-and-body-ids` | DERIVED (live 401 with the IDs changed) | header `request-id` and body `request_id` differ, so the test can tell which one wins |
 | `claude/errors/messages-429-spend-cap` | DOCS (rate-limits, "Reaching your spend cap") | `rate_limit_error` with `details.error_code: enforced_spend_limit_reached`, no `retry-after` |
 | `claude/errors/messages-402-billing-error` | DERIVED (errors page, 402 row) | `billing_error` |
