@@ -1,0 +1,9 @@
+{
+  "own": true,
+  "globalSkills": [],
+  "configured": [
+    "claude",
+    "codex",
+    "cursor"
+  ]
+}

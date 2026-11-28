@@ -60,7 +60,7 @@ process.stdout.write(JSON.stringify({noGlobalSupport: c.AI_TOOLS.filter(t => t.s
 """
 SKILL = "Run /openspec-explore.\n"
 
-# name -> (steps, tool passed to `init --tools` in the project, project-is-home)
+# name -> (steps, tool passed to `init --tools` in the project, project-is-home[, extra init arguments])
 # steps: ("global", tools) runs `init --tools <tools> --scope global` in a scratch folder; ("project-init", tools) runs
 # `init --tools <tools> --scope project` in the project; ("file", path) and ("home-file", path) write a skill or a
 # marker; ("home-rmtree", path) removes a home folder.
@@ -70,6 +70,8 @@ CASES = {
                          "claude", False),
     "links-only": ([("global", "claude"), ("home-rmtree", ".agents/skills"), ("file", ".claude/.keep")], "claude", False),
     "project-is-home": ([("global", "claude"), ("home-file", ".claude/.keep")], "claude", True),
+    # The same home folder, with init told the project scope: the plain init above refuses there.
+    "project-is-home-scoped": ([("global", "claude"), ("home-file", ".claude/.keep")], "claude", True, ["--scope", "project"]),
     "uncovered-tool": ([("global", "claude"), ("file", ".eve/.keep")], "eve", False),
     "project-and-global": ([("global", "claude"), ("project-init", "claude")], "claude", False),
     # A project whose only set-up tool is a command file has skills of its own to upstream: init goes to the project.
@@ -105,7 +107,8 @@ def capture(version):
     write_fixture(FIXTURES / version / "machine-wide" / "global-support.json",
                   json.dumps({"version": version, "noGlobalSupport": sorted(support["noGlobalSupport"]),
                               "machineFolders": dict(sorted(support["machineFolders"].items()))}, indent=2) + "\n")
-    for name, (steps, tool, at_home) in CASES.items():
+    for name, (steps, tool, at_home, *more) in CASES.items():
+        init_extra = more[0] if more else []
         scratch = Path(tempfile.mkdtemp(prefix="osp-machine-"))
         try:
             home = scratch / "home"
@@ -137,7 +140,7 @@ def capture(version):
             clean = lambda s: sanitize(s, project if not at_home else None, home)  # noqa: E731
             write_fixture(out / "layout.json", clean(json.dumps(layout, indent=2) + "\n"))
             write_fixture(out / "probe.json", clean(json.dumps(probe(pkg, project, home, **env), indent=2) + "\n"))
-            for cmd, args in (("init", ["init", "--tools", tool]), ("update", ["update"])):
+            for cmd, args in (("init", ["init", "--tools", tool] + init_extra), ("update", ["update"])):
                 r = run(cli(version) + args, project, home, check=False, **env)
                 write_fixture(out / f"{cmd}.out", clean(r.stdout + ("\n--- stderr ---\n" + r.stderr if r.stderr else "")))
                 write_fixture(out / f"{cmd}.exit", f"{r.returncode}\n")
