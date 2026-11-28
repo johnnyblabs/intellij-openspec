@@ -1641,8 +1641,7 @@ public class WorkflowActionPanel extends JPanel {
             // Clipboard and editor tab send the short handoff when the selected tool has the apply command or skill,
             // as Explore does; otherwise the full prompt.
             String shortHandoff = mode == DeliveryMode.DIRECT_API ? null
-                    : applyHandoff(project.getBasePath(), toolName, changeName,
-                            com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(project).snapshot());
+                    : applyHandoff(project, toolName, changeName);
             String prompt = shortHandoff != null ? shortHandoff : ApplyPromptBuilder.build(changeName, changeDir);
 
             lastPrompt = prompt;
@@ -1709,17 +1708,30 @@ public class WorkflowActionPanel extends JPanel {
      */
     @Nullable
     static String applyHandoff(@Nullable String basePath, @Nullable String toolName, String changeName) {
-        return applyHandoff(basePath, toolName, changeName, com.johnnyblabs.openspec.services.HomeSkills.NONE);
+        return applyHandoff(basePath, toolName, changeName, com.johnnyblabs.openspec.services.HomeSkills.NONE, null);
+    }
+
+    /**
+     * {@link #applyHandoff(String, String, String)} for {@code project}: its machine-wide skills (the cache) and the
+     * detected CLI's version, which the tool list is read by. Reads the project: off the EDT.
+     */
+    @Nullable
+    static String applyHandoff(Project project, @Nullable String toolName, String changeName) {
+        com.johnnyblabs.openspec.services.AiToolDetectionService tools =
+                project.getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class);
+        return applyHandoff(project.getBasePath(), toolName, changeName,
+                com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(project).snapshot(),
+                tools == null ? null : tools.detectedCliVersion());
     }
 
     /** {@link #applyHandoff(String, String, String)}, also finding the selected tool's machine-wide skill in {@code home}. */
     @Nullable
     static String applyHandoff(@Nullable String basePath, @Nullable String toolName, String changeName,
-                               com.johnnyblabs.openspec.services.HomeSkills home) {
+                               com.johnnyblabs.openspec.services.HomeSkills home, @Nullable String cliVersion) {
         AiTool tool = AiToolRegistry.byName(toolName);
         if (tool == null || basePath == null) return null;
         // The selected tool is the one the user pastes into, so it counts as preferred for a machine-wide shared skill.
-        WorkflowInvocation.Found found = WorkflowInvocation.find(Path.of(basePath), List.of(tool),
+        WorkflowInvocation.Found found = WorkflowInvocation.find(Path.of(basePath), cliVersion, List.of(tool),
                 WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL, home, tool);
         return found == null ? null : WorkflowInvocation.handoff(found.invocation(), WorkflowInvocation.APPLY_SKILL, changeName);
     }

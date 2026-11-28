@@ -101,7 +101,8 @@ public final class AiToolDetectionService {
     private @Nullable java.util.function.Supplier<String> cliVersionForTest;
 
     /** Test seam for the detected CLI version; {@code null} restores the real detection. */
-    void setCliVersionForTest(@Nullable java.util.function.Supplier<String> version) {
+    @org.jetbrains.annotations.TestOnly
+    public void setCliVersionForTest(@Nullable java.util.function.Supplier<String> version) {
         cliVersionForTest = version;
     }
 
@@ -285,6 +286,11 @@ public final class AiToolDetectionService {
         return savedScopeForTest != null ? savedScopeForTest.get() : SavedSkillsScope.current();
     }
 
+    /** The detected CLI's version as this service reads it (its test seam included), or {@code null}. */
+    public @Nullable String detectedCliVersion() {
+        return cliVersion();
+    }
+
     /** Whether the project is the home folder (upstream's {@code isHomeFolder}). */
     public boolean isHomeFolder() {
         String basePath = project.getBasePath();
@@ -364,7 +370,7 @@ public final class AiToolDetectionService {
             this.sharedFolderOwnership = !known || CliVersion.atLeast(version, "1.8.0");
             this.listing = rules.is2x() ? new Detector2x.Context(base, rules) : null;
             this.release1x = known && !rules.is2x() ? version : null;
-            this.listed = SkillToolList.ids(SkillToolList.read(base));
+            this.listed = SkillToolList.listed(base, version);
         }
     }
 
@@ -442,7 +448,7 @@ public final class AiToolDetectionService {
     boolean viaSharedFolder(Path base, AiToolRegistry.AiTool tool) {
         DetectionRules rules = rules(base);
         if (!rules.is2x() || tool.skillsDir() == null || ".agents".equals(tool.skillsDir())) return false;
-        if (!SkillToolList.ids(SkillToolList.read(base)).contains(tool.id())) return false;
+        if (!SkillToolList.listed(base, cliVersion()).contains(tool.id())) return false;
         Path shared = base.resolve(".agents/skills");
         boolean sharedHolds = AiToolRegistry.SKILL_NAMES.stream()
                 .anyMatch(s -> Files.isRegularFile(shared.resolve(s).resolve("SKILL.md")));

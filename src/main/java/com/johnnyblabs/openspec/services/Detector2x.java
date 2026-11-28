@@ -52,19 +52,27 @@ final class Detector2x {
         Context(Path project, DetectionRules rules) {
             this.project = project;
             this.rules = rules;
-            List<Entry> entries = SkillToolList.read(project, rules.resolvesListAliases(),
-                    id -> rules.knows(AiToolRegistry.byId(id)));
+            List<Entry> entries = SkillToolList.entries(project, rules);
             Set<String> own = new HashSet<>();
             for (Entry e : entries) if (e.ownFiles()) own.add(e.id());
             this.ownFiles = own;
-            List<String> ids = SkillToolList.ids(entries);
-            if (ids.isEmpty()) {
-                String inferred = inferPreListTool(project);
-                if (inferred == null && rules.readsSkillsLock()) inferred = inferSkillsLockTool(project);
-                ids = inferred == null ? List.of() : List.of(inferred);
-            }
-            this.listed = ids;
+            this.listed = withInference(project, rules, SkillToolList.ids(entries));
         }
+    }
+
+    /**
+     * Upstream 2.x's {@code readSkillToolList}: the list's tools by {@code rules}, or when it names none, the tool the
+     * shared folder's released wording names, then (2.1.1+) the one {@code skills-lock.json} implies.
+     */
+    static List<String> listedTools(Path project, DetectionRules rules) {
+        return withInference(project, rules, SkillToolList.ids(SkillToolList.entries(project, rules)));
+    }
+
+    static List<String> withInference(Path project, DetectionRules rules, List<String> ids) {
+        if (!ids.isEmpty()) return ids;
+        String inferred = inferPreListTool(project);
+        if (inferred == null && rules.readsSkillsLock()) inferred = inferSkillsLockTool(project);
+        return inferred == null ? List.of() : List.of(inferred);
     }
 
     private static boolean isAvailable(Context ctx, @Nullable Path home, AiTool tool) {

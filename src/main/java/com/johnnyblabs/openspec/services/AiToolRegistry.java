@@ -560,7 +560,8 @@ public final class AiToolRegistry {
         if (builtInMarker(tool) == null) return BuiltInAdd.CREATE_DIR;
         DetectionRules rules = DetectionRules.fromDisk(project);
         if (rules.is2x()) return BuiltInAdd.NEEDS_CLI;
-        java.util.List<String> listed = SkillToolList.ids(SkillToolList.read(project));
+        // No CLI: the list read the newest way. A list naming other tools is a 2.x project's, which only the CLI writes.
+        java.util.List<String> listed = SkillToolList.listed(project, null);
         if (!listed.isEmpty() && !listed.contains(tool.id())) return BuiltInAdd.NEEDS_CLI;
         // Writing the list would hand the shared folder to this tool: refuse while another tool holds it (a 1.x tree
         // that names its owner by its skills' wording, or Codex skills in its older .codex folder).

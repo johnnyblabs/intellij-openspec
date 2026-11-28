@@ -110,9 +110,22 @@ public final class ExplorePromptService {
 
     private final Project project;
     private @Nullable Supplier<List<AiTool>> candidateToolsOverride;
+    private @Nullable Supplier<String> cliVersionOverride;
 
     public ExplorePromptService(Project project) {
         this.project = project;
+    }
+
+    /** Replaces the detected CLI version the tool list is read by; {@code null} restores it. */
+    @TestOnly
+    void setCliVersionForTest(@Nullable Supplier<String> version) {
+        cliVersionOverride = version;
+    }
+
+    private @Nullable String cliVersion() {
+        if (cliVersionOverride != null) return cliVersionOverride.get();
+        AiToolDetectionService tools = project.getService(AiToolDetectionService.class);
+        return tools == null ? null : tools.detectedCliVersion();
     }
 
     /** Replaces the preferred-then-detected tool list; {@code null} restores it. */
@@ -165,7 +178,7 @@ public final class ExplorePromptService {
         if (basePath != null) {
             Path base = Path.of(basePath);
             // Read once for every tool: the listed tools, the machine-wide skills (never read from disk on the EDT).
-            List<String> listed = SkillToolList.ids(SkillToolList.read(base));
+            List<String> listed = SkillToolList.listed(base, cliVersion());
             GlobalSkillsCache cache = GlobalSkillsCache.getInstance(project);
             HomeSkills home = cache != null ? cache.snapshot() : HomeSkills.NONE;
             AiTool preferred = WorkflowInvocation.preferredTool(project);

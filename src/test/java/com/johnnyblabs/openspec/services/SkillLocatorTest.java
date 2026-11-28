@@ -49,7 +49,7 @@ class SkillLocatorTest {
     }
 
     private static Path find(Path project, HomeSkills home, String tool, boolean preferred) {
-        return SkillLocator.find(project, home, tool(tool), SKILL, preferred);
+        return SkillLocator.find(project, "2.2.0", home, tool(tool), SKILL, preferred);
     }
 
     @Test

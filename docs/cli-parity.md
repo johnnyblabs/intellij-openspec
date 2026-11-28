@@ -25,7 +25,7 @@ Plugin code that re-implements upstream logic. "Release changes" lists each rele
 | `dist/core/init.js` `detectAgents` (:622), the picker's preselection (:600–645) | `MachineToolMarkers`, `InstallToolTicks` | 2.1.0 introduced; unchanged to 2.2.0 | `fixtures/cli/<v>/skills-scope/` on 2.1.0–2.2.0 | `MachineToolMarkersContractTest` | 2.2.0 |
 | `dist/core/shared/skill-paths.js` `resolveSkillLinkDir` with `SKILL_LINKED_TOOL_IDS` | `SkillLinkDirs` | 2.0.0 fixed list; 2.1.0 the installer's project folder; 2.2.0 none | `fixtures/cli/<v>/ai-tools.json` `effective` on 2.0.0–2.2.0 | `SkillLinkDirsContractTest` | 2.2.0 |
 | `dist/core/shared/skill-paths.js` `resolveToolSkillsDir`, command adapters' `getFilePath` | `AiToolRegistry` explore paths | 1.8.0; 2.0.0 shared folder, commands retired; 2.1.0 home for global tools | `fixtures/cli/<v>/` explore listings on 1.15.0–2.2.0 | `ExplorePathsContractTest` | 2.2.0 |
-| `dist/core/shared-skill-target.js` `readListFileTools`, `readListedToolsWithOwnFiles` | `SkillToolList` | 1.8.0 one id; 2.0.0 lines, first token, `own-files`, `keep`; 2.1.0 aliases | `fixtures/cli/<v>/detect/` | `OpenSpecTargetListContractTest` | 2.2.0 |
+| `dist/core/shared-skill-target.js` `readSkillToolList`, `readListedToolsWithOwnFiles` (2.x); `readSharedSkillTarget`, `isSharedSkillTargetActive` (1.x) | `SkillToolList.listed` | 1.8.0 the `.agents` owner marker; 1.10/1.11/1.14 the `.agents` group grows; 2.0.0 lines, first token, `own-files`, `keep`; 2.1.0 aliases; 2.1.1 `skills-lock.json` inference; JavaScript trimming | `fixtures/cli/<v>/tool-list.json` on 1.8.0–2.2.0; `fixtures/cli/<v>/detect/` | `SkillToolListReleaseContractTest`, `OpenSpecTargetListContractTest`, `ToolListReadersTest` | 2.2.0 |
 | `dist/core/shared/skill-links.js` `classifySkillLinkSpot` (:54) | `SkillSpot` | 2.0.0 introduced; 2.1.0 no behavior change | `fixtures/cli/<v>/skill-spots/` on 2.0.0–2.2.0 | `SkillFolderShapeTest` | 2.2.0 |
 | `dist/core/shared/generated-fingerprint.js`, `released-generated-fingerprints.js` | `ReleasedSkillFingerprints` | 1.17.0 introduced; 2.1.0 refactor, same behavior | `fixtures/cli/<v>/fingerprints/` on 2.0.0–2.2.0 | `ReleasedSkillFingerprintsContractTest` | 2.2.0 |
 | `dist/core/specs-apply.js`, `parsers/requirement-blocks.js` | `SpecMerge` | many releases from 1.3.1; 1.11.0 retirement; 1.16.1 refuses a misplaced section, Purpose closing run; 2.1.1 front matter, raw-HTML interrupt, Purpose blank line | `fixtures/cli/archive-1.14.3/`, `archive-2.1.0/`, `archive-2.1.1/`, `archive-2.2.0/` | `ArchiveMergeContractTest`, `NestedCapabilitySyncContractTest` | 2.2.0 |
@@ -69,7 +69,7 @@ Plugin code that parses what the CLI prints. It must match every release's shape
 
 ## Not CLI ports
 
-Contract tests for other sources: Direct API provider responses (`DirectApiErrorsContractTest`, `DirectApiModelsContractTest`, `DirectApiResponseContractTest`), on-disk lookup on a real project (`SkillPathResolutionContractTest`), the CLI argument catalog itself (`CliArgsVersionMatrixTest`, `CliCommandsTest`), and the known-gap guard (`KnownGapsTest`).
+Contract tests for other sources: Direct API provider responses (`DirectApiErrorsContractTest`, `DirectApiModelsContractTest`, `DirectApiResponseContractTest`), on-disk lookup on a real project (`SkillPathResolutionContractTest`; the "via shared .agents skills" note in Manage AI Tools is the plugin's own presentation), the CLI argument catalog itself (`CliArgsVersionMatrixTest`, `CliCommandsTest`), and the known-gap guard (`KnownGapsTest`).
 
 ## Deliberate differences
 
@@ -77,6 +77,7 @@ Plugin behavior with no upstream counterpart, kept on purpose. Each names its re
 
 | Difference | Why | Entry |
 |---|---|---|
+| With no CLI detected, the tool list is read the newest way (2.1+), without the 2.x inference (`SkillToolList.listed`) | Nothing says which release wrote it; a one-line list naming a tool outside `.agents` can only be 2.x's, and the readers keep their earlier behaviour | tool-list-by-release |
 | With no CLI detected, 1.x detection keeps 1.17's rules and tool list, with no release filter | Upstream has no no-CLI mode; this keeps the plugin's behavior unchanged where nothing can be checked | detection-1x-release-rules |
 | With no CLI detected, the core workflow set falls back to six workflows (`WorkflowProfileService.coreWorkflows`) | No CLI answers; the plugin needs a working set | parity sweep |
 | Ask the Agent is shown with no CLI detected | Upstream has no mode without a CLI; the click-time lookup of the router skill decides | ask-the-agent |
@@ -103,5 +104,4 @@ Divergences found and not yet fixed. Each has a tracker entry; `KnownGaps` keys 
 | Workflow invocation wording is uncaptured on 1.7–1.14; leftover `/opsx` commands under a 2.x CLI; the plain-words form reads "Use the <skill> skill: …" where upstream's init hint says `ask <tool> to use the <skill> skill with "…"` | parity sweep: invocations |
 | Update migration's 2.1.0 changes (kept shared skills, link guard) are captured on one side | parity sweep: update migration |
 | Root resolution applies 1.13.1's store-marker rule on every release | parity sweep: root resolution |
-| The tool list is read 2.1-style by callers that don't know the release | parity sweep: tool list |
 | Explore paths are replayed only on 1.17.0; 1.x Codex resolves to `.agents` | parity sweep: explore paths |

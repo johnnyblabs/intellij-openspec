@@ -172,8 +172,9 @@ public final class AiToolDetector {
     /** The tool id {@code <root>/skills/.openspec-target} names (1.x's one-line marker), or {@code null}. */
     static @Nullable String readMarker(Path project, String root) {
         try {
-            String value = Files.readString(project.resolve(root).resolve("skills").resolve(TARGET_MARKER),
-                    StandardCharsets.UTF_8).trim();
+            // JavaScript's trim(), as upstream's readSharedSkillTarget: a byte-order mark is trimmed too.
+            String value = SkillToolList.jsTrim(Files.readString(project.resolve(root).resolve("skills").resolve(TARGET_MARKER),
+                    StandardCharsets.UTF_8));
             return value.isEmpty() ? null : value;
         } catch (IOException e) {
             return null;

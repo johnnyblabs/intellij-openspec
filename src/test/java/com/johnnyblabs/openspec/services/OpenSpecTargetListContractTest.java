@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * {@link SkillToolList} reads every {@code .openspec-target} a real CLI wrote ({@code fixtures/cli/<version>/detect/}).
  * Each 2.x case with a list sets up exactly the tools it lists, every one with its files present, so upstream's own
- * detection verdict is the list's content; a 1.x file is the single id of the tool that rendered the shared folder.
+ * detection verdict is the list's content; a 1.x file names the tool that rendered the shared folder, its owner.
  */
 @CliFixtureSuite
 class OpenSpecTargetListContractTest {
@@ -54,7 +54,12 @@ class OpenSpecTargetListContractTest {
                 boolean is2x = v.startsWith("2.");
                 if (is2x) lists2x++;
                 tests.add(DynamicTest.dynamicTest(v + "/" + c.getFileName(), () -> {
-                    List<String> ids = SkillToolList.ids(SkillToolList.parse(content));
+                    DetectionRules rules = DetectionRules.forVersion(v);
+                    Path project = tmp.resolve(v).resolve(c.getFileName().toString());
+                    Files.createDirectories(SkillToolList.path(project).getParent());
+                    Files.writeString(SkillToolList.path(project), content);
+                    List<String> ids = is2x ? SkillToolList.ids(SkillToolList.entries(project, rules))
+                            : SkillToolList.listed(project, v);
                     if (is2x) {
                         assertTrue(detected.containsAll(ids), "every listed tool is detected: " + ids + " vs " + detected);
                         // A case made by init alone sets up exactly the tools it lists. The builtin-add-* cases also
@@ -68,20 +73,24 @@ class OpenSpecTargetListContractTest {
                         }
                         // own-files marks a tool OpenSpec gave files of its own: on 2.x, its links (no commands).
                         Set<String> linked = linkedTools(v);
-                        for (Entry e : SkillToolList.parse(content)) {
+                        for (Entry e : SkillToolList.entries(project, rules)) {
                             if (!linked.contains(e.id()) && !unlinked(v).contains(e.id())) continue;
                             assertEquals(linked.contains(e.id()), e.ownFiles(),
                                     e.id() + " is own-files exactly when CLI " + v + " links it");
                         }
+                    } else if (!com.johnnyblabs.openspec.util.CliVersion.atLeast(v, "1.8.0")) {
+                        assertEquals(List.of(), ids, "no release before 1.8 reads the file");
                     } else {
-                        assertEquals(1, ids.size(), "a 1.x marker names one tool: " + content);
-                        assertEquals(content.strip(), ids.getFirst());
+                        // 1.x reconciliation always yields one owner of the shared folder.
+                        assertEquals(1, ids.size(), "one owner: " + ids);
+                        // A marker init wrote names the tool it set the shared folder up for, its owner, when the
+                        // release gives that tool the folder (Amp joined it in 1.14; tool-list.json covers the rest).
+                        AiToolRegistry.AiTool named = AiToolRegistry.byId(content.strip());
+                        if (named != null && AiToolRegistry.acceptedBy(named, v)
+                                && ".agents".equals(AiToolRegistry.asOf1x(named, v).skillsDir())) {
+                            assertEquals(List.of(content.strip()), ids, "a 1.x marker names its owner: " + content);
+                        }
                     }
-                    // The file on disk reads the same as the text.
-                    Path project = tmp.resolve(v).resolve(c.getFileName().toString());
-                    Files.createDirectories(SkillToolList.path(project).getParent());
-                    Files.writeString(SkillToolList.path(project), content);
-                    assertEquals(SkillToolList.parse(content), SkillToolList.read(project));
                 }));
             }
         }
@@ -110,17 +119,8 @@ class OpenSpecTargetListContractTest {
         return out;
     }
 
-    @Test
-    void ownFilesIsPerTool() {
-        assertEquals(List.of(new Entry("claude", true), new Entry("cursor", false), new Entry("github-copilot", false)),
-                SkillToolList.parse("claude own-files\ncursor\ngithub-copilot\n"));
-    }
-
-    @Test
-    void crlfBlankLinesAndSurroundingSpaceDontMatter() {
-        assertEquals(List.of(new Entry("claude", true), new Entry("codex", false)),
-                SkillToolList.parse("\r\n  claude   own-files  \r\n\r\n\tcodex\r\n"));
-    }
+    // Hand-written list shapes (CRLF, blank lines, aliases, unknown ids, repeats, extra tokens) are replayed from
+    // each release's own reader in SkillToolListReleaseContractTest (tool-list.json).
 
     /**
      * A real 2.0.0 marker with a {@code keep} line ({@code detect/user-skill-kept}: {@code init} over a user's own
@@ -133,40 +133,27 @@ class OpenSpecTargetListContractTest {
                 .getAsJsonObject("project").get(".agents/skills/" + SkillToolList.FILE).getAsString();
         assertTrue(marker.lines().anyMatch(l -> l.startsWith("keep ")), "sanity: the capture holds a keep line: " + marker);
 
-        assertEquals(List.of(new Entry("claude", true)), SkillToolList.parse(marker));
-    }
-
-    /** Defensive input the CLI doesn't write today (every capture writes {@code devin}): an older id, an unknown one. */
-    @Test
-    void aliasesResolveAndUnknownIdsAndKeepLinesAreSkipped() {
-        assertEquals(List.of(new Entry("devin", true)),
-                SkillToolList.parse("windsurf own-files\nno-such-tool\nkeep openspec-explore\n"));
-    }
-
-    @Test
-    void aRepeatedToolIsListedOnceAndKeepsItsOwnFilesMark() {
-        assertEquals(List.of(new Entry("claude", true)), SkillToolList.parse("claude\nclaude own-files\n"));
-    }
-
-    @Test
-    void anythingAfterTheIdButOwnFilesIsIgnored() {
-        assertEquals(List.of(new Entry("claude", false)), SkillToolList.parse("claude something-else\n"));
+        Path project = tmp.resolve("kept");
+        Files.createDirectories(SkillToolList.path(project).getParent());
+        Files.writeString(SkillToolList.path(project), marker);
+        assertEquals(List.of(new Entry("claude", true)), SkillToolList.entries(project, DetectionRules.V2_0));
     }
 
     @Test
     void noFileOrNoKnownToolReadsAsEmpty() throws IOException {
-        assertEquals(List.of(), SkillToolList.read(tmp));
+        assertEquals(List.of(), SkillToolList.entries(tmp, DetectionRules.V2_1_1));
         Files.createDirectories(SkillToolList.path(tmp).getParent());
         Files.writeString(SkillToolList.path(tmp), "");
-        assertEquals(List.of(), SkillToolList.read(tmp));
+        assertEquals(List.of(), SkillToolList.entries(tmp, DetectionRules.V2_1_1));
         Files.writeString(SkillToolList.path(tmp), "keep openspec-explore\n");
-        assertEquals(List.of(), SkillToolList.read(tmp));
+        assertEquals(List.of(), SkillToolList.entries(tmp, DetectionRules.V2_1_1));
     }
 
     @Test
     void aFolderWhereTheListShouldBeReadsAsEmpty() throws IOException {
         Files.createDirectories(SkillToolList.path(tmp));
-        assertEquals(List.of(), SkillToolList.read(tmp));
+        assertEquals(List.of(), SkillToolList.entries(tmp, DetectionRules.V2_1_1));
+        assertEquals(List.of(), SkillToolList.listed(tmp, "2.2.0"));
     }
 
     @Test

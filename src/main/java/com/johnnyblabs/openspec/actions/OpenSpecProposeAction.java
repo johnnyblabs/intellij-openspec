@@ -116,8 +116,9 @@ public class OpenSpecProposeAction extends OpenSpecBaseAction implements com.int
      * picks the name and schema itself, and the plugin creates nothing. Call on the EDT.
      */
     static void handOff(Project project, DeliveryMode mode, Handoff handoff) {
-        // A handful of project file checks, cheap enough for the EDT (home skills come from a cache that never reads
-        // there); done before the dialog so nothing is asked for in vain, and so the dialog can name the tool.
+        // Project file checks, done before the dialog so nothing is asked for in vain and so the dialog can name the
+        // tool: the tool list, and with an empty 2.x list or a 1.x CLI up to a dozen skill files read for the owner
+        // (home skills come from a cache that never reads here). Moving the lookup off the EDT is tracked separately.
         WorkflowInvocation.Found found = WorkflowInvocation.find(project, handoff.workflowId(), handoff.skill());
         if (found == null) {
             OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_WORKFLOW, handoff.title(), handoff.notInstalledNotice(),

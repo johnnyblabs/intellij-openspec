@@ -38,8 +38,9 @@ public final class SkillLocator {
      *
      * @param preferred whether {@code tool} is the user's preferred tool, which may read a machine-wide shared skill
      */
-    public static @Nullable Path find(Path project, HomeSkills home, AiTool tool, String skill, boolean preferred) {
-        return find(project, SkillToolList.ids(SkillToolList.read(project)), home, tool, skill, preferred);
+    public static @Nullable Path find(Path project, @Nullable String cliVersion, HomeSkills home, AiTool tool, String skill,
+                                      boolean preferred) {
+        return find(project, SkillToolList.listed(project, cliVersion), home, tool, skill, preferred);
     }
 
     /** {@link #find}, with the project's listed tools already read (one read for many tools). */
@@ -62,8 +63,9 @@ public final class SkillLocator {
                 return sharedFile;
             }
         }
-        // A tool whose own folder is .agents owns what's there only when the list names it, or when there is no list
-        // (a 1.x tree): upstream counts nothing under .agents as that tool's own evidence otherwise.
+        // A tool whose own folder is .agents owns what's there only when the list (on 1.8-1.17, the folder's owner)
+        // names it, or when nothing is named (no CLI and no list, or a CLI before 1.8): upstream counts nothing under
+        // .agents as that tool's own evidence otherwise.
         boolean sharedIsNotItsOwn = ".agents".equals(tool.skillsDir()) && !listed.isEmpty() && !listed.contains(tool.id());
         if (tool.skillsDir() != null && !sharedIsNotItsOwn) {
             Path own = project.resolve(tool.skillsDir()).resolve("skills").resolve(skill).resolve("SKILL.md");

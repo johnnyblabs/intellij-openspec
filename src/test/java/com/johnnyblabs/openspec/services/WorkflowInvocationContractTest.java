@@ -77,17 +77,18 @@ class WorkflowInvocationContractTest {
         return tool;
     }
 
-    private String pluginInvocation(JsonObject row, Path project, AiTool tool) {
+    private String pluginInvocation(JsonObject row, Path project, AiTool tool, String version) {
         String workflow = row.get("workflow").getAsString();
         String skill = row.get("skill").getAsString();
         if (!WorkflowInvocation.EXPLORE.equals(workflow)) {
-            WorkflowInvocation.Found found = WorkflowInvocation.find(project, List.of(tool), workflow, skill);
+            WorkflowInvocation.Found found = WorkflowInvocation.find(project, version, List.of(tool), workflow, skill);
             return found == null ? null : found.invocation();
         }
         Project p = mock(Project.class);
         when(p.getBasePath()).thenReturn(project.toString());
         ExplorePromptService service = new ExplorePromptService(p);
         service.setCandidateToolsForTest(() -> List.of(tool));
+        service.setCliVersionForTest(() -> version);
         Instructions instructions = service.loadInstructions();
         return instructions.tool() == null ? null : WorkflowInvocation.of(tool.id(), workflow, skill,
                 AiToolRegistry.exploreCommandPath(tool), instructions.hasCommand(), instructions.hasSkill());
@@ -161,7 +162,7 @@ class WorkflowInvocationContractTest {
                 Files.writeString(file, path.endsWith(".toml") ? "prompt = \"\"\"Run.\"\"\"\n" : "Run.\n");
             }
             if (is2x) layOutWhatInitAdds(project, row, tool, layout);
-            String actual = pluginInvocation(row, project, byUpstreamId(tool));
+            String actual = pluginInvocation(row, project, byUpstreamId(tool), version);
             if (!Objects.equals(expected, actual)) {
                 wrong.add(workflow + " " + tool + "/" + delivery + ": upstream " + expected + ", plugin " + actual);
             }

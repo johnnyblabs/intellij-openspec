@@ -61,6 +61,8 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
     @Override
     protected void setUp() throws Exception {
         super.setUp();
+        // The tool list is read by the detected CLI's release; pin "no CLI" so another test's detection doesn't leak in.
+        getProject().getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class).setCliVersionForTest(() -> null);
         raised.clear();
         getProject().getMessageBus().connect(getTestRootDisposable())
                 .subscribe(Notifications.TOPIC, new Notifications() {
@@ -87,6 +89,7 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
     @Override
     protected void tearDown() throws Exception {
         try {
+            getProject().getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class).setCliVersionForTest(null);
             ExploreContextAction.setRawRequestForTest(null);
             ExploreContextAction.setTaskRunnerForTest(null);
             panelService.register(null);

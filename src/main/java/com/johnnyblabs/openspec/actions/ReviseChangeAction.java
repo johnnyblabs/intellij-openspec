@@ -96,8 +96,9 @@ public class ReviseChangeAction extends OpenSpecBaseAction implements DumbAware 
 
     /** Asks for the note, then delivers the handoff for {@code changeName}. Call on the EDT. */
     public static void revise(@NotNull Project project, @NotNull String changeName) {
-        // A handful of project file checks, cheap enough for the EDT (home skills come from a cache that never reads
-        // there); done before the dialog so nothing is asked for in vain.
+        // Project file checks, done before the dialog so nothing is asked for in vain: the tool list, and with an
+        // empty 2.x list or a 1.x CLI up to a dozen skill files read for the owner (home skills come from a cache that
+        // never reads here). Moving the lookup off the EDT is tracked separately.
         WorkflowInvocation.Found found = WorkflowInvocation.find(project,
                 WorkflowInvocation.UPDATE, WorkflowInvocation.UPDATE_SKILL);
         if (found == null) {

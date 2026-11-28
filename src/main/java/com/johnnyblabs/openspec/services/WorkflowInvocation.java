@@ -77,7 +77,9 @@ public final class WorkflowInvocation {
         if (base == null) return null;
         GlobalSkillsCache cache = GlobalSkillsCache.getInstance(project);
         HomeSkills home = cache != null ? cache.snapshot() : HomeSkills.NONE;
-        return find(Path.of(base), candidateTools(project), workflowId, skillName, home, preferredTool(project));
+        AiToolDetectionService tools = project.getService(AiToolDetectionService.class);
+        return find(Path.of(base), tools == null ? null : tools.detectedCliVersion(), candidateTools(project), workflowId,
+                skillName, home, preferredTool(project));
     }
 
     /** The tool chosen in Settings, or {@code null}. */
@@ -86,9 +88,10 @@ public final class WorkflowInvocation {
         return settings == null ? null : AiToolRegistry.byName(settings.getPreferredTool());
     }
 
-    /** {@link #find(Path, List, String, String, HomeSkills, AiTool)} for the project's files alone. */
-    public static @Nullable Found find(Path base, List<AiTool> candidates, String workflowId, String skillName) {
-        return find(base, candidates, workflowId, skillName, HomeSkills.NONE, null);
+    /** {@link #find(Path, String, List, String, String, HomeSkills, AiTool)} for the project's files alone. */
+    public static @Nullable Found find(Path base, @Nullable String cliVersion, List<AiTool> candidates, String workflowId,
+                                       String skillName) {
+        return find(base, cliVersion, candidates, workflowId, skillName, HomeSkills.NONE, null);
     }
 
     /**
@@ -96,9 +99,10 @@ public final class WorkflowInvocation {
      * none has either. The skill is found wherever it is ({@link SkillLocator}): the shared {@code .agents/skills/}
      * for a listed tool, through a tool folder's link, a copy, or the home directory.
      */
-    public static @Nullable Found find(Path base, List<AiTool> candidates, String workflowId, String skillName,
-                                       HomeSkills home, @Nullable AiTool preferred) {
-        List<String> listed = SkillToolList.ids(SkillToolList.read(base));
+    public static @Nullable Found find(Path base, @Nullable String cliVersion, List<AiTool> candidates, String workflowId,
+                                       String skillName, HomeSkills home, @Nullable AiTool preferred) {
+        // The tools the shared folder's list (or 1.x owner marker) names, as the detected release reads it.
+        List<String> listed = SkillToolList.listed(base, cliVersion);
         for (AiTool tool : candidates) {
             String commandPath = AiToolRegistry.commandPath(tool, workflowId);
             boolean hasCommand = commandPath != null && Files.isRegularFile(base.resolve(commandPath));

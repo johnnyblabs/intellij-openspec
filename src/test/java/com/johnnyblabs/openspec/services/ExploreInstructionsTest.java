@@ -41,6 +41,7 @@ class ExploreInstructionsTest {
         Project p = mock(Project.class);
         when(p.getBasePath()).thenReturn(project.toString());
         service = new ExplorePromptService(p);
+        service.setCliVersionForTest(() -> null);
     }
 
     private static AiTool tool(String id) {

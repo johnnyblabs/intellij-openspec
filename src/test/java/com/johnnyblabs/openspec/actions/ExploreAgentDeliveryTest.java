@@ -40,6 +40,8 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
     @Override
     protected void setUp() throws Exception {
         super.setUp();
+        // The tool list is read by the detected CLI's release; pin "no CLI" so another test's detection doesn't leak in.
+        getProject().getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class).setCliVersionForTest(() -> null);
         raised.clear();
         getProject().getMessageBus().connect(getTestRootDisposable())
                 .subscribe(Notifications.TOPIC, new Notifications() {
@@ -59,6 +61,7 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
     @Override
     protected void tearDown() throws Exception {
         try {
+            getProject().getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class).setCliVersionForTest(null);
             ExploreContextAction.setTaskRunnerForTest(null);
             FileEditorManagerEx.getInstanceEx(getProject()).closeAllFiles();
             OpenSpecSettings settings = OpenSpecSettings.getInstance(getProject());
