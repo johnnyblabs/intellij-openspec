@@ -34,7 +34,7 @@ from openspec_capture import cli, isolated_env, key, package, require_git_and_ne
 
 FIXTURES = Path(__file__).resolve().parent.parent / "src/test/resources/fixtures/cli"
 RELEASES = ["2.0.0", "2.1.0", "2.1.1", "2.2.0"]
-NOTE_RELEASES = ["1.17.0"]  # setup notes only: the last 1.x line, for Hermes's 1.x note
+NOTE_RELEASES = ["1.17.0", "2.0.0"]  # setup notes only: the last 1.x line (Hermes's 1.x note), and 2.0.0 (its text changed)
 RESOURCE = Path(__file__).resolve().parent.parent / "src/main/resources/openspec/machine-tool-markers.txt"
 
 # Variables the installer reads in place of a home folder; unset so every probe sees only the throwaway home.
@@ -296,17 +296,31 @@ def capture_20(tmp):
 
 
 def capture_setup_notes(version, tmp):
-    """Whether init prints "Setup required for <tool>" for Hermes and GSD, with each scope (1.17: Hermes only)."""
-    cases = [("hermes", "project"), ("hermes", None), ("gsd", "project"), ("gsd", None)]
+    """Whether init prints "Setup required for <tool>" for Hermes and GSD, with each scope (1.17: Hermes only).
+
+    From 2.1 a plain init picks its scope (resolveSkillScope): the project when it already has skills of its own or a
+    saved scope says so, else the machine. The "keep-existing" and "saved-project" cases pin that the note follows the
+    scope init chose, not the flag. Each run's stdout is kept under setup-notes/<case>.out, for the plugin's reader.
+    """
+    cases = [("hermes", "project", None), ("hermes", None, None), ("gsd", "project", None), ("gsd", None, None)]
+    if key(version) >= key("2.1.0"):
+        cases += [("hermes", None, "keep-existing"), ("hermes", None, "saved-project")]
     if key(version) < key("2.1.0"):
-        cases = [("hermes", None)]
+        cases = [("hermes", None, None)]
     out = {}
-    for tool, scope in cases:
-        project, home = fresh(tmp, f"note-{tool}-{scope}")
+    for tool, scope, setup in cases:
+        name = f"{tool} {scope or 'default'}" + (f" {setup}" if setup else "")
+        project, home = fresh(tmp, "note-" + name.replace(" ", "-"))
+        extra = {"OPENSPEC_SKILLS_SCOPE": "project"} if setup == "saved-project" else None
+        if setup == "keep-existing":
+            # The project already has skills of its own: a plain init then stays in the project.
+            ok(run(version, project, home, ["init", "--tools", "claude", "--scope", "project"]), "init claude --scope project")
         args = ["init", "--tools", tool] + (["--scope", scope] if scope else [])
-        r = ok(run(version, project, home, args), " ".join(args))
+        r = ok(run(version, project, home, args, extra), " ".join(args))
         lines = [l.strip() for l in r.stdout.splitlines() if l.strip().startswith("Setup required for")]
-        out[f"{tool} {scope or 'default'}"] = lines
+        out[name] = lines
+        write_fixture(FIXTURES / version / "setup-notes" / (name.replace(" ", "-") + ".out"),
+                      sanitize(r.stdout, project, home))
     write_fixture(FIXTURES / version / "setup-notes.json", json.dumps(out, indent=2, sort_keys=True) + "\n")
 
 

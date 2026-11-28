@@ -1,0 +1,19 @@
+- Creating OpenSpec structure...
+▌ OpenSpec structure created
+
+OpenSpec Setup Complete
+
+Created: GSD
+6 skills in ~/.agents/skills/ for every project on this machine
+Setup required for GSD: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Config: openspec/config.yaml (schema: spec-driven)
+
+Getting started:
+  Start your first change: ask GSD to use the openspec-propose skill with "your idea"
+
+Note: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).
+Add them with `openspec config profile`.
+
+Learn more: https://github.com/Fission-AI/OpenSpec
+Feedback:   https://github.com/Fission-AI/OpenSpec/issues
+
