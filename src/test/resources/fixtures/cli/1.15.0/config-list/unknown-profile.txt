@@ -1,0 +1,8 @@
+featureFlags: {}
+profile: team
+delivery: both
+
+Profile settings:
+  profile: team (explicit)
+  delivery: both (default)
+  workflows: (none)

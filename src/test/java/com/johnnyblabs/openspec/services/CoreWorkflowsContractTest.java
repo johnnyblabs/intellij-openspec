@@ -29,7 +29,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class CoreWorkflowsContractTest {
 
     /** Every release with a captured workflow set; a missing capture fails instead of shrinking the matrix. */
-    static final Set<String> FLOOR = Set.of("1.15.0", "1.16.0", "1.16.1", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0");
+    static final Set<String> FLOOR = Set.of("1.3.1", "1.4.0", "1.4.1", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0",
+            "1.11.0", "1.12.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "1.14.1", "1.14.2", "1.14.3", "1.15.0", "1.16.0", "1.16.1",
+            "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0");
 
     private static JsonObject fixture(String version) throws IOException {
         try (InputStream in = CoreWorkflowsContractTest.class.getResourceAsStream("/fixtures/cli/" + version + "/workflows.json")) {
@@ -52,6 +54,15 @@ class CoreWorkflowsContractTest {
             for (var el : fixture.getAsJsonArray("core")) upstreamCore.add(el.getAsString());
             List<String> pluginCore = List.copyOf(WorkflowProfileService.coreWorkflows(fixture.get("cliVersion").getAsString()));
             assertEquals(upstreamCore, pluginCore, v);
+        }));
+    }
+
+    @TestFactory
+    Stream<DynamicTest> theFullSetForEachCapturedReleaseIsUpstreams() {
+        return releases().stream().map(v -> DynamicTest.dynamicTest(v, () -> {
+            List<String> upstreamAll = new ArrayList<>();
+            for (var el : fixture(v).getAsJsonArray("all")) upstreamAll.add(el.getAsString());
+            assertEquals(upstreamAll, List.copyOf(WorkflowProfileService.allWorkflows(v)), v);
         }));
     }
 

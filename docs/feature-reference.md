@@ -277,7 +277,7 @@ The plugin works out the active workflows the way the OpenSpec CLI does, so it e
 | **core** (also when no profile is set) | `propose, explore, apply, update, sync, archive` on CLI 1.6 and later. CLI 1.4–1.5 has no `update`, and CLI 1.3 also has no `sync`. Any workflow list left over in your config is ignored for core, as the CLI ignores it. |
 | **custom** | The workflows you picked. On CLI 1.10 and later, `sync` is included whenever you picked `archive` or `bulk-archive`, because archiving needs it. |
 
-Workflow-bound actions are enabled when their workflow is active: Propose, New Change (the `new` workflow), Explore, Revise Change (the `update` workflow), Apply, Archive, Fast-Forward, Continue, Verify and Bulk Archive.
+Workflow-bound actions are enabled when their workflow is active: Propose, New Change (the `new` workflow), Explore, Revise Change (the `update` workflow), Apply, Archive, Fast-Forward, Continue, Verify and Bulk Archive. An action whose workflow your CLI release doesn't have at all is hidden: Revise Change before CLI 1.6, which has no `update` workflow. A custom profile enables only the workflows your release has, as the CLI installs only those; a misspelled name in it enables nothing.
 
 **When your CLI changes.** The active workflows follow the CLI the plugin detects. If you upgrade, downgrade, install or remove the CLI while the IDE is open, the next detection re-checks them, so a workflow the new CLI adds (for example `update`, from CLI 1.6) is enabled without reopening the project, and the status-bar profile updates too.
 

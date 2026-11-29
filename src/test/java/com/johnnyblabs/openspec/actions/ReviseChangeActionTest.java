@@ -122,6 +122,18 @@ public class ReviseChangeActionTest extends BasePlatformTestCase {
         assertFalse(e.getPresentation().isEnabled());
     }
 
+    public void testHiddenOnACliWithNoUpdateWorkflow() {
+        // Before 1.6.0 no release has update, so no profile could enable Revise: it isn't shown at all.
+        when(profile.releaseLacksWorkflow("update")).thenReturn(true);
+        when(profile.isWorkflowEnabled("update")).thenReturn(false);
+        AnActionEvent e = event(CHANGE);
+        action().update(e);
+
+        assertFalse(e.getPresentation().isVisible());
+        assertFalse(e.getPresentation().isEnabled());
+        assertFalse(e.getPresentation().getText(), e.getPresentation().getText().contains("(custom)"));
+    }
+
     public void testItIsGatedOnTheUpdateWorkflowAndRunsWhileIndexing() {
         assertEquals("update", ((OpenSpecBaseAction) action()).getWorkflowId());
         assertTrue(action() instanceof DumbAware);

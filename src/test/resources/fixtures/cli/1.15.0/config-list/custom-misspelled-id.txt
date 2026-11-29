@@ -1,0 +1,12 @@
+featureFlags: {}
+profile: custom
+delivery: both
+workflows:
+  - propose
+  - porpose
+  - apply
+
+Profile settings:
+  profile: custom (explicit)
+  delivery: both (default)
+  workflows: propose, porpose, apply (explicit)

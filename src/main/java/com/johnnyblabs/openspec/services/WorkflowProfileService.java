@@ -38,6 +38,17 @@ public final class WorkflowProfileService {
     static final Set<String> CORE_1_4 = ordered("propose", "explore", "apply", "sync", "archive");
     /** Core workflows before CLI 1.4.0. */
     static final Set<String> CORE_1_3 = ordered("propose", "explore", "apply", "archive");
+    /**
+     * Every workflow from CLI 1.6.0 ({@code ALL_WORKFLOWS}, {@code dist/core/profiles.js}): the set used when the CLI
+     * version is unknown. It is also the set {@code init} and {@code update} install from: both drop a stored id outside
+     * it ({@code dist/core/update.js}, {@code dist/core/shared/skill-generation.js}), so such an id installs nothing.
+     * (2.2.0's router is added on top of a profile, and is not one of its workflows.)
+     */
+    static final Set<String> CURRENT_ALL = ordered("propose", "explore", "new", "continue", "apply", "update", "ff",
+            "sync", "archive", "bulk-archive", "verify", "onboard");
+    /** Every workflow before CLI 1.6.0: no {@code update}. */
+    static final Set<String> ALL_1_3 = ordered("propose", "explore", "new", "continue", "apply", "ff", "sync", "archive",
+            "bulk-archive", "verify", "onboard");
     /** From this CLI version, a custom list that archives without {@code sync} gets {@code sync} added. */
     static final String CUSTOM_SYNC_RULE_FROM = "1.10.0";
 
@@ -119,7 +130,7 @@ public final class WorkflowProfileService {
      */
     boolean needsRefreshFor(boolean available, @Nullable String version) {
         if (activeWorkflows == null) return false;
-        return !java.util.Objects.equals(available ? version : null, resolvedForCli);
+        return !java.util.Objects.equals(cliKey(available, version), resolvedForCli);
     }
 
     /**
@@ -170,12 +181,33 @@ public final class WorkflowProfileService {
         return beyondCore(getActiveProfileName(), active, coreWorkflows(resolvedForCli));
     }
 
-    /** {@link #workflowsBeyondCore()} for a given profile, its workflows and the core set, in the profile's order. */
+    /**
+     * Upstream workflows the plugin has no menu action for: {@code onboard} (no guided tour) and {@code sync} (Sync Specs
+     * is the built-in merge, not gated on the agent workflow). The empty-panel hint, which says the other workflows are
+     * in the OpenSpec menu, leaves them out. {@code WorkflowParityContractTest} holds this equal to its NOT_SURFACED list.
+     */
+    public static final Set<String> NO_MENU_ACTION = Set.of("onboard", "sync");
+
+    /**
+     * {@link #workflowsBeyondCore()} for a given profile, its workflows and the core set, in the profile's order: the
+     * custom profile's workflows that aren't core and have a menu action.
+     */
     static Set<String> beyondCore(@Nullable String profileName, Set<String> active, Set<String> core) {
         if (!"custom".equals(profileName)) return Set.of();
         java.util.LinkedHashSet<String> beyond = new java.util.LinkedHashSet<>(active);
         beyond.removeAll(core);
+        beyond.removeAll(NO_MENU_ACTION);
         return java.util.Collections.unmodifiableSet(beyond);
+    }
+
+    /**
+     * Whether the release the active workflows were resolved for has no {@code workflowId} at all
+     * ({@link #allWorkflows}). An action for a workflow the release lacks (Revise Change, {@code update}, before 1.6.0)
+     * isn't shown: no profile would enable it there.
+     */
+    public boolean releaseLacksWorkflow(String workflowId) {
+        getActiveWorkflows(); // resolves once, recording the release
+        return !allWorkflows(resolvedForCli).contains(workflowId);
     }
 
     private synchronized void ensureLoaded() {
@@ -192,10 +224,19 @@ public final class WorkflowProfileService {
         return snapshot;
     }
 
-    /** The detected CLI, read once: {@code null} when none is available. */
+    /** The detected CLI, read once: {@code null} when none is available, {@link #UNREADABLE} when its version isn't. */
     private @Nullable String detectedCli() {
         CliDetectionService detection = project.getService(CliDetectionService.class);
-        return detection != null && detection.isAvailable() ? detection.getDetectedVersion() : null;
+        return detection == null ? null : cliKey(detection.isAvailable(), detection.getDetectedVersion());
+    }
+
+    /** A CLI that is available but reported no version; it resolves by the newest rules, unlike no CLI at all. */
+    static final String UNREADABLE = "?";
+
+    /** What the active workflows are resolved for: the version, {@link #UNREADABLE}, or {@code null} for no CLI. */
+    private static @Nullable String cliKey(boolean available, @Nullable String version) {
+        if (!available) return null;
+        return version == null || version.isBlank() ? UNREADABLE : version;
     }
 
     private Snapshot resolveFromCli() {
@@ -240,8 +281,9 @@ public final class WorkflowProfileService {
     /**
      * The workflows the CLI installs for {@code profile}, mirroring upstream's {@code getProfileWorkflows}:
      * <ul>
-     *   <li>{@code custom}: the {@code stored} list (empty when there is none). From CLI 1.10.0, {@code sync} is
-     *       inserted before the first {@code archive} or {@code bulk-archive} when the list lacks it.</li>
+     *   <li>{@code custom}: the {@code stored} list (empty when there is none), less any id the release has no
+     *       workflow for ({@link #allWorkflows}). From CLI 1.10.0, and with an unknown version, {@code sync} is inserted
+     *       before the first {@code archive} or {@code bulk-archive} when the list lacks it.</li>
      *   <li>anything else, including no profile: {@link #coreWorkflows} for {@code cliVersion}. A stored list is
      *       ignored; upstream reads it only for custom.</li>
      * </ul>
@@ -250,8 +292,12 @@ public final class WorkflowProfileService {
         if (!"custom".equals(profile)) {
             return coreWorkflows(cliVersion);
         }
+        // init installs only the workflows the release has a template for: a stored id outside them installs nothing.
+        Set<String> known = allWorkflows(cliVersion);
         List<String> workflows = new ArrayList<>(stored == null ? List.of() : stored);
-        if (knownVersion(cliVersion) && CliVersion.atLeast(cliVersion, CUSTOM_SYNC_RULE_FROM)
+        workflows.removeIf(w -> !known.contains(w));
+        // An unknown version follows the newest rules, as coreWorkflows(null) does.
+        if ((!knownVersion(cliVersion) || CliVersion.atLeast(cliVersion, CUSTOM_SYNC_RULE_FROM))
                 && !workflows.contains("sync")) {
             for (int i = 0; i < workflows.size(); i++) {
                 String w = workflows.get(i);
@@ -262,6 +308,12 @@ public final class WorkflowProfileService {
             }
         }
         return Collections.unmodifiableSet(new LinkedHashSet<>(workflows));
+    }
+
+    /** Upstream's {@code ALL_WORKFLOWS} for {@code cliVersion}: eleven before 1.6.0, then twelve. Unknown: twelve. */
+    // Public for WorkflowParityContractTest (another package); production reads the active set instead.
+    public static Set<String> allWorkflows(@Nullable String cliVersion) {
+        return knownVersion(cliVersion) && !CliVersion.atLeast(cliVersion, "1.6.0") ? ALL_1_3 : CURRENT_ALL;
     }
 
     /** The core set for {@code cliVersion}: four workflows before 1.4.0, five before 1.6.0, then six. Unknown: six. */

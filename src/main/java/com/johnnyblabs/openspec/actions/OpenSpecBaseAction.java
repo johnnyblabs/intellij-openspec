@@ -83,6 +83,12 @@ public abstract class OpenSpecBaseAction extends AnAction {
         String workflowId = getWorkflowId();
         if (workflowId != null) {
             WorkflowProfileService profileService = project.getService(WorkflowProfileService.class);
+            if (profileService != null && profileService.releaseLacksWorkflow(workflowId)) {
+                // The detected release has no such workflow (update before 1.6.0): no profile setting would enable it.
+                e.getPresentation().setEnabledAndVisible(false);
+                e.getPresentation().setText(stripCustomProfileSuffix(e.getPresentation().getText()));
+                return;
+            }
             if (profileService != null && !profileService.isWorkflowEnabled(workflowId)) {
                 boolean onCustomProfile = "custom".equals(profileService.getActiveProfileName());
                 e.getPresentation().setEnabled(false);

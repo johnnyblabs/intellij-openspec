@@ -800,12 +800,13 @@ Captured by `scripts/capture-update-dry-run-fixtures.py`. Re-run it after a CLI 
 
 Consumed by `UpdatePlanContractTest`, the update preview service tests and the legacy-cleanup flow tests.
 
-## `1.15.0/config-list/` — the workflow profile, as stored and as installed
+## `<version>/config-list/` — the workflow profile, as stored and as installed
 
-Real CLI 1.15.0 runs, each in a fresh isolated `HOME` and `XDG_CONFIG_HOME` (with `XDG_DATA_HOME` unset), `CI=1` and stdin closed. Where a case needs one, a hand-placed `$XDG_CONFIG_HOME/openspec/config.json` sets it up. Each case has three files:
+Captured by `scripts/capture-profile-workflows.py VERSION CASE…` (it reproduces the hand-made 1.15.0 files byte for byte). Real CLI runs, each in a fresh isolated `HOME` and `XDG_*`, `CI=1` and stdin closed, into an empty project folder: one with `openspec/` in it makes `init` migrate the global config. Where a case needs one, a hand-placed `$XDG_CONFIG_HOME/openspec/config.json` sets it up. The script fails rather than writing a fixture when `init` fails, writes anything but `<id>.md` under `.claude/commands/opsx/`, installs a different number of skills than commands, or `config list --json` doesn't report the case's input. Each case has four files:
 - `<case>.json`: `openspec config list --json`, which reports the **stored** `profile` and `workflows`;
 - `<case>.txt`: the human `openspec config list`;
 - `<case>.installed.txt`: the workflows `openspec init --tools claude .` actually installed, one per line, from `.claude/commands/opsx/`. **This is the oracle for the plugin's workflow resolution.**
+- `<case>.version`: `openspec --version`.
 
 | Case | Config | `--json` workflows | Installed |
 |---|---|---|---|
@@ -817,11 +818,25 @@ Two upstream quirks show here, recorded internally and never filed upstream:
 - `config list --json` reports the stored list, not the effective one;
 - even the human output's "Profile settings" line leaves out the `sync` that custom archiving pulls in.
 
-Consumed by `WorkflowProfileServiceTest`.
+On the other releases, each side of a boundary:
 
-## `<target>/workflows.json`: upstream's workflow set (`1.15.0/`, `1.16.0/`)
+| Release | Cases | Shows |
+|---|---|---|
+| 1.3.1 | `fresh`, `stale-core` | four core workflows |
+| 1.4.0, 1.4.1 | `fresh` | five: `sync` from 1.4.0 |
+| 1.5.0 | `fresh`, `custom-update-archive` | five; `[propose, update, archive]` installs only `archive` and `propose`: init installs only ids it has a template for, and `update` has none before 1.6.0 |
+| 1.6.0 | `fresh`, `custom-update-archive` | six: `update` from 1.6.0, now installed from the custom list too |
+| 1.9.0 | `custom-archive-no-sync` | the stored three, no `sync` |
+| 1.10.0 | `custom-archive-no-sync`, `custom-bulk-archive-no-sync` | `sync` added for `archive` and for `bulk-archive` |
+| 1.15.0 | also `custom-bulk-archive-no-sync`, `unknown-profile` (`{"profile":"team"}`), `custom-misspelled-id` (`[propose, porpose, apply]`) | an unknown profile installs the core six, though the human output says `workflows: (none)`; a misspelled id installs nothing |
 
-Upstream's exported `CORE_WORKFLOWS` and `ALL_WORKFLOWS`, in upstream's order, as `{cliVersion, core, all}`. Captured by `scripts/capture-workflow-ids.py`. The CLI has no command that prints them (`config set workflows` accepts any value without validating, and `config profile` is interactive), so the script loads the installed package's own `dist/core/profiles.js` with `node`. It fails rather than writing a guess if the exports move, and the standalone binary can't be used, since it has no JS to load. Both tests read the copy for `openspecTargetVersion` in `gradle.properties`. `WorkflowParityContractTest` checks the plugin's workflow-gated actions against `all`, and `CoreWorkflowsContractTest` checks the plugin's core set against `core` and that the fixture's `cliVersion` is the target. Re-capture on every CLI bump.
+For a core profile, the human output's `workflows: … (from core profile)` line prints `CORE_WORKFLOWS` in order. `profiles.js`, `init.js` and `skill-generation.js` are byte-identical between 1.3.0 and 1.3.1 and between 1.4.0 and 1.4.1.
+
+Consumed by `ProfileWorkflowsContractTest`, which replays every case through `WorkflowProfileService` with the captured release detected.
+
+## `<version>/workflows.json`: upstream's workflow set (every release from 1.3.1)
+
+Upstream's exported `CORE_WORKFLOWS` and `ALL_WORKFLOWS`, in upstream's order, as `{cliVersion, core, all}`, on every cached release from 1.3.1 to 2.2.0. Captured by `scripts/capture-workflow-ids.py` (`CAPTURE_VERSION=<v>` uses the shared scratch cache). The CLI has no command that prints them (`config set workflows` accepts any value without validating, and `config profile` is interactive), so the script loads the installed package's own `dist/core/profiles.js` with `node`. It fails rather than writing a guess if the exports move, and the standalone binary can't be used, since it has no JS to load. `CoreWorkflowsContractTest` checks the plugin's core set and full set against every captured release, `WorkflowParityContractTest` checks the plugin's workflow-gated actions against each release's `all`, and both fail when a release in their floor is missing. Capture the new release on every CLI bump.
 
 ## `1.15.0/instructions/`: artifact instructions for the regeneration note
 

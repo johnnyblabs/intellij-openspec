@@ -40,8 +40,12 @@ class WorkflowProfileServiceTest {
         }
 
         @Test
-        void customProfileEnablesExactlyTheWorkflowsTheCliLists() {
+        void customProfileEnablesTheWorkflowsTheCliInstallsForItsList() {
             // Real 1.14.3 `config list --json` after `config set profile custom` + `config set workflows [...]`.
+            CliDetectionService detection = mock(CliDetectionService.class);
+            when(detection.isAvailable()).thenReturn(true);
+            when(detection.getDetectedVersion()).thenReturn("1.14.3");
+            when(project.getService(CliDetectionService.class)).thenReturn(detection);
             String json = fixture("1.14.3/errors/config-list-custom.stdout");
             try (MockedStatic<CliRunner> cliStatic = mockStatic(CliRunner.class)) {
                 cliStatic.when(() -> CliRunner.run(eq(project), argv("config", "list", "--json")))
@@ -50,7 +54,7 @@ class WorkflowProfileServiceTest {
                 assertTrue(service.isWorkflowEnabled("propose"));
                 assertTrue(service.isWorkflowEnabled("verify"));
                 assertFalse(service.isWorkflowEnabled("ff"), "not in the captured list");
-                assertFalse(service.isWorkflowEnabled("sync"), "not in the captured list, though in the core fallback");
+                assertTrue(service.isWorkflowEnabled("sync"), "the list archives, so 1.14.3 installs sync too (from 1.10)");
                 assertEquals("custom", service.getActiveProfileName());
             }
         }
@@ -361,52 +365,7 @@ class WorkflowProfileServiceTest {
         }
     }
 
-    // ---------- Resolution mirrors the CLI's getProfileWorkflows (fixtures/cli/1.15.0/config-list/) ----------
-
-    @Nested
-    class InstalledWorkflowsContract {
-
-        /** The workflows the real CLI installed for the case: the oracle the resolution must match. */
-        private Set<String> installed(String name) {
-            return Set.copyOf(fixture("1.15.0/config-list/" + name + ".installed.txt").lines()
-                    .map(String::strip).filter(l -> !l.isEmpty()).toList());
-        }
-
-        private Set<String> resolvedAt115(String name) {
-            CliDetectionService detection = mock(CliDetectionService.class);
-            when(detection.isAvailable()).thenReturn(true); // it just answered config list
-            when(detection.getDetectedVersion()).thenReturn("1.15.0");
-            when(project.getService(CliDetectionService.class)).thenReturn(detection);
-            String json = fixture("1.15.0/config-list/" + name + ".json");
-            try (MockedStatic<CliRunner> cliStatic = mockStatic(CliRunner.class)) {
-                cliStatic.when(() -> CliRunner.run(eq(project), argv("config", "list", "--json")))
-                        .thenReturn(new CliRunner.CliResult(0, json, ""));
-                return service.getActiveWorkflows();
-            }
-        }
-
-        @Test
-        void aStaleCoreListIsIgnored() {
-            assertTrue(fixture("1.15.0/config-list/stale-core.json").contains("\"workflows\""),
-                    "capture precondition: a stored list");
-            assertEquals(installed("stale-core"), resolvedAt115("stale-core"));
-            assertEquals(6, installed("stale-core").size(), "the CLI installs the six core workflows");
-        }
-
-        @Test
-        void aFreshConfigIsTheCoreSet() {
-            assertEquals(installed("fresh"), resolvedAt115("fresh"));
-            assertEquals("core", service.getActiveProfileName());
-        }
-
-        @Test
-        void customArchivingPullsInSync() {
-            Set<String> resolved = resolvedAt115("custom-archive-no-sync");
-            assertEquals(installed("custom-archive-no-sync"), resolved);
-            assertEquals(java.util.List.of("propose", "apply", "sync", "archive"), java.util.List.copyOf(resolved),
-                    "sync goes before archive, as the CLI inserts it");
-        }
-    }
+    // The 1.15.0 config-list replays live in ProfileWorkflowsContractTest, with every other captured release.
 
     @Nested
     class VersionBoundaries {
@@ -456,6 +415,33 @@ class WorkflowProfileServiceTest {
             assertEquals(java.util.List.of("propose", "verify"), java.util.List.copyOf(
                     WorkflowProfileService.resolve("custom", java.util.List.of("propose", "verify"), "1.15.0")),
                     "no archiving, no sync");
+        }
+
+        @Test
+        void aStoredIdTheReleaseLacksIsLeftOut() {
+            java.util.List<String> list = java.util.List.of("propose", "update", "archive");
+            assertEquals(java.util.List.of("propose", "archive"),
+                    java.util.List.copyOf(WorkflowProfileService.resolve("custom", list, "1.5.0")), "update arrives in 1.6.0");
+            assertEquals(java.util.List.of("propose", "update", "archive"),
+                    java.util.List.copyOf(WorkflowProfileService.resolve("custom", list, "1.6.0")));
+            assertEquals(java.util.List.of("propose"),
+                    java.util.List.copyOf(WorkflowProfileService.resolve("custom", java.util.List.of("propose", "porpose"), "1.15.0")),
+                    "a misspelled id installs nothing");
+        }
+
+        @Test
+        void aListOfOnlyIdsTheReleaseLacksIsEmpty() {
+            assertTrue(WorkflowProfileService.resolve("custom", java.util.List.of("update"), "1.5.0").isEmpty(),
+                    "every gated action goes off, as the CLI installs nothing");
+        }
+
+        @Test
+        void anUnknownVersionFollowsTheNewestRules() {
+            java.util.List<String> list = java.util.List.of("propose", "update", "archive");
+            assertEquals(java.util.List.of("propose", "update", "sync", "archive"),
+                    java.util.List.copyOf(WorkflowProfileService.resolve("custom", list, null)));
+            assertEquals(java.util.List.of("propose", "update", "sync", "archive"),
+                    java.util.List.copyOf(WorkflowProfileService.resolve("custom", list, "unknown")));
         }
 
         @Test
@@ -519,6 +505,26 @@ class WorkflowProfileServiceTest {
                 service.refresh();
                 assertEquals(WorkflowProfileService.CURRENT_CORE, service.getActiveWorkflows());
                 assertFalse(service.needsRefreshFor(false, null));
+            }
+        }
+
+        @Test
+        void aCliWithAnUnreadableVersionIsNotTheSameAsNoCli() {
+            String json = fixture("1.14.3/errors/config-list-custom.stdout"); // custom, archives, no sync
+            try (MockedStatic<CliRunner> cliStatic = mockStatic(CliRunner.class)) {
+                cliStatic.when(() -> CliRunner.run(eq(project), argv("config", "list", "--json")))
+                        .thenThrow(new CliRunner.CliException("not found"));
+                cli(false, null);
+                assertEquals(WorkflowProfileService.CURRENT_CORE, service.getActiveWorkflows(), "sanity: no CLI");
+
+                cliStatic.when(() -> CliRunner.run(eq(project), argv("config", "list", "--json")))
+                        .thenReturn(new CliRunner.CliResult(0, json, ""));
+                cli(true, null);
+                assertTrue(service.needsRefreshFor(true, null), "a CLI appeared, though its version can't be read");
+                service.refresh();
+                assertTrue(service.isWorkflowEnabled("verify"), "the stored custom list");
+                assertTrue(service.isWorkflowEnabled("sync"), "the newest rules: archiving pulls in sync");
+                assertFalse(service.needsRefreshFor(true, null));
             }
         }
 

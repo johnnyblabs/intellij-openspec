@@ -44,7 +44,9 @@ public class WorkflowParityContractTest extends BasePlatformTestCase {
      * Every release with a captured upstream workflow set. The plugin serves each of them, so parity holds for each;
      * a missing capture fails rather than shrinking the check.
      */
-    static final Set<String> FLOOR = Set.of("1.15.0", "1.16.0", "1.16.1", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0");
+    static final Set<String> FLOOR = Set.of("1.3.1", "1.4.0", "1.4.1", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0",
+            "1.11.0", "1.12.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "1.14.1", "1.14.2", "1.14.3", "1.15.0", "1.16.0", "1.16.1",
+            "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0");
 
     static List<String> releases() {
         List<String> found = FixtureVersions.versionsWith("workflows.json", FLOOR);
@@ -89,6 +91,11 @@ public class WorkflowParityContractTest extends BasePlatformTestCase {
         return gated;
     }
 
+    public void testTheHintLeavesOutExactlyTheWorkflowsWithNoMenuAction() {
+        assertEquals("WorkflowProfileService.NO_MENU_ACTION must name the workflows NOT_SURFACED does",
+                NOT_SURFACED.keySet(), com.johnnyblabs.openspec.services.WorkflowProfileService.NO_MENU_ACTION);
+    }
+
     public void testFindsTheKnownWorkflowGatedActions() throws IOException {
         Set<String> found = gatedActions().keySet();
         assertTrue("expected at least " + KNOWN_GATED + " but found " + found, found.containsAll(KNOWN_GATED));
@@ -109,15 +116,30 @@ public class WorkflowParityContractTest extends BasePlatformTestCase {
 
     public void testNoActionIsGatedOnAWorkflowUpstreamDoesNotHave() throws IOException {
         Map<String, List<String>> gated = gatedActions();
+        Set<String> everyRelease = new LinkedHashSet<>();
+        for (String v : releases()) everyRelease.addAll(upstream(v, "all"));
         Map<String, List<String>> unknown = new LinkedHashMap<>();
+        gated.forEach((workflow, actions) -> {
+            if (!everyRelease.contains(workflow)) unknown.put(workflow, actions);
+        });
+        assertTrue("actions gated on workflow ids no captured release has (misspelled or removed upstream): " + unknown,
+                unknown.isEmpty());
+    }
+
+    public void testThePluginKnowsEachGatedWorkflowOnExactlyTheReleasesThatHaveIt() throws IOException {
+        // update arrives in 1.6.0: before it, its action stays disabled because the plugin knows no update workflow.
+        Map<String, List<String>> gated = gatedActions();
+        List<String> wrong = new ArrayList<>();
         for (String v : releases()) {
             Set<String> upstream = new LinkedHashSet<>(upstream(v, "all"));
-            gated.forEach((workflow, actions) -> {
-                if (!upstream.contains(workflow)) unknown.put(v + " " + workflow, actions);
-            });
+            Set<String> plugin = com.johnnyblabs.openspec.services.WorkflowProfileService.allWorkflows(v);
+            for (String workflow : gated.keySet()) {
+                if (upstream.contains(workflow) != plugin.contains(workflow)) {
+                    wrong.add(v + " " + workflow + (upstream.contains(workflow) ? " (upstream has it)" : " (upstream lacks it)"));
+                }
+            }
         }
-        assertTrue("actions gated on workflow ids upstream doesn't have (misspelled or removed upstream): " + unknown,
-                unknown.isEmpty());
+        assertTrue("the plugin's per-release workflows disagree with upstream's for gated actions: " + wrong, wrong.isEmpty());
     }
 
     public void testNotSurfacedHasNoStaleEntries() throws IOException {

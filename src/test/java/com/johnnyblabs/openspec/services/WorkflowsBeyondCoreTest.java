@@ -18,6 +18,14 @@ class WorkflowsBeyondCoreTest {
     }
 
     @Test
+    void workflowsWithNoMenuActionAreLeftOut() {
+        // The hint says the others are in the OpenSpec menu; onboard and sync have no action there.
+        Set<String> active = WorkflowProfileService.ordered("propose", "explore", "apply", "archive", "sync", "onboard", "verify");
+        assertEquals(List.of("verify"), List.copyOf(WorkflowProfileService.beyondCore("custom", active,
+                WorkflowProfileService.coreWorkflows("1.3.1"))));
+    }
+
+    @Test
     void theCoreProfileOrACustomOneWithOnlyCoreWorkflowsHasNone() {
         assertEquals(Set.of(), WorkflowProfileService.beyondCore("core", WorkflowProfileService.ordered("propose", "new"),
                 WorkflowProfileService.CURRENT_CORE));
@@ -25,7 +33,7 @@ class WorkflowsBeyondCoreTest {
                 WorkflowProfileService.CURRENT_CORE));
     }
 
-    /** The core set follows the CLI: update is core from 1.4, so it is beyond core on 1.3. */
+    /** The core set follows the CLI: update is core from 1.6, so it is beyond core on 1.3. */
     @Test
     void theCoreSetIsTheResolvedClis() {
         Set<String> active = WorkflowProfileService.ordered("propose", "explore", "apply", "archive", "update");

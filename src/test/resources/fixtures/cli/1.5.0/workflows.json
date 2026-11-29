@@ -1,0 +1,23 @@
+{
+  "cliVersion": "1.5.0",
+  "core": [
+    "propose",
+    "explore",
+    "apply",
+    "sync",
+    "archive"
+  ],
+  "all": [
+    "propose",
+    "explore",
+    "new",
+    "continue",
+    "apply",
+    "ff",
+    "sync",
+    "archive",
+    "bulk-archive",
+    "verify",
+    "onboard"
+  ]
+}

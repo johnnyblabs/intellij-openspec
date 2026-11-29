@@ -1,0 +1,12 @@
+featureFlags: {}
+profile: custom
+delivery: both
+workflows:
+  - propose
+  - update
+  - archive
+
+Profile settings:
+  profile: custom (explicit)
+  delivery: both (default)
+  workflows: propose, update, archive (explicit)

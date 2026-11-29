@@ -11,6 +11,7 @@ src/test/resources/fixtures/cli/<version>/workflows.json:
 It fails rather than guessing if the package layout or the exports change.
 
 Usage: scripts/capture-workflow-ids.py   (uses the `openspec` on PATH, or $OPENSPEC_BIN pointing at its executable)
+       CAPTURE_VERSION=1.5.0 scripts/capture-workflow-ids.py   (a release from the shared scratch cache, scripts/lib)
 """
 import json
 import os
@@ -23,6 +24,11 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 def package_dir() -> Path:
+    if os.environ.get("CAPTURE_VERSION"):
+        # A release installed into the shared scratch cache (scripts/lib), never a pinned npx.
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+        from openspec_capture import package
+        return package(os.environ["CAPTURE_VERSION"])
     exe = os.environ.get("OPENSPEC_BIN") or shutil.which("openspec")
     if not exe:
         sys.exit("openspec not found on PATH; set OPENSPEC_BIN")
