@@ -829,9 +829,18 @@ Manage AI Tools and the OpenSpec Settings page SHALL show one read-only line say
 - **THEN** the line SHALL read "Skills: on this machine"
 - **AND** with CLI 2.1.0 or later, Manage AI Tools SHALL offer "Install into this project"
 
+#### Scenario: A machine folder moved by a tool's variable
+- **WHEN** the project has no skills of its own, a variable that moves a tool's machine folder is set in the environment the plugin gives the CLI (`CLAUDE_CONFIG_DIR`, `AUTOHAND_HOME`, `GROK_HOME`, `HERMES_HOME`, `VIBE_HOME` or `REASONIX_HOME`), and an OpenSpec skill is in that moved folder
+- **THEN** the line SHALL read "Skills: on this machine", and a skill left only at the folder's default spot SHALL NOT count
+
+#### Scenario: The home folder and the environment are the CLI's
+- **WHEN** the machine folders are read
+- **THEN** they SHALL be read from the environment the plugin gives the CLI it runs, under the home folder that CLI reads (`HOME` on macOS and Linux, `USERPROFILE` on Windows), with a relative value resolved against the project
+
 #### Scenario: Picking the tools to install into the project
 - **WHEN** the user chooses "Install into this project"
 - **THEN** a tool list SHALL open with ticks set as the CLI's own picker sets them for a project with no configured tools: each tool detected in the project, and each tool the CLI detects as installed on the machine, except the "Other / Universal" entry
+- **AND** a tool's machine marker SHALL be read where the CLI reads it: under the CLI's home folder, moved by its variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `SARVAM_HOME`, ...), Zed's also under `APPDATA` and `FLATPAK_XDG_CONFIG_HOME` when set, Reasonix's under `%APPDATA%` on Windows, and the absolute paths the CLI checks (`/etc/codex`)
 - **AND** the preferred AI tool SHALL also be ticked
 - **AND** confirming SHALL run `init --tools <ticked ids> --scope project`, and confirming SHALL NOT be possible with no tool ticked
 
