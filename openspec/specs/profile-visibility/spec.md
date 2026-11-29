@@ -7,7 +7,7 @@ Profile-aware action enablement — disabling actions whose workflow is not in t
 
 ### Requirement: Workflow profile resolution
 
-The plugin SHALL resolve active workflows as the CLI does, from `openspec config list --json` and the detected CLI version, and cache them as a `Set<String>`. For the `custom` profile they SHALL be the stored `workflows` list, with `sync` added from CLI 1.10 when archiving needs it. For any other profile, or none, they SHALL be that CLI version's core set, ignoring any stored list. Without the CLI they SHALL be the current core set.
+The plugin SHALL resolve active workflows as the CLI does, from `openspec config list --json` and the detected CLI version, and cache them as a `Set<String>`. For `custom` they SHALL be the stored `workflows` that the release has, with `sync` added from CLI 1.10 when archiving needs it. For any other profile, or none, they SHALL be that release's core set. A CLI whose version is unknown SHALL follow the newest rules; without a CLI, the current core set.
 
 #### Scenario: CLI available
 - **WHEN** the plugin resolves the active workflows and the CLI is available
@@ -26,7 +26,7 @@ The plugin SHALL resolve active workflows as the CLI does, from `openspec config
 - **THEN** the active workflows SHALL be the detected CLI version's core set, not the stored list
 
 #### Scenario: No profile set
-- **WHEN** `config list --json` has no `profile` or no `workflows`, as on a fresh config
+- **WHEN** `config list --json` has no `profile`, as on a fresh config, or a profile other than `custom` with no `workflows`
 - **THEN** the profile SHALL resolve to core and the active workflows to the detected CLI version's core set
 
 #### Scenario: The core set follows the CLI version
@@ -35,12 +35,20 @@ The plugin SHALL resolve active workflows as the CLI does, from `openspec config
 
 #### Scenario: Custom keeps its stored list
 - **WHEN** `config list --json` reports `profile: custom` and a `workflows` list
-- **THEN** the active workflows SHALL be exactly that list, apart from the `sync` rule below
+- **THEN** the active workflows SHALL be that list, apart from the `sync` rule below and ids the release doesn't have
+
+#### Scenario: A stored id the release doesn't have is left out
+- **WHEN** the profile is custom and the stored list names a workflow the detected release has no template for, such as `update` on CLI 1.5.0
+- **THEN** that workflow SHALL NOT be active, as the CLI installs nothing for it
 
 #### Scenario: Custom archiving pulls in sync from CLI 1.10
 - **WHEN** the profile is custom, the detected CLI is 1.10.0 or later, and the stored list contains `archive` or `bulk-archive` but not `sync`
 - **THEN** the active workflows SHALL include `sync`, as the CLI installs it
-- **AND** below CLI 1.10.0 the stored list SHALL be used unchanged
+- **AND** below CLI 1.10.0 the stored list SHALL be used without adding `sync`
+
+#### Scenario: An unknown CLI version follows the newest rules
+- **WHEN** the CLI is available but its version could not be read, and the profile is custom with `archive` but not `sync`
+- **THEN** the active workflows SHALL include `sync`, as the newest release resolves them
 
 ### Requirement: Workflow ID mapping
 
@@ -56,7 +64,7 @@ Each workflow-bound action SHALL declare its workflow ID via a `getWorkflowId()`
 
 ### Requirement: Profile-aware action enablement
 
-Each action's workflow ID SHALL be checked against the active workflows at update time. An action whose workflow is not active SHALL be visible but disabled, with a descriptive tooltip. Gating SHALL apply only to preset-conditional actions. View and diff utility actions that return `null` from `getWorkflowId()` are out of scope.
+Each action's workflow ID SHALL be checked against the active workflows at update time. An action whose workflow is not active SHALL be visible but disabled, with a descriptive tooltip; one whose workflow the detected release doesn't have at all SHALL be hidden. Gating SHALL apply only to preset-conditional actions. View and diff utility actions that return `null` from `getWorkflowId()` are out of scope.
 
 #### Scenario: Workflow enabled in profile
 - **WHEN** an action's workflow ID is present in the active workflows set
@@ -65,6 +73,10 @@ Each action's workflow ID SHALL be checked against the active workflows at updat
 #### Scenario: Workflow not enabled in profile
 - **WHEN** an action's workflow ID is not present in the active workflows set
 - **THEN** the action SHALL be visible but disabled with a tooltip indicating how to enable it via Settings
+
+#### Scenario: The release has no such workflow
+- **WHEN** an action's workflow is one the detected CLI release doesn't have, such as `update` (Revise Change) before CLI 1.6.0
+- **THEN** the action SHALL be hidden, since no profile setting could enable it on that release
 
 #### Scenario: Utility action always enabled
 - **WHEN** an action returns `null` for its workflow ID and the project is an OpenSpec project

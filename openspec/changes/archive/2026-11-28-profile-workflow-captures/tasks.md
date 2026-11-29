@@ -60,4 +60,6 @@
   - the no-CLI row keeps its fallback.
 
   The fixture README: the script, the cases and releases, and the byte-identical 1.3.0/1.3.1 and 1.4.0/1.4.1 pairs. The CHANGELOG, for custom profiles naming a workflow their CLI lacks.
-- [ ] 4.2 `./gradlew build` and `openspec validate --all --strict`; the maintainer's uiSmoke run (Revise's visibility, the empty-panel hint).
+- [x] 4.2 `./gradlew build` and `openspec validate --all --strict`.
+
+The uiSmoke run for the UI changes (Revise's visibility, the empty-panel hint) is deferred, by the maintainer's choice, to one batch run after the last v2.2.0 parity fix and before the release cut. It is tracked on the linked issue.
