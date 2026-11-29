@@ -31,17 +31,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class UpdateMigrationAtRiskContractTest {
 
     /** What each case's seed made the user's own (see the capture script). */
-    static final Map<String, Set<String>> SEEDED = Map.of(
-            "edited", Set.of(".claude/skills/openspec-explore/SKILL.md", ".cursor/skills/openspec-explore/SKILL.md"),
-            "after-2.0.0-kept", Set.of(".claude/skills/openspec-explore/SKILL.md",
-                    ".cursor/skills/openspec-explore/SKILL.md"),
-            "notes-beside-skill", Set.of(".claude/skills/openspec-explore/notes.md",
-                    ".cursor/skills/openspec-explore/notes.md"),
-            "shared-folder", Set.of(".agents/skills/openspec-explore/SKILL.md"),
-            "eve-edited", Set.of("agent/skills/openspec-explore/SKILL.md"),
-            "shared-own-skill", Set.of(".agents/skills/openspec-explore/SKILL.md"),
-            "router-reference-edited", Set.of(".agents/skills/openspec/references/answers.md"),
-            "router-copy-edited", Set.of("agent/skills/openspec/references/answers.md"));
+    static final Map<String, Set<String>> SEEDED = Map.ofEntries(
+            // kilocode-1131-edited and qwen-160-edited aren't here: their edited command files sit outside a skill
+            // folder, and the plain plan holds them back (the consented cleanup handles them).
+            Map.entry("former-root-link-edited", Set.of(".agents/skills/openspec-explore/SKILL.md")),
+            Map.entry("edited", Set.of(".claude/skills/openspec-explore/SKILL.md", ".cursor/skills/openspec-explore/SKILL.md")),
+            Map.entry("after-2.0.0-kept", Set.of(".claude/skills/openspec-explore/SKILL.md",
+                    ".cursor/skills/openspec-explore/SKILL.md")),
+            Map.entry("notes-beside-skill", Set.of(".claude/skills/openspec-explore/notes.md",
+                    ".cursor/skills/openspec-explore/notes.md")),
+            Map.entry("shared-folder", Set.of(".agents/skills/openspec-explore/SKILL.md")),
+            Map.entry("eve-edited", Set.of("agent/skills/openspec-explore/SKILL.md")),
+            Map.entry("shared-own-skill", Set.of(".agents/skills/openspec-explore/SKILL.md")),
+            Map.entry("router-reference-edited", Set.of(".agents/skills/openspec/references/answers.md")),
+            Map.entry("router-copy-edited", Set.of("agent/skills/openspec/references/answers.md")));
 
     /**
      * The known false warning (design Risks): 1.17 writes a narrow profile's skills in text the released-file set
@@ -187,6 +190,49 @@ class UpdateMigrationAtRiskContractTest {
             }
         }
         assertTrue(checked >= 6, "sanity: router references checked " + checked);
+    }
+
+    /**
+     * The evidence the shared-folder rule rests on: every skill file a release wrote, before and after each captured
+     * update, names OpenSpec as its author. Only the user's own skill (shared-own-skill's seed) doesn't.
+     */
+    @Test
+    void everySkillAReleaseWroteNamesOpenSpecAsItsAuthor() throws IOException {
+        List<String> wrong = new java.util.ArrayList<>();
+        int checked = 0, own = 0;
+        for (Case c : cases()) {
+            JsonObject texts = json(c.dir().getParent().resolve("texts.json"));
+            JsonObject seeded = json(c.dir().resolve("before.json")).getAsJsonObject("project");
+            for (String layout : List.of("before.json", "after.json")) {
+                JsonObject project = json(c.dir().resolve(layout)).getAsJsonObject("project");
+                for (String path : project.keySet()) {
+                    if (!path.endsWith("/SKILL.md") || !UpdateMigration.inSkillFolder(path)) continue;
+                    String text = texts.get(project.get(path).getAsString().substring(1)).getAsString();
+                    // The user's own: the seeded skill, before the update and wherever the update kept it (2.0.0).
+                    boolean users = c.name().equals("shared-own-skill") && SEEDED.get("shared-own-skill").contains(path)
+                            && project.get(path).equals(seeded.get(path));
+                    if (users) own++;
+                    else checked++;
+                    if (UpdateMigration.openSpecAuthored(text) == users) wrong.add(c.id() + " " + layout + " " + path);
+                }
+            }
+        }
+        assertTrue(checked >= 500, "sanity: skills checked " + checked);
+        assertEquals(4, own, "sanity: the user's own skill before the update on 2.0.0, 2.1.1 and 2.2.0, and kept by 2.0.0");
+        assertEquals(List.of(), wrong, String.join("\n", wrong));
+    }
+
+    @Test
+    void authorshipIsReadFromTheFrontMatterAsData() {
+        String body = "\n\nText.\n";
+        assertTrue(UpdateMigration.openSpecAuthored("---\nname: x\nmetadata:\n  author: \"openspec\"\n---" + body));
+        assertTrue(UpdateMigration.openSpecAuthored("---\nname: x\nmetadata: {author: openspec, version: \"1.0\"}\n---" + body));
+        assertFalse(UpdateMigration.openSpecAuthored("---\nname: x\nauthor: openspec\n---" + body), "not under metadata");
+        assertFalse(UpdateMigration.openSpecAuthored("---\nname: x\nmetadata:\n  author: me\n---" + body));
+        assertFalse(UpdateMigration.openSpecAuthored("---\nname: x\n---\n\nmetadata:\n  author: openspec\n"),
+                "in the body, not the front matter");
+        assertFalse(UpdateMigration.openSpecAuthored("---\nname: [x\n---" + body), "front matter that isn't YAML");
+        assertFalse(UpdateMigration.openSpecAuthored("No front matter.\n"));
     }
 
     @Test

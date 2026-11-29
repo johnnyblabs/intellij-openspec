@@ -1,0 +1,106 @@
+{
+  "changes": [
+    {
+      "path": ".agents/skills/.openspec-target",
+      "action": "add",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-apply-change/SKILL.md",
+      "action": "add",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-archive-change/SKILL.md",
+      "action": "add",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-explore/SKILL.md",
+      "action": "add",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-propose/SKILL.md",
+      "action": "add",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-sync-specs/SKILL.md",
+      "action": "add",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-update-change/SKILL.md",
+      "action": "add",
+      "tool": "openspec"
+    },
+    {
+      "path": ".kilocode/skills/openspec-apply-change/SKILL.md",
+      "action": "delete",
+      "tool": "kilocode"
+    },
+    {
+      "path": ".kilocode/skills/openspec-archive-change/SKILL.md",
+      "action": "delete",
+      "tool": "kilocode"
+    },
+    {
+      "path": ".kilocode/skills/openspec-explore/SKILL.md",
+      "action": "delete",
+      "tool": "kilocode"
+    },
+    {
+      "path": ".kilocode/skills/openspec-propose/SKILL.md",
+      "action": "delete",
+      "tool": "kilocode"
+    },
+    {
+      "path": ".kilocode/skills/openspec-sync-specs/SKILL.md",
+      "action": "delete",
+      "tool": "kilocode"
+    },
+    {
+      "path": ".kilocode/skills/openspec-update-change/SKILL.md",
+      "action": "delete",
+      "tool": "kilocode"
+    },
+    {
+      "path": ".kilocode/workflows/opsx-apply.md",
+      "action": "delete",
+      "tool": "openspec"
+    },
+    {
+      "path": ".kilocode/workflows/opsx-archive.md",
+      "action": "delete",
+      "tool": "openspec"
+    },
+    {
+      "path": ".kilocode/workflows/opsx-explore.md",
+      "action": "delete",
+      "tool": "openspec"
+    },
+    {
+      "path": ".kilocode/workflows/opsx-propose.md",
+      "action": "delete",
+      "tool": "openspec"
+    },
+    {
+      "path": ".kilocode/workflows/opsx-sync.md",
+      "action": "delete",
+      "tool": "openspec"
+    },
+    {
+      "path": ".kilocode/workflows/opsx-update.md",
+      "action": "delete",
+      "tool": "openspec"
+    },
+    {
+      "path": "~/.config/openspec/config.json",
+      "action": "add",
+      "tool": "openspec"
+    }
+  ],
+  "notes": [],
+  "failures": []
+}

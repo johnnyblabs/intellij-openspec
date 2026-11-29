@@ -18,7 +18,8 @@ Each case gets a fresh project and HOME (XDG_* under that HOME, CI=1, OPEN_SPEC_
 by the seeding releases, and the two dry runs must change nothing (the trees are hashed before and after).
 Machine paths become /fixture/demo-project and /fixture/home, and a file still holding a scratch path is refused.
 
-Usage: CAPTURE_VERSIONS=2.0.0,2.1.0,2.1.1 scripts/capture-update-migration-fixtures.py
+Usage: CAPTURE_VERSIONS=2.0.0,2.1.0,2.1.1 [CAPTURE_CASES=case,...] scripts/capture-update-migration-fixtures.py
+       (CAPTURE_CASES re-captures only those cases; the release's other cases and their texts stay as they are)
        (installs every release it needs into the shared scratch prefix: never npx, never the global CLI)
 
 Release 2.1.0 installs skills with Git over the network, so its cases need both; its `no-git` case then runs the
@@ -183,13 +184,69 @@ def retired_tool_edited(project, home, v):
 
 
 def shared_own_skill(project, home, v):
-    """A skill of the user's own at an OpenSpec name in .agents/skills: 2.0.0 keeps it as the user's."""
-    if v != "2.0.0":
-        raise Skip("the kept-as-your-own report is 2.0.0's")
+    """A skill of the user's own at an OpenSpec name in .agents/skills: 2.0.0 keeps it as the user's; 2.1 drops that."""
+    if v not in ("2.0.0", "2.1.1", "2.2.0"):
+        raise Skip("captured on 2.0.0, and on 2.1.1 and 2.2.0 after the report went")
     seed_init(project, home, ["claude"])
     own = project / ".agents" / "skills" / "openspec-explore" / "SKILL.md"
     own.parent.mkdir(parents=True)
     own.write_text("---\nname: openspec-explore\ndescription: My own explore skill\n---\n\nMine.\n")
+
+
+OLDER_RELEASES = ("2.0.0", "2.1.1", "2.2.0")  # offline releases; 2.1.1 has 2.1.0's rules and needs no network
+
+
+def _older_command_project(project, home, v, tool, seed, edited):
+    """A project last set up by an older 1.x release, whose command files only 1.x legacy cleanup removes."""
+    if v not in OLDER_RELEASES:
+        raise Skip("captured on 2.0.0, 2.1.1 and 2.2.0")
+    seed_init(project, home, [tool], seed)
+    if edited:
+        append(project, edited)
+
+
+def kilocode_1131(project, home, v):
+    """Kilo Code set up by 1.13.1, the last release that wrote .kilocode/workflows/."""
+    _older_command_project(project, home, v, "kilocode", "1.13.1", None)
+
+
+def kilocode_1131_edited(project, home, v):
+    """The same with one workflow file edited: the plain plan holds the whole cleanup back."""
+    _older_command_project(project, home, v, "kilocode", "1.13.1", ".kilocode/workflows/opsx-explore.md")
+
+
+def qwen_160(project, home, v):
+    """Qwen set up by 1.6.0, the last release that wrote .qwen/commands/opsx-*.toml."""
+    _older_command_project(project, home, v, "qwen", "1.6.0", None)
+
+
+def qwen_160_edited(project, home, v):
+    """The same with one command file edited."""
+    _older_command_project(project, home, v, "qwen", "1.6.0", ".qwen/commands/opsx-explore.toml")
+
+
+def _former_root_links(project, home, v, edited):
+    if v not in OLDER_RELEASES:
+        raise Skip("captured on 2.0.0, 2.1.1 and 2.2.0")
+    seed_init(project, home, ["codex", "kimi"])
+    skills = project / ".kimi" / "skills"
+    skills.mkdir(parents=True)
+    for d in sorted((project / ".agents" / "skills").glob("openspec-*")):
+        (skills / d.name).symlink_to(Path("../../.agents/skills") / d.name)
+    if edited:
+        append(project, ".agents/skills/openspec-explore/SKILL.md")
+
+
+def former_root_link(project, home, v):
+    """Kimi's former root .kimi holding per-skill links into .agents/skills, as a checkout migrated elsewhere has.
+
+    2.1.0 skips a linked source (migration.js); 2.0.0 moves through it."""
+    _former_root_links(project, home, v, False)
+
+
+def former_root_link_edited(project, home, v):
+    """The same with the shared explore skill edited, to show what the user keeps."""
+    _former_root_links(project, home, v, True)
 
 
 def read_only_applied(project, home, v):
@@ -232,6 +289,12 @@ CASES = {
     "command-left-in-place": command_left_in_place,
     "retired-tool-edited": retired_tool_edited,
     "shared-own-skill": shared_own_skill,
+    "kilocode-1131": kilocode_1131,
+    "kilocode-1131-edited": kilocode_1131_edited,
+    "qwen-160": qwen_160,
+    "qwen-160-edited": qwen_160_edited,
+    "former-root-link": former_root_link,
+    "former-root-link-edited": former_root_link_edited,
     "read-only-applied": read_only_applied,
     "no-git": no_git,
     "no-network": no_network,
@@ -305,7 +368,15 @@ def capture(v):
         require_git_and_network()
     out = OUT / v / "update-migration"
     texts = Texts()
+    only = [c.strip() for c in os.environ.get("CAPTURE_CASES", "").split(",") if c.strip()]
+    unknown = [c for c in only if c not in CASES]
+    if unknown:
+        sys.exit(f"unknown cases {unknown}")
+    if only and (out / "texts.json").exists():
+        texts.by_key = json.loads((out / "texts.json").read_text())  # the other cases' texts stay
     for name, setup in CASES.items():
+        if only and name not in only:
+            continue
         scratch = Path(tempfile.mkdtemp(prefix="osp-migration-"))
         project, home = scratch / "demo-project", scratch / "home"
         project.mkdir()
@@ -315,8 +386,11 @@ def capture(v):
                 setup(project, home, v)
             except Skip as e:
                 print(f"  {v} {name}: skipped ({e})")
+                if (out / name).exists():
+                    print(f"  WARNING {v} {name}: an earlier capture is still in {out / name}; remove it by hand")
                 continue
             target = out / name
+            shutil.rmtree(target, ignore_errors=True)  # no file of an earlier capture survives (applied.stderr)
             before_layout = layout(project, home, texts)
             if name == "after-2.0.0-kept":
                 committed = OUT / "2.0.0" / "update-migration" / "edited" / "after.json"
@@ -347,7 +421,16 @@ def capture(v):
         finally:
             unlock(scratch)
             shutil.rmtree(scratch, ignore_errors=True)
-    write_fixture(out / "texts.json", json.dumps(texts.by_key, indent=2, sort_keys=True) + "\n")
+    # Keep only the texts some layout names, so a re-capture leaves no stale entries.
+    used = set()
+    for f in out.glob("*/*.json"):
+        if f.name in ("before.json", "after.json"):
+            used |= set(re.findall(r'"@([0-9a-f]{16})"', f.read_text()))
+    dangling = used - texts.by_key.keys()
+    if dangling:
+        sys.exit(f"{v}: layouts name texts texts.json doesn't hold: {sorted(dangling)[:5]}")
+    write_fixture(out / "texts.json", json.dumps({k: v for k, v in texts.by_key.items() if k in used},
+                                                 indent=2, sort_keys=True) + "\n")
 
 
 def main():

@@ -1,0 +1,8 @@
+Updating 2 tool(s): codex (1.17.0 → 2.2.0), kimi (1.17.0 → 2.2.0)
+
+
+✓ Updated: Codex, Kimi Code (v2.2.0)
+Note: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).
+Add them with `openspec config profile`.
+Tools: Codex, Kimi Code
+

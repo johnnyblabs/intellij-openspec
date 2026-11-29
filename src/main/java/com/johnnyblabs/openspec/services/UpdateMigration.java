@@ -50,7 +50,11 @@ public final class UpdateMigration {
     static final Map<String, String> FORMER_ROOTS = Map.of("kimi", ".kimi", "devin", ".windsurf", "codex", ".codex",
             "antigravity", ".agent");
 
-    /** Every path a 1.x command adapter writes, for every tool and workflow, in its folder and its former one. */
+    /**
+     * Every path a supported 1.x release's command adapter writes, for every tool and workflow, in its folder and its
+     * former one. The files on disk come from whichever 1.x release last ran, and upstream's legacy cleanup lists every
+     * release's paths too ({@code dist/core/legacy-cleanup.js}, from 1.17.0).
+     */
     private static final Set<String> COMMAND_PATHS = commandPaths();
 
     private UpdateMigration() {
@@ -59,13 +63,15 @@ public final class UpdateMigration {
     private static Set<String> commandPaths() {
         Set<String> paths = new LinkedHashSet<>();
         for (AiToolRegistry.AiTool tool : AiToolRegistry.all()) {
-            for (String id : Detector2x.COMMAND_IDS) {
-                String path = AiToolRegistry.commandPath(tool, id);
-                if (path == null) continue;
-                paths.add(path);
-                String former = FORMER_ROOTS.get(tool.id());
-                int slash = path.indexOf('/');
-                if (former != null && slash > 0) paths.add(former + path.substring(slash));
+            for (String explore : AiToolRegistry.exploreCommandPaths1x(tool)) {
+                for (String id : Detector2x.COMMAND_IDS) {
+                    String path = AiToolRegistry.renamed(explore, id);
+                    if (path == null) continue;
+                    paths.add(path);
+                    String former = FORMER_ROOTS.get(tool.id());
+                    int slash = path.indexOf('/');
+                    if (former != null && slash > 0) paths.add(former + path.substring(slash));
+                }
             }
         }
         return Set.copyOf(paths);
@@ -118,15 +124,18 @@ public final class UpdateMigration {
      * The planned in-project deletes and updates of files in OpenSpec skill folders that OpenSpec can't confirm as its
      * own, read from the project at {@code projectRoot} before the update runs. Reads the disk: call off the UI thread.
      * <ul>
-     *   <li>A file reached through a link is never at risk: the update removes the link, not the file.</li>
+     *   <li>A file reached through a link is never at risk: from 2.1 the update leaves a linked path alone, and where
+     *       2.0.0 deletes through a former tool folder's link, the same plan rewrites the target, which is judged at
+     *       its own path.</li>
      *   <li>A file other than {@code SKILL.md} is at risk unless it is operating-system junk or, in the router's folder,
      *       a reference file a release generated ({@link ReleasedSkillFingerprints#isReleasedRouterReference}).</li>
      *   <li>A {@code SKILL.md} that is a released file ({@link ReleasedSkillFingerprints}) is never at risk.</li>
      *   <li>Any other {@code SKILL.md} in a tool folder is at risk unless it still equals the shared copy, apart from
      *       upstream's per-tool front-matter rewrite ({@code allowed-tools} dropped).</li>
-     *   <li>Any other {@code SKILL.md} in the shared folder is at risk only when its {@code generatedBy} names a 1.x
-     *       release: 2.1 writes no {@code generatedBy}, 2.0.0 its own version, and the plugin can't reproduce a 2.x
-     *       rendering to compare with.</li>
+     *   <li>Any other {@code SKILL.md} in the shared folder is at risk when its front matter doesn't name OpenSpec as
+     *       its author (a skill of the user's own, which 2.1 overwrites without a note), or when its
+     *       {@code generatedBy} names a 1.x release. 2.1 writes no {@code generatedBy}, 2.0.0 its own version, and the
+     *       plugin can't reproduce a 2.x rendering to compare an edited 2.x copy with (a known gap, docs/cli-parity.md).</li>
      *   <li>A file that can't be read is at risk.</li>
      * </ul>
      */
@@ -161,7 +170,9 @@ public final class UpdateMigration {
         }
         if (ReleasedSkillFingerprints.isReleased(content)) return false;
         if (path.startsWith(SHARED_PREFIX)) {
-            // A 1.x shared copy that isn't released was edited; a 2.x one can't be judged (no 2.x rendering to compare).
+            // Not OpenSpec's (every release writes metadata.author: openspec), or a 1.x copy that isn't released, so
+            // edited. An edited 2.x copy can't be judged: there is no 2.x rendering to compare with.
+            if (!openSpecAuthored(content)) return true;
             String version = ReleasedSkillFingerprints.generatedVersion(content);
             return version != null && !com.johnnyblabs.openspec.util.CliVersion.atLeast(version, "2.0.0");
         }
@@ -171,6 +182,21 @@ public final class UpdateMigration {
             return !java.nio.file.Files.isRegularFile(shared) || !sameSkill(content, java.nio.file.Files.readString(shared));
         } catch (java.io.IOException | RuntimeException e) {
             return true;
+        }
+    }
+
+    /**
+     * Whether a skill file's front matter, read as data, names OpenSpec as its author ({@code metadata.author:
+     * openspec}), as every release's skill generator writes it ({@code dist/core/shared/skill-generation.js}).
+     */
+    static boolean openSpecAuthored(String content) {
+        String[] parts = split(ReleasedSkillFingerprints.normalizeFile(content));
+        if (parts == null) return false;
+        try {
+            return frontMatter(parts[0]).get("metadata") instanceof Map<?, ?> metadata
+                    && "openspec".equals(metadata.get("author"));
+        } catch (RuntimeException e) { // front matter that isn't YAML
+            return false;
         }
     }
 

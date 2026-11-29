@@ -1,0 +1,106 @@
+{
+  "changes": [
+    {
+      "path": ".agents/skills/.openspec-target",
+      "action": "update",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-apply-change/SKILL.md",
+      "action": "update",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-archive-change/SKILL.md",
+      "action": "update",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-explore/SKILL.md",
+      "action": "update",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-propose/SKILL.md",
+      "action": "update",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-sync-specs/SKILL.md",
+      "action": "update",
+      "tool": "openspec"
+    },
+    {
+      "path": ".agents/skills/openspec-update-change/SKILL.md",
+      "action": "update",
+      "tool": "openspec"
+    },
+    {
+      "path": ".kimi-code/skills/openspec-apply-change/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi-code/skills/openspec-archive-change/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi-code/skills/openspec-explore/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi-code/skills/openspec-propose/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi-code/skills/openspec-sync-specs/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi-code/skills/openspec-update-change/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi/skills/openspec-apply-change/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi/skills/openspec-archive-change/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi/skills/openspec-explore/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi/skills/openspec-propose/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi/skills/openspec-sync-specs/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": ".kimi/skills/openspec-update-change/SKILL.md",
+      "action": "delete",
+      "tool": "kimi"
+    },
+    {
+      "path": "~/.config/openspec/config.json",
+      "action": "add",
+      "tool": "openspec"
+    }
+  ],
+  "notes": [],
+  "failures": []
+}

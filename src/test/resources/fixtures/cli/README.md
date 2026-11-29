@@ -1052,7 +1052,7 @@ Real CLI **2.2.0** captures (released 2026-11-24, `dist.integrity` `sha512-tSLMp
 
 ## `2.x/update-migration/` — what a 2.x `update` does to a project an earlier release set up
 
-From `scripts/capture-update-migration-fixtures.py`, on 2.0.0, 2.1.0, 2.1.1 and 2.2.0. Each case is seeded by CLI 1.17.0 (plain `init`, the core profile) unless it says otherwise. The release under test then runs `update --dry-run --json` (`plan.json`, `plan.exit`), `update --dry-run --force --json` (`plan-force.json`) and `update` (`applied.txt`, `applied.exit`, `applied.stderr` when non-empty). Both dry runs are checked to write nothing.
+From `scripts/capture-update-migration-fixtures.py`, on 2.0.0, 2.1.0, 2.1.1 and 2.2.0. Each case is seeded by CLI 1.17.0 (plain `init`, the core profile) unless it says otherwise. `CAPTURE_CASES=<case>,...` re-captures only those cases and keeps the release's others; `texts.json` keeps only the texts some layout names. `UpdateMigrationTest.CASES` lists every case per release, exactly. The release under test then runs `update --dry-run --json` (`plan.json`, `plan.exit`), `update --dry-run --force --json` (`plan-force.json`) and `update` (`applied.txt`, `applied.exit`, `applied.stderr` when non-empty). Both dry runs are checked to write nothing.
 
 `before.json` and `after.json` are the project and HOME before the dry runs and after the applied run, in the detect format with links as data; the `openspec/` tree is left out. File contents are stored once per release in `update-migration/texts.json`, keyed by the first 16 hex digits of their sha256, and a layout value `"@<key>"` names one. `FixtureLayout.materialize(..., texts)` resolves them.
 
@@ -1075,7 +1075,11 @@ From `scripts/capture-update-migration-fixtures.py`, on 2.0.0, 2.1.0, 2.1.1 and 
 | `profile-empty` | the same with no workflows | the marker `.agents/skills/.openspec-target` deleted too |
 | `command-left-in-place` | as `unedited`, with `.claude/commands/opsx/` made read-only | `Left N command files in place because they could not be read or removed:` |
 | `retired-tool-edited` | Amazon Q, one file edited | `  Kept N file(s) in .amazonq/ that differ …`: the header indented two spaces, the paths four |
-| `shared-own-skill` (2.0.0) | Claude, plus a user's own `.agents/skills/openspec-explore/SKILL.md` | `Kept 1 skill in .agents/skills as your own: …` |
+| `shared-own-skill` (2.0.0, 2.1.1, 2.2.0) | Claude, plus a user's own `.agents/skills/openspec-explore/SKILL.md` | 2.0.0: `Kept 1 skill in .agents/skills as your own: …`; 2.1.1 and 2.2.0 overwrite it (an `update` in the plan) and print nothing |
+| `kilocode-1131`, `qwen-160` (2.0.0, 2.1.1, 2.2.0) | Kilo Code set up by 1.13.1; Qwen by 1.6.0 | the plain plan deletes the six old command files (`.kilocode/workflows/opsx-*.md`, `.qwen/commands/opsx-*.toml`), tagged `openspec` |
+| `kilocode-1131-edited`, `qwen-160-edited` (2.0.0, 2.1.1, 2.2.0) | the same, `opsx-explore` edited | the plain plan holds the whole cleanup back (note `legacy-artifacts`); `plan-force.json` deletes all six |
+| `former-root-link` (2.0.0, 2.1.1, 2.2.0) | Codex and Kimi, with `.kimi/skills/openspec-*` links into `.agents/skills` | 2.0.0 deletes the shared skills through the links and rewrites them; 2.1.1 and 2.2.0 leave linked paths alone |
+| `former-root-link-edited` (2.0.0, 2.1.1, 2.2.0) | the same, the shared `openspec-explore/SKILL.md` edited | 2.0.0 skips that skill's delete; every release overwrites the shared copy, and only 2.0.0 notes `edited-skills` |
 | `read-only-applied` (2.1.0) | as `unedited`, with one skill folder made read-only | the applied update fails for a reason other than Git (exit 1, `EACCES`) |
 | `no-network` (2.1.0) | as `unedited`, with every proxy variable pointed at a closed local port (Git present) | exit 1, the project unchanged; stdout says `Failed to clone https://github.com/Fission-AI/OpenSpec.git` (the temporary clone folder is written as `/tmp/skills-clone`) |
 | `no-git` (2.1.0) | as `unedited`, the applied update run with a PATH holding only node | exit 1, the project unchanged; stdout names Git |

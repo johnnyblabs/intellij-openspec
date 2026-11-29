@@ -28,7 +28,8 @@ class MigrationNoticeTest {
     /** The cases a 1.x release set up with tool-folder skill copies: a 2.x CLI should offer the migration. */
     static final Set<String> SET_UP_BY_1X = Set.of("unedited", "edited", "notes-beside-skill", "shared-folder",
             "nested-commands", "narrow-profile", "command-left-in-place", "retired-tool-edited", "shared-own-skill",
-            "read-only-applied", "no-git", "no-network");
+            "read-only-applied", "no-git", "no-network", "kilocode-1131", "kilocode-1131-edited", "qwen-160",
+            "qwen-160-edited", "former-root-link", "former-root-link-edited");
 
     /** The cases with nothing a 1.x release wrote in a tool folder to migrate. */
     static final Set<String> NOT_SET_UP_BY_1X = Set.of("after-2.0.0-kept", "eve-edited", "eve-from-2.1.0",

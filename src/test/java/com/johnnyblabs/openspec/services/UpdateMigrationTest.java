@@ -37,7 +37,31 @@ class UpdateMigrationTest {
     /** The captured cases that move a 1.x layout to 2.x, and so show the banner on a 2.x CLI. */
     static final Set<String> MIGRATIONS = Set.of("unedited", "edited", "notes-beside-skill", "shared-folder",
             "nested-commands", "narrow-profile", "command-left-in-place", "shared-own-skill", "read-only-applied",
-            "no-git", "no-network");
+            "no-git", "no-network", "kilocode-1131", "kilocode-1131-edited", "qwen-160", "qwen-160-edited",
+            "former-root-link", "former-root-link-edited");
+
+    /** The cases captured on every release (the 1.17.0 setups); the rest are listed per release in {@link #CASES}. */
+    private static final Set<String> COMMON = Set.of("command-left-in-place", "edited", "narrow-profile",
+            "nested-commands", "notes-beside-skill", "profile-empty", "profile-shrink", "retired-tool-edited",
+            "shared-folder", "unedited");
+    /** The cases on 2.0.0, 2.1.1 and 2.2.0, the offline releases: older 1.x setups and former-root links. */
+    private static final Set<String> OFFLINE = Set.of("kilocode-1131", "kilocode-1131-edited", "qwen-160",
+            "qwen-160-edited", "former-root-link", "former-root-link-edited", "shared-own-skill");
+
+    /** Every captured case, by release: an exact guard, so a missing or extra capture fails instead of going unread. */
+    static final Map<String, Set<String>> CASES = Map.of(
+            "2.0.0", union(COMMON, OFFLINE),
+            "2.1.0", union(COMMON, Set.of("after-2.0.0-kept", "no-git", "no-network", "read-only-applied")),
+            "2.1.1", union(COMMON, OFFLINE, Set.of("after-2.0.0-kept", "eve-edited", "eve-from-2.1.0")),
+            "2.2.0", union(COMMON, OFFLINE, Set.of("after-2.0.0-kept", "eve-edited", "router-copy-edited",
+                    "router-from-2.1.1", "router-reference-edited", "router-unedited")));
+
+    @SafeVarargs
+    private static Set<String> union(Set<String>... sets) {
+        Set<String> all = new java.util.TreeSet<>();
+        for (Set<String> s : sets) all.addAll(s);
+        return all;
+    }
     /**
      * The captured cases that don't: a 2.x project changing its profile, Eve set up by 2.1, a project 2.0.0 already
      * migrated (no marker change), and Amazon Q alone (retired, so no shared skills are written).
@@ -62,8 +86,103 @@ class UpdateMigrationTest {
                 }
             }
         }
-        assertTrue(plans.size() > 30, "sanity: captured cases " + plans.size());
+        assertTrue(plans.size() > 70, "sanity: captured cases " + plans.size());
         return plans;
+    }
+
+    @Test
+    void theCapturedCasesAreExactlyTheMatrix() throws IOException {
+        for (String v : RELEASES_2X) {
+            try (Stream<Path> dirs = Files.list(FixtureVersions.CLI.resolve(v).resolve("update-migration"))) {
+                Set<String> found = new java.util.TreeSet<>(dirs.filter(Files::isDirectory)
+                        .map(d -> d.getFileName().toString()).toList());
+                assertEquals(CASES.get(v), found, v);
+            }
+        }
+        assertEquals(Set.copyOf(RELEASES_2X), CASES.keySet());
+    }
+
+    /** The command files the seeding 1.x release lists for {@code tool}, for every workflow id. */
+    private static Set<String> listedCommandFiles(String seed, String tool) throws IOException {
+        Set<String> files = new java.util.TreeSet<>();
+        for (String line : Files.readAllLines(FixtureVersions.CLI.resolve(seed).resolve("explore/listing-commands.txt"))) {
+            String[] f = line.trim().split(" ", 3);
+            if (f.length < 3 || !f[0].equals(tool) || !f[1].equals("P")) continue;
+            for (String id : Detector2x.COMMAND_IDS) files.add(f[2].replace("explore", id));
+        }
+        assertFalse(files.isEmpty(), "sanity: " + seed + " lists " + tool + "'s command files");
+        return files;
+    }
+
+    /**
+     * A project an older 1.x release set up for Kilo Code (1.13.1) or Qwen (1.6.0): its command files, as the seed
+     * release's own listing names them, are command files in every plan that deletes them. Unedited, the plain plan
+     * deletes them and is a migration through them alone; with one edited, only the forced plan does.
+     */
+    @Test
+    void anOlderReleasesCommandFilesAreCommandFiles() throws IOException {
+        Map<String, String[]> seeds = Map.of("kilocode-1131", new String[]{"1.13.1", "kilocode"},
+                "qwen-160", new String[]{"1.6.0", "qwen"});
+        int deletes = 0;
+        for (var s : seeds.entrySet()) {
+            Set<String> commands = listedCommandFiles(s.getValue()[0], s.getValue()[1]);
+            for (String v : List.of("2.0.0", "2.1.1", "2.2.0")) {
+                for (String name : List.of(s.getKey(), s.getKey() + "-edited")) {
+                    Path dir = FixtureVersions.CLI.resolve(v).resolve("update-migration").resolve(name);
+                    Plan plain = plan(dir.resolve("plan.json"), dir.resolve("plan.exit"));
+                    Plan forced = plan(dir.resolve("plan-force.json"), dir.resolve("plan.exit"));
+                    String id = v + "/" + name;
+                    List<Change> plainDeletes = plain.changes().stream()
+                            .filter(c -> c.action().equals("delete") && commands.contains(c.path())).toList();
+                    List<Change> forcedDeletes = forced.changes().stream()
+                            .filter(c -> c.action().equals("delete") && commands.contains(c.path())).toList();
+                    assertEquals(6, forcedDeletes.size(), "sanity: the forced plan removes them all, " + id);
+                    assertEquals(name.endsWith("-edited") ? 0 : 6, plainDeletes.size(),
+                            "one edited file holds the plain plan's cleanup back, " + id);
+                    for (Change c : forcedDeletes) assertEquals(Kind.COMMAND_FILE, UpdateMigration.kind(c), id + " " + c.path());
+                    for (Change c : plain.changes()) {
+                        if (UpdateMigration.kind(c) == Kind.COMMAND_FILE) {
+                            assertTrue(commands.contains(c.path()), "only the listed files are command files: " + id + " " + c.path());
+                        }
+                    }
+                    if (!plainDeletes.isEmpty()) {
+                        Plan commandsOnly = new Plan(plain.changes().stream()
+                                .filter(c -> UpdateMigration.kind(c) != Kind.REPLACED_COPY).toList(), plain.notes(), plain.failures());
+                        assertTrue(UpdateMigration.isMigration(commandsOnly, v), "the command files alone migrate, " + id);
+                    }
+                    deletes += plainDeletes.size();
+                }
+            }
+        }
+        assertEquals(36, deletes, "sanity: 2 tools x 3 releases x 6 files");
+    }
+
+    /** Every command file a captured 1.x release lists (1.3.0 to 1.17.0), renamed for each workflow, is a command path. */
+    @Test
+    void everyCaptured1xReleasesCommandFileIsACommandPath() throws IOException {
+        List<String> missing = new ArrayList<>();
+        Set<String> seen = new java.util.TreeSet<>();
+        int listings = 0;
+        try (Stream<Path> versions = Files.list(FixtureVersions.CLI)) {
+            for (Path v : versions.sorted().toList()) {
+                Path listing = v.resolve("explore/listing-commands.txt");
+                if (!v.getFileName().toString().startsWith("1.") || !Files.isRegularFile(listing)) continue;
+                listings++;
+                for (String line : Files.readAllLines(listing)) {
+                    String[] f = line.trim().split(" ", 3);
+                    if (f.length < 3 || !f[1].equals("P") || f[2].endsWith("SKILL.md")) continue;
+                    for (String id : Detector2x.COMMAND_IDS) {
+                        String path = f[2].replace("explore", id);
+                        seen.add(path);
+                        if (!UpdateMigration.isCommandPath(path)) missing.add(v.getFileName() + ": " + path);
+                    }
+                }
+            }
+        }
+        assertTrue(listings >= 15, "sanity: 1.x listings " + listings);
+        assertTrue(seen.contains(".kilocode/workflows/opsx-apply.md") && seen.contains(".qwen/commands/opsx-apply.toml"),
+                "sanity: the older Kilo Code and Qwen files are among them");
+        assertEquals(List.of(), missing);
     }
 
     static Plan dryRun(String version, String name) throws IOException {

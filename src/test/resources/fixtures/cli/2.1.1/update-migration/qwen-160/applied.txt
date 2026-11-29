@@ -1,0 +1,35 @@
+
+Upgrading to the new OpenSpec
+
+OpenSpec now uses agent skills, the emerging standard across coding
+agents. This simplifies your setup while keeping everything working
+as before.
+
+Files to remove
+These files will be deleted entirely. Back up any custom content before proceeding:
+  • .qwen/commands/opsx-apply.toml
+  • .qwen/commands/opsx-archive.toml
+  • .qwen/commands/opsx-explore.toml
+  • .qwen/commands/opsx-propose.toml
+  • .qwen/commands/opsx-sync.toml
+  • .qwen/commands/opsx-update.toml
+
+These are unchanged files from an earlier OpenSpec release, so update removes them.
+
+
+Cleaned up legacy files:
+  ✓ Removed .qwen/commands/opsx-apply.toml
+  ✓ Removed .qwen/commands/opsx-archive.toml
+  ✓ Removed .qwen/commands/opsx-explore.toml
+  ✓ Removed .qwen/commands/opsx-propose.toml
+  ✓ Removed .qwen/commands/opsx-sync.toml
+  ✓ Removed .qwen/commands/opsx-update.toml
+
+Updating 1 tool(s): qwen (1.6.0 → 2.1.1)
+
+
+✓ Updated: Qwen Code (v2.1.1)
+Note: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).
+Add them with `openspec config profile`.
+Tools: Qwen Code
+

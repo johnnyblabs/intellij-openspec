@@ -1,0 +1,10 @@
+Migrated 6 skills: .kimi → .kimi-code
+Updating 2 tool(s): codex (unknown → 2.0.0), kimi (1.17.0 → 2.0.0)
+
+Replaced 6 unchanged skill copies in tool folders with the one shared copy in .agents/skills.
+
+✓ Updated: Codex, Kimi Code (v2.0.0)
+Note: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).
+Add them with `openspec config profile`.
+Tools: Codex, Kimi Code
+

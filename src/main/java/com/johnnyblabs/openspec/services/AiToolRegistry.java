@@ -659,14 +659,33 @@ public final class AiToolRegistry {
     public static @Nullable String exploreCommandPath(AiTool tool, @Nullable String release) {
         String newest = exploreCommandPath(tool);
         if (newest == null || release == null || release.isBlank()) return newest;
-        return switch (tool.id()) {
-            case "trae" -> CliVersion.atLeast(release, "1.6.0") ? newest : null;
-            case "qwen" -> CliVersion.atLeast(release, "1.7.0") ? newest : ".qwen/commands/opsx-explore.toml";
-            case "devin" -> CliVersion.atLeast(release, "1.7.0") ? newest : ".windsurf/workflows/opsx-explore.md";
-            case "antigravity" -> CliVersion.atLeast(release, "1.11.0") ? newest : ".agent/workflows/opsx-explore.md";
-            case "kilocode" -> CliVersion.atLeast(release, "1.13.2") ? newest : ".kilocode/workflows/opsx-explore.md";
-            default -> newest;
-        };
+        OlderCommand older = OLDER_EXPLORE_COMMANDS.get(tool.id());
+        return older == null || CliVersion.atLeast(release, older.until()) ? newest : older.path();
+    }
+
+    /** Before release {@code until}, the CLI wrote this tool's explore command at {@code path} ({@code null}: none). */
+    private record OlderCommand(String until, @Nullable String path) {
+    }
+
+    /** The tools whose explore command moved or was added during 1.x, and where the releases before wrote it. */
+    private static final Map<String, OlderCommand> OLDER_EXPLORE_COMMANDS = Map.of(
+            "trae", new OlderCommand("1.6.0", null),
+            "qwen", new OlderCommand("1.7.0", ".qwen/commands/opsx-explore.toml"),
+            "devin", new OlderCommand("1.7.0", ".windsurf/workflows/opsx-explore.md"),
+            "antigravity", new OlderCommand("1.11.0", ".agent/workflows/opsx-explore.md"),
+            "kilocode", new OlderCommand("1.13.2", ".kilocode/workflows/opsx-explore.md"));
+
+    /**
+     * Every explore command file a supported 1.x release wrote for this tool: the newest and, where it moved, the older
+     * one ({@link #exploreCommandPath(AiTool, String)}). Empty when no release wrote one.
+     */
+    public static java.util.List<String> exploreCommandPaths1x(AiTool tool) {
+        java.util.List<String> paths = new java.util.ArrayList<>();
+        String newest = exploreCommandPath(tool);
+        if (newest != null) paths.add(newest);
+        OlderCommand older = OLDER_EXPLORE_COMMANDS.get(tool.id());
+        if (newest != null && older != null && older.path() != null) paths.add(older.path());
+        return java.util.List.copyOf(paths);
     }
 
     /** {@link #commandPath(AiTool, String)} as the CLI {@code release} writes it ({@link #exploreCommandPath(AiTool, String)}). */
@@ -684,7 +703,7 @@ public final class AiToolRegistry {
     }
 
     /** The explore command file {@code explore} renamed for {@code workflowId}, the way every adapter names its files. */
-    private static @Nullable String renamed(@Nullable String explore, String workflowId) {
+    static @Nullable String renamed(@Nullable String explore, String workflowId) {
         if (explore == null) return null;
         int at = explore.lastIndexOf(WorkflowInvocation.EXPLORE);
         return explore.substring(0, at) + workflowId + explore.substring(at + WorkflowInvocation.EXPLORE.length());

@@ -1,0 +1,17 @@
+{
+  "home": {},
+  "project": {
+    ".kilocode/skills/openspec-apply-change/SKILL.md": "@6ccac69b7e5fe892",
+    ".kilocode/skills/openspec-archive-change/SKILL.md": "@f004ed327ddafd84",
+    ".kilocode/skills/openspec-explore/SKILL.md": "@37fc57793962db8f",
+    ".kilocode/skills/openspec-propose/SKILL.md": "@c0723954fbd0b516",
+    ".kilocode/skills/openspec-sync-specs/SKILL.md": "@c992a1f2f06fee17",
+    ".kilocode/skills/openspec-update-change/SKILL.md": "@1d6f7cd55bbce2f9",
+    ".kilocode/workflows/opsx-apply.md": "@d777461bc7216c86",
+    ".kilocode/workflows/opsx-archive.md": "@98c9b38662e93688",
+    ".kilocode/workflows/opsx-explore.md": "@48279cefb4843594",
+    ".kilocode/workflows/opsx-propose.md": "@fd16f90b1a36cf84",
+    ".kilocode/workflows/opsx-sync.md": "@92d24aaa7c08cdcd",
+    ".kilocode/workflows/opsx-update.md": "@fd5f0069f30a71d8"
+  }
+}

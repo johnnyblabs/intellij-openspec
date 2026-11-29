@@ -1,0 +1,36 @@
+
+Upgrading to the new OpenSpec
+
+OpenSpec now uses agent skills, the emerging standard across coding
+agents. This simplifies your setup while keeping everything working
+as before.
+
+Files to remove
+These files will be deleted entirely. Back up any custom content before proceeding:
+  • .kilocode/workflows/opsx-propose.md
+  • .kilocode/workflows/opsx-explore.md
+  • .kilocode/workflows/opsx-apply.md
+  • .kilocode/workflows/opsx-update.md
+  • .kilocode/workflows/opsx-sync.md
+  • .kilocode/workflows/opsx-archive.md
+
+These are unchanged files from an earlier OpenSpec release, so update removes them.
+
+
+Cleaned up legacy files:
+  ✓ Removed .kilocode/workflows/opsx-propose.md
+  ✓ Removed .kilocode/workflows/opsx-explore.md
+  ✓ Removed .kilocode/workflows/opsx-apply.md
+  ✓ Removed .kilocode/workflows/opsx-update.md
+  ✓ Removed .kilocode/workflows/opsx-sync.md
+  ✓ Removed .kilocode/workflows/opsx-archive.md
+
+Updating 1 tool(s): kilocode (1.13.1 → 2.1.1)
+
+
+✓ Updated: Kilo Code (v2.1.1)
+Note: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).
+Add them with `openspec config profile`.
+Tools: Kilo Code
+
+Restart your IDE to refresh skills.

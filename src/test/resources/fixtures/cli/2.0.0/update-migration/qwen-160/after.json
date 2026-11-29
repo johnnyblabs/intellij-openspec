@@ -1,0 +1,12 @@
+{
+  "home": {},
+  "project": {
+    ".agents/skills/.openspec-target": "@2b626670f713516a",
+    ".agents/skills/openspec-apply-change/SKILL.md": "@71f084a1ea26194f",
+    ".agents/skills/openspec-archive-change/SKILL.md": "@3b52b3a9ff61247a",
+    ".agents/skills/openspec-explore/SKILL.md": "@e776f0d8b5e36d2e",
+    ".agents/skills/openspec-propose/SKILL.md": "@5fa202ae4b4f27a6",
+    ".agents/skills/openspec-sync-specs/SKILL.md": "@10616a4935e75bbb",
+    ".agents/skills/openspec-update-change/SKILL.md": "@51066d453fa4300b"
+  }
+}
