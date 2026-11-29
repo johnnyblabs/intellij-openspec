@@ -11,7 +11,7 @@
           "message": "Requirement present in both MODIFIED and REMOVED: \"Works\""
         }
       ],
-      "durationMs": 30
+      "durationMs": 10
     }
   ],
   "summary": {

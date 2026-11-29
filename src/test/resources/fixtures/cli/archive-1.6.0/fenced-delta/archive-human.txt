@@ -1,0 +1,6 @@
+
+Validation errors in change delta specs:
+  ✗ ADDED "Phantom" must include at least one scenario
+
+Validation failed. Please fix the errors before archiving.
+To skip validation (not recommended), use --no-validate flag.

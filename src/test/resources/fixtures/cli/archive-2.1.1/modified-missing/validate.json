@@ -11,7 +11,7 @@
           "message": "Archive would refuse this delta: demo MODIFIED failed for header \"### Requirement: Missing\" - not found"
         }
       ],
-      "durationMs": 13
+      "durationMs": 12
     }
   ],
   "summary": {

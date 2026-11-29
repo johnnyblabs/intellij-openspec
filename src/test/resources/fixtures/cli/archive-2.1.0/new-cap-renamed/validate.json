@@ -11,7 +11,7 @@
           "message": "Archive would refuse this delta: newcap: target spec does not exist; only ADDED requirements are allowed for new specs. MODIFIED and RENAMED operations require an existing spec."
         }
       ],
-      "durationMs": 11
+      "durationMs": 10
     }
   ],
   "summary": {

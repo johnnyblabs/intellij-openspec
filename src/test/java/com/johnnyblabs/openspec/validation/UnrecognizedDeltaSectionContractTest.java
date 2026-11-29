@@ -83,9 +83,34 @@ class UnrecognizedDeltaSectionContractTest {
         SpecMerge.Result result = SpecMerge.merge("feat", "depr", CliFixtures.text(DELTA), null);
 
         assertTrue(result.refused(), "archive refuses a requirement under DEPRECATED Requirements");
-        assertTrue(result.refusal().endsWith(capturedError().get("message").getAsString()),
-                "the refusal carries the CLI's wording: " + result.refusal());
+        // The merge's own refusal, as the archive gives it without validation (2.2.0 specs-apply.js:143; captured in
+        // archive-2.2.0/delta-misplaced-singular/archive-novalidate.json): not the validator's wording.
+        String captured = mergeMessage();
+        String tail = captured.substring(captured.indexOf("\", which is not a delta section"));
+        assertEquals("feat validation failed - requirement \"Deprecated Thing\" (line 13) is under \"## DEPRECATED Requirements"
+                + tail, result.refusal());
         assertNull(result.projected(), "no spec is written for a refused change");
+    }
+
+    /** Before 1.16.1 the archive merges such a change, leaving the misplaced section unapplied (1.16.0 capture: exit 0). */
+    @org.junit.jupiter.api.Test
+    void before1161AMisplacedSectionIsNotRefused() {
+        String c = "archive-1.16.0/delta-misplaced-singular/demo/";
+        assertEquals("0", CliFixtures.text("archive-1.16.0/delta-misplaced-singular/exit.txt").strip());
+        com.johnnyblabs.openspec.services.SpecMerge.Result r = com.johnnyblabs.openspec.services.SpecMerge.merge("demo", "c1",
+                CliFixtures.text(c + "delta.md"), CliFixtures.text(c + "main-before.md"), "openspec/specs/demo/spec.md", "1.16.0");
+        assertFalse(r.refused(), String.valueOf(r.refusal()));
+        assertEquals(CliFixtures.text(c + "main-after.md").replace("\r\n", "\n"), r.projected().replace("\r\n", "\n"));
+        c = "archive-1.16.1/delta-misplaced-singular/demo/";
+        assertTrue(com.johnnyblabs.openspec.services.SpecMerge.merge("demo", "c1", CliFixtures.text(c + "delta.md"),
+                CliFixtures.text(c + "main-before.md"), "openspec/specs/demo/spec.md", "1.16.1").refused(), "from 1.16.1");
+    }
+
+    /** The merge's own refusal for a misplaced section, as captured from 2.2.0's archive without validation. */
+    static String mergeMessage() {
+        String json = CliFixtures.text("archive-2.2.0/delta-misplaced-singular/archive-novalidate.json");
+        com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(json.substring(json.indexOf('{'))).getAsJsonObject();
+        return o.getAsJsonArray("status").get(0).getAsJsonObject().get("message").getAsString();
     }
 
     @Test

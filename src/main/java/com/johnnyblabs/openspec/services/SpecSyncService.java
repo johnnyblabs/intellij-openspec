@@ -104,17 +104,126 @@ public final class SpecSyncService {
         // Read once per sync, and only when there is a delta: a schema override may cost a CLI call.
         SpecMerge.RetirementMarker marker = override != null ? override
                 : deltas.isEmpty() ? SpecMerge.RetirementMarker.NONE : retirementMarker(changeName);
+        CliArchiveMerge.Outcome cli = deltas.isEmpty() ? null : cliMerge(changeName, deltas.keySet(),
+                override != null && override.declared());
+        String refusalOwner = cli == null || !cli.refused() ? null : refusalOwner(cli.refusal(), deltas.keySet());
         for (Map.Entry<String, String> entry : deltas.entrySet()) {
             String capability = entry.getKey();
             String original = readMainSpec(capability);
+            // The plugin's own merge: the operations shown, and the whole result when no CLI computes it.
             SpecMerge.Result merged = SpecMerge.merge(capability, changeName, entry.getValue(), original,
                     getMainSpecPath(capability), release, marker);
+            if (cli != null) {
+                results.add(fromCli(capability, getMainSpecPath(capability), original, merged, cli,
+                        capability.equals(refusalOwner)));
+                continue;
+            }
             results.add(new SpecSyncResult(capability, getMainSpecPath(capability), original,
                     merged.refused() ? original : merged.projected(), merged.operations(), merged.warnings(),
                     merged.refused() ? List.of(merged.refusal()) : List.of(), merged.retired()));
         }
         return results;
     }
+
+    /**
+     * One capability's result from the CLI's merge. After a validation refusal the merge is the CLI's
+     * {@code --no-validate} one, which neither retires a capability nor checks the rebuilt spec. A spec it would leave
+     * with no requirements follows upstream's sync instead ({@code sync-specs.js}): retired when every retirement
+     * condition holds (the plugin's port of them, {@code merged}), otherwise not written, with the reason; never an
+     * empty {@code ## Requirements}.
+     */
+    static SpecSyncResult fromCli(String capability, String path, @org.jetbrains.annotations.Nullable String original,
+                                  SpecMerge.Result merged, CliArchiveMerge.Outcome cli, boolean refusedHere) {
+        List<com.johnnyblabs.openspec.model.DeltaSpecOperation> operations = merged.operations();
+        List<String> warnings = new ArrayList<>(cli.warnings());
+        String after = cli.refused() ? original : cli.specs().get(capability);
+        List<String> errors = refusedHere ? List.of(cli.refusal()) : List.of();
+        if (cli.validationSkipped()) {
+            String reason = cli.validationReason() == null ? "" : " (" + cli.validationReason() + ")";
+            warnings.add(0, String.format(VALIDATION_SKIPPED, reason));
+            if (!cli.refused() && after != null && SpecMerge.requirementsSection(after).blocks().isEmpty()) {
+                if (merged.retired()) {
+                    after = null;
+                } else {
+                    errors = List.of(merged.refused() ? merged.refusal() : capability + ": " + EMPTY_WITHOUT_VALIDATION);
+                    after = original;
+                }
+            }
+        }
+        return new SpecSyncResult(capability, path, original, after == null ? "" : after, operations,
+                List.copyOf(warnings), errors, !cli.refused() && errors.isEmpty() && after == null);
+    }
+
+    /** Shown when the CLI refused the change in validation, so the merge shown is its {@code --no-validate} one. */
+    static final String VALIDATION_SKIPPED = "openspec archive refuses this change in validation%s; run Validate for "
+            + "details. Shown is its merge without validation, which retires no capability and doesn't check the "
+            + "rebuilt specs.";
+
+    /** A capability the {@code --no-validate} merge would leave with no requirements. */
+    static final String EMPTY_WITHOUT_VALIDATION = "the merge would leave no requirements, and the spec can't be "
+            + "retired: OpenSpec's sync never leaves an empty ## Requirements section.";
+
+    private volatile CliArchiveMerge.@org.jetbrains.annotations.Nullable Launcher launcherForTest;
+    private final java.util.Set<String> fallbackNoticed = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Test seam: the CLI run on the copy; {@code null} restores the real CLI. */
+    @org.jetbrains.annotations.TestOnly
+    void setCliMergeLauncherForTest(CliArchiveMerge.@org.jetbrains.annotations.Nullable Launcher launcher) {
+        launcherForTest = launcher;
+    }
+
+    /**
+     * The detected CLI's own merge ({@link CliArchiveMerge}), or {@code null} when no CLI is detected or it can't
+     * run: the plugin's merge then decides, and a CLI that failed to run says so once.
+     */
+    private CliArchiveMerge.@org.jetbrains.annotations.Nullable Outcome cliMerge(String changeName,
+            java.util.Collection<String> capabilities, boolean markYaml) {
+        CliDetectionService detection = project.getService(CliDetectionService.class);
+        String version = detection != null && detection.isAvailable() ? detection.getDetectedVersion() : null;
+        VirtualFile changes = OpenSpecFileUtil.getChangesDir(project);
+        VirtualFile openspec = changes == null ? null : changes.getParent();
+        if (version == null || version.isBlank() || openspec == null || !openspec.isInLocalFileSystem()) return null;
+        // Tests that mock a detected CLI check the plugin's merge for that release: no real CLI runs unless a test
+        // supplies the run.
+        if (launcherForTest == null && com.intellij.openapi.application.ApplicationManager.getApplication() != null
+                && com.intellij.openapi.application.ApplicationManager.getApplication().isUnitTestMode()) {
+            return null;
+        }
+        java.nio.file.Path root = openspec.toNioPath();
+        CliArchiveMerge.Launcher launcher = launcherForTest != null ? launcherForTest : (dir, args) ->
+                com.johnnyblabs.openspec.util.CliRunner.run(project,
+                        com.johnnyblabs.openspec.settings.OpenSpecSettings.getInstance(project).getCliTimeoutSeconds() * 1000,
+                        dir, args);
+        try {
+            // The files on disk, as `openspec archive` reads them and as this sync reads the main spec and the delta.
+            return CliArchiveMerge.merge(root, changeName, capabilities, version, Map.of(), markYaml, launcher);
+        } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+            throw e;
+        } catch (Exception e) {
+            LOG.warn("OpenSpec's archive couldn't compute the merge; using the plugin's", e);
+            // Once per CLI release per session: Bulk Archive and the marker offer compute again for the same failure.
+            if (fallbackNoticed.add(version)) com.johnnyblabs.openspec.util.OpenSpecNotifier.warn(project, "OpenSpec sync",
+                    "OpenSpec couldn't compute this change's merge (" + e.getMessage() + "), so the plugin's own merge "
+                            + "for CLI " + version + " is shown.");
+            return null;
+        }
+    }
+
+    /** The capability a CLI refusal names first ({@code demo MODIFIED failed…}, {@code demo: …}), else the first. */
+    static @org.jetbrains.annotations.Nullable String refusalOwner(String refusal, java.util.Collection<String> capabilities) {
+        String best = null;
+        int at = Integer.MAX_VALUE;
+        for (String cap : capabilities) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(^|[\\s'`\"/])" + java.util.regex.Pattern.quote(cap)
+                    + "($|[\\s:'`\"/])").matcher(refusal);
+            if (m.find() && m.start() < at) {
+                at = m.start();
+                best = cap;
+            }
+        }
+        return best != null ? best : capabilities.stream().findFirst().orElse(null);
+    }
+
 
     /**
      * Writes the projected content of each sync result to disk,

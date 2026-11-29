@@ -1,0 +1,7 @@
+Task status: ✓ Complete
+
+Specs to update:
+  demo: update
+demo: target spec is structurally invalid and cannot be updated until fixed:
+line 22: Requirement header "### Requirement: Works" duplicates the requirement declared on line 8. Requirement names must be unique so spec updates cannot discard one block while updating another.
+Aborted. No files were changed.

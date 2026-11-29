@@ -1,0 +1,2 @@
+changes/archive: <UTC_DATE>-2026-01-02-c1
+openspec/archive exists: False

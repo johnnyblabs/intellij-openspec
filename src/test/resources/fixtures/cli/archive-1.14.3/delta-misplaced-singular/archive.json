@@ -1,0 +1,22 @@
+{
+  "archive": {
+    "change": "c1",
+    "archivedAs": "<LOCAL_DATE>-c1",
+    "path": "/fixture/openspec/changes/archive/<LOCAL_DATE>-c1",
+    "specsUpdated": true,
+    "totals": {
+      "added": 1,
+      "modified": 0,
+      "removed": 0,
+      "renamed": 0
+    },
+    "warnings": [
+      "demo - requirement \"Old\" (line 12) is under \"## Deprecated Requirement\", which is not a delta section, so it was not applied. Move it under ADDED/MODIFIED/REMOVED/RENAMED Requirements.",
+      "demo - section \"## Deprecated Requirement\" (line 10) is not carried into the main spec."
+    ]
+  },
+  "root": {
+    "path": "/fixture",
+    "source": "nearest"
+  }
+}

@@ -116,6 +116,18 @@ public final class CliCommands {
         return args;
     }
 
+    /**
+     * The archive the plugin runs on a copy to learn the CLI's own merge ({@code CliArchiveMerge}): on every release,
+     * with {@code --json} where the release has it (1.5+; before that the human output is read), and
+     * {@code --no-validate} only when the release refused the change in validation.
+     */
+    @OfferedOn
+    public static CliArgs archiveMerge(String change, boolean validate) {
+        CliArgs args = CliArgs.command("archive").arg(change).flag("--yes").optional("--json");
+        if (!validate) args.flag("--no-validate");
+        return args;
+    }
+
     /** {@code new change <name> [--schema <schema>]}; a blank schema means the project default. */
     @OfferedOn
     public static CliArgs newChange(String name, @Nullable String schema) {

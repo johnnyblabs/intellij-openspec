@@ -11,7 +11,7 @@
           "message": "MODIFIED \"Works\" omits scenario(s) the current spec still has: \"It works\". The modified block has 1 scenario; the current spec has 1 scenario. It adds 1 scenario not in the current spec: \"Renamed scenario\". Copy the omitted scenarios into the MODIFIED block (a MODIFIED requirement replaces the whole block, so archive refuses to drop them)."
         }
       ],
-      "durationMs": 10
+      "durationMs": 11
     }
   ],
   "summary": {

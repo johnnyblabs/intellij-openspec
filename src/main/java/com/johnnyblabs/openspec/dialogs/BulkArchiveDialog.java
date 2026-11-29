@@ -447,6 +447,8 @@ public class BulkArchiveDialog extends DialogWrapper {
                 } else {
                     row.archiveStatus = "Blocked: " + problems.get(0);
                 }
+            } catch (com.intellij.openapi.progress.ProcessCanceledException ex) {
+                throw ex;
             } catch (Exception ex) {
                 row.archiveStatus = "Failed: " + ex.getMessage();
             }
@@ -476,6 +478,8 @@ public class BulkArchiveDialog extends DialogWrapper {
                 row.archiveStatus = "Done";
             } catch (Blocked ex) {
                 row.archiveStatus = "Blocked: " + ex.getMessage();
+            } catch (com.intellij.openapi.progress.ProcessCanceledException ex) {
+                throw ex;
             } catch (Exception ex) {
                 row.archiveStatus = "Failed: " + ArchiveDispatch.reason(ex);
             }

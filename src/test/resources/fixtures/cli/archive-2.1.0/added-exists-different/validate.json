@@ -11,7 +11,7 @@
           "message": "Archive would refuse this delta: demo ADDED failed for header \"### Requirement: Works\" - already exists"
         }
       ],
-      "durationMs": 11
+      "durationMs": 12
     }
   ],
   "summary": {

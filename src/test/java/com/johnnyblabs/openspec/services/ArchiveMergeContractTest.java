@@ -27,7 +27,12 @@ class ArchiveMergeContractTest {
     private static final Path CLI = Paths.get("src/test/resources/fixtures/cli");
 
     /** The captured releases (not the 1.4.1/1.5.0 delegation-floor captures, which have another shape). */
-    static final List<String> RELEASES = List.of("1.14.3", "2.1.0", "2.1.1", "2.2.0");
+    /**
+     * The plugin's own merge is the target release's: it runs only with no CLI. 2.1.1 and 2.2.0 share its merge files.
+     * Every other release's merge is the CLI's own, run on a copy (CliArchiveMerge), checked by
+     * CliArchiveMergeContractTest on the real CLI of each.
+     */
+    static final List<String> RELEASES = List.of("2.1.1", "2.2.0");
 
     /** Cases each release must hold, so a partial re-capture can't quietly shrink the replay. */
     static final List<String> REQUIRED = List.of("new-cap", "new-cap-purpose", "new-cap-short-purpose",

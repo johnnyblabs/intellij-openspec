@@ -11,7 +11,7 @@
           "message": "Archive would refuse this delta: other MODIFIED failed for header \"### Requirement: Missing\" - not found"
         }
       ],
-      "durationMs": 20
+      "durationMs": 13
     }
   ],
   "summary": {

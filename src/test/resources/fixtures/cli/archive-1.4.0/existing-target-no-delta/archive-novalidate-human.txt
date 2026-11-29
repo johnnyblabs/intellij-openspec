@@ -1,0 +1,7 @@
+
+⚠️  WARNING: Skipping validation may archive invalid specs.
+[<UTC_DATE>T20:05:54.226Z] Validation skipped for change: c1
+Affected files: openspec/changes/c1
+Task status: ✓ Complete
+
+✖ Error: Archive '<UTC_DATE>-c1' already exists.

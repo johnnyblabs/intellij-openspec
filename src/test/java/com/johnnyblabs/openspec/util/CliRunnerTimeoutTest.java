@@ -81,4 +81,37 @@ public class CliRunnerTimeoutTest extends BasePlatformTestCase {
 
         assertFalse(error.getMessage(), error.timedOut());
     }
+
+    public void testARunOnACopyRunsInItsFolderNotTheProject() throws Exception {
+        if (SystemInfo.isWindows) return;
+        cliIs("pwd -P");
+        Path copy = FileUtil.createTempDirectory("cli-copy", null, true).toPath().toRealPath();
+
+        CliRunner.CliResult r = CliRunner.run(getProject(), 10_000, copy, CliCommands.archiveMerge("c1", true));
+
+        assertEquals(copy.toString(), r.stdout().strip());
+    }
+
+    public void testACancelledRunStopsTheCliAndRethrowsTheCancel() throws Exception {
+        if (SystemInfo.isWindows) return;
+        cliIs("sleep 30");
+        Path copy = FileUtil.createTempDirectory("cli-copy", null, true).toPath();
+        var indicator = new com.intellij.openapi.progress.EmptyProgressIndicator();
+        java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
+                .schedule(indicator::cancel, 300, java.util.concurrent.TimeUnit.MILLISECONDS);
+        long start = System.nanoTime();
+        try {
+            com.intellij.openapi.progress.ProgressManager.getInstance().runProcess(() -> {
+                try {
+                    CliRunner.run(getProject(), 60_000, copy, CliCommands.archiveMerge("c1", true));
+                } catch (CliRunner.CliException e) {
+                    throw new AssertionError(e);
+                }
+            }, indicator);
+            fail("the cancel was expected to stop the run");
+        } catch (com.intellij.openapi.progress.ProcessCanceledException expected) {
+            long seconds = (System.nanoTime() - start) / 1_000_000_000L;
+            assertTrue("stopped soon after the cancel: " + seconds + "s", seconds < 10);
+        }
+    }
 }

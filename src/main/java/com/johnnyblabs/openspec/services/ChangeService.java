@@ -179,6 +179,8 @@ public final class ChangeService {
     private boolean syncWouldWrite(String changeName) {
         try {
             return syncCheck != null ? syncCheck.test(changeName) : realSyncCheck(changeName);
+        } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+            throw e;
         } catch (RuntimeException e) {
             com.intellij.openapi.diagnostic.Logger.getInstance(ChangeService.class)
                     .warn("Could not tell whether archiving " + changeName + " would write specs", e);

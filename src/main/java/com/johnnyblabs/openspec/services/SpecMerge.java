@@ -30,6 +30,39 @@ public final class SpecMerge {
     /** A CommonMark closing {@code #} run after a heading's title, which OpenSpec ignores. */
     private static final Pattern CLOSING_RUN = Pattern.compile("\\s+#+\\s*$");
     private static final Pattern REQUIREMENTS_HEADER = Pattern.compile("^##\\s+Requirements(?:\\s+#+)?\\s*$", Pattern.CASE_INSENSITIVE);
+    /** From this release the archive writes an existing spec back with its own line endings. */
+    static final String KEEPS_LINE_ENDING = "1.13.2";
+    /** From this release a requirement under a non-delta {@code ... Requirement(s)} section is refused. */
+    static final String REFUSES_MISPLACED = "1.16.1";
+    /** From this release the target spec's structure is checked before it is updated. */
+    static final String CHECKS_STRUCTURE = "1.3.1";
+
+    /** Whether {@code release} (the target's when {@code null}) has the behavior introduced in {@code since}. */
+    private static boolean from(@Nullable String release, String since) {
+        return release == null || com.johnnyblabs.openspec.util.CliVersion.atLeast(release, since);
+    }
+
+    /**
+     * Upstream's {@code matchLineEnding} ({@code dist/utils/line-endings.js}): {@code content}, LF throughout, rewritten
+     * to {@code original}'s dominant line ending (CRLF winning a tie); left as LF when {@code original} has no break.
+     */
+    static String matchLineEnding(String content, String original) {
+        int crlf = 0, lf = 0;
+        for (int i = 0; i < original.length(); i++) {
+            if (original.charAt(i) != '\n') continue;
+            if (i > 0 && original.charAt(i - 1) == '\r') crlf++;
+            else lf++;
+        }
+        if (crlf == 0 && lf == 0) return content;
+        String normalized = content.replace("\r\n", "\n");
+        return crlf >= lf ? normalized.replace("\n", "\r\n") : normalized;
+    }
+
+    /** A section title that reads like a delta section: upstream's {@code /\\brequirements?$/i}. */
+    private static final Pattern UNRECOGNIZED_DELTA = Pattern.compile("\\brequirements?$", Pattern.CASE_INSENSITIVE);
+    /** The main spec's structural check (2.2.0 parsers/spec-structure.js). */
+    private static final Pattern MAIN_DELTA_HEADER =
+            Pattern.compile("^##\\s+(ADDED|MODIFIED|REMOVED|RENAMED)\\s+Requirements(?:[ \\t]+#+)?\\s*$", Pattern.CASE_INSENSITIVE);
     private static final Pattern PURPOSE_HEADER = Pattern.compile("^##\\s+Purpose(?:\\s+#+)?\\s*$", Pattern.CASE_INSENSITIVE);
 
     /** A level-2 heading's title with any closing {@code #} run removed, so {@code ## Purpose ##} reads as Purpose. */
@@ -166,9 +199,57 @@ public final class SpecMerge {
             if (section == null || !requirement.find()) continue;
             String title = section.toLowerCase(Locale.ROOT);
             if (DELTA_HEADINGS.contains(title)) continue;
-            found.add(new Orphan(normalizeName(requirement.group(1)), section, i + 1, title.endsWith("requirements")));
+            // Upstream's isUnrecognizedDeltaSection (2.2.0 requirement-blocks.js:177): "...Requirement" or "...Requirements".
+            found.add(new Orphan(normalizeName(requirement.group(1)), section, i + 1, UNRECOGNIZED_DELTA.matcher(section).find()));
         }
         return List.copyOf(found);
+    }
+
+    /**
+     * Upstream's {@code findMainSpecStructureIssues} (2.2.0 parsers/spec-structure.js), each as
+     * {@code line <n>: <message>}: a delta header in the main spec, a requirement outside {@code ## Requirements}, and a
+     * duplicate requirement, read with fenced code blocked out.
+     */
+    static List<String> structureIssues(String content) {
+        String[] lines = content.replaceAll("\r\n?", "\n").split("\n", -1);
+        boolean[] fence = CodeFences.mask(java.util.Arrays.asList(lines));
+        int header = -1;
+        for (int i = 0; i < lines.length; i++) if (!fence[i] && REQUIREMENTS_HEADER.matcher(lines[i]).find()) { header = i; break; }
+        int end = lines.length;
+        if (header != -1) {
+            for (int i = header + 1; i < lines.length; i++) if (!fence[i] && TOP_LEVEL_HEADER.matcher(lines[i]).find()) { end = i; break; }
+        }
+        List<String> issues = new ArrayList<>();
+        Map<String, Integer> seen = new HashMap<>();
+        for (int i = 0; i < lines.length; i++) {
+            String line = fence[i] ? "" : lines[i];
+            String trimmed = line.strip();
+            if (trimmed.isEmpty()) continue;
+            if (MAIN_DELTA_HEADER.matcher(line).find()) {
+                issues.add("line " + (i + 1) + ": Main spec contains delta header \"" + trimmed + "\". Delta headers are only "
+                        + "valid inside openspec/changes/<name>/specs/<capability-path>/spec.md and truncate the parsed "
+                        + "## Requirements section.");
+                continue;
+            }
+            Matcher req = REQUIREMENT_HEADER.matcher(line);
+            if (!req.find()) continue;
+            if (header == -1 || i <= header || i >= end) {
+                issues.add("line " + (i + 1) + ": Requirement header \"" + trimmed + "\" appears outside the main ## Requirements "
+                        + "section. Main specs only parse requirements inside that section, so this requirement is currently "
+                        + "invisible to validate, list, and archive.");
+                continue;
+            }
+            String name = normalizeName(req.group(1));
+            Integer previous = seen.get(name);
+            if (previous != null) {
+                issues.add("line " + (i + 1) + ": Requirement header \"" + trimmed + "\" duplicates the requirement declared on line "
+                        + previous + ". Requirement names must be unique so spec updates cannot discard one block while "
+                        + "updating another.");
+            } else {
+                seen.put(name, i + 1);
+            }
+        }
+        return issues;
     }
 
     /** The message for an orphan, in OpenSpec's wording, so the plugin and the CLI report the same text. */
@@ -359,19 +440,17 @@ public final class SpecMerge {
         }
         Plan plan = parseDelta(delta);
         List<DeltaSpecOperation> ops = operations(capability, plan);
-        for (Orphan orphan : orphans(delta)) {
-            if (orphan.fails()) {
-                return new Result(capability, null, ops, List.copyOf(warnings),
-                        capability + " validation failed - " + orphanMessage(orphan));
-            }
-        }
         try {
-            String projected = apply(capability, changeName, delta, main, mainSpecPath, plan, warnings, layout211);
+            String projected = apply(capability, changeName, delta, main, mainSpecPath, plan, warnings, layout211, release);
             if (main != null && !plan.removed().isEmpty() && requirementsSection(projected).blocks().isEmpty()) {
                 return retirement(capability, main, release, marker, ops, List.copyOf(warnings));
             }
             if (main == null && requirementsSection(projected).blocks().isEmpty()) {
                 return alreadyRetired(capability, release, marker, ops, List.copyOf(warnings));
+            }
+            // From 1.13.2 the written spec keeps the existing one's line endings (2.2.0 specs-apply.js:1101).
+            if (main != null && from(release, KEEPS_LINE_ENDING)) {
+                projected = matchLineEnding(projected, main);
             }
             return new Result(capability, projected, ops, List.copyOf(warnings), null);
         } catch (Refusal r) {
@@ -485,13 +564,21 @@ public final class SpecMerge {
     }
 
     private static String apply(String spec, String changeName, String delta, @Nullable String main, String mainSpecPath,
-                                Plan plan, List<String> warnings, boolean layout211) {
+                                Plan plan, List<String> warnings, boolean layout211, @Nullable String release) {
         if (!plan.unpaired().isEmpty()) {
             Unpaired first = plan.unpaired().get(0);
             String missing = first.side().equals("FROM") ? "TO" : "FROM";
             throw new Refusal(spec + " validation failed - RENAMED entry on line " + first.line() + " has no matching "
                     + missing + ": for header \"### Requirement: " + first.name() + "\". "
                     + "Write each rename as a FROM: line followed immediately by its TO: line.");
+        }
+        // Then a requirement under an unrecognized "...Requirements" section (2.2.0 specs-apply.js:143).
+        // From 1.16.1; earlier releases leave such a section unapplied without a word.
+        for (Orphan misplaced : from(release, REFUSES_MISPLACED) ? orphans(delta) : List.<Orphan>of()) {
+            if (!misplaced.fails()) continue;
+            throw new Refusal(spec + " validation failed - requirement \"" + misplaced.name() + "\" (line " + misplaced.line()
+                    + ") is under \"## " + misplaced.section() + "\", which is not a delta section, so it would not be "
+                    + "applied. Move it under ADDED/MODIFIED/REMOVED/RENAMED Requirements.");
         }
 
         Set<String> addedNames = new LinkedHashSet<>();
@@ -584,6 +671,13 @@ public final class SpecMerge {
                 warnings.add(spec + " - carried Purpose is under " + MIN_PURPOSE_LENGTH + " characters; "
                         + "openspec validate --strict reports it as too brief.");
             }
+        }
+
+        // From 1.3.1 (specs-apply.js); 1.3.0 merges into a structurally invalid spec.
+        List<String> issues = from(release, CHECKS_STRUCTURE) ? structureIssues(target) : List.of();
+        if (!issues.isEmpty()) {
+            throw new Refusal(spec + ": target spec is structurally invalid and cannot be updated until fixed:\n"
+                    + String.join("\n", issues));
         }
 
         Parts parts = requirementsSection(target);

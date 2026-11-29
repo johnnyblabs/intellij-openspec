@@ -106,6 +106,17 @@ The system SHALL not exist.
 
 # case name -> {"main": {cap: content}, "delta": {cap: content}, "change": optional change dir name}
 CASES = {
+    # The main spec's structural check (upstream's spec-structure.js): a delta header, a duplicate requirement.
+    "main-delta-header": {"main": {"demo": DEMO + "\n## ADDED Requirements\n\n" + req("Stray")},
+        "delta": {"demo": "## ADDED Requirements\n\n" + req("New")}},
+    "main-duplicate-requirement": {"main": {"demo": DEMO + "\n" + req("Works")},
+        "delta": {"demo": "## ADDED Requirements\n\n" + req("New")}},
+    # A misplaced section with a singular title (1.16.1's /\brequirements?$/i).
+    "delta-misplaced-singular": {"main": {"demo": DEMO}, "delta": {"demo":
+        "## ADDED Requirements\n\n" + req("New") + "\n## Deprecated Requirement\n\n" + req("Old")}},
+    # A CRLF main spec (1.13.2 keeps the target's line endings).
+    "main-crlf": {"main": {"demo": DEMO.replace("\n", "\r\n")}, "delta": {"demo":
+        "## MODIFIED Requirements\n\n" + req("Works", "The system SHALL work reliably.", ("It works",))}},
     "modified-ok": {"main": {"demo": DEMO}, "delta": {"demo":
         "## MODIFIED Requirements\n\n" + req("Works", "The system SHALL work reliably.", ("It works",))}},
     "added-ok": {"main": {"demo": DEMO}, "delta": {"demo": "## ADDED Requirements\n\n" + req("New")}},
@@ -318,7 +329,7 @@ def capture(name, case, out_root, work, human):
         shutil.rmtree(out)
     out.mkdir(parents=True)
     results = {}
-    for mode in (("human", "validate") if human else ("human", "json", "validate", "novalidate")):
+    for mode in (("human", "validate", "novalidate") if human else ("human", "json", "validate", "novalidate")):
         project = work / f"{name}-{mode}"
         env_root = work / f"{name}-{mode}-env"
         for d in ("home", "cfg", "data", "state", "cache"):
@@ -335,7 +346,9 @@ def capture(name, case, out_root, work, human):
         elif mode == "validate":
             results[mode] = run(project, env, "validate", change, "--json") + (project, roots)
         else:
-            results[mode] = run(project, env, "archive", change, "--yes", "--no-validate", "--json", *case.get("args", [])) + (project, roots)
+            json_flag = [] if human else ["--json"]  # before 1.5 there is no --json: the human run
+            results[mode] = run(project, env, "archive", change, "--yes", "--no-validate", *json_flag,
+                                *case.get("args", [])) + (project, roots)
 
     code_h, text_h, _, proj_h, roots_h = results["human"]
     # Below 1.5 the human run is the only archive run, and its exit code and disk state are the record.
@@ -356,27 +369,41 @@ def capture(name, case, out_root, work, human):
         validated = json.loads(stdout_v)["items"][0]["valid"]
     except (ValueError, KeyError, IndexError):
         validated = True
-    if not validated and not human:
-        _, _, stdout_n, _, roots_n = results["novalidate"]
-        (out / "archive-novalidate.json").write_text(sanitize(stdout_n, roots_n))
+    novalidate = None
+    if not validated:
+        # The merge without the CLI's validation: what the plugin falls back to when validation refuses the change.
+        code_n, text_n, stdout_n, proj_n, roots_n = results["novalidate"]
+        if human:
+            (out / "archive-novalidate-human.txt").write_text(sanitize(text_n, roots_n))
+        else:
+            (out / "archive-novalidate.json").write_text(sanitize(stdout_n, roots_n))
+        (out / "exit-novalidate.txt").write_text(f"{code_n}\n")
+        novalidate = proj_n
 
     caps = set(case["main"]) | set(case["delta"])
     for cap in sorted(caps):
         (out / cap).mkdir()
         if cap in case["main"]:
-            (out / cap / "main-before.md").write_text(case["main"][cap])
-        (out / cap / "delta.md").write_text(case["delta"].get(cap, ""))
+            (out / cap / "main-before.md").write_bytes(case["main"][cap].encode())
+        (out / cap / "delta.md").write_bytes(case["delta"].get(cap, "").encode())
         after_h = proj_h / "openspec" / "specs" / cap / "spec.md"
         after_j = proj_j / "openspec" / "specs" / cap / "spec.md"
+        if novalidate is not None:
+            after_n = novalidate / "openspec" / "specs" / cap / "spec.md"
+            # Bytes, not text: Python's text read turns CRLF into LF, and the release's line endings are the record.
+            if after_n.exists():
+                (out / cap / "main-after-novalidate.md").write_bytes(after_n.read_bytes())
+            else:
+                (out / cap / "main-gone-novalidate.txt").write_text("absent\n")
         if code_j == 0 and after_j.exists():
-            if after_h.exists() and after_h.read_text() != after_j.read_text():
+            if after_h.exists() and after_h.read_bytes() != after_j.read_bytes():
                 sys.exit(f"{name}/{cap}: human and json runs wrote different specs")
-            (out / cap / "main-after.md").write_text(after_j.read_text())
+            (out / cap / "main-after.md").write_bytes(after_j.read_bytes())
         elif code_j != 0 and after_j.exists():
             # A refusal: what the release left in the main spec (equal to main-before when it wrote nothing first).
-            if after_h.exists() and after_h.read_text() != after_j.read_text():
+            if after_h.exists() and after_h.read_bytes() != after_j.read_bytes():
                 sys.exit(f"{name}/{cap}: human and json refusals left different specs")
-            (out / cap / "main-after-refusal.md").write_text(after_j.read_text())
+            (out / cap / "main-after-refusal.md").write_bytes(after_j.read_bytes())
     # Record where the change went, so the archive-folder rules are captured too.
     archived = sorted(p.name for p in (proj_j / "openspec" / "changes" / "archive").glob("*")) \
         if (proj_j / "openspec" / "changes" / "archive").exists() else []

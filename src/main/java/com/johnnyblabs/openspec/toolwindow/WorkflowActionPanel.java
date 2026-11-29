@@ -1783,7 +1783,7 @@ public class WorkflowActionPanel extends JPanel {
         if (activeChangeName == null) return;
         String changeName = activeChangeName;
 
-        ProgressManager.getInstance().run(new Task.Backgroundable(project, "Computing spec sync...", false) {
+        ProgressManager.getInstance().run(new Task.Backgroundable(project, "Computing spec sync...", true) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 com.johnnyblabs.openspec.services.SpecSyncService syncService =

@@ -1,0 +1,10 @@
+
+⚠️  WARNING: Skipping validation may archive invalid specs.
+[<UTC_DATE>T20:05:12.163Z] Validation skipped for change: c1
+Affected files: openspec/changes/c1
+Task status: ✓ Complete
+
+Specs to update:
+  demo: update
+demo validation failed - duplicate requirement in MODIFIED for header "### Requirement: Works"
+Aborted. No files were changed.

@@ -37,6 +37,8 @@ class OpenSpecRootLiteralHygieneTest {
             entry("com/johnnyblabs/openspec/services/CliDetectionService.java:\"openspec\"", "the CLI binary name"),
             entry("com/johnnyblabs/openspec/services/UpdatePreviewService.java:\"openspec\"", "a tool id"),
             entry("com/johnnyblabs/openspec/services/WorkflowInvocation.java:\"openspec\"", "the CLI 2.2 router skill's name"),
+            entry("com/johnnyblabs/openspec/services/CliArchiveMerge.java:\"openspec\"",
+                    "the copy's own layout in a temporary folder, for the CLI to find as its root"),
             entry("com/johnnyblabs/openspec/services/UpdateMigration.java:\"openspec\"",
                     "the author every release writes in a skill's front matter"),
             entry("com/johnnyblabs/openspec/services/AiToolDetectionService.java:\"openspec\"",

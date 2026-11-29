@@ -11,7 +11,7 @@
           "message": "Archive would refuse this delta: demo RENAMED failed for header \"### Requirement: Works\" - source not found, but \"### Requirement: works\" exists; fix the header to match it exactly"
         }
       ],
-      "durationMs": 11
+      "durationMs": 13
     }
   ],
   "summary": {

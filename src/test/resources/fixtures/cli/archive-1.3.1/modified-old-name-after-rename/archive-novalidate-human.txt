@@ -1,0 +1,10 @@
+
+⚠️  WARNING: Skipping validation may archive invalid specs.
+[<UTC_DATE>T20:05:14.752Z] Validation skipped for change: c1
+Affected files: openspec/changes/c1
+Task status: ✓ Complete
+
+Specs to update:
+  demo: update
+demo validation failed - when a rename exists, MODIFIED must reference the NEW header "### Requirement: Working"
+Aborted. No files were changed.

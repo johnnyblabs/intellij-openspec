@@ -53,7 +53,7 @@ public class OpenSpecSyncAction extends OpenSpecBaseAction {
 
     /** Computes the sync in the background, then shows the preview; applies on OK. Call on the UI thread. */
     public static void syncChange(Project project, String changeName) {
-        ProgressManager.getInstance().run(new Task.Backgroundable(project, "Computing spec sync...", false) {
+        ProgressManager.getInstance().run(new Task.Backgroundable(project, "Computing spec sync...", true) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 SpecSyncService syncService = project.getService(SpecSyncService.class);

@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "c1",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "WARNING",
+          "path": "demo/spec.md",
+          "line": 12,
+          "message": "Requirement \"Old\" is under \"## Deprecated Requirement\", which is not a delta section, so it is ignored. Move it under \"## ADDED Requirements\", \"## MODIFIED Requirements\", \"## REMOVED Requirements\", or \"## RENAMED Requirements\"."
+        },
+        {
+          "level": "WARNING",
+          "path": "demo/spec.md",
+          "line": 10,
+          "message": "Section \"## Deprecated Requirement\" is not carried into the main spec by archive. Move it into a requirement, or into proposal.md or design.md."
+        }
+      ],
+      "durationMs": 11
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 1,
+        "passed": 1,
+        "failed": 0
+      }
+    }
+  },
+  "version": "1.0",
+  "root": {
+    "path": "/fixture",
+    "source": "nearest"
+  }
+}

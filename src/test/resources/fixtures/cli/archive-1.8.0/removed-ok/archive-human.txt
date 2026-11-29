@@ -1,0 +1,12 @@
+
+Proposal warnings in proposal.md (non-blocking):
+  ⚠ Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one "#### Scenario:" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set "skip_specs: true" in the change's .openspec.yaml instead. Tip: run "openspec change show <change-id> --json --deltas-only" to inspect parsed deltas.
+Task status: ✓ Complete
+
+Specs to update:
+  demo: update
+Applying changes to openspec/specs/demo/spec.md:
+  - 1 removed
+Totals: + 0, ~ 0, - 1, → 0
+Specs updated successfully.
+Change 'c1' archived as '<LOCAL_DATE>-c1'.

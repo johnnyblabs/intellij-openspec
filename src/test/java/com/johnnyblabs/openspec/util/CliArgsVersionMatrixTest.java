@@ -38,7 +38,8 @@ class CliArgsVersionMatrixTest {
      * Optional flags a builder may drop inside its range, as {@code builder flag}. {@code init --scope} exists from
      * 2.1.0 and 2.0 rejects it, so a project init leaves it out below 2.1.0 and relies on the environment value.
      */
-    static final Set<String> ALLOWED_DROPS = Set.of("initInProject --scope");
+    /** Optional flags a release may lack by design: the merge run reads the human output before 1.5's --json. */
+    static final Set<String> ALLOWED_DROPS = Set.of("initInProject --scope", "archiveMerge --json");
 
     static final Path SOURCE = Path.of("src/main/java/com/johnnyblabs/openspec/util/CliCommands.java");
 

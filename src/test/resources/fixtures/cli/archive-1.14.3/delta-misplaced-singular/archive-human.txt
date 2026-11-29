@@ -1,0 +1,11 @@
+Task status: ✓ Complete
+
+Specs to update:
+  demo: update
+⚠️  Warning: demo - requirement "Old" (line 12) is under "## Deprecated Requirement", which is not a delta section, so it was not applied. Move it under ADDED/MODIFIED/REMOVED/RENAMED Requirements.
+⚠️  Warning: demo - section "## Deprecated Requirement" (line 10) is not carried into the main spec.
+Applying changes to openspec/specs/demo/spec.md:
+  + 1 added
+Totals: + 1, ~ 0, - 0, → 0
+Specs updated successfully.
+Change 'c1' archived as '<LOCAL_DATE>-c1'.

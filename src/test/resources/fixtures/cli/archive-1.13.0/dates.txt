@@ -1,0 +1,4 @@
+zone: Pacific/Kiritimati
+local: <LOCAL_DATE>
+utc: <UTC_DATE>
+local is one day after utc

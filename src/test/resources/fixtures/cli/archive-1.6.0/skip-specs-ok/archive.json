@@ -1,0 +1,12 @@
+{
+  "archive": {
+    "change": "c1",
+    "archivedAs": "<UTC_DATE>-c1",
+    "path": "/fixture/openspec/changes/archive/<UTC_DATE>-c1",
+    "specsUpdated": false
+  },
+  "root": {
+    "path": "/fixture",
+    "source": "nearest"
+  }
+}

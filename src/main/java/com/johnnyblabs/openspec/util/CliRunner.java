@@ -41,7 +41,23 @@ public final class CliRunner {
             } finally {
                 afterFinishedRun(project, args);
             }
-        } catch (CliException e) {
+        } catch (CliException | com.intellij.openapi.progress.ProcessCanceledException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new CliException("Failed to run OpenSpec CLI: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * {@link #run(Project, int, CliArgs)} in {@code workDir} instead of the project: for a run on a copy (the plugin's
+     * own preview of an archive). Nothing after the run touches the project.
+     */
+    public static CliResult run(Project project, int timeoutMs, java.nio.file.Path workDir, CliArgs args)
+            throws CliException {
+        GeneralCommandLine cmd = prepare(project.getService(CliDetectionService.class), workDir.toString(), args);
+        try {
+            return runProcess(cmd, timeoutMs);
+        } catch (CliException | com.intellij.openapi.progress.ProcessCanceledException e) {
             throw e;
         } catch (Exception e) {
             throw new CliException("Failed to run OpenSpec CLI: " + e.getMessage(), e);
@@ -50,7 +66,8 @@ public final class CliRunner {
 
     /**
      * Starts {@code cmd}, closes its standard input at once (so a prompt reads end-of-input instead of waiting), drains
-     * both output streams and waits up to {@code timeoutMs}. Package-private for tests.
+     * both output streams and waits up to {@code timeoutMs}, checking for cancellation every 100 ms: a cancelled task
+     * stops the process and gets its {@code ProcessCanceledException}. Package-private for tests.
      */
     static CliResult runProcess(GeneralCommandLine cmd, int timeoutMs) throws Exception {
         Process process = cmd.createProcess();
@@ -64,9 +81,18 @@ public final class CliRunner {
         CompletableFuture<String> stdoutFuture = drainStreamAsync(process.getInputStream());
         CompletableFuture<String> stderrFuture = drainStreamAsync(process.getErrorStream());
 
-        if (!process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)) {
-            process.destroyForcibly();
-            throw CliException.timeout("OpenSpec CLI command timed out after " + (timeoutMs / 1000) + "s");
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs);
+        while (!process.waitFor(100, TimeUnit.MILLISECONDS)) {
+            try {
+                com.intellij.openapi.progress.ProgressManager.checkCanceled();
+            } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+                destroyTree(process);
+                throw e;
+            }
+            if (System.nanoTime() > deadline) {
+                destroyTree(process);
+                throw CliException.timeout("OpenSpec CLI command timed out after " + (timeoutMs / 1000) + "s");
+            }
         }
         return capturedResult(process.exitValue(), stdoutFuture.join(), stderrFuture.join());
     }
@@ -207,5 +233,11 @@ public final class CliRunner {
         public boolean timedOut() {
             return timedOut;
         }
+    }
+
+    /** Kills {@code process} and what it started: a shim's {@code node} child must not outlive a cancel. */
+    private static void destroyTree(Process process) {
+        process.descendants().forEach(ProcessHandle::destroyForcibly);
+        process.destroyForcibly();
     }
 }

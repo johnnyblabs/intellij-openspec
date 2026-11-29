@@ -46,6 +46,8 @@ class CliCommandsTest {
         expect("showChange", CliCommands.showChange("demo"), "show", "demo", "--type", "change", "--json");
         expect("archive", CliCommands.archive("demo", true), "archive", "demo", "--yes", "--json");
         expect("archive", CliCommands.archive("demo", false), "archive", "demo", "--yes", "--json", "--skip-specs");
+        expect("archiveMerge", CliCommands.archiveMerge("demo", true), "archive", "demo", "--yes", "--json");
+        expect("archiveMerge", CliCommands.archiveMerge("demo", false), "archive", "demo", "--yes", "--json", "--no-validate");
         expect("newChange", CliCommands.newChange("demo", "minimal"), "new", "change", "demo", "--schema", "minimal");
         expect("newChange", CliCommands.newChange("demo", null), "new", "change", "demo");
         expect("newChange", CliCommands.newChange("demo", ""), "new", "change", "demo");

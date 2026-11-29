@@ -186,7 +186,7 @@ val cliMatrix by tasks.registering(Test::class) {
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform { includeTags("cli-matrix") }
     // Plain JUnit, outside the IDE test framework: load only the matrix class, not every platform test.
-    include("**/CliMatrixRealCliTest*")
+    include("**/CliMatrixRealCliTest*", "**/CliArchiveMergeContractTest*")
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(21)
     }

@@ -75,6 +75,11 @@ public final class OpenSpecRootResolver implements Disposable {
     private final AtomicBoolean staleQueued = new AtomicBoolean();
     /** Set under the lock in {@link #dispose}; a resolve still running then registers no watch and publishes nothing. */
     private boolean disposed;
+    /**
+     * Guards {@link #disposed} and the watch set. Not {@code this}: {@link #resolveNow} holds that through a
+     * synchronous refresh, which can wait on the UI thread, where the project's disposal calls {@link #dispose}.
+     */
+    private final Object watchLock = new Object();
     private volatile Function<String, RootResolver.Inputs> inputs = this::hostInputs;
 
     /** The machine-wide inputs, for a CLI run in the project (where a relative config folder resolves). */
@@ -182,7 +187,7 @@ public final class OpenSpecRootResolver implements Disposable {
         Snapshot old = snapshot;
         snapshot = next;
         boolean live;
-        synchronized (this) {
+        synchronized (watchLock) {
             live = !disposed;
         }
         if (!same(old, next)) LOG.info("OpenSpec root: " + next.kind() + " " + resolution.root() + " (" + resolution.source() + ")");
@@ -222,7 +227,7 @@ public final class OpenSpecRootResolver implements Disposable {
             recursive.add(rootOpenspec);
         }
         List<String> flat = List.of(sys(registry.getParent()), sys(globalConfig.getParent()));
-        synchronized (this) {
+        synchronized (watchLock) {
             if (disposed) return;
             Set<LocalFileSystem.WatchRequest> before = watches;
             watches = lfs.replaceWatchedRoots(watches, recursive, flat);
@@ -235,7 +240,7 @@ public final class OpenSpecRootResolver implements Disposable {
 
     @Override
     public void dispose() {
-        synchronized (this) {
+        synchronized (watchLock) {
             disposed = true;
             LocalFileSystem.getInstance().removeWatchedRoots(watches);
             watches = Set.of();
