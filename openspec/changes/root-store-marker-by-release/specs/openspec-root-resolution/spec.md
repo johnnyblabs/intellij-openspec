@@ -2,7 +2,7 @@
 
 ### Requirement: A store kept at specs or changes follows the CLI release
 
-From CLI 1.13.1, the plugin SHALL NOT count a `specs/` or `changes/` directory holding `.openspec-store/store.yaml` as planning content of the `openspec/` above it, judged against the release it follows; with no release, the target's rule applies. Before 1.13.1, any `specs/` or `changes/` directory SHALL count. The disk resolver and the in-memory check SHALL agree.
+From CLI 1.13.1, the plugin SHALL NOT count a `specs/` or `changes/` directory holding `.openspec-store/store.yaml` as planning content of the `openspec/` above it, judged against the release it follows. Before 1.13.1, or with a release that can't be read, any `specs/` or `changes/` directory SHALL count. For the project directory's `openspec/`, the disk resolver and the in-memory check SHALL agree.
 
 #### Scenario: Store metadata in changes, from 1.13.1
 - **WHEN** the followed release is 1.13.1 or later, and `<project>/openspec` has no config and only a `changes/` directory holding `.openspec-store/store.yaml`

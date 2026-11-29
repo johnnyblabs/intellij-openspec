@@ -19,7 +19,9 @@ The plugin has two copies of the check, both ungated:
 
 ## Decisions
 
-1. **One gate, one constant.** `RootResolver` holds the release (`STORE_FOLDERS_EXCLUDED = "1.13.1"`) and `excludesStoreFolders(release)`. With no release, the target's rule applies: the folder is excluded. This differs from the pointer and default-store gates, where a missing release turns the rule off. In production the release is never missing (`ValidationRelease.followed` falls back to the target), so this only fixes the meaning.
+1. **One gate, one constant.** `RootResolver` holds the release (`STORE_FOLDERS_EXCLUDED = "1.13.1"`) and `excludesStoreFolders(release)`. With no CLI the followed release is the target, so the folder is excluded. With a CLI whose version can't be read, the release is missing. Then, as for the store pointer and the default store (`anUnreadableReleaseHonorsNoStoreSource`), nothing store-related applies, a store folder counts as planning, and the root stays local.
+5. **The root is re-resolved when a store marker appears.** The resolver watches `specs/.openspec-store` and `changes/.openspec-store` under the project's `openspec/`, beside its direct children, so adding or removing a marker re-resolves.
+6. **A module content root's `openspec/`** (multi-module projects) is still taken without a planning check. The CLI has no counterpart for content roots; it is recorded as a deliberate difference.
 2. **The fast check follows the same release.** `OpenSpecFileUtil` reads the project's followed release (`ValidationRelease.followed`) and applies the same gate. It is a shortcut taken only when the check passes, so with any disagreement the resolver's answer must be the CLI's. Both checks are tested on each side of 1.13.1.
 3. **Captures.** `scripts/capture-store-root.py` gains a `marker` phase, plus one default-store scenario. Each scenario's answer, captured, before 1.13.1 → from 1.13.1:
    - store metadata in `changes/` with no config, from the project and from a subfolder: `nearest` → no root;

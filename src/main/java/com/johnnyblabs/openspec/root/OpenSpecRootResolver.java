@@ -297,7 +297,17 @@ public final class OpenSpecRootResolver implements Disposable {
         boolean matches(String path) {
             if (path.equals(registry) || path.equals(globalConfig)) return true;
             if (baseOpenspec != null && (path.equals(baseOpenspec) || parentIs(path, baseOpenspec))) return true;
+            // A store's metadata appearing in specs/ or changes/ decides whether that folder is planning (from 1.13.1).
+            if (baseOpenspec != null && isStoreMarker(path, baseOpenspec)) return true;
             return rootOpenspec != null && path.equals(rootOpenspec);
+        }
+
+        private static boolean isStoreMarker(String path, String openspec) {
+            for (String folder : new String[]{"/specs/", "/changes/"}) {
+                String marker = openspec + folder + RootResolver.STORE_METADATA;
+                if (path.equals(marker) || path.equals(marker.substring(0, marker.lastIndexOf('/')))) return true;
+            }
+            return false;
         }
 
         private static boolean parentIs(String path, String dir) {

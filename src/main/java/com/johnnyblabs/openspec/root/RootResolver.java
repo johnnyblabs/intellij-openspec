@@ -45,7 +45,7 @@ public final class RootResolver {
     /** The global {@code defaultStore} applies from here. */
     public static final String DEFAULT_STORE = "1.7.0";
 
-    static final String STORE_METADATA = ".openspec-store/store.yaml";
+    public static final String STORE_METADATA = ".openspec-store/store.yaml";
 
     /** Where the machine-wide inputs live, and the release whose rules apply. */
     public record Inputs(Path globalConfigFile, CoordinationPaths dataPaths, @Nullable String followedRelease) {
@@ -107,9 +107,12 @@ public final class RootResolver {
     /** From this release a {@code specs/} or {@code changes/} folder holding store metadata isn't planning. */
     public static final String STORE_FOLDERS_EXCLUDED = "1.13.1";
 
-    /** Whether {@code release} excludes store folders from planning; with none (no CLI), the target's rule: yes. */
+    /**
+     * Whether {@code release} excludes store folders from planning. With no release (a CLI whose version can't be
+     * read), no: like the store sources, nothing store-related applies and the root stays local.
+     */
     public static boolean excludesStoreFolders(@Nullable String release) {
-        return release == null || CliVersion.atLeast(release, STORE_FOLDERS_EXCLUDED);
+        return has(release, STORE_FOLDERS_EXCLUDED);
     }
 
     static @Nullable Path configFile(Path projectRoot) {

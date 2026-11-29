@@ -52,7 +52,8 @@ public final class OpenSpecFileUtil {
         if (baseDir != null) {
             VirtualFile root = baseDir.findChild(OPENSPEC_DIR);
             if (root != null && root.isDirectory()
-                    && hasPlanningShape(root, () -> com.johnnyblabs.openspec.validation.ValidationRelease.followed(project))) return root;
+                    && hasPlanningShape(root, () -> project.isDisposed() ? null
+                            : com.johnnyblabs.openspec.validation.ValidationRelease.followed(project))) return root;
         }
         if (project.isDisposed()) return null;
         ProjectRootManager roots = ProjectRootManager.getInstance(project);
@@ -77,7 +78,7 @@ public final class OpenSpecFileUtil {
 
     private static boolean isPlanningDir(VirtualFile dir,
                                          java.util.function.Supplier<@org.jetbrains.annotations.Nullable String> release) {
-        return dir != null && dir.isDirectory() && !(dir.findFileByRelativePath(".openspec-store/store.yaml") != null
+        return dir != null && dir.isDirectory() && !(dir.findFileByRelativePath(com.johnnyblabs.openspec.root.RootResolver.STORE_METADATA) != null
                 && com.johnnyblabs.openspec.root.RootResolver.excludesStoreFolders(release.get()));
     }
 

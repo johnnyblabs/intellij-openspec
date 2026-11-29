@@ -138,6 +138,9 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
             assertNotNull(root);
             assertEquals("1.13.0 keeps the local tree", base.resolve("openspec").toString().replace('\\', '/'), root.getPath());
             assertEquals("the fast local check answered", 0, inputReads.get());
+            resolveOffEdt();
+            assertEquals("the resolver agrees on 1.13.0", base.resolve("openspec").toString().replace('\\', '/'),
+                    resolver.snapshot().openspecDir().getPath());
         } finally {
             com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
                     getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class));
@@ -163,6 +166,19 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
             com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
                     getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class));
         }
+    }
+
+    public void testWithNoCliAStoreMarkerInChangesFollowsTheTargetSoThePointerWins() throws Exception {
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class));
+        pointerBesideStoreMarker();
+
+        resolveOffEdt();
+
+        VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(getProject());
+        assertNotNull(root);
+        assertEquals("the target (2.2.0) follows the pointer", machine.resolve("stores/demo/openspec").toString()
+                .replace('\\', '/'), root.getPath());
     }
 
     public void testVerificationAndExploreReadTheStore() throws Exception {
@@ -338,6 +354,25 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
 
         VirtualFile config = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(base.resolve("openspec/config.yaml"));
         WriteAction.run(() -> config.setBinaryContent("schema: spec-driven\nstore: demo\n".getBytes(StandardCharsets.UTF_8)));
+
+        waitFor(() -> resolver.snapshot().resolution().source() == RootResolution.Source.DECLARED);
+        assertEquals(store.resolve("openspec").toString().replace('\\', '/'),
+                OpenSpecFileUtil.getOpenSpecRoot(getProject()).getPath());
+    }
+
+    public void testAStoreMarkerAppearingInChangesReResolvesToThePointer() throws Exception {
+        // Default release (the target, 2.2.0): a marker in changes/ makes the folder a store, so the pointer wins.
+        Path store = store("demo", "demo");
+        pointAt("demo");
+        Files.createDirectories(base.resolve("openspec/changes"));
+        resolveOffEdt();
+        assertEquals(RootResolution.Source.NEAREST, resolver.snapshot().resolution().source());
+
+        VirtualFile changes = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(base.resolve("openspec/changes"));
+        WriteAction.run(() -> {
+            VirtualFile meta = changes.createChildDirectory(this, ".openspec-store");
+            meta.createChildData(this, "store.yaml").setBinaryContent("version: 1\nid: changes\n".getBytes(StandardCharsets.UTF_8));
+        });
 
         waitFor(() -> resolver.snapshot().resolution().source() == RootResolution.Source.DECLARED);
         assertEquals(store.resolve("openspec").toString().replace('\\', '/'),
