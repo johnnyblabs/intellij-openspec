@@ -4,6 +4,7 @@
 Find the project's OpenSpec root the way the OpenSpec CLI does, so every surface works on the files the CLI works on: the project's own `openspec/`, one in a parent folder, a registered store the project's config points at, or the machine-wide default store. Resolution reads only files on disk, runs off the UI thread, and reports why a named store can't be used.
 
 ## Requirements
+
 ### Requirement: Root resolution order
 
 The plugin SHALL resolve the project's OpenSpec root in the CLI's order: the nearest qualifying `openspec/` in the project directory or its ancestors, then the `store:` pointer in that directory's config, then the global `defaultStore`, then no root. A directory qualifies when it holds a `specs/` or `changes/` directory or a `config.yaml` or `config.yml` file. Artifacts SHALL be read from `<root>/openspec`.
@@ -219,3 +220,23 @@ When a declared or default store can't be used and its id is known, the Getting 
 #### Scenario: Unhealthy store named
 - **WHEN** the project points at registered store `sick`, whose root has no `openspec/` directory
 - **THEN** the card title SHALL read "The OpenSpec store 'sick' can't be used"
+
+### Requirement: A store kept at specs or changes follows the CLI release
+
+From CLI 1.13.1, the plugin SHALL NOT count a `specs/` or `changes/` directory holding `.openspec-store/store.yaml` as planning content of the `openspec/` above it, judged against the release it follows. Before 1.13.1, or with a release that can't be read, any `specs/` or `changes/` directory SHALL count. For the project directory's `openspec/`, the disk resolver and the in-memory check SHALL agree.
+
+#### Scenario: Store metadata in changes, from 1.13.1
+- **WHEN** the followed release is 1.13.1 or later, and `<project>/openspec` has no config and only a `changes/` directory holding `.openspec-store/store.yaml`
+- **THEN** that `openspec/` SHALL NOT qualify, and with nothing else qualifying no root SHALL resolve
+
+#### Scenario: Store metadata in changes, before 1.13.1
+- **WHEN** the followed release is 1.13.0 and the layout is the same
+- **THEN** the resolved root SHALL be the project with source `nearest`
+
+#### Scenario: A store pointer beside store metadata
+- **WHEN** `<project>/openspec` has a config declaring a registered store and a `changes/` directory holding store metadata
+- **THEN** the plugin SHALL resolve the declared store on 1.13.1 and later, and the project with source `nearest` before 1.13.1
+
+#### Scenario: The default store beside store metadata
+- **WHEN** the global `defaultStore` names a registered store and the project's only `openspec/` holds store metadata in `changes/`
+- **THEN** the plugin SHALL resolve the default store on 1.13.1 and later, and the project with source `nearest` before 1.13.1
