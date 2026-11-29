@@ -168,39 +168,68 @@ class SkillLookupContractTest {
 
     /**
      * With no CLI, a project whose files read as 2.x follows the target release: every 2.2.0 case whose layout reads
-     * as 2.x ({@link DetectionRules#fromDisk}) gets 2.2.0's verdict through the no-CLI path.
+     * as 2.x ({@link DetectionRules#fromDisk}) gets 2.2.0's verdict through the no-CLI path. One test, every
+     * difference listed.
      */
-    @TestFactory
-    Stream<DynamicTest> withNoCliA2xLayoutGetsTheTargetReleasesVerdict() {
-        return cases().filter(c -> c[0].equals("2.2.0")).map(c -> DynamicTest.dynamicTest(label(c), () -> {
+    @Test
+    void withNoCliA2xLayoutGetsTheTargetReleasesVerdict() throws IOException {
+        List<String> wrong = new ArrayList<>();
+        int checked = 0;
+        for (Object[] c : cases().filter(c -> c[0].equals("2.2.0")).toList()) {
             JsonObject o = (JsonObject) c[2];
             AiToolRegistry.AiTool tool = tool(o.get("tool").getAsString());
-            assumeTrue(tool != null, "a tool the plugin doesn't list");
-            Built b = build("nocli-" + c[1], o);
-            assumeTrue(DetectionRules.fromDisk(b.project()).is2x(), "this layout reads as 1.x with no CLI");
+            if (tool == null) continue; // a tool the plugin doesn't list (bounded by almostEveryCapturedToolIsThePlugins)
+            Built b;
+            try {
+                b = build("nocli-" + c[1], o);
+            } catch (org.opentest4j.TestAbortedException linksUnavailable) {
+                continue; // a link case on a machine that can't make links: the other cases still run
+            }
+            if (!DetectionRules.fromDisk(b.project()).is2x()) continue; // reads as 1.x with no CLI
             HomeSkills home = HomeSkills.scan(b.home(), MachineEnvForTest.at(b.home()));
             Path found = SkillLocator.findInProject(b.project(), home, tool, "openspec-explore", null);
             boolean counted = o.get("configured").getAsBoolean() && o.get("listed").getAsBoolean();
-            assertEquals(counted, found != null, "found " + found);
-        }));
+            checked++;
+            if (counted != (found != null)) wrong.add(label(c) + ": expected " + (counted ? "found" : "none") + ", got " + found);
+        }
+        assertTrue(checked > 0, "no 2.2.0 case reads as 2.x with no CLI");
+        assertEquals(List.of(), wrong, wrong.size() + " of " + checked + " cases differ:\n" + String.join("\n", wrong));
     }
 
+    /**
+     * Every captured case of each release: the lookup finds a skill exactly when that release counts one, and reads
+     * the copy it reads. One test per release, every difference listed.
+     */
     @TestFactory
     Stream<DynamicTest> theLookupFindsWhatEachReleaseCountsAndReadsTheCopyItReads() {
-        return cases().map(c -> DynamicTest.dynamicTest(label(c), () -> {
-            String v = (String) c[0];
-            JsonObject o = (JsonObject) c[2];
-            AiToolRegistry.AiTool tool = tool(o.get("tool").getAsString());
-            assumeTrue(tool != null, "a tool the plugin doesn't list: " + o.get("tool").getAsString());
-            Built b = build(v.replace('.', '_') + "-" + c[1], o);
-            HomeSkills home = HomeSkills.scan(b.home(), MachineEnvForTest.at(b.home()));
-            Path found = SkillLocator.findInProject(b.project(), home, tool, "openspec-explore", v);
-            // Counted by getToolSkillStatus, and a tool getConfiguredTools keeps (2.1+ drops an unlisted alias).
-            boolean counted = o.get("configured").getAsBoolean() && o.get("listed").getAsBoolean();
-            assertEquals(counted, found != null, "found " + found);
-            if (found != null && o.has("read") && !o.get("read").isJsonNull()) {
-                assertEquals(o.get("read").getAsString(), stamp(found), "the copy upstream reads");
+        return RELEASES.stream().map(v -> DynamicTest.dynamicTest(v, () -> {
+            List<String> wrong = new ArrayList<>();
+            int checked = 0;
+            for (Object[] c : cases().filter(c -> c[0].equals(v)).toList()) {
+                JsonObject o = (JsonObject) c[2];
+                AiToolRegistry.AiTool tool = tool(o.get("tool").getAsString());
+                if (tool == null) continue; // a tool the plugin doesn't list (bounded by almostEveryCapturedToolIsThePlugins)
+                Built b;
+                try {
+                    b = build(v.replace('.', '_') + "-" + c[1], o);
+                } catch (org.opentest4j.TestAbortedException linksUnavailable) {
+                    continue; // a link case on a machine that can't make links: the other cases still run
+                }
+                HomeSkills home = HomeSkills.scan(b.home(), MachineEnvForTest.at(b.home()));
+                Path found = SkillLocator.findInProject(b.project(), home, tool, "openspec-explore", v);
+                // Counted by getToolSkillStatus, and a tool getConfiguredTools keeps (2.1+ drops an unlisted alias).
+                boolean counted = o.get("configured").getAsBoolean() && o.get("listed").getAsBoolean();
+                checked++;
+                if (counted != (found != null)) {
+                    wrong.add(label(c) + ": expected " + (counted ? "found" : "none") + ", got " + found);
+                } else if (found != null && o.has("read") && !o.get("read").isJsonNull()
+                        && !o.get("read").getAsString().equals(stamp(found))) {
+                    wrong.add(label(c) + ": read " + stamp(found) + ", upstream reads " + o.get("read").getAsString());
+                }
             }
+            assertTrue(checked > 0, v + ": no case checked");
+            assertEquals(List.of(), wrong, v + ": " + wrong.size() + " of " + checked + " cases differ:\n"
+                    + String.join("\n", wrong));
         }));
     }
 }
