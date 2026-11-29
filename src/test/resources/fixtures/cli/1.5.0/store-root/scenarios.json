@@ -273,6 +273,159 @@
     "exit": 1
   },
   {
+    "name": "store-marker-in-changes",
+    "cwd": "markchanges",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markchanges",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-in-changes-from-subdir",
+    "cwd": "markchanges/sub/deep",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markchanges",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-in-specs",
+    "cwd": "markspecs",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markspecs",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-beside-pointer",
+    "cwd": "markptr",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markptr",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: <W>/markptr/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-below-a-planning-tree",
+    "cwd": "outer/inner",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/outer/inner",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-with-plain-specs",
+    "cwd": "markboth",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markboth",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-with-config",
+    "cwd": "markcfg",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markcfg",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-beside-unknown-pointer",
+    "cwd": "markghost",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markghost",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: <W>/markghost/openspec/config.yaml declares store 'ghost', but this directory is a real OpenSpec root; the declaration is ignored.",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-beside-malformed-pointer",
+    "cwd": "markbad",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markbad",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: ignoring invalid store: field in <W>/markbad/openspec/config.yaml (must be a single store id string).",
+    "exit": 0
+  },
+  {
     "name": "global-default",
     "cwd": "noroot",
     "phase": "default",
@@ -341,6 +494,23 @@
         "path": "<W>/stores/demo",
         "source": "declared",
         "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "global-default-beside-store-marker",
+    "cwd": "markchanges",
+    "phase": "default",
+    "default_store": true,
+    "context": {
+      "root": {
+        "path": "<W>/markchanges",
+        "source": "nearest",
         "role": "openspec_root"
       },
       "members": [],

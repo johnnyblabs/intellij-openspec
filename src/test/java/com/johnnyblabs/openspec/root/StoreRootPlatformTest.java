@@ -66,7 +66,7 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
             return new RootResolver.Inputs(machine.resolve("config/openspec/config.json"),
                     CoordinationPaths.resolve(Map.of("XDG_DATA_HOME", machine.resolve("data").toString())::get,
                             false, null),
-                    "2.1.1");
+                    release);
         });
     }
 
@@ -113,6 +113,56 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
                 store.resolve("openspec/specs/cap-a/spec.md").toString().replace('\\', '/'),
                 sync.get(0).mainSpecPath().replace('\\', '/'));
         assertTrue(sync.get(0).projectedContent().contains("Requirement: Extra"));
+    }
+
+    // ---- A store kept at changes/, beside a pointer, by release (captured: store-marker-beside-pointer) -----------
+
+    private void pointerBesideStoreMarker() throws Exception {
+        Path store = store("demo", "demo");
+        Files.createDirectories(store.resolve("openspec/changes/add-thing"));
+        Files.writeString(store.resolve("openspec/changes/add-thing/proposal.md"), "## Why\n\nA store change.\n");
+        pointAt("demo");
+        Files.createDirectories(base.resolve("openspec/changes/.openspec-store"));
+        Files.writeString(base.resolve("openspec/changes/.openspec-store/store.yaml"), "version: 1\nid: changes\n");
+        VfsUtil.markDirtyAndRefresh(false, true, true, LocalFileSystem.getInstance().refreshAndFindFileByNioFile(base));
+    }
+
+    public void testBefore1131AStoreMarkerInChangesIsTheProjectsOwnTree() throws Exception {
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class), "1.13.0");
+        try {
+            pointerBesideStoreMarker();
+
+            VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(getProject());
+
+            assertNotNull(root);
+            assertEquals("1.13.0 keeps the local tree", base.resolve("openspec").toString().replace('\\', '/'), root.getPath());
+            assertEquals("the fast local check answered", 0, inputReads.get());
+        } finally {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
+                    getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class));
+        }
+    }
+
+    public void testFrom1131AStoreMarkerInChangesIsNotPlanningSoThePointerWins() throws Exception {
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class), "1.13.1");
+        try {
+            pointerBesideStoreMarker();
+
+            resolveOffEdt();
+
+            VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(getProject());
+            assertNotNull(root);
+            assertEquals("1.13.1 follows the pointer", machine.resolve("stores/demo/openspec").toString().replace('\\', '/'),
+                    root.getPath());
+            List<Change> changes = getProject().getService(ChangeService.class).getActiveChanges();
+            assertTrue("the store's change is listed: " + changes,
+                    changes.stream().anyMatch(c -> c.getName().equals("add-thing")));
+        } finally {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
+                    getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class));
+        }
     }
 
     public void testVerificationAndExploreReadTheStore() throws Exception {

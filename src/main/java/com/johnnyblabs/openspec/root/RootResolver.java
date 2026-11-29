@@ -66,7 +66,7 @@ public final class RootResolver {
 
     public static RootResolution resolve(Path start, Inputs inputs) {
         boolean pointers = has(inputs.followedRelease(), STORE_POINTER);
-        Path nearest = findQualifying(canonical(start));
+        Path nearest = findQualifying(canonical(start), inputs.followedRelease());
         if (nearest != null) {
             return resolveNearest(nearest, inputs, pointers);
         }
@@ -82,23 +82,34 @@ public final class RootResolver {
     // ---- The walk -------------------------------------------------------------------------------------------------
 
     /** The nearest directory, from {@code start} upward, whose {@code openspec/} qualifies. */
-    static @Nullable Path findQualifying(Path start) {
+    static @Nullable Path findQualifying(Path start, @Nullable String release) {
         for (Path dir = start; dir != null; dir = dir.getParent()) {
             Path openspec = dir.resolve(OPENSPEC_DIR);
-            if (Files.isDirectory(openspec) && (hasPlanningShape(openspec) || configFile(dir) != null)) {
+            if (Files.isDirectory(openspec) && (hasPlanningShape(openspec, release) || configFile(dir) != null)) {
                 return dir;
             }
         }
         return null;
     }
 
-    /** {@code specs/} or {@code changes/} is a directory, and not a store kept at that path. */
-    static boolean hasPlanningShape(Path openspecDir) {
-        return isPlanningDir(openspecDir.resolve("specs")) || isPlanningDir(openspecDir.resolve("changes"));
+    /**
+     * {@code specs/} or {@code changes/} is a directory, and, from 1.13.1, not a store kept at that path
+     * ({@code project-config.js} {@code isPlanningDirectorySync}; {@code isDirectorySync} before).
+     */
+    static boolean hasPlanningShape(Path openspecDir, @Nullable String release) {
+        return isPlanningDir(openspecDir.resolve("specs"), release) || isPlanningDir(openspecDir.resolve("changes"), release);
     }
 
-    private static boolean isPlanningDir(Path dir) {
-        return Files.isDirectory(dir) && !Files.exists(dir.resolve(STORE_METADATA));
+    private static boolean isPlanningDir(Path dir, @Nullable String release) {
+        return Files.isDirectory(dir) && !(excludesStoreFolders(release) && Files.exists(dir.resolve(STORE_METADATA)));
+    }
+
+    /** From this release a {@code specs/} or {@code changes/} folder holding store metadata isn't planning. */
+    public static final String STORE_FOLDERS_EXCLUDED = "1.13.1";
+
+    /** Whether {@code release} excludes store folders from planning; with none (no CLI), the target's rule: yes. */
+    public static boolean excludesStoreFolders(@Nullable String release) {
+        return release == null || CliVersion.atLeast(release, STORE_FOLDERS_EXCLUDED);
     }
 
     static @Nullable Path configFile(Path projectRoot) {
@@ -110,7 +121,7 @@ public final class RootResolver {
 
     private static RootResolution resolveNearest(Path nearest, Inputs inputs, boolean pointers) {
         Pointer pointer = pointers ? readPointer(configFile(nearest)) : Pointer.NONE;
-        if (hasPlanningShape(nearest.resolve(OPENSPEC_DIR))) {
+        if (hasPlanningShape(nearest.resolve(OPENSPEC_DIR), inputs.followedRelease())) {
             String warning = pointer.value() == null ? null
                     : "Warning: " + pointer.file() + " declares store '" + pointer.value()
                     + "', but this directory is a real OpenSpec root; the declaration is ignored.";

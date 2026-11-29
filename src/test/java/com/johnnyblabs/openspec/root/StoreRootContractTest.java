@@ -55,9 +55,44 @@ class StoreRootContractTest {
     @Test
     void everyReleaseTheResolverGatesOnIsCaptured() {
         List<String> captured = versions();
-        for (String required : List.of("1.5.0", "1.7.0", "2.1.1", "2.2.0")) {
+        for (String required : List.of("1.5.0", "1.7.0", "1.13.0", "1.13.1", "2.1.1", "2.2.0")) {
             assertTrue(captured.contains(required), "missing store-root capture for " + required + ": " + captured);
         }
+    }
+
+    /** The store-marker layouts, captured on every release: their answers change at 1.13.1. */
+    static final List<String> MARKER_SCENARIOS = List.of("store-marker-in-changes", "store-marker-in-changes-from-subdir",
+            "store-marker-in-specs", "store-marker-beside-pointer", "store-marker-below-a-planning-tree",
+            "store-marker-with-plain-specs", "store-marker-with-config", "store-marker-beside-unknown-pointer",
+            "store-marker-beside-malformed-pointer", "global-default-beside-store-marker");
+
+    @Test
+    void everyReleaseHasTheStoreMarkerLayoutsAndTheyChangeAt1131() throws IOException {
+        for (String version : versions()) {
+            List<String> names = new ArrayList<>();
+            for (JsonElement s : json(FixtureVersions.CLI.resolve(version).resolve("store-root/scenarios.json")).getAsJsonArray()) {
+                names.add(s.getAsJsonObject().get("name").getAsString());
+            }
+            assertTrue(names.containsAll(MARKER_SCENARIOS), version + " lacks store-marker layouts: " + names);
+        }
+        // Without this, two identical captures would pass: the layouts must resolve differently on each side.
+        for (String name : List.of("store-marker-beside-pointer", "store-marker-below-a-planning-tree",
+                "store-marker-in-changes", "global-default-beside-store-marker")) {
+            assertNotEquals(root("1.13.0", name), root("1.13.1", name), name + " resolves the same on 1.13.0 and 1.13.1");
+        }
+        assertEquals(root("1.13.0", "store-marker-with-plain-specs"), root("1.13.1", "store-marker-with-plain-specs"),
+                "a plain specs/ beside the marker qualifies on both sides");
+    }
+
+    static String root(String version, String name) throws IOException {
+        for (JsonElement s : json(FixtureVersions.CLI.resolve(version).resolve("store-root/scenarios.json")).getAsJsonArray()) {
+            JsonObject o = s.getAsJsonObject();
+            if (!o.get("name").getAsString().equals(name)) continue;
+            JsonElement root = o.getAsJsonObject("context").get("root");
+            return root == null || root.isJsonNull() ? "none" : root.getAsJsonObject().get("path").getAsString()
+                    + " " + root.getAsJsonObject().get("source").getAsString();
+        }
+        throw new AssertionError(version + " has no scenario " + name);
     }
 
     @Test

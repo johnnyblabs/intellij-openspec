@@ -70,6 +70,17 @@ class RootResolverTest {
     }
 
     @Test
+    void aStoreKeptAtSpecsWasPlanningBefore1131AndNoReleaseMeansTheTargetsRule() throws IOException {
+        Files.createDirectories(w.resolve("home/openspec/specs/.openspec-store"));
+        Files.writeString(w.resolve("home/openspec/specs/.openspec-store/store.yaml"), "version: 1\nid: specs\n");
+        Files.createDirectories(w.resolve("home/project"));
+
+        assertEquals(RootResolver.canonical(w.resolve("home")), resolve("home/project", "1.13.0").root(), "1.13.0 counts it");
+        assertFalse(resolve("home/project", "1.13.1").resolved(), "1.13.1 doesn't");
+        assertFalse(resolve("home/project", null).resolved(), "no release: the target's rule");
+    }
+
+    @Test
     void beforeStoresAPointerConfigIsAPlainLocalRoot() throws IOException {
         Path store = store("demo");
         register("demo", store);

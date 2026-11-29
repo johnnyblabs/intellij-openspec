@@ -51,7 +51,8 @@ public final class OpenSpecFileUtil {
         VirtualFile baseDir = getBaseDir(project);
         if (baseDir != null) {
             VirtualFile root = baseDir.findChild(OPENSPEC_DIR);
-            if (root != null && root.isDirectory() && hasPlanningShape(root)) return root;
+            if (root != null && root.isDirectory()
+                    && hasPlanningShape(root, () -> com.johnnyblabs.openspec.validation.ValidationRelease.followed(project))) return root;
         }
         if (project.isDisposed()) return null;
         ProjectRootManager roots = ProjectRootManager.getInstance(project);
@@ -64,13 +65,20 @@ public final class OpenSpecFileUtil {
         return null;
     }
 
-    /** {@code specs/} or {@code changes/} is a directory and not a store kept at that path, as the CLI decides. */
-    static boolean hasPlanningShape(VirtualFile openspecDir) {
-        return isPlanningDir(openspecDir.findChild("specs")) || isPlanningDir(openspecDir.findChild("changes"));
+    /**
+     * {@code specs/} or {@code changes/} is a directory and, from 1.13.1, not a store kept at that path: the resolver's
+     * rule ({@link com.johnnyblabs.openspec.root.RootResolver#excludesStoreFolders}), on the in-memory file system.
+     * The release is asked for only when a folder holds store metadata.
+     */
+    static boolean hasPlanningShape(VirtualFile openspecDir,
+                                    java.util.function.Supplier<@org.jetbrains.annotations.Nullable String> release) {
+        return isPlanningDir(openspecDir.findChild("specs"), release) || isPlanningDir(openspecDir.findChild("changes"), release);
     }
 
-    private static boolean isPlanningDir(VirtualFile dir) {
-        return dir != null && dir.isDirectory() && dir.findFileByRelativePath(".openspec-store/store.yaml") == null;
+    private static boolean isPlanningDir(VirtualFile dir,
+                                         java.util.function.Supplier<@org.jetbrains.annotations.Nullable String> release) {
+        return dir != null && dir.isDirectory() && !(dir.findFileByRelativePath(".openspec-store/store.yaml") != null
+                && com.johnnyblabs.openspec.root.RootResolver.excludesStoreFolders(release.get()));
     }
 
     /**

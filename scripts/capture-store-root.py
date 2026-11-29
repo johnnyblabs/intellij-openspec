@@ -17,7 +17,7 @@ Machine paths are replaced with <W>. The world is built in a fresh temp director
 directories, so the real global OpenSpec state is untouched.
 
 Usage: CAPTURE_VERSION=2.1.1 scripts/capture-store-root.py   (a release installed into scratch, never npx)
-       CAPTURE_VERSIONS=1.5.0,1.7.0,1.15.0,2.0.0,2.1.0,2.1.1,2.2.0 scripts/capture-store-root.py
+       CAPTURE_VERSIONS=1.5.0,1.7.0,1.13.0,1.13.1,1.15.0,2.0.0,2.1.0,2.1.1,2.2.0 scripts/capture-store-root.py
 """
 import json
 import os
@@ -31,7 +31,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from openspec_capture import cli, integrity, isolated_env, assert_sanitized  # noqa: E402
 
-DEFAULT_VERSIONS = "1.5.0,1.7.0,1.15.0,2.0.0,2.1.0,2.1.1,2.2.0"
+DEFAULT_VERSIONS = "1.5.0,1.7.0,1.13.0,1.13.1,1.15.0,2.0.0,2.1.0,2.1.1,2.2.0"
 
 SPEC = """# cap-a Specification
 
@@ -162,6 +162,36 @@ class World:
         self.context("unparseable-config", "badyaml", phase)
         self.context("invalid-store-id", "badid", phase)
 
+        # Phase "marker": store metadata inside openspec/specs/ or openspec/changes/. From 1.13.1 such a folder is a
+        # store kept at that path, not planning (project-config.js isPlanningDirectorySync); before, any folder counts.
+        meta = lambda sid: f"version: 1\nid: {sid}\n"  # noqa: E731
+        self.write("markchanges/openspec/changes/.openspec-store/store.yaml", meta("changes"))
+        self.mkdir("markchanges/sub/deep")
+        self.write("markspecs/openspec/specs/.openspec-store/store.yaml", meta("specs"))
+        self.write("markptr/openspec/config.yaml", "schema: spec-driven\nstore: demo\n")
+        self.write("markptr/openspec/changes/.openspec-store/store.yaml", meta("changes"))
+        self.mkdir("outer/openspec/changes")
+        self.write("outer/inner/openspec/changes/.openspec-store/store.yaml", meta("changes"))
+        self.write("markboth/openspec/changes/.openspec-store/store.yaml", meta("changes"))
+        self.write("markcfg/openspec/config.yaml", "schema: spec-driven\n")
+        self.write("markcfg/openspec/changes/.openspec-store/store.yaml", meta("changes"))
+        self.write("markghost/openspec/config.yaml", "store: ghost\n")
+        self.write("markghost/openspec/changes/.openspec-store/store.yaml", meta("changes"))
+        self.write("markbad/openspec/config.yaml", "store: [a, b]\n")
+        self.write("markbad/openspec/changes/.openspec-store/store.yaml", meta("changes"))
+        self.mkdir("markboth/openspec/specs")
+        phase = "marker"
+        self.snapshot_phase(phase)
+        self.context("store-marker-in-changes", "markchanges", phase)
+        self.context("store-marker-in-changes-from-subdir", "markchanges/sub/deep", phase)
+        self.context("store-marker-in-specs", "markspecs", phase)
+        self.context("store-marker-beside-pointer", "markptr", phase)
+        self.context("store-marker-below-a-planning-tree", "outer/inner", phase)
+        self.context("store-marker-with-plain-specs", "markboth", phase)
+        self.context("store-marker-with-config", "markcfg", phase)
+        self.context("store-marker-beside-unknown-pointer", "markghost", phase)
+        self.context("store-marker-beside-malformed-pointer", "markbad", phase)
+
         # Phase "default": the global default store. 1.5.0 rejects the key, so it is written with --allow-unknown
         # there, to record that the release ignores it.
         r = self.run(self.w, "config", "set", "defaultStore", "demo")
@@ -173,6 +203,7 @@ class World:
         self.context("global-default-empty-openspec-dir", "emptyspec", phase, default_store=True)
         self.context("global-default-loses-to-nearest", "plain", phase, default_store=True)
         self.context("global-default-loses-to-pointer", "app", phase, default_store=True)
+        self.context("global-default-beside-store-marker", "markchanges", phase, default_store=True)
         self.run(self.w, "config", "unset", "defaultStore", check=True)
 
         # Phase "stale-default": a default naming no registered store. Written by hand, as a removed store leaves it.

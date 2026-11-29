@@ -273,6 +273,180 @@
     "exit": 1
   },
   {
+    "name": "store-marker-in-changes",
+    "cwd": "markchanges",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_root_with_registered_stores",
+          "message": "No OpenSpec root found in the current directory or its ancestors. Registered stores: demo. Pass --store <id> to use one, or run openspec init to create a local root.",
+          "target": "openspec.root",
+          "fix": "Rerun with --store <id> (registered: demo) or run openspec init."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-marker-in-changes-from-subdir",
+    "cwd": "markchanges/sub/deep",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_root_with_registered_stores",
+          "message": "No OpenSpec root found in the current directory or its ancestors. Registered stores: demo. Pass --store <id> to use one, or run openspec init to create a local root.",
+          "target": "openspec.root",
+          "fix": "Rerun with --store <id> (registered: demo) or run openspec init."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-marker-in-specs",
+    "cwd": "markspecs",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_root_with_registered_stores",
+          "message": "No OpenSpec root found in the current directory or its ancestors. Registered stores: demo. Pass --store <id> to use one, or run openspec init to create a local root.",
+          "target": "openspec.root",
+          "fix": "Rerun with --store <id> (registered: demo) or run openspec init."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-marker-beside-pointer",
+    "cwd": "markptr",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "declared",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-below-a-planning-tree",
+    "cwd": "outer/inner",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/outer",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-with-plain-specs",
+    "cwd": "markboth",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markboth",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-with-config",
+    "cwd": "markcfg",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": {
+        "path": "<W>/markcfg",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-beside-unknown-pointer",
+    "cwd": "markghost",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unknown_store",
+          "message": "Declared in <W>/markghost/openspec/config.yaml: Unknown store 'ghost'. Registered stores: demo.",
+          "target": "store.id",
+          "fix": "Register the store (openspec store register <path> --id ghost) or edit <W>/markghost/openspec/config.yaml to name a registered store."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-marker-beside-malformed-pointer",
+    "cwd": "markbad",
+    "phase": "marker",
+    "default_store": false,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/markbad/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/markbad/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
     "name": "global-default",
     "cwd": "noroot",
     "phase": "default",
@@ -334,6 +508,24 @@
       "root": {
         "path": "<W>/stores/demo",
         "source": "declared",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "global-default-beside-store-marker",
+    "cwd": "markchanges",
+    "phase": "default",
+    "default_store": true,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "global_default",
         "store_id": "demo",
         "role": "openspec_root"
       },
