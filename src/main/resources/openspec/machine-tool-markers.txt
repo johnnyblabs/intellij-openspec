@@ -1,20 +1,22 @@
 # Paths the OpenSpec CLI's skills installer checks to call a tool installed on this machine.
-# Written by scripts/capture-skills-scope.py from CLI 2.2.0 (skills 1.8.1); do not edit.
-# base<TAB>path<TAB>tool ids. base is home, or configHome ($XDG_CONFIG_HOME, else ~/.config).
+# Written by scripts/capture-machine-homes.py from CLI 2.2.0 (skills 1.8.1); do not edit.
+# Each line's first column says where it starts (scripts/capture-machine-homes.py explains each form):
+# home, configHome, env:VAR=<default>, reasonixHome, firstExisting:a|b|c, envOnly:VAR, absolute.
+# base<TAB>path<TAB>tool ids. A path of . is the base itself.
 home	.adal	adal
 home	.aider-desk	aider-desk
 home	.astrbot	astrbot
 home	.augment	auggie
-home	.autohand	autohand-code
+env:AUTOHAND_HOME=.autohand	.	autohand-code
 home	.bob	bob
-home	.claude	claude
+env:CLAUDE_CONFIG_DIR=.claude	.	claude
 home	.clawdbot	openclaw
 home	.cline	cline
 home	.codeartsdoer	codeartsagent
 home	.codebuddy	codebuddy
 home	.codemaker	codemaker
 home	.codestudio	codestudio
-home	.codex	codex
+env:CODEX_HOME=.codex	.	codex
 home	.commandcode	command-code
 home	.config/crush	crush
 home	.config/kimchi	kimchi
@@ -30,8 +32,8 @@ home	.fx	fx
 home	.gemini	gemini
 home	.gemini/antigravity	antigravity
 home	.gemini/antigravity-cli	antigravity-cli
-home	.grok	grok
-home	.hermes	hermes
+env:GROK_HOME=.grok	.	grok
+env:HERMES_HOME=.hermes	.	hermes
 home	.iflow	iflow
 home	.inferencesh	inference-sh
 home	.jazz	jazz
@@ -60,17 +62,17 @@ home	.positai	posit-assistant
 home	.qoder	qoder
 home	.qoder-cn	qoder-cn
 home	.qwen	qwen
-home	.reasonix	reasonix
+reasonixHome	.	reasonix
 home	.roo	roocode
 home	.rovodev	rovodev
-home	.sarvam	sarvam-code
+env:SARVAM_HOME=.sarvam	.	sarvam-code
 home	.snowflake/cortex	cortex
 home	.tabnine	tabnine-cli
 home	.terramind	terramind
 home	.tinycloud	tinycloud
 home	.trae	trae
 home	.trae-cn	trae-cn
-home	.vibe	vibe
+env:VIBE_HOME=.vibe	.	vibe
 home	.warp	warp
 home	.zcode	zcode
 home	.zencoder	zencoder,zenflow
@@ -79,3 +81,8 @@ configHome	devin	devin
 configHome	goose	goose
 configHome	opencode	opencode
 configHome	zed	zed
+envOnly:APPDATA	Zed	zed
+envOnly:FLATPAK_XDG_CONFIG_HOME	zed	zed
+absolute	/etc/codex	codex
+absolute	/Applications/ZCode.app	zcode
+absolute	/Applications/MiniMax Code.app	minimax-code

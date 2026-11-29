@@ -11,8 +11,8 @@ Writes, for each release in RELEASES (2.1.0, 2.1.1 and 2.2.0, plus 2.0.0 for the
     fixtures/cli/<v>/errors/<case>.{stdout,stderr,exit}     the init errors the plugin can meet
     fixtures/cli/<v>/skills-scope/machine-markers.json      (2.1.x) the paths the installer checks to call a tool
                                                             installed on this machine, each confirmed alone
-    src/main/resources/openspec/machine-tool-markers.txt    the newest release's tickable markers, which the plugin
-                                                            reads to tick tools in "Install into this project"
+                                                            (scripts/capture-machine-homes.py turns these into the
+                                                            plugin's machine-tool-markers.txt)
 
 2.0.0 gets only env-ignored/: an init with OPENSPEC_SKILLS_SCOPE=project, which must match one without it.
 Every run uses a throwaway HOME (scripts/lib/openspec_capture.py); 2.1.0 needs git and the network.
@@ -35,7 +35,6 @@ from openspec_capture import cli, isolated_env, key, package, require_git_and_ne
 FIXTURES = Path(__file__).resolve().parent.parent / "src/test/resources/fixtures/cli"
 RELEASES = ["2.0.0", "2.1.0", "2.1.1", "2.2.0"]
 NOTE_RELEASES = ["1.17.0", "2.0.0"]  # setup notes only: the last 1.x line (Hermes's 1.x note), and 2.0.0 (its text changed)
-RESOURCE = Path(__file__).resolve().parent.parent / "src/main/resources/openspec/machine-tool-markers.txt"
 
 # Variables the installer reads in place of a home folder; unset so every probe sees only the throwaway home.
 HOME_OVERRIDES = ["CODEX_HOME", "CLAUDE_CONFIG_DIR", "VIBE_HOME", "HERMES_HOME", "AUTOHAND_HOME", "GROK_HOME",
@@ -253,7 +252,7 @@ def capture_markers(version, tmp):
             continue
         else:
             entries.append({"base": "absolute", "path": path, "tickable": False,
-                            "why": "outside the home folder, so not checked by the plugin"})
+                            "why": "outside the home folder; scripts/capture-machine-homes.py ships it as an absolute marker, its tools from machine-homes/absolute-*"})
             continue
         # Only what this path adds: creating .gemini/antigravity also creates .gemini, which marks another agent.
         target = Path(path)
@@ -273,13 +272,8 @@ def capture_markers(version, tmp):
            "skipped": sorted(t for t, a in base["tools"].items() if a == "universal"),
            "entries": entries}
     write_fixture(FIXTURES / version / "skills-scope/machine-markers.json", json.dumps(doc, indent=2) + "\n")
-    if version == RELEASES[-1]:
-        # The plugin's copy: the tickable entries only, one per line, which MachineToolMarkersContractTest compares.
-        lines = ["# Paths the OpenSpec CLI's skills installer checks to call a tool installed on this machine.",
-                 f"# Written by scripts/capture-skills-scope.py from CLI {version} (skills {skills_version}); do not edit.",
-                 "# base<TAB>path<TAB>tool ids. base is home, or configHome ($XDG_CONFIG_HOME, else ~/.config)."]
-        lines += [f"{e['base']}\t{e['path']}\t{','.join(e['tools'])}" for e in entries if e["tickable"]]
-        RESOURCE.write_text("\n".join(lines) + "\n")
+    # The plugin's copy (src/main/resources/openspec/machine-tool-markers.txt) is written by
+    # scripts/capture-machine-homes.py from this file, with what moves each marker.
     print(f"  {version}: {sum(e['tickable'] for e in entries)} tickable markers of {len(entries)} probed paths")
 
 

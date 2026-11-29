@@ -32,7 +32,7 @@ class InstallToolTicksTest {
 
     @Test
     void nothingAnywhereTicksNothing() {
-        List<InstallToolTicks.Row> rows = InstallToolTicks.rows(project, home, null, null);
+        List<InstallToolTicks.Row> rows = InstallToolTicks.rows(project, MachineEnvForTest.at(home), null);
         assertEquals(List.of(), ticked(rows));
         assertFalse(rows.isEmpty(), "every tool is still listed");
     }
@@ -41,33 +41,45 @@ class InstallToolTicksTest {
     void aToolInstalledOnTheMachineIsTicked() throws IOException {
         Files.createDirectories(home.resolve(".claude"));
         Files.createDirectories(home.resolve(".cursor"));
-        assertEquals(List.of("claude", "cursor"), ticked(InstallToolTicks.rows(project, home, null, null)).stream()
+        assertEquals(List.of("claude", "cursor"), ticked(InstallToolTicks.rows(project, MachineEnvForTest.at(home), null)).stream()
                 .filter(id -> id.equals("claude") || id.equals("cursor")).toList());
+    }
+
+    /** CODEX_HOME moves Codex's marker: the moved folder ticks it, and ~/.codex no longer does. */
+    @Test
+    void aMarkerMovedByItsVariableIsReadThere() throws IOException {
+        Path moved = Files.createDirectories(home.resolveSibling("moved-codex"));
+        CliMachineEnvironment machine = new CliMachineEnvironment(java.util.Map.of("CODEX_HOME", moved.toString()), false,
+                home.toString(), project);
+        assertTrue(ticked(InstallToolTicks.rows(project, machine, null)).contains("codex"));
+        Files.delete(moved);
+        Files.createDirectories(home.resolve(".codex"));
+        assertFalse(ticked(InstallToolTicks.rows(project, machine, null)).contains("codex"));
     }
 
     @Test
     void aToolFoundInTheProjectIsTicked() throws IOException {
         Files.createDirectories(project.resolve(".cursor"));
-        assertTrue(ticked(InstallToolTicks.rows(project, home, null, null)).contains("cursor"));
+        assertTrue(ticked(InstallToolTicks.rows(project, MachineEnvForTest.at(home), null)).contains("cursor"));
     }
 
     @Test
     void thePreferredToolIsTicked() {
         AiTool codex = AiToolRegistry.byId("codex");
-        assertEquals(List.of("codex"), ticked(InstallToolTicks.rows(project, home, null, codex.name())));
+        assertEquals(List.of("codex"), ticked(InstallToolTicks.rows(project, MachineEnvForTest.at(home), codex.name())));
     }
 
     @Test
     void theUniversalEntryIsNeverTickedFromTheHomeFolder() throws IOException {
         Files.createDirectories(home.resolve(".agents/skills/openspec-explore"));
         Files.writeString(home.resolve(".agents/skills/openspec-explore/SKILL.md"), "x\n");
-        assertFalse(ticked(InstallToolTicks.rows(project, home, null, null)).contains("agents"));
+        assertFalse(ticked(InstallToolTicks.rows(project, MachineEnvForTest.at(home), null)).contains("agents"));
     }
 
     @Test
     void tickedToolsComeFirstThenTheRestInRegistryOrder() throws IOException {
         Files.createDirectories(home.resolve(".cursor"));
-        List<InstallToolTicks.Row> rows = InstallToolTicks.rows(project, home, null, AiToolRegistry.byId("claude").name());
+        List<InstallToolTicks.Row> rows = InstallToolTicks.rows(project, MachineEnvForTest.at(home), AiToolRegistry.byId("claude").name());
         List<String> order = rows.stream().map(r -> r.tool().id()).toList();
         int lastTicked = -1;
         for (int i = 0; i < rows.size(); i++) if (rows.get(i).ticked()) lastTicked = i;

@@ -41,19 +41,11 @@ public final class HomeSkills {
         return dirs;
     }
 
-    /** Reads which skill files exist under {@code home} (links followed: a skill reached through one is there). */
-    public static HomeSkills scan(@Nullable Path home) {
-        Path configHome;
-        try {
-            configHome = MachineToolMarkers.configHome(home, System.getenv("XDG_CONFIG_HOME"));
-        } catch (java.nio.file.InvalidPathException e) {
-            configHome = home == null ? null : home.resolve(".config"); // a value Java can't use as a path: the default
-        }
-        return scan(home, configHome);
-    }
-
-    /** {@link #scan(Path)} with the config home given ({@code $XDG_CONFIG_HOME}, else {@code ~/.config}). */
-    public static HomeSkills scan(@Nullable Path home, @Nullable Path configHome) {
+    /**
+     * Reads which skill files exist under {@code home} (links followed: a skill reached through one is there), and
+     * which OpenSpec skills the CLI {@code machine} describes finds in its machine folders ({@link MachineSkillFolders}).
+     */
+    public static HomeSkills scan(@Nullable Path home, CliMachineEnvironment machine) {
         if (home == null) return NONE;
         Set<String> present = new LinkedHashSet<>();
         for (String dir : folders()) {
@@ -65,7 +57,7 @@ public final class HomeSkills {
         // Upstream's readGlobalSkills: an existing <folder>/<name>/SKILL.md in any machine folder (links followed).
         Set<String> onMachine = new LinkedHashSet<>();
         for (MachineSkillFolders.Folder folder : MachineSkillFolders.all()) {
-            Path dir = folder.resolve(home, configHome);
+            Path dir = folder.resolve(machine);
             // Most of the folders are absent: one check each, not one per skill name.
             if (dir == null || !Files.isDirectory(dir)) continue;
             for (String skill : AiToolRegistry.SKILL_NAMES) {

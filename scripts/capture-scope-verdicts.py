@@ -33,7 +33,6 @@ from openspec_capture import isolated_env, package, write_fixture  # noqa: E402
 FIXTURES = REPO / "src/test/resources/fixtures/cli"
 RELEASES = ["2.0.0", "2.1.0", "2.1.1", "2.2.0"]
 # The layout's project is the home folder itself.
-RESOURCE = REPO / "src/main/resources/openspec/machine-skills-folders.txt"
 AT_HOME = {"skills-scope/home-project", "machine-wide/project-is-home", "machine-wide/project-is-home-scoped"}
 
 PROBE = """
@@ -108,11 +107,8 @@ def capture(version):
         shutil.rmtree(scratch, ignore_errors=True)
         write_fixture(FIXTURES / version / "machine-wide/global-directories.json",
                       json.dumps({"version": version, "folders": json.loads(dirs)}, indent=2) + "\n")
-        if version == RELEASES[-1]:
-            write_fixture(RESOURCE, "# The folders the OpenSpec CLI reads machine-wide OpenSpec skills from (2.1+ global-skills.js "
-                          "globalDirectories()).\n# Written by scripts/capture-scope-verdicts.py from CLI " + version
-                          + "; do not edit.\n# base<TAB>path. base is home, or configHome ($XDG_CONFIG_HOME, else ~/.config).\n"
-                          + "\n".join(json.loads(dirs)) + "\n")
+        # The plugin's list (src/main/resources/openspec/machine-skills-folders.txt) is written by
+        # scripts/capture-machine-homes.py, which adds what moves each folder.
     for case in layouts(version):
         rel = case.relative_to(FIXTURES / version).as_posix()
         scratch = Path(tempfile.mkdtemp(prefix="osp-scope-"))

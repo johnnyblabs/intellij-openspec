@@ -224,14 +224,18 @@ public class ManageAiToolsDialog extends DialogWrapper {
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
             List<com.johnnyblabs.openspec.services.InstallToolTicks.Row> rows =
                     com.johnnyblabs.openspec.services.InstallToolTicks.rows(java.nio.file.Path.of(basePath),
-                            com.johnnyblabs.openspec.services.HomeDirectory.current(), System.getenv("XDG_CONFIG_HOME"),
-                            preferred);
+                            installEnvironment(basePath), preferred);
             ApplicationManager.getApplication().invokeLater(() -> {
                 InstallToolListDialog list = new InstallToolListDialog(parent, rows);
                 if (!list.showAndGet()) return;
                 runCliAction(installArgs(list.ticked()), "Installing skills into this project", null, null);
             }, dialogModality, expired);
         });
+    }
+
+    /** The CLI environment the install's ticks read: the CLI runs in the project, so relative values resolve there. */
+    static com.johnnyblabs.openspec.services.CliMachineEnvironment installEnvironment(String basePath) {
+        return com.johnnyblabs.openspec.services.CliMachineEnvironment.current(java.nio.file.Path.of(basePath));
     }
 
     /** The install's command: the ticked tools, into the project. */
@@ -581,7 +585,9 @@ public class ManageAiToolsDialog extends DialogWrapper {
     static com.johnnyblabs.openspec.util.CliArgs addArgs(Project project, String cliId) {
         com.johnnyblabs.openspec.services.AiToolDetectionService tools =
                 project.getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class);
-        String saved = com.johnnyblabs.openspec.services.AiToolDetectionService.savedScope();
+        String basePath = project.getBasePath();
+        String saved = com.johnnyblabs.openspec.services.AiToolDetectionService.savedScope(
+                basePath == null ? null : java.nio.file.Path.of(basePath));
         if (tools == null || project.getBasePath() == null) {
             return addArgs(com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE, false, saved, cliId);
         }

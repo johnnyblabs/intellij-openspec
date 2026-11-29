@@ -16,6 +16,11 @@ public final class GlobalSkillsCacheTestSupport {
         cache.setHomeForTest(home);
     }
 
+    /** The CLI environment the cache reads machine folders with (after {@link #setHome}, which resets it). */
+    public static void setMachine(GlobalSkillsCache cache, @Nullable Supplier<CliMachineEnvironment> machine) {
+        cache.setMachineForTest(machine);
+    }
+
     public static boolean isCached(GlobalSkillsCache cache) {
         return cache.isFresh();
     }

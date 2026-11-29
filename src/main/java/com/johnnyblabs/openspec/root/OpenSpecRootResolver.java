@@ -75,7 +75,12 @@ public final class OpenSpecRootResolver implements Disposable {
     private final AtomicBoolean staleQueued = new AtomicBoolean();
     /** Set under the lock in {@link #dispose}; a resolve still running then registers no watch and publishes nothing. */
     private boolean disposed;
-    private volatile Function<String, RootResolver.Inputs> inputs = RootResolver.Inputs::host;
+    private volatile Function<String, RootResolver.Inputs> inputs = this::hostInputs;
+
+    /** The machine-wide inputs, for a CLI run in the project (where a relative config folder resolves). */
+    private RootResolver.Inputs hostInputs(@Nullable String release) {
+        return RootResolver.Inputs.host(release, path(project.getBasePath()));
+    }
     private volatile Snapshot snapshot = Snapshot.PENDING;
     private volatile Set<LocalFileSystem.WatchRequest> watches = Set.of();
     /** Paths whose change re-resolves; read by the VFS listener. */

@@ -57,9 +57,16 @@ class MachineToolMarkersContractTest {
             if (!e.get("tickable").getAsBoolean()) continue;
             expected.put(key(e.get("base").getAsString(), e.get("path").getAsString()), tools(e));
         }
+        // Each shipped marker at its default (no tool variable set; the config home moved off home, as captured).
+        // The absolute and variable-only markers have no default here: MachineHomesContractTest replays them.
+        Path h = Path.of("/H").toAbsolutePath(), x = Path.of("/X").toAbsolutePath();
+        CliMachineEnvironment defaults = MachineEnvForTest.at(h, x);
         Map<String, List<String>> shipped = new TreeMap<>();
         for (MachineToolMarkers.Marker m : MachineToolMarkers.all()) {
-            shipped.put(key(m.base() == MachineToolMarkers.Base.HOME ? "home" : "configHome", m.path()), m.tools());
+            if (m.base().equals("absolute") || m.base().startsWith("envOnly:")) continue;
+            Path p = m.resolve(defaults);
+            shipped.put(p.startsWith(x) ? key("configHome", x.relativize(p).toString().replace('\\', '/'))
+                    : key("home", h.relativize(p).toString().replace('\\', '/')), m.tools());
         }
         assertEquals(expected, shipped);
         assertTrue(shipped.size() > 50, "sanity: the table was read");
@@ -101,13 +108,15 @@ class MachineToolMarkersContractTest {
                     String path = e.get("path").getAsString();
                     Files.createDirectories((inConfig ? xdg : home).resolve(path));
 
+                    Path created = (inConfig ? xdg : home).resolve(path);
+                    CliMachineEnvironment machine = MachineEnvForTest.at(home, xdg);
                     Set<String> expected = new LinkedHashSet<>(tools(e));
                     // A marker inside another marker's folder also creates that folder (.gemini for .gemini/antigravity).
                     for (MachineToolMarkers.Marker m : MachineToolMarkers.all()) {
-                        boolean sameBase = (m.base() == MachineToolMarkers.Base.CONFIG_HOME) == inConfig;
-                        if (sameBase && path.startsWith(m.path() + "/")) expected.addAll(m.tools());
+                        Path other = m.resolve(machine);
+                        if (other != null && created.startsWith(other) && !created.equals(other)) expected.addAll(m.tools());
                     }
-                    assertEquals(new TreeSet<>(expected), new TreeSet<>(MachineToolMarkers.installed(home, xdg.toString())));
+                    assertEquals(new TreeSet<>(expected), new TreeSet<>(MachineToolMarkers.installed(machine)));
                 }));
     }
 
@@ -115,10 +124,10 @@ class MachineToolMarkersContractTest {
     void theConfigHomeIsXdgConfigHomeWhenSetAndDotConfigOtherwise() throws IOException {
         Path home = tmp.resolve("h");
         Files.createDirectories(home.resolve(".config/zed"));
-        assertTrue(MachineToolMarkers.installed(home, null).contains("zed"));
-        assertFalse(MachineToolMarkers.installed(home, tmp.resolve("elsewhere").toString()).contains("zed"),
+        assertTrue(MachineToolMarkers.installed(MachineEnvForTest.at(home)).contains("zed"));
+        assertFalse(MachineToolMarkers.installed(MachineEnvForTest.at(home, tmp.resolve("elsewhere"))).contains("zed"),
                 "with XDG_CONFIG_HOME set, ~/.config is not the config home");
         Files.createDirectories(tmp.resolve("elsewhere/zed"));
-        assertTrue(MachineToolMarkers.installed(home, tmp.resolve("elsewhere").toString()).contains("zed"));
+        assertTrue(MachineToolMarkers.installed(MachineEnvForTest.at(home, tmp.resolve("elsewhere"))).contains("zed"));
     }
 }

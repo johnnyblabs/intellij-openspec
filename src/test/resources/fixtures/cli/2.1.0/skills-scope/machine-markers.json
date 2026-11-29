@@ -18,19 +18,19 @@
       "base": "absolute",
       "path": "/Applications/MiniMax Code.app",
       "tickable": false,
-      "why": "outside the home folder, so not checked by the plugin"
+      "why": "outside the home folder; scripts/capture-machine-homes.py ships it as an absolute marker, its tools from machine-homes/absolute-*"
     },
     {
       "base": "absolute",
       "path": "/Applications/ZCode.app",
       "tickable": false,
-      "why": "outside the home folder, so not checked by the plugin"
+      "why": "outside the home folder; scripts/capture-machine-homes.py ships it as an absolute marker, its tools from machine-homes/absolute-*"
     },
     {
       "base": "absolute",
       "path": "/etc/codex",
       "tickable": false,
-      "why": "outside the home folder, so not checked by the plugin"
+      "why": "outside the home folder; scripts/capture-machine-homes.py ships it as an absolute marker, its tools from machine-homes/absolute-*"
     },
     {
       "base": "cwd",

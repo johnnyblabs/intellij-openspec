@@ -81,7 +81,7 @@ public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
         JsonObject upstream = JsonParser.parseString(Files.readString(caseDir.resolve("scope-verdict.json"))).getAsJsonObject();
         boolean own = upstream.get("own").getAsBoolean();
         boolean global = !upstream.getAsJsonArray("globalSkills").isEmpty();
-        HomeSkills skills = HomeSkills.scan(caseHome, caseHome.resolve(".config"));
+        HomeSkills skills = HomeSkills.scan(caseHome, MachineEnvForTest.at(caseHome));
         boolean pluginOwn = service().projectHasOwnSkills();
         boolean pluginGlobal = skills.holdsAnyOnMachine(AiToolRegistry.skillNames(release));
         ProjectSkillsScope expected = own ? ProjectSkillsScope.IN_PROJECT
@@ -176,7 +176,7 @@ public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
                 base, caseHome, FixtureLayout.LinkMode.SYMLINK_OR_COPY);
         AiToolDetectionService.setHomeForTest(caseHome);
         service().setCliVersionForTest(() -> release);
-        return service().skillsScope(HomeSkills.scan(caseHome, caseHome.resolve(".config")));
+        return service().skillsScope(HomeSkills.scan(caseHome, MachineEnvForTest.at(caseHome)));
     }
 
     /**
@@ -188,13 +188,13 @@ public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
         try {
             Files.createDirectories(cfg.resolve("goose/skills/openspec-explore"));
             Files.writeString(cfg.resolve("goose/skills/openspec-explore/SKILL.md"), "x\n");
-            assertTrue(HomeSkills.scan(home, cfg).holdsAnyOnMachine(List.of("openspec-explore")));
-            assertFalse("not under ~/.config then", HomeSkills.scan(cfg.getParent().resolve("elsewhere"), home)
+            assertTrue(HomeSkills.scan(home, MachineEnvForTest.at(home, cfg)).holdsAnyOnMachine(List.of("openspec-explore")));
+            assertFalse("not under ~/.config then", HomeSkills.scan(cfg.getParent().resolve("elsewhere"), MachineEnvForTest.at(cfg.getParent().resolve("elsewhere"), home))
                     .holdsAnyOnMachine(List.of("openspec-explore")));
             Files.createDirectories(home.resolve(".config/goose/skills/openspec-explore"));
             Files.writeString(home.resolve(".config/goose/skills/openspec-explore/SKILL.md"), "x\n");
             assertFalse("~/.config is ignored when the config home is elsewhere",
-                    HomeSkills.scan(home, cfg.resolve("empty")).holdsAnyOnMachine(List.of("openspec-explore")));
+                    HomeSkills.scan(home, MachineEnvForTest.at(home, cfg.resolve("empty"))).holdsAnyOnMachine(List.of("openspec-explore")));
         } finally {
             FileUtil.delete(cfg.toFile());
         }
@@ -202,10 +202,17 @@ public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
 
     /** The shipped folder list is each 2.1+ release's own {@code globalDirectories()}. */
     public void testTheMachineFoldersAreTheClis() throws Exception {
+        // Each shipped folder at its default: no tool variable set, the config home moved off the home folder (as the
+        // capture moves it), so the two bases are told apart.
+        Path h = Path.of("/H").toAbsolutePath(), x = Path.of("/X").toAbsolutePath();
+        CliMachineEnvironment defaults = MachineEnvForTest.at(h, x);
         List<String> shipped = new ArrayList<>();
         for (MachineSkillFolders.Folder f : MachineSkillFolders.all()) {
-            shipped.add((f.base() == MachineToolMarkers.Base.HOME ? "home" : "configHome") + "\t" + f.path());
+            Path p = f.resolve(defaults);
+            shipped.add(p.startsWith(x) ? "configHome\t" + x.relativize(p).toString().replace('\\', '/')
+                    : "home\t" + h.relativize(p).toString().replace('\\', '/'));
         }
+        java.util.Collections.sort(shipped);
         for (String release : List.of("2.1.0", "2.1.1", "2.2.0")) {
             JsonObject captured = JsonParser.parseString(Files.readString(
                     FixtureVersions.CLI.resolve(release).resolve("machine-wide/global-directories.json"))).getAsJsonObject();

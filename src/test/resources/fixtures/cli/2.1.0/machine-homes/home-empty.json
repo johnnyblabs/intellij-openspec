@@ -1,0 +1,81 @@
+{
+  "case": {
+    "files": [
+      "<project>/.agents/skills/openspec-explore/SKILL.md"
+    ],
+    "home": "empty"
+  },
+  "result": {
+    "configDir": ".config/openspec",
+    "detected": [],
+    "folders": {
+      "adal": ".adal/skills",
+      "aider-desk": ".aider-desk/skills",
+      "antigravity": ".gemini/config/skills",
+      "antigravity-cli": ".gemini/config/skills",
+      "astrbot": ".astrbot/data/skills",
+      "augment": ".augment/skills",
+      "autohand-code": ".autohand/skills",
+      "bob": ".bob/skills",
+      "claude-code": ".claude/skills",
+      "codearts-agent": ".codeartsdoer/skills",
+      "codebuddy": ".codebuddy/skills",
+      "codemaker": ".codemaker/skills",
+      "codestudio": ".codestudio/skills",
+      "command-code": ".commandcode/skills",
+      "continue": ".continue/skills",
+      "cortex": ".snowflake/cortex/skills",
+      "crush": ".config/crush/skills",
+      "devin": ".config/devin/skills",
+      "forgecode": ".forge/skills",
+      "goose": ".config/goose/skills",
+      "grok": ".grok/skills",
+      "hermes-agent": ".hermes/skills",
+      "iflow-cli": ".iflow/skills",
+      "inference-sh": ".inferencesh/skills",
+      "jazz": ".jazz/skills",
+      "junie": ".junie/skills",
+      "kimchi": ".config/kimchi/harness/skills",
+      "kiro-cli": ".kiro/skills",
+      "kode": ".kode/skills",
+      "lingma": ".lingma/skills",
+      "mcpjam": ".mcpjam/skills",
+      "minimax-code": ".minimax/skills",
+      "mistral-vibe": ".vibe/skills",
+      "moxby": ".moxby/skills",
+      "mux": ".mux/skills",
+      "neovate": ".neovate/skills",
+      "ona": ".ona/skills",
+      "openclaw": ".openclaw/skills",
+      "openhands": ".openhands/skills",
+      "pochi": ".pochi/skills",
+      "posit-assistant": ".posit/assistant/skills",
+      "qoder": ".qoder/skills",
+      "qoder-cn": ".qoder-cn/skills",
+      "qwen-code": ".qwen/skills",
+      "reasonix": ".reasonix/skills",
+      "roo": ".roo/skills",
+      "rovodev": ".rovodev/skills",
+      "tabnine-cli": ".tabnine/agent/skills",
+      "terramind": ".terramind/skills",
+      "tinycloud": ".tinycloud/skills",
+      "trae": ".trae/skills",
+      "trae-cn": ".trae-cn/skills",
+      "universal": ".agents/skills",
+      "windsurf": ".codeium/windsurf/skills",
+      "zcode": ".zcode/skills",
+      "zencoder": ".zencoder/skills",
+      "zenflow": ".zencoder/skills"
+    },
+    "globalSkills": {
+      "agents": [
+        "universal"
+      ],
+      "skills": [
+        "openspec-explore"
+      ]
+    },
+    "homedir": "",
+    "isHomeFolder": true
+  }
+}

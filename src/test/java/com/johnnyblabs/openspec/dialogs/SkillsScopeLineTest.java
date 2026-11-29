@@ -53,13 +53,50 @@ public class SkillsScopeLineTest extends HeavyPlatformTestCase {
         FixtureLayout.materialize(JsonParser.parseString(Files.readString(
                         FixtureVersions.CLI.resolve(layout).resolve("layout.json"))).getAsJsonObject(),
                 base, home, FixtureLayout.LinkMode.SYMLINK_OR_COPY);
-        return HomeSkills.scan(home, home.resolve(".config"));
+        return HomeSkills.scan(home, com.johnnyblabs.openspec.services.MachineEnvForTest.at(home));
     }
 
     private SkillsScopeLine applied(SkillsScopeLine.State state, boolean withInstall) {
         SkillsScopeLine line = new SkillsScopeLine(getProject(), withInstall ? () -> { } : null);
         line.apply(state);
         return line;
+    }
+
+    /** A tool variable set in the CLI's environment moves the machine folder the line reads, through the cache. */
+    public void testAMovedClaudeFolderIsReadWhereTheCliReadsIt() throws Exception {
+        cliAt("2.1.1");
+        java.nio.file.Path moved = home.resolveSibling("moved-claude");
+        java.nio.file.Path skill = moved.resolve("skills/openspec-explore/SKILL.md");
+        java.nio.file.Files.createDirectories(skill.getParent());
+        java.nio.file.Files.writeString(skill, "---\nname: openspec-explore\n---\n");
+        com.johnnyblabs.openspec.services.GlobalSkillsCache cache =
+                com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(getProject());
+        try {
+            com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.setHome(cache, () -> home);
+            com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.setMachine(cache, () ->
+                    new com.johnnyblabs.openspec.services.CliMachineEnvironment(
+                            java.util.Map.of("CLAUDE_CONFIG_DIR", moved.toString()), false, home.toString(), base));
+            assertEquals(ProjectSkillsScope.ON_MACHINE, com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport
+                    .offEdt(() -> SkillsScopeLine.read(getProject())).scope());
+
+            // The variable set, the skill only at the default spot: the CLI no longer looks there.
+            java.nio.file.Path atDefault = home.resolve(".claude/skills/openspec-explore/SKILL.md");
+            java.nio.file.Files.createDirectories(atDefault.getParent());
+            java.nio.file.Files.move(skill, atDefault);
+            cache.invalidate();
+            assertFalse(ProjectSkillsScope.ON_MACHINE == com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport
+                    .offEdt(() -> {
+                        long end = System.currentTimeMillis() + 10_000;
+                        while (!com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.isCached(cache)) {
+                            if (System.currentTimeMillis() > end) throw new AssertionError("the cache never reread");
+                            Thread.sleep(5);
+                        }
+                        return SkillsScopeLine.read(getProject());
+                    }).scope());
+        } finally {
+            com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.setHome(cache, null);
+            com.intellij.openapi.util.io.FileUtil.delete(moved.toFile());
+        }
     }
 
     public void testAMachineScopedProjectOn211OffersTheInstall() throws Exception {
@@ -104,7 +141,7 @@ public class SkillsScopeLineTest extends HeavyPlatformTestCase {
         cliAt("1.17.0");
         Files.createDirectories(base.resolve(".claude/skills/openspec-explore"));
         Files.writeString(base.resolve(".claude/skills/openspec-explore/SKILL.md"), "x\n");
-        SkillsScopeLine.State state = SkillsScopeLine.read(getProject(), HomeSkills.scan(home, home.resolve(".config")));
+        SkillsScopeLine.State state = SkillsScopeLine.read(getProject(), HomeSkills.scan(home, com.johnnyblabs.openspec.services.MachineEnvForTest.at(home)));
         assertFalse(applied(state, true).shownForTest());
     }
 
@@ -127,7 +164,7 @@ public class SkillsScopeLineTest extends HeavyPlatformTestCase {
 
     public void testNothingInstalledOn211() throws Exception {
         cliAt("2.1.1");
-        SkillsScopeLine line = applied(SkillsScopeLine.read(getProject(), HomeSkills.scan(home, home.resolve(".config"))), true);
+        SkillsScopeLine line = applied(SkillsScopeLine.read(getProject(), HomeSkills.scan(home, com.johnnyblabs.openspec.services.MachineEnvForTest.at(home))), true);
         assertTrue("CLI 2.1 makes scope a concept", line.shownForTest());
         assertEquals("Skills: not installed", line.textForTest());
         assertFalse(line.installShownForTest());

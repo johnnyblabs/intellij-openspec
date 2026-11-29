@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
  * {@code openspec/} directory is healthy. Pointers apply from CLI 1.5.0 and the default store from 1.7.0, judged
  * against the release the plugin follows.
  *
- * <p>Pure: no IntelliJ APIs, no CLI. Contract-tested against captured {@code context --json} runs.
+ * <p>Pure apart from {@link Inputs#host}, which reads the CLI's environment for its global config ({@code GlobalConfigPaths}); no CLI. Contract-tested against captured {@code context --json} runs.
  */
 public final class RootResolver {
 
@@ -50,7 +50,14 @@ public final class RootResolver {
     /** Where the machine-wide inputs live, and the release whose rules apply. */
     public record Inputs(Path globalConfigFile, CoordinationPaths dataPaths, @Nullable String followedRelease) {
         public static Inputs host(@Nullable String followedRelease) {
-            return new Inputs(GlobalConfigPaths.configFile(), CoordinationPaths.resolve(), followedRelease);
+            return host(followedRelease, null);
+        }
+
+        /** {@link #host(String)} for a CLI run in {@code cwd} (the project), where a relative config folder resolves. */
+        public static Inputs host(@Nullable String followedRelease, @Nullable Path cwd) {
+            return new Inputs(GlobalConfigPaths.configFile(
+                    com.johnnyblabs.openspec.services.CliMachineEnvironment.current(cwd)), CoordinationPaths.resolve(),
+                    followedRelease);
         }
     }
 

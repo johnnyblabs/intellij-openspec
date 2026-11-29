@@ -256,11 +256,29 @@ public final class AiToolDetectionService {
     private boolean ownSkills(Verdict v) {
         String version = cliVersion();
         boolean homeRule = version == null || version.isBlank() || CliVersion.atLeast(version, "2.1.0");
-        if (homeRule && isHomeFolder(v.base, home())) return false;
+        if (homeRule && atHome(v.base)) return false;
         for (AiToolRegistry.AiTool tool : AiToolRegistry.all()) {
             if (isSetUp(v, tool, false)) return true;
         }
         return false;
+    }
+
+    /**
+     * Upstream's {@code isHomeFolder} for {@code project}: against the home folder the CLI reads ({@code os.homedir()},
+     * {@link CliMachineEnvironment}), not the install rule's. A test's home stands in for it.
+     */
+    private static boolean atHome(Path project) {
+        if (homeForTest != null) return isHomeFolder(project, homeForTest);
+        java.util.function.Function<Path, CliMachineEnvironment> machine = machineForTest;
+        return (machine != null ? machine.apply(project) : CliMachineEnvironment.current(project)).isHomeFolder(project);
+    }
+
+    private static volatile java.util.function.@Nullable Function<Path, CliMachineEnvironment> machineForTest;
+
+    /** Test seam: the CLI environment the home-folder check reads, by project; {@code null} restores the real one. */
+    @org.jetbrains.annotations.TestOnly
+    static void setMachineForTest(java.util.function.@Nullable Function<Path, CliMachineEnvironment> machine) {
+        machineForTest = machine;
     }
 
     /** Upstream's {@code isHomeFolder}: the two paths are the same once links are resolved. */
@@ -282,7 +300,12 @@ public final class AiToolDetectionService {
      * else the global config's {@code skillsScope} ({@link SavedSkillsScope}); {@code null} when none.
      */
     public static @Nullable String savedScope() {
-        return savedScopeForTest != null ? savedScopeForTest.get() : SavedSkillsScope.current();
+        return savedScope(null);
+    }
+
+    /** {@link #savedScope()} for a CLI run in {@code cwd} (the project), where a relative config folder resolves. */
+    public static @Nullable String savedScope(@Nullable Path cwd) {
+        return savedScopeForTest != null ? savedScopeForTest.get() : SavedSkillsScope.current(CliMachineEnvironment.current(cwd));
     }
 
     /** The detected CLI's version as this service reads it (its test seam included), or {@code null}. */
@@ -293,7 +316,7 @@ public final class AiToolDetectionService {
     /** Whether the project is the home folder (upstream's {@code isHomeFolder}). */
     public boolean isHomeFolder() {
         String basePath = project.getBasePath();
-        return basePath != null && isHomeFolder(Path.of(basePath), home());
+        return basePath != null && atHome(Path.of(basePath));
     }
 
     /**
@@ -513,7 +536,7 @@ public final class AiToolDetectionService {
         String version = cliVersion();
         String basePath = project.getBasePath();
         Verdict verdict = basePath != null ? new Verdict(Path.of(basePath)) : null;
-        String savedScope = savedScope();
+        String savedScope = savedScope(verdict != null ? verdict.base : null);
         Map<AiToolRegistry.AiTool, ToolStatus> statuses = new LinkedHashMap<>();
         for (AiToolRegistry.AiTool tool : AiToolRegistry.all()) {
             boolean isDetected = detected.contains(tool);
@@ -522,7 +545,7 @@ public final class AiToolDetectionService {
         }
         // Upstream's projectHasOwnSkills: the project-only verdict, never in the home folder.
         boolean ownSkills = verdict != null && ownSkills(verdict);
-        boolean atHome = verdict != null && isHomeFolder(verdict.base, home());
+        boolean atHome = verdict != null && atHome(verdict.base);
         List<ToolInfo> configured = new ArrayList<>();
         List<ToolInfo> found = new ArrayList<>();
         List<ToolInfo> available = new ArrayList<>();

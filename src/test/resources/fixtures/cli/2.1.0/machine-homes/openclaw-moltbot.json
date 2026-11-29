@@ -1,0 +1,85 @@
+{
+  "case": {
+    "dirs": [
+      "<home>/.moltbot"
+    ],
+    "files": [
+      "<home>/.moltbot/skills/openspec-explore/SKILL.md"
+    ]
+  },
+  "result": {
+    "configDir": "<scratch>/home/.config/openspec",
+    "detected": [
+      "openclaw"
+    ],
+    "folders": {
+      "adal": "<scratch>/home/.adal/skills",
+      "aider-desk": "<scratch>/home/.aider-desk/skills",
+      "antigravity": "<scratch>/home/.gemini/config/skills",
+      "antigravity-cli": "<scratch>/home/.gemini/config/skills",
+      "astrbot": "<scratch>/home/.astrbot/data/skills",
+      "augment": "<scratch>/home/.augment/skills",
+      "autohand-code": "<scratch>/home/.autohand/skills",
+      "bob": "<scratch>/home/.bob/skills",
+      "claude-code": "<scratch>/home/.claude/skills",
+      "codearts-agent": "<scratch>/home/.codeartsdoer/skills",
+      "codebuddy": "<scratch>/home/.codebuddy/skills",
+      "codemaker": "<scratch>/home/.codemaker/skills",
+      "codestudio": "<scratch>/home/.codestudio/skills",
+      "command-code": "<scratch>/home/.commandcode/skills",
+      "continue": "<scratch>/home/.continue/skills",
+      "cortex": "<scratch>/home/.snowflake/cortex/skills",
+      "crush": "<scratch>/home/.config/crush/skills",
+      "devin": "<scratch>/home/.config/devin/skills",
+      "forgecode": "<scratch>/home/.forge/skills",
+      "goose": "<scratch>/home/.config/goose/skills",
+      "grok": "<scratch>/home/.grok/skills",
+      "hermes-agent": "<scratch>/home/.hermes/skills",
+      "iflow-cli": "<scratch>/home/.iflow/skills",
+      "inference-sh": "<scratch>/home/.inferencesh/skills",
+      "jazz": "<scratch>/home/.jazz/skills",
+      "junie": "<scratch>/home/.junie/skills",
+      "kimchi": "<scratch>/home/.config/kimchi/harness/skills",
+      "kiro-cli": "<scratch>/home/.kiro/skills",
+      "kode": "<scratch>/home/.kode/skills",
+      "lingma": "<scratch>/home/.lingma/skills",
+      "mcpjam": "<scratch>/home/.mcpjam/skills",
+      "minimax-code": "<scratch>/home/.minimax/skills",
+      "mistral-vibe": "<scratch>/home/.vibe/skills",
+      "moxby": "<scratch>/home/.moxby/skills",
+      "mux": "<scratch>/home/.mux/skills",
+      "neovate": "<scratch>/home/.neovate/skills",
+      "ona": "<scratch>/home/.ona/skills",
+      "openclaw": "<scratch>/home/.moltbot/skills",
+      "openhands": "<scratch>/home/.openhands/skills",
+      "pochi": "<scratch>/home/.pochi/skills",
+      "posit-assistant": "<scratch>/home/.posit/assistant/skills",
+      "qoder": "<scratch>/home/.qoder/skills",
+      "qoder-cn": "<scratch>/home/.qoder-cn/skills",
+      "qwen-code": "<scratch>/home/.qwen/skills",
+      "reasonix": "<scratch>/home/.reasonix/skills",
+      "roo": "<scratch>/home/.roo/skills",
+      "rovodev": "<scratch>/home/.rovodev/skills",
+      "tabnine-cli": "<scratch>/home/.tabnine/agent/skills",
+      "terramind": "<scratch>/home/.terramind/skills",
+      "tinycloud": "<scratch>/home/.tinycloud/skills",
+      "trae": "<scratch>/home/.trae/skills",
+      "trae-cn": "<scratch>/home/.trae-cn/skills",
+      "universal": "<scratch>/home/.agents/skills",
+      "windsurf": "<scratch>/home/.codeium/windsurf/skills",
+      "zcode": "<scratch>/home/.zcode/skills",
+      "zencoder": "<scratch>/home/.zencoder/skills",
+      "zenflow": "<scratch>/home/.zencoder/skills"
+    },
+    "globalSkills": {
+      "agents": [
+        "openclaw"
+      ],
+      "skills": [
+        "openspec-explore"
+      ]
+    },
+    "homedir": "<scratch>/home",
+    "isHomeFolder": false
+  }
+}

@@ -153,14 +153,14 @@ class SkillLocatorTest {
             Path copy = h.resolve(".claude/skills").resolve(SKILL).resolve("SKILL.md");
             Files.createDirectories(copy.getParent());
             Files.writeString(copy, "home copy\n");
-            assertEquals(copy, find(project(), HomeSkills.scan(h), "claude", false));
+            assertEquals(copy, find(project(), HomeSkills.scan(h, MachineEnvForTest.at(h)), "claude", false));
         }
 
         @Test
         void theHomeSharedFolderIsForSharedFolderToolsAndThePreferredTool() throws IOException {
             Path h = home();
             Path file = shared(h);
-            HomeSkills home = HomeSkills.scan(h);
+            HomeSkills home = HomeSkills.scan(h, MachineEnvForTest.at(h));
             Path p = project();
             assertEquals(file, find(p, home, "codex", false));
             assertNull(find(p, home, "cursor", false), "an unpreferred skills-only tool doesn't claim a machine-wide skill");
@@ -173,7 +173,7 @@ class SkillLocatorTest {
             Path file = h.resolve(".minimax/skills").resolve(SKILL).resolve("SKILL.md");
             Files.createDirectories(file.getParent());
             Files.writeString(file, "minimax\n");
-            assertEquals(file, find(project(), HomeSkills.scan(h), "minimax-code", false));
+            assertEquals(file, find(project(), HomeSkills.scan(h, MachineEnvForTest.at(h)), "minimax-code", false));
         }
 
         @Test
@@ -182,13 +182,13 @@ class SkillLocatorTest {
             Path projectFile = shared(p);
             list(p, "cursor\n");
             shared(home());
-            assertEquals(projectFile, find(p, HomeSkills.scan(tmp.resolve("home")), "cursor", true));
+            assertEquals(projectFile, find(p, HomeSkills.scan(tmp.resolve("home"), MachineEnvForTest.at(tmp.resolve("home"))), "cursor", true));
         }
 
         @Test
         void theSnapshotIsReadOnce() throws IOException {
             Path h = home();
-            HomeSkills home = HomeSkills.scan(h);
+            HomeSkills home = HomeSkills.scan(h, MachineEnvForTest.at(h));
             shared(h); // written after the scan
             assertNull(find(project(), home, "codex", false), "a snapshot never reads the disk again");
             assertTrue(home.isEmpty());
@@ -225,7 +225,7 @@ class SkillLocatorTest {
             shared(h);
             Files.createDirectories(h.resolve(".claude/skills"));
             Files.createSymbolicLink(h.resolve(".claude/skills").resolve(SKILL), Path.of("../../.agents/skills/" + SKILL));
-            assertNotNull(find(project(), HomeSkills.scan(h), "claude", false));
+            assertNotNull(find(project(), HomeSkills.scan(h, MachineEnvForTest.at(h)), "claude", false));
         }
     }
 }

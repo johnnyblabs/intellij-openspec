@@ -1050,6 +1050,31 @@ Real CLI **2.2.0** captures (released 2026-11-24, `dist.integrity` `sha512-tSLMp
 
 `src/main/resources/openspec/released-skill-fingerprints.txt` and `machine-tool-markers.txt` were rewritten from 2.2.0 and changed only in their header line (the same 2867 fingerprints). `src/main/resources/openspec/router-reference-fingerprints.txt` is new: the fingerprints of the router's `references/*.md` as 2.2.0's own `expectedSkillFiles` generates them, written by `scripts/capture-router-references.py`. Upstream's released set covers `SKILL.md` files only, and the update preview needs them to tell an untouched reference from an edited one. `engines.json` is the package's `engines` (`node >=22.20.0`, as 2.1.1). `errors/` holds the `init-*` cases only, as 2.1.1.
 
+## `2.x/machine-homes/` — where the CLI looks on this machine, per environment
+
+From `scripts/capture-machine-homes.py`, on 2.1.0, 2.1.1 and 2.2.0. Each case is one node run of the release's own modules (the bundled `skills` package, `dist/core/global-skills.js` and `dist/core/global-config.js`) in a fresh scratch folder. HOME, the XDG folders and every moving variable are set only as the case says, and node runs in the project folder, as the CLI does when the plugin starts it. `<case>.json` holds the case's setup and what upstream found:
+- `homedir`: `os.homedir()`;
+- `configDir`: `getGlobalConfigDir()`;
+- `folders`: `globalDirectories()`, agent to folder;
+- `globalSkills`: `readGlobalSkills()` after the case's files are written;
+- `detected`: `detectAgents({cwd: project})`;
+- `isHomeFolder`: `isHomeFolder(project)`.
+
+Paths use `<scratch>` for the case's scratch folder and `<account-home>` for this account's home folder. Only `home-unset` reaches the account's home, and it reads nothing there. `package.json` records the bundled `skills` version and the sha256 of the files the rules live in.
+
+| Cases | What they show |
+|---|---|
+| `<var>-moved`, `<var>-default-only`, for `CLAUDE_CONFIG_DIR`, `AUTOHAND_HOME`, `GROK_HOME`, `HERMES_HOME`, `VIBE_HOME`, `REASONIX_HOME`, `CODEX_HOME` and `SARVAM_HOME` | the variable moves that tool's folder and marker; with it set, the default spot no longer counts |
+| `claude-config-dir-padded`, `-blank`, `-empty`, `-relative` | a tool variable is trimmed; an empty result means the default; a relative value resolves against the project |
+| `xdg-config-home-moved`, `-spaces`, `-empty` | `XDG_CONFIG_HOME` is taken as given: only an empty value means `~/.config`, and spaces are used as is |
+| `appdata-zed`, `flatpak-zed` | Zed's extra markers under `APPDATA` and `FLATPAK_XDG_CONFIG_HOME`, on any platform |
+| `windows-appdata`, `windows-no-appdata`, `windows-reasonix-home` | with Node's platform set to `win32` before the modules load: Reasonix under `%APPDATA%` (else `~/AppData/Roaming`), and the config under `%APPDATA%/openspec` |
+| `openclaw-clawdbot`, `openclaw-moltbot`, `openclaw-both` | OpenClaw's folder is the first of `.openclaw`, `.clawdbot`, `.moltbot` that exists |
+| `home-and-userprofile-apart`, `home-empty`, `home-unset`, `project-is-home`, `home-is-link-to-project` | `os.homedir()` is `HOME` (not `USERPROFILE`) on macOS and Linux, the empty string when `HOME` is empty (the project is then the home folder), and the account's home when unset; `isHomeFolder` resolves links |
+| `absolute-etc-codex`, `absolute-zcode-app`, `absolute-minimax-app` | the absolute markers, reported as existing to `detectAgents` alone |
+
+The script also writes the plugin's `openspec/machine-skills-folders.txt` and `openspec/machine-tool-markers.txt` from the newest release, the only writer of both. It derives each entry's form (`env:VAR=<default>`, `reasonixHome`, `firstExisting:`, `envOnly:`, `absolute`) from these cases. `MachineHomesContractTest` replays every case through the plugin's readers.
+
 ## `2.x/update-migration/` — what a 2.x `update` does to a project an earlier release set up
 
 From `scripts/capture-update-migration-fixtures.py`, on 2.0.0, 2.1.0, 2.1.1 and 2.2.0. Each case is seeded by CLI 1.17.0 (plain `init`, the core profile) unless it says otherwise. `CAPTURE_CASES=<case>,...` re-captures only those cases and keeps the release's others; `texts.json` keeps only the texts some layout names. `UpdateMigrationTest.CASES` lists every case per release, exactly. The release under test then runs `update --dry-run --json` (`plan.json`, `plan.exit`), `update --dry-run --force --json` (`plan-force.json`) and `update` (`applied.txt`, `applied.exit`, `applied.stderr` when non-empty). Both dry runs are checked to write nothing.

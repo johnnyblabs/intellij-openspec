@@ -1,16 +1,22 @@
 # The folders the OpenSpec CLI reads machine-wide OpenSpec skills from (2.1+ global-skills.js globalDirectories()).
-# Written by scripts/capture-scope-verdicts.py from CLI 2.2.0; do not edit.
-# base<TAB>path. base is home, or configHome ($XDG_CONFIG_HOME, else ~/.config).
+# Written by scripts/capture-machine-homes.py from CLI 2.2.0; do not edit.
+# Each line's first column says where it starts (scripts/capture-machine-homes.py explains each form):
+# home, configHome, env:VAR=<default>, reasonixHome, firstExisting:a|b|c, envOnly:VAR, absolute.
+# base<TAB>path.
 configHome	devin/skills
 configHome	goose/skills
+env:AUTOHAND_HOME=.autohand	skills
+env:CLAUDE_CONFIG_DIR=.claude	skills
+env:GROK_HOME=.grok	skills
+env:HERMES_HOME=.hermes	skills
+env:VIBE_HOME=.vibe	skills
+firstExisting:.openclaw|.clawdbot|.moltbot	skills
 home	.adal/skills
 home	.agents/skills
 home	.aider-desk/skills
 home	.astrbot/data/skills
 home	.augment/skills
-home	.autohand/skills
 home	.bob/skills
-home	.claude/skills
 home	.codeartsdoer/skills
 home	.codebuddy/skills
 home	.codeium/windsurf/skills
@@ -22,8 +28,6 @@ home	.config/kimchi/harness/skills
 home	.continue/skills
 home	.forge/skills
 home	.gemini/config/skills
-home	.grok/skills
-home	.hermes/skills
 home	.iflow/skills
 home	.inferencesh/skills
 home	.jazz/skills
@@ -37,14 +41,12 @@ home	.moxby/skills
 home	.mux/skills
 home	.neovate/skills
 home	.ona/skills
-home	.openclaw/skills
 home	.openhands/skills
 home	.pochi/skills
 home	.posit/assistant/skills
 home	.qoder-cn/skills
 home	.qoder/skills
 home	.qwen/skills
-home	.reasonix/skills
 home	.roo/skills
 home	.rovodev/skills
 home	.snowflake/cortex/skills
@@ -53,6 +55,6 @@ home	.terramind/skills
 home	.tinycloud/skills
 home	.trae-cn/skills
 home	.trae/skills
-home	.vibe/skills
 home	.zcode/skills
 home	.zencoder/skills
+reasonixHome	skills

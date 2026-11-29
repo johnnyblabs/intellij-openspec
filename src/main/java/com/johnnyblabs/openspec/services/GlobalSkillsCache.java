@@ -32,6 +32,8 @@ public final class GlobalSkillsCache implements Disposable {
     private final AtomicLong generation = new AtomicLong();
     private final AtomicBoolean loading = new AtomicBoolean();
     private volatile Supplier<@Nullable Path> home = AiToolDetectionService::home;
+    /** The CLI's environment, read on the loading thread (it can wait for the shell environment at startup). */
+    private volatile java.util.function.Function<@Nullable Path, CliMachineEnvironment> machine = h -> currentMachine();
 
     public GlobalSkillsCache(Project project) {
         this.project = project;
@@ -78,7 +80,8 @@ public final class GlobalSkillsCache implements Disposable {
         long started = generation.get();
         HomeSkills read;
         try {
-            read = HomeSkills.scan(home.get());
+            Path h = home.get();
+            read = HomeSkills.scan(h, machine.apply(h));
         } catch (RuntimeException | LinkageError e) {
             // A read that fails is stored as no home skills: rescheduling it would retry without end.
             com.intellij.openapi.diagnostic.Logger.getInstance(GlobalSkillsCache.class).warn("Reading home skills failed", e);
@@ -108,9 +111,26 @@ public final class GlobalSkillsCache implements Disposable {
         });
     }
 
+    private CliMachineEnvironment currentMachine() {
+        String base = project.getBasePath();
+        return CliMachineEnvironment.current(base == null ? null : Path.of(base));
+    }
+
+    /** A test's home: the CLI's environment becomes an empty one with that home, so nothing real is read. */
     @TestOnly
     void setHomeForTest(@Nullable Supplier<@Nullable Path> supplier) {
         home = supplier == null ? AiToolDetectionService::home : supplier;
+        machine = supplier == null ? h -> currentMachine()
+                : h -> new CliMachineEnvironment(java.util.Map.of(), false, h == null ? "" : h.toString(), null);
+        generation.incrementAndGet();
+        cached = null;
+        stale = true;
+    }
+
+    /** A test's CLI environment for the machine folders (the home folder's skill files still come from the home). */
+    @TestOnly
+    void setMachineForTest(@Nullable Supplier<CliMachineEnvironment> supplier) {
+        machine = supplier == null ? h -> currentMachine() : h -> supplier.get();
         generation.incrementAndGet();
         cached = null;
         stale = true;

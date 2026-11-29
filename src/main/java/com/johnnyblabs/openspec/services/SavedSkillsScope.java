@@ -35,8 +35,16 @@ public final class SavedSkillsScope {
         }
     }
 
-    /** The saved scope for this process: its environment and the CLI's global config file. */
+    /** The saved scope the CLI the plugin runs reads: its environment and its global config file. Off the EDT. */
     public static @Nullable String current() {
-        return read(System::getenv, com.johnnyblabs.openspec.root.GlobalConfigPaths.configFile());
+        return current(CliMachineEnvironment.current(null));
+    }
+
+    /** {@link #current()} for the CLI environment {@code machine}. */
+    public static @Nullable String current(CliMachineEnvironment machine) {
+        java.nio.file.Path dir = machine.globalConfigDir();
+        // No folder only when the CLI's can't be a path here: then the config file says where nothing is read.
+        return read(machine.env()::get, dir == null ? com.johnnyblabs.openspec.root.GlobalConfigPaths.configFile(machine)
+                : dir.resolve(com.johnnyblabs.openspec.root.GlobalConfigPaths.FILE_NAME));
     }
 }

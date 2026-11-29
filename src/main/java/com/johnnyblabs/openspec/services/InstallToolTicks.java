@@ -25,11 +25,10 @@ public final class InstallToolTicks {
     }
 
     /** The rows for {@code project}. Reads the disk: never on the EDT. */
-    public static List<Row> rows(Path project, @Nullable Path home, @Nullable String xdgConfigHome,
-                                 @Nullable String preferredToolName) {
+    public static List<Row> rows(Path project, CliMachineEnvironment machine, @Nullable String preferredToolName) {
         Set<String> ticked = new LinkedHashSet<>();
         for (AiTool tool : AiToolDetector.detect(project, null, DetectionRules.fromDisk(project))) ticked.add(tool.id());
-        ticked.addAll(MachineToolMarkers.installed(home, xdgConfigHome));
+        ticked.addAll(MachineToolMarkers.installed(machine));
         AiTool preferred = AiToolRegistry.byName(preferredToolName);
         if (preferred != null) ticked.add(preferred.id());
 

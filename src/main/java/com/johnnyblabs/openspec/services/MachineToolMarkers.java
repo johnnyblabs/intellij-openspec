@@ -17,22 +17,23 @@ import java.util.Set;
 
 /**
  * The paths the OpenSpec CLI's skills installer checks to call a tool installed on this machine ({@code ~/.claude},
- * {@code ~/.cursor}, {@code $XDG_CONFIG_HOME/zed}), with the tools each one marks. The CLI's own tool picker ticks
- * those tools when it moves a machine-wide project into the project, and so does the plugin's.
+ * {@code ~/.cursor}, {@code $XDG_CONFIG_HOME/zed}, {@code /etc/codex}), with the tools each one marks. The CLI's own tool
+ * picker ticks those tools when it moves a machine-wide project into the project, and so does the plugin's.
  * <p>
- * Shipped as {@code openspec/machine-tool-markers.txt}, written by {@code scripts/capture-skills-scope.py} from the
- * newest captured release. Only markers under the home folder or the config home are kept; the CLI's other checks
- * (fixed system paths, project files) are not machine evidence the plugin reads.
+ * Shipped as {@code openspec/machine-tool-markers.txt}, written by {@code scripts/capture-machine-homes.py} from the
+ * newest captured release. Each marker names what moves it, resolved by {@link CliMachineEnvironment}. The installer's
+ * project-folder checks are left out: the plugin's own project detection covers them.
  */
 public final class MachineToolMarkers {
 
     static final String RESOURCE = "/openspec/machine-tool-markers.txt";
 
-    /** Where a marker's path starts. */
-    public enum Base { HOME, CONFIG_HOME }
-
-    /** One marker: a path under {@code base}, and the tool ids it marks installed. */
-    public record Marker(Base base, String path, List<String> tools) {
+    /** One marker: a path under a root form ({@link CliMachineEnvironment#knownBase}), and the tool ids it marks. */
+    public record Marker(String base, String path, List<String> tools) {
+        /** The marker on disk for the CLI's environment, or {@code null} when it names none there. */
+        public @Nullable Path resolve(CliMachineEnvironment machine) {
+            return machine.resolve(base, path);
+        }
     }
 
     private MachineToolMarkers() {
@@ -49,42 +50,31 @@ public final class MachineToolMarkers {
     static List<Marker> load() {
         try (InputStream in = MachineToolMarkers.class.getResourceAsStream(RESOURCE)) {
             if (in == null) throw new IllegalStateException("missing resource " + RESOURCE);
-            List<Marker> out = new ArrayList<>();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            for (String line; (line = reader.readLine()) != null; ) {
-                if (line.isBlank() || line.startsWith("#")) continue;
-                String[] f = line.split("\t");
-                if (f.length != 3) throw new IllegalStateException("bad marker line: " + line);
-                Base base = switch (f[0]) {
-                    case "home" -> Base.HOME;
-                    case "configHome" -> Base.CONFIG_HOME;
-                    default -> throw new IllegalStateException("bad marker base: " + line);
-                };
-                out.add(new Marker(base, f[1], List.of(f[2].split(","))));
-            }
-            return List.copyOf(out);
+            return load(new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
-    /**
-     * The config home the installer reads: {@code $XDG_CONFIG_HOME} when set, otherwise {@code ~/.config}.
-     *
-     * @param xdgConfigHome the variable's value, or {@code null}
-     */
-    public static @Nullable Path configHome(@Nullable Path home, @Nullable String xdgConfigHome) {
-        if (xdgConfigHome != null && !xdgConfigHome.isBlank()) return Path.of(xdgConfigHome);
-        return home == null ? null : home.resolve(".config");
+    /** The markers in {@code reader}; a line with an unknown root form is refused. */
+    static List<Marker> load(BufferedReader reader) throws IOException {
+        List<Marker> out = new ArrayList<>();
+        for (String line; (line = reader.readLine()) != null; ) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] f = line.split("\t");
+            if (f.length != 3) throw new IllegalStateException("bad marker line: " + line);
+            if (!CliMachineEnvironment.knownBase(f[0])) throw new IllegalStateException("bad marker base: " + line);
+            out.add(new Marker(f[0], f[1], List.of(f[2].split(","))));
+        }
+        return List.copyOf(out);
     }
 
     /** The tool ids whose marker exists, in marker order, each once. Reads the disk: never on the EDT. */
-    public static Set<String> installed(@Nullable Path home, @Nullable String xdgConfigHome) {
+    public static Set<String> installed(CliMachineEnvironment machine) {
         Set<String> tools = new LinkedHashSet<>();
-        Path config = configHome(home, xdgConfigHome);
         for (Marker m : all()) {
-            Path root = m.base() == Base.HOME ? home : config;
-            if (root != null && Files.exists(root.resolve(m.path()))) tools.addAll(m.tools());
+            Path p = m.resolve(machine);
+            if (p != null && Files.exists(p)) tools.addAll(m.tools());
         }
         return tools;
     }
