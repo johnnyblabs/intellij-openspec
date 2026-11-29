@@ -256,14 +256,14 @@ Explore SHALL be presented as the step before Propose: first in the OpenSpec men
 
 ### Requirement: Short handoff to an installed explore command or skill
 
-When the explore instructions come from a tool's generated explore command or skill, clipboard and editor-tab delivery SHALL hand off what the user would type to run that tool's explore, followed by the topic, instead of the expanded prompt. The invocation SHALL follow upstream's rules for that tool and the explore files it has installed. When no generated explore file exists, the expanded prompt SHALL be used as before.
+When the explore instructions come from a tool's generated explore command or skill, clipboard and editor-tab delivery SHALL hand off what the user would type to run that tool's explore, followed by the topic, instead of the expanded prompt. The invocation SHALL follow upstream's rules for the tool and its files: 1.7's on 1.x, 2.x's from 2.0.0, and with no CLI the line the project's files show. When no generated explore file exists, the expanded prompt SHALL be used as before.
 
 #### Scenario: A tool with a namespaced command
-- **WHEN** the instructions came from Claude Code and its `.claude/commands/opsx/explore.md` exists
+- **WHEN** a 1.x CLI is detected, the instructions came from Claude Code and its `.claude/commands/opsx/explore.md` exists
 - **THEN** the handoff SHALL be `/opsx:explore` followed by the topic
 
 #### Scenario: A tool with a flat command
-- **WHEN** the instructions came from a tool whose explore command file is named `opsx-explore`, such as Cursor's `.cursor/commands/opsx-explore.md`
+- **WHEN** a 1.x CLI is detected and the instructions came from a tool whose explore command file is named `opsx-explore`, such as Cursor's `.cursor/commands/opsx-explore.md`
 - **THEN** the handoff SHALL be `/opsx-explore` followed by the topic
 
 #### Scenario: A skill only
@@ -271,8 +271,12 @@ When the explore instructions come from a tool's generated explore command or sk
 - **THEN** the handoff SHALL be `/openspec-explore` followed by the topic, or the tool's own skill prefix where upstream defines one (Kimi Code `/skill:openspec-explore`, Codex `$openspec-explore`)
 
 #### Scenario: A tool that names skills in plain words
-- **WHEN** the tool is one upstream gives no slash invocation for its skills
-- **THEN** the handoff SHALL be "Use the openspec-explore skill:" followed by the topic
+- **WHEN** the tool is one upstream names skills for in plain words, because it has no slash surface (Rovo Dev, SourceCraft Code Assistant, GSD)
+- **THEN** the handoff SHALL be `Use the openspec-explore skill with "<topic>"`, or `Use the openspec-explore skill.` with no topic
+
+#### Scenario: Leftover commands under a 2.x CLI
+- **WHEN** a 2.x CLI is detected and the tool has both its explore skill and a leftover 1.x explore command file
+- **THEN** the handoff SHALL name the skill, as 2.x's own hint does, and SHALL use the command only when the tool has no explore skill
 
 #### Scenario: No generated explore file
 - **WHEN** the built-in default explore instructions are in use

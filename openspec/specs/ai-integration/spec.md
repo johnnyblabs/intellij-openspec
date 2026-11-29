@@ -205,7 +205,7 @@ The plugin SHALL support three delivery methods (clipboard, editor tab, Direct A
 
 ### Requirement: Tool-specific guidance
 
-The plugin SHALL provide tool-specific delivery guidance (chat panel name, paste instructions, slash command prefix) for each detected AI tool. Tools classified as `IDE_PANEL` SHALL receive panel-specific copy ("Open <Panel> and paste the prompt"); tools classified as `CLI` SHALL receive terminal-paste copy ("Paste into <Tool>"). Tools without an explicit `TOOL_GUIDANCE` entry SHALL fall back to a generic default.
+The plugin SHALL provide tool-specific delivery guidance (chat panel name, paste instructions) for each detected AI tool; what a workflow handoff types comes from upstream's invocation rules, not this guidance. Tools classified as `IDE_PANEL` SHALL receive panel-specific copy ("Open <Panel> and paste the prompt"); tools classified as `CLI` SHALL receive terminal-paste copy ("Paste into <Tool>"). Tools without an explicit `TOOL_GUIDANCE` entry SHALL fall back to a generic default.
 
 #### Scenario: Post-delivery guidance
 - **WHEN** the user generates via clipboard or editor for an IDE panel tool
@@ -221,11 +221,11 @@ The plugin SHALL provide tool-specific delivery guidance (chat panel name, paste
 
 #### Scenario: Junie explicit guidance with slash-command prefix
 - **WHEN** the user generates for Junie
-- **THEN** the lookup SHALL return a `ToolGuidance` with `chatPanelName == "Junie"`, `pasteAction == "Open Junie and paste the prompt"`, and `promptPrefix == "/opsx-"` matching JetBrains' documented slash-command convention
+- **THEN** the lookup SHALL return a `ToolGuidance` with `chatPanelName == "Junie"` and `pasteAction == "Open Junie and paste the prompt"`, and a workflow handoff SHALL use upstream's invocation for Junie on the detected release
 
 #### Scenario: Lingma explicit guidance without slash prefix
 - **WHEN** the user generates for Lingma
-- **THEN** the lookup SHALL return a `ToolGuidance` with `chatPanelName == "Lingma chat"`, `pasteAction == "Open Lingma chat and paste the prompt"`, and `promptPrefix == null` (file-based slash-command discovery is not confirmed by Alibaba's Lingma documentation, so the prompt is delivered verbatim)
+- **THEN** the lookup SHALL return a `ToolGuidance` with `chatPanelName == "Lingma chat"` and `pasteAction == "Open Lingma chat and paste the prompt"`, and the prompt SHALL be delivered verbatim, with no slash prefix
 
 #### Scenario: Default fallback when no explicit entry exists
 - **WHEN** the user generates for a tool with no `TOOL_GUIDANCE` entry (e.g., any future tool not yet wired up)
