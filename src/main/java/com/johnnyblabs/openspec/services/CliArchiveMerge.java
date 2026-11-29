@@ -114,17 +114,20 @@ public final class CliArchiveMerge {
             String out = paths(result.stdout() + result.stderr(), tmp, openspecDir.getParent());
             boolean moved = !Files.exists(copy.resolve("changes").resolve(change), LinkOption.NOFOLLOW_LINKS);
             if (CliVersion.atLeast(release, JSON_FROM)) {
+                // Parsed first, rewritten after: inside JSON a Windows path's backslashes are escaped, so the copy's
+                // plain path only appears once the strings are decoded.
+                Path project = openspecDir.getParent();
                 try {
-                    ArchiveJson.Outcome ok = ArchiveJson.parse(paths(result.stdout(), tmp, openspecDir.getParent()),
-                            result.stderr(), result.exitCode());
-                    return new Outcome(specsAfter(copy, capabilities), null, ok.warnings(), !validate);
+                    ArchiveJson.Outcome ok = ArchiveJson.parse(result.stdout(), result.stderr(), result.exitCode());
+                    List<String> warnings = ok.warnings().stream().map(w -> paths(w, tmp, project)).toList();
+                    return new Outcome(specsAfter(copy, capabilities), null, warnings, !validate);
                 } catch (ArchiveRefusedException e) {
+                    String message = paths(e.getMessage(), tmp, project);
                     if (validate && VALIDATION_FAILED_CODE.equals(e.code())) {
-                        if (reason != null) reason[0] = validationReason(out, paths(e.getMessage(), tmp, openspecDir.getParent()));
+                        if (reason != null) reason[0] = validationReason(out, message);
                         return null;
                     }
-                    // The output was rewritten to the project's paths before parsing, so the message already names them.
-                    return new Outcome(Map.of(), e.getMessage(), List.of(), !validate);
+                    return new Outcome(Map.of(), message, List.of(), !validate);
                 }
             }
             // Before 1.5: the human run. A refusal exits 0 and leaves the change in place.
@@ -208,24 +211,38 @@ public final class CliArchiveMerge {
         return all.isEmpty() ? "openspec archive exited with code " + exitCode : all;
     }
 
-    /** The copy's paths, as the CLI printed them (macOS's /var and /private/var alike), shown as the project's. */
+    /**
+     * The copy's paths, as the CLI printed them, shown as the project's: the folder as given and as its real path
+     * (macOS's /var and /private/var, a Windows short name and its long form), each also JSON-escaped (a Windows
+     * path's backslashes doubled) for text that is still raw {@code --json}, such as the run's combined output.
+     */
     static String paths(String text, Path tmp, @Nullable Path project) {
         if (text == null || project == null) return text;
         String to = project.toString();
         Set<String> forms = new LinkedHashSet<>();
-        forms.add(tmp.toString());
+        String s = tmp.toString();
+        forms.add(s);
         try {
             forms.add(tmp.toRealPath().toString());
         } catch (IOException ignored) {
             // the folder is gone already: its plain form is enough
         }
-        String s = tmp.toString();
         if (s.startsWith("/var/")) forms.add("/private" + s);
         if (s.startsWith("/private/var/")) forms.add(s.substring("/private".length()));
-        List<String> longestFirst = new ArrayList<>(forms);
+        Map<String, String> replacements = new LinkedHashMap<>();
+        for (String f : forms) {
+            replacements.put(f, to);
+            if (f.indexOf('\\') >= 0) replacements.put(jsonEscaped(f), jsonEscaped(to));
+        }
+        List<String> longestFirst = new ArrayList<>(replacements.keySet());
         longestFirst.sort(Comparator.comparingInt(String::length).reversed());
-        for (String f : longestFirst) text = text.replace(f, to);
+        for (String f : longestFirst) text = text.replace(f, replacements.get(f));
         return text;
+    }
+
+    /** {@code path} as a JSON string spells it: each backslash doubled. */
+    static String jsonEscaped(String path) {
+        return path.replace("\\", "\\\\");
     }
 
     /** The parts of the root the archive reads, copied byte for byte, links not followed. */

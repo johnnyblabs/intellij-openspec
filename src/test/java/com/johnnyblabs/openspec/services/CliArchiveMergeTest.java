@@ -3,6 +3,7 @@ package com.johnnyblabs.openspec.services;
 import com.johnnyblabs.openspec.util.CliArgs;
 import com.johnnyblabs.openspec.util.CliFixtures;
 import com.johnnyblabs.openspec.util.CliRunner;
+import com.johnnyblabs.openspec.util.SymlinkProbe;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -42,12 +43,20 @@ class CliArchiveMergeTest {
         Files.writeString(p, text);
     }
 
+    /** Each file under {@code root}, keyed by its relative path with {@code /} separators on every OS. */
     static Map<String, String> tree(Path root) throws IOException {
         Map<String, String> out = new TreeMap<>();
         try (Stream<Path> files = Files.walk(root)) {
-            for (Path f : files.filter(Files::isRegularFile).toList()) out.put(root.relativize(f).toString(), Files.readString(f));
+            for (Path f : files.filter(Files::isRegularFile).toList()) {
+                out.put(root.relativize(f).toString().replace('\\', '/'), Files.readString(f));
+            }
         }
         return out;
+    }
+
+    /** {@code s} as a JSON string may legally spell it: backslashes doubled and every {@code /} escaped as well. */
+    static String jsonSpelled(String s) {
+        return s.replace("\\", "\\\\").replace("/", "\\/");
     }
 
     /** A fake CLI that records the copy it was given, then archives it: writes the spec, moves the change. */
@@ -199,6 +208,47 @@ class CliArchiveMergeTest {
     }
 
     @Test
+    void theCopysPathIsRecognisedOnlyOnceTheJsonIsDecoded() throws Exception {
+        // A JSON string may spell the copy's path with escapes (Windows backslashes always are), so the plain path
+        // appears only after parsing. "\/" makes this hold on every OS, not just Windows.
+        layOut();
+        CliArchiveMerge.Launcher refusing = (dir, args) -> new CliRunner.CliResult(1, "{\"archive\":null,\"status\":[{"
+                + "\"severity\":\"error\",\"code\":\"archive_spec_update_failed\",\"message\":\"cannot write "
+                + jsonSpelled(dir.resolve("openspec/specs/demo/spec.md").toString()) + "\"}]}", "");
+        var out = CliArchiveMerge.merge(os, "c1", List.of("demo"), "2.2.0", Map.of(), false, refusing);
+        assertEquals("cannot write " + project.resolve("openspec/specs/demo/spec.md"), out.refusal());
+    }
+
+    @Test
+    void aWarningNamesTheProjectsPathsNotTheCopys() throws Exception {
+        layOut();
+        CliArchiveMerge.Launcher warning = (dir, args) -> {
+            try {
+                Path archive = Files.createDirectories(dir.resolve("openspec/changes/archive"));
+                Files.move(dir.resolve("openspec/changes/c1"), archive.resolve("x-c1"));
+            } catch (IOException e) {
+                throw new CliRunner.CliException(e.getMessage(), e);
+            }
+            return new CliRunner.CliResult(0, "{\"archive\":{\"change\":\"c1\",\"archivedAs\":\"x-c1\",\"specsUpdated\":true,"
+                    + "\"warnings\":[\"skipped " + jsonSpelled(dir.resolve("openspec/specs/demo").toString()) + "\"]}}", "");
+        };
+        var out = CliArchiveMerge.merge(os, "c1", List.of("demo"), "2.2.0", Map.of(), false, warning);
+        assertEquals(List.of("skipped " + project.resolve("openspec/specs/demo")), out.warnings());
+    }
+
+    @Test
+    void aJsonEscapedCopyPathInRawOutputBecomesTheProjectsEscapedPath() {
+        // A folder name holding a backslash: on Windows a separator, elsewhere part of the name. Either way the raw
+        // JSON spells it with the backslash doubled, and the project's path is spelled the same way.
+        Path copy = this.tmp.resolve("copy\\run");
+        Path project = this.tmp.resolve("project\\x");
+        String raw = "{\"message\":\"at " + CliArchiveMerge.jsonEscaped(copy.toString()) + "\"}";
+        assertEquals("{\"message\":\"at " + CliArchiveMerge.jsonEscaped(project.toString()) + "\"}",
+                CliArchiveMerge.paths(raw, copy, project));
+        assertEquals("at " + project, CliArchiveMerge.paths("at " + copy, copy, project), "the plain form still maps");
+    }
+
+    @Test
     void aValidationRefusalBefore15KeepsItsErrorsForTheNote() throws Exception {
         layOut();
         String validationRefusal = CliFixtures.text("archive-1.3.0/dup-removed/archive-human.txt");
@@ -216,6 +266,7 @@ class CliArchiveMergeTest {
         Path real = Files.createDirectories(tmp.resolve("elsewhere/specs/demo"));
         Files.writeString(real.resolve("spec.md"), "# linked\n");
         deleteSpecs();
+        SymlinkProbe.requireLinks(tmp);
         Files.createSymbolicLink(os.resolve("specs"), tmp.resolve("elsewhere/specs"));
         Seen seen = new Seen(new ArrayList<>(), new ArrayList<>());
         CliArchiveMerge.merge(os, "c1", List.of("demo"), "2.2.0", Map.of(), false, archiving(seen, "x"));
@@ -229,6 +280,7 @@ class CliArchiveMergeTest {
     @Test
     void aLinkedChangeIsRefusedFrom18AsTheCliRefusesIt() throws Exception {
         layOut();
+        SymlinkProbe.requireLinks(tmp);
         Path real = tmp.resolve("real-c1");
         Files.move(os.resolve("changes/c1"), real);
         Files.createSymbolicLink(os.resolve("changes/c1"), real);
