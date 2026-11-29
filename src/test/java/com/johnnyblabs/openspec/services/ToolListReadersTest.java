@@ -40,9 +40,9 @@ class ToolListReadersTest {
     void skillLookupReadsTheListByTheRelease() throws IOException {
         Path p = project("claude\ncursor\n", WorkflowInvocation.EXPLORE_SKILL);
         AiToolRegistry.AiTool claude = AiToolRegistry.byId("claude");
-        assertNull(SkillLocator.find(p, "1.17.0", HomeSkills.NONE, claude, WorkflowInvocation.EXPLORE_SKILL, false));
-        assertNotNull(SkillLocator.find(p, "2.2.0", HomeSkills.NONE, claude, WorkflowInvocation.EXPLORE_SKILL, false));
-        assertNull(SkillLocator.find(p, "1.7.0", HomeSkills.NONE, claude, WorkflowInvocation.EXPLORE_SKILL, false),
+        assertNull(SkillLocator.find(p, HomeSkills.NONE, claude, WorkflowInvocation.EXPLORE_SKILL, "1.17.0", () -> true));
+        assertNotNull(SkillLocator.find(p, HomeSkills.NONE, claude, WorkflowInvocation.EXPLORE_SKILL, "2.2.0", () -> true));
+        assertNull(SkillLocator.find(p, HomeSkills.NONE, claude, WorkflowInvocation.EXPLORE_SKILL, "1.7.0", () -> true),
                 "before 1.8 nothing reads it");
     }
 
@@ -96,6 +96,7 @@ class ToolListReadersTest {
             }
         }
         assertEquals(List.of("AiToolRegistry.java"), noRelease);
-        assertTrue(calls >= 6, "sanity: " + calls + " readers");
+        // The handoff and Explore read the list through SkillLocator.Lookup (Detector2x.Context, SkillToolList.listed).
+        assertTrue(calls >= 4, "sanity: " + calls + " readers");
     }
 }

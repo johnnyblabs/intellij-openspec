@@ -162,11 +162,18 @@ class ExploreInstructionsTest {
         assertEquals(".cursor/commands/opsx-explore.md", service.loadInstructions().sourcePath());
     }
 
+    /**
+     * A shared copy with no marker is its inferred owner's. This copy names {@code $openspec-explore}, Codex's wording,
+     * so 1.10.0 and 1.17.0's own getToolSkillStatus count it for Codex alone, not for Zed or the universal entry.
+     */
     @Test
-    void theSharedAgentsSkillIsReadForAnyToolThatSharesIt() throws IOException {
+    void theSharedAgentsSkillIsItsInferredOwnersNotEveryToolThatSharesTheRoot() throws IOException {
         place(".agents/skills/openspec-explore/SKILL.md", "agents-skill.md");
-        service.setCandidateToolsForTest(() -> List.of(tool("zed")));
-
+        for (String other : List.of("zed", "agents")) {
+            service.setCandidateToolsForTest(() -> List.of(tool(other)));
+            assertNull(service.loadInstructions().sourcePath(), other + " doesn't own the root");
+        }
+        service.setCandidateToolsForTest(() -> List.of(tool("codex")));
         assertEquals(".agents/skills/openspec-explore/SKILL.md", service.loadInstructions().sourcePath());
     }
 

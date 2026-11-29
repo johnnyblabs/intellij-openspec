@@ -234,6 +234,30 @@ class MachineHomesContractTest {
         }));
     }
 
+    /**
+     * Each tool's machine skills are in the folder upstream installs them to ({@code installGlobalSkills}:
+     * {@code dirs.get(installerAgent(tool).id) ?? dirs.get('universal')}), which {@link MachineSkillFolders#of} names.
+     */
+    @Test
+    void eachToolsMachineFolderIsTheOneUpstreamInstallsTo() throws IOException {
+        for (String v : RELEASES) {
+            Rebuilt r = rebuild(v, "default");
+            JsonObject folders = r.result().getAsJsonObject("folders");
+            int checked = 0;
+            for (var e : r.result().getAsJsonObject("installer").entrySet()) {
+                AiToolRegistry.AiTool tool = AiToolRegistry.byId(e.getKey());
+                if (tool == null) continue; // a tool the plugin doesn't list yet
+                String agent = e.getValue().getAsString();
+                JsonElement dir = folders.has(agent) ? folders.get(agent) : folders.get("universal");
+                MachineSkillFolders.Folder folder = MachineSkillFolders.of(tool.id());
+                assertNotNull(folder, v + " " + tool.id());
+                assertEquals(r.upstream(dir.getAsString()), folder.resolve(r.machine()), v + " " + tool.id());
+                checked++;
+            }
+            assertTrue(checked > 50, v + ": tools checked " + checked);
+        }
+    }
+
     /** A variable-only marker names nothing while its variable is unset or blank. */
     @Test
     void anEnvOnlyMarkerWithItsVariableUnsetNamesNothing() {

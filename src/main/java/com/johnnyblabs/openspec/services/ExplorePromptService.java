@@ -180,17 +180,24 @@ public final class ExplorePromptService {
         String basePath = project.getBasePath();
         if (basePath != null) {
             Path base = Path.of(basePath);
-            // Read once for every tool: the listed tools, the machine-wide skills (never read from disk on the EDT).
-            List<String> listed = SkillToolList.listed(base, cliVersion());
+            // Read once for every tool: the release's list and the machine-wide skills (never read from disk on the EDT).
             GlobalSkillsCache cache = GlobalSkillsCache.getInstance(project);
             HomeSkills home = cache != null ? cache.snapshot() : HomeSkills.NONE;
+            SkillLocator.Lookup lookup = new SkillLocator.Lookup(base, home, cliVersion(), () -> {
+                AiToolDetectionService tools = project.getService(AiToolDetectionService.class); // only on the machine step
+                return tools != null && tools.projectHasOwnSkills();
+            });
             AiTool preferred = WorkflowInvocation.preferredTool(project);
+            // First every tool's project skill or command; then, for a project with none of its own, the machine's
+            // (SkillLocator.Lookup#machine), so a machine skill never wins over a project's.
+            for (boolean machinePass : new boolean[] {false, true}) {
             for (AiTool tool : candidateTools()) {
                 if (!AiToolRegistry.acceptedBy(tool, cliVersion())) continue; // not a tool of this release (Amazon Q on 2.x)
-                Path skillFile = SkillLocator.find(base, listed, home, tool, WorkflowInvocation.EXPLORE_SKILL,
-                        tool.equals(preferred), cliVersion());
+                Path skillFile = machinePass ? lookup.machine(tool, WorkflowInvocation.EXPLORE_SKILL, tool.equals(preferred))
+                        : lookup.findInProject(tool, WorkflowInvocation.EXPLORE_SKILL);
+                if (machinePass && skillFile == null) continue;
                 String skill = skillFile == null ? null : shown(base, skillFile);
-                String command = AiToolRegistry.exploreCommandPath(tool, cliVersion());
+                String command = machinePass ? null : AiToolRegistry.exploreCommandPath(tool, cliVersion());
                 boolean hasSkill = skill != null;
                 boolean hasCommand = command != null && Files.isRegularFile(Path.of(basePath, command));
                 for (String relative : new String[] {hasSkill ? skill : null, hasCommand ? command : null}) {
@@ -205,6 +212,7 @@ public final class ExplorePromptService {
                         LOG.warn("Failed to read explore instructions: " + path, e);
                     }
                 }
+            }
             }
         }
         LOG.info("No generated explore instructions found, using the built-in default");

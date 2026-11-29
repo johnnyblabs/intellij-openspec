@@ -98,19 +98,14 @@ public final class WorkflowInvocation {
         HomeSkills home = cache != null ? cache.snapshot() : HomeSkills.NONE;
         AiToolDetectionService tools = project.getService(AiToolDetectionService.class);
         return find(Path.of(base), tools == null ? null : tools.detectedCliVersion(), candidateTools(project), workflowId,
-                skillName, home, preferredTool(project));
+                skillName, home, preferredTool(project), () -> tools != null && tools.projectHasOwnSkills());
     }
 
-    /** The tool chosen in Settings, or {@code null}. */
-    static @Nullable AiTool preferredTool(Project project) {
-        OpenSpecSettings settings = OpenSpecSettings.getInstance(project);
-        return settings == null ? null : AiToolRegistry.byName(settings.getPreferredTool());
-    }
 
-    /** {@link #find(Path, String, List, String, String, HomeSkills, AiTool)} for the project's files alone. */
+    /** {@link #find(Path, String, List, String, String, HomeSkills, AiTool, java.util.function.BooleanSupplier)} for the project's files alone. */
     public static @Nullable Found find(Path base, @Nullable String cliVersion, List<AiTool> candidates, String workflowId,
                                        String skillName) {
-        return find(base, cliVersion, candidates, workflowId, skillName, HomeSkills.NONE, null);
+        return find(base, cliVersion, candidates, workflowId, skillName, HomeSkills.NONE, null, () -> true);
     }
 
     /**
@@ -119,21 +114,35 @@ public final class WorkflowInvocation {
      * for a listed tool, through a tool folder's link, a copy, or the home directory.
      */
     public static @Nullable Found find(Path base, @Nullable String cliVersion, List<AiTool> candidates, String workflowId,
-                                       String skillName, HomeSkills home, @Nullable AiTool preferred) {
-        // The tools the shared folder's list (or 1.x owner marker) names, as the detected release reads it.
-        List<String> listed = SkillToolList.listed(base, cliVersion);
+                                       String skillName, HomeSkills home, @Nullable AiTool preferred,
+                                       java.util.function.BooleanSupplier projectHasOwnSkills) {
         String rules = rulesRelease(base, cliVersion);
+        // Read once for every candidate; the machine verdict only if no candidate has the workflow in the project.
+        SkillLocator.Lookup lookup = new SkillLocator.Lookup(base, home, cliVersion, projectHasOwnSkills);
         for (AiTool tool : candidates) {
             // A tool the release doesn't have (Amazon Q from 2.0.0) gets no handoff, whatever leftover files it has: 2.x
             // removes them on its next init or update ("Removed … OpenSpec files from .amazonq/").
             if (!AiToolRegistry.acceptedBy(tool, cliVersion)) continue;
             String commandPath = AiToolRegistry.commandPath(tool, workflowId, cliVersion);
             boolean hasCommand = commandPath != null && Files.isRegularFile(base.resolve(commandPath));
-            boolean hasSkill = SkillLocator.find(base, listed, home, tool, skillName, tool.equals(preferred), cliVersion) != null;
+            boolean hasSkill = lookup.findInProject(tool, skillName) != null;
             String invocation = of(tool.id(), workflowId, skillName, commandPath, hasCommand, hasSkill, rules);
             if (invocation != null) return new Found(tool, invocation);
         }
+        // A project with no skill of its own uses the machine's (SkillLocator.Lookup#machine), in candidate order.
+        for (AiTool tool : candidates) {
+            if (!AiToolRegistry.acceptedBy(tool, cliVersion)) continue;
+            if (lookup.machine(tool, skillName, tool.equals(preferred)) == null) continue;
+            String invocation = of(tool.id(), workflowId, skillName, null, false, true, rules);
+            if (invocation != null) return new Found(tool, invocation);
+        }
         return null;
+    }
+
+    /** The tool chosen in Settings, or {@code null}. */
+    static @Nullable AiTool preferredTool(Project project) {
+        OpenSpecSettings settings = OpenSpecSettings.getInstance(project);
+        return settings == null ? null : AiToolRegistry.byName(settings.getPreferredTool());
     }
 
     /** The plain-words form upstream writes for {@code skillName}. */

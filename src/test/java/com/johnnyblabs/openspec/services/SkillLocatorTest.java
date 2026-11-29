@@ -48,8 +48,8 @@ class SkillLocatorTest {
         Files.writeString(SkillToolList.path(project), content);
     }
 
-    private static Path find(Path project, HomeSkills home, String tool, boolean preferred) {
-        return SkillLocator.find(project, "2.2.0", home, tool(tool), SKILL, preferred);
+    private static Path find(Path project, HomeSkills home, String tool) {
+        return SkillLocator.find(project, home, tool(tool), SKILL, "2.2.0", () -> false);
     }
 
     @Test
@@ -57,8 +57,8 @@ class SkillLocatorTest {
         Path p = project();
         Path file = shared(p);
         list(p, "cursor\ngithub-copilot\n");
-        assertEquals(file, find(p, HomeSkills.NONE, "cursor", false));
-        assertEquals(file, find(p, HomeSkills.NONE, "github-copilot", false));
+        assertEquals(file, find(p, HomeSkills.NONE, "cursor"));
+        assertEquals(file, find(p, HomeSkills.NONE, "github-copilot"));
     }
 
     /** Every 2.x tool's skills sit in .agents/skills, so the folder alone names no tool. */
@@ -67,8 +67,8 @@ class SkillLocatorTest {
         Path p = project();
         shared(p);
         list(p, "cursor\n");
-        assertNull(find(p, HomeSkills.NONE, "github-copilot", false));
-        assertNull(find(p, HomeSkills.NONE, "claude", false));
+        assertNull(find(p, HomeSkills.NONE, "github-copilot"));
+        assertNull(find(p, HomeSkills.NONE, "claude"));
     }
 
     /** Amp's, Codex's and Zed's own folder is .agents: a list naming another tool makes the shared copy not theirs. */
@@ -77,10 +77,10 @@ class SkillLocatorTest {
         Path p = project();
         shared(p);
         list(p, "cursor\n");
-        assertNull(find(p, HomeSkills.NONE, "amp", false));
-        assertNull(find(p, HomeSkills.NONE, "codex", false));
+        assertNull(find(p, HomeSkills.NONE, "amp"));
+        assertNull(find(p, HomeSkills.NONE, "codex"));
         list(p, "codex\n");
-        assertNotNull(find(p, HomeSkills.NONE, "codex", false), "a 1.x marker names its owner");
+        assertNotNull(find(p, HomeSkills.NONE, "codex"), "a 1.x marker names its owner");
     }
 
     @Test
@@ -90,16 +90,22 @@ class SkillLocatorTest {
         Path copy = p.resolve(".claude/skills").resolve(SKILL).resolve("SKILL.md");
         Files.createDirectories(copy.getParent());
         Files.writeString(copy, "copy\n");
-        assertEquals(copy, find(p, HomeSkills.NONE, "claude", false));
+        assertEquals(copy, find(p, HomeSkills.NONE, "claude"));
     }
 
+    /**
+     * Link text is no file, so it counts only through the shared folder, which counts only for a listed tool
+     * (2.2.0 skill-lookup: claude, link text: none and other false, listed and own-files true).
+     */
     @Test
-    void linkTextLeadsToTheSharedCopy() throws IOException {
+    void linkTextCountsOnlyThroughTheSharedFolderOfAListedTool() throws IOException {
         Path p = project();
         Path file = shared(p);
         Files.createDirectories(p.resolve(".claude/skills"));
         Files.writeString(p.resolve(".claude/skills").resolve(SKILL), "../../.agents/skills/" + SKILL);
-        assertEquals(file, find(p, HomeSkills.NONE, "claude", false));
+        assertNull(find(p, HomeSkills.NONE, "claude"), "unlisted: no file at the link text");
+        list(p, "claude\n");
+        assertEquals(file, find(p, HomeSkills.NONE, "claude"));
     }
 
     @Test
@@ -107,7 +113,7 @@ class SkillLocatorTest {
         Path p = project();
         Files.createDirectories(p.resolve(".claude/skills"));
         Files.writeString(p.resolve(".claude/skills").resolve(SKILL), "../../.agents/skills/" + SKILL);
-        assertNull(find(p, HomeSkills.NONE, "claude", false));
+        assertNull(find(p, HomeSkills.NONE, "claude"));
     }
 
     /** A project set up by 2.0 keeps EasyCode's link folder, which 2.1 no longer uses. */
@@ -117,7 +123,7 @@ class SkillLocatorTest {
         Path copy = p.resolve(".easycode/skills").resolve(SKILL).resolve("SKILL.md");
         Files.createDirectories(copy.getParent());
         Files.writeString(copy, "copy\n");
-        assertEquals(copy, find(p, HomeSkills.NONE, "easycode", false));
+        assertEquals(copy, find(p, HomeSkills.NONE, "easycode"));
     }
 
     @Test
@@ -126,14 +132,17 @@ class SkillLocatorTest {
         Path copy = p.resolve(".cursor/skills").resolve(SKILL).resolve("SKILL.md");
         Files.createDirectories(copy.getParent());
         Files.writeString(copy, "1.x copy\n");
-        assertEquals(copy, find(p, HomeSkills.NONE, "cursor", false));
+        assertEquals(copy, find(p, HomeSkills.NONE, "cursor"));
     }
 
+    /** On 2.x the shared copy is a tool's only when the list names it (2.2.0 skill-lookup: codex, .agents/skills). */
     @Test
-    void aSharedFolderToolReadsItsOwnFolderAsBefore() throws IOException {
+    void theSharedCopyIsASharedFolderToolsOnlyWhenListed() throws IOException {
         Path p = project();
         Path file = shared(p);
-        assertEquals(file, find(p, HomeSkills.NONE, "codex", false));
+        assertNull(find(p, HomeSkills.NONE, "codex"));
+        list(p, "codex\n");
+        assertEquals(file, find(p, HomeSkills.NONE, "codex"));
     }
 
     @Test
@@ -142,7 +151,7 @@ class SkillLocatorTest {
         Path legacy = p.resolve(".codex/skills").resolve(SKILL).resolve("SKILL.md");
         Files.createDirectories(legacy.getParent());
         Files.writeString(legacy, "legacy\n");
-        assertEquals(legacy, find(p, HomeSkills.NONE, "codex", false));
+        assertEquals(legacy, find(p, HomeSkills.NONE, "codex"));
     }
 
     @Nested
@@ -153,18 +162,85 @@ class SkillLocatorTest {
             Path copy = h.resolve(".claude/skills").resolve(SKILL).resolve("SKILL.md");
             Files.createDirectories(copy.getParent());
             Files.writeString(copy, "home copy\n");
-            assertEquals(copy, find(project(), HomeSkills.scan(h, MachineEnvForTest.at(h)), "claude", false));
+            assertEquals(copy, find(project(), HomeSkills.scan(h, MachineEnvForTest.at(h)), "claude"));
         }
 
+        /**
+         * Upstream installs a tool's machine skills in its installer agent's folder, else the shared one
+         * ({@code installGlobalSkills}): Codex and Cursor are universal agents, so theirs are in ~/.agents/skills,
+         * preferred or not; Claude's are in ~/.claude/skills.
+         */
+        /** Only 2.1+ installs skills for the machine: a 2.0 or 1.x CLI gets no machine step; with no CLI it stays. */
         @Test
-        void theHomeSharedFolderIsForSharedFolderToolsAndThePreferredTool() throws IOException {
+        void theMachineStepIsFor21AndLaterOrNoCli() throws IOException {
             Path h = home();
             Path file = shared(h);
             HomeSkills home = HomeSkills.scan(h, MachineEnvForTest.at(h));
             Path p = project();
-            assertEquals(file, find(p, home, "codex", false));
-            assertNull(find(p, home, "cursor", false), "an unpreferred skills-only tool doesn't claim a machine-wide skill");
-            assertEquals(file, find(p, home, "cursor", true));
+            AiToolRegistry.AiTool agents = tool("agents");
+            assertNull(SkillLocator.find(p, home, agents, SKILL, "2.0.0", () -> false));
+            assertNull(SkillLocator.find(p, home, agents, SKILL, "1.17.0", () -> false));
+            assertEquals(file, SkillLocator.find(p, home, agents, SKILL, "2.1.0", () -> false));
+            assertEquals(file, SkillLocator.find(p, home, agents, SKILL, null, () -> false), "no CLI: a machine skill says 2.1+");
+        }
+
+        /**
+         * Upstream installs a tool's machine skills in its installer agent's folder, else the shared one
+         * ({@code installGlobalSkills}). The shared folder is readGlobalSkills' {@code universal} agent, no particular
+         * tool's: it goes to upstream's universal entry or the preferred tool, not to Cursor unasked. Claude's are in
+         * ~/.claude/skills.
+         */
+        @Test
+        void aToolsMachineSkillIsInTheFolderUpstreamInstallsItTo() throws IOException {
+            Path h = home();
+            Path file = shared(h);
+            Path claudes = h.resolve(".claude/skills").resolve(SKILL).resolve("SKILL.md");
+            Files.createDirectories(claudes.getParent());
+            Files.writeString(claudes, "claude machine\n");
+            HomeSkills home = HomeSkills.scan(h, MachineEnvForTest.at(h));
+            SkillLocator.Lookup lookup = new SkillLocator.Lookup(project(), home, "2.2.0", () -> false);
+            assertEquals(file, lookup.machine(tool("agents"), SKILL, false));
+            assertNull(lookup.machine(tool("cursor"), SKILL, false), "the shared folder isn't Cursor's unasked");
+            assertEquals(file, lookup.machine(tool("cursor"), SKILL, true), "the preferred tool reads it");
+            assertEquals(claudes, lookup.machine(tool("claude"), SKILL, false));
+        }
+
+        /** With no skill in the project, the shared machine skill goes to the preferred tool, in candidate order. */
+        @Test
+        void theHandoffGivesTheSharedMachineSkillToThePreferredTool() throws IOException {
+            Path h = home();
+            shared(h);
+            HomeSkills home = HomeSkills.scan(h, MachineEnvForTest.at(h));
+            Path p = project();
+            java.util.List<AiToolRegistry.AiTool> candidates = new java.util.ArrayList<>(java.util.List.of(tool("cursor")));
+            candidates.addAll(AiToolRegistry.all());
+            WorkflowInvocation.Found found = WorkflowInvocation.find(p, "2.2.0", candidates, WorkflowInvocation.EXPLORE,
+                    SKILL, home, tool("cursor"), () -> false);
+            assertNotNull(found);
+            assertEquals("cursor", found.tool().id());
+            WorkflowInvocation.Found unasked = WorkflowInvocation.find(p, "2.2.0", AiToolRegistry.all(),
+                    WorkflowInvocation.EXPLORE, SKILL, home, null, () -> false);
+            assertNotNull(unasked);
+            assertEquals("agents", unasked.tool().id(), "with no preferred tool, upstream's universal entry");
+        }
+
+        /** Only a project with no skill of its own uses the machine's (upstream's projectHasOwnSkills). */
+        @Test
+        void aProjectWithItsOwnSkillNeverUsesTheMachines() throws IOException {
+            Path h = home();
+            shared(h);
+            HomeSkills home = HomeSkills.scan(h, MachineEnvForTest.at(h));
+            Path p = project();
+            Path own = p.resolve(".claude/skills").resolve(SKILL).resolve("SKILL.md");
+            Files.createDirectories(own.getParent());
+            Files.writeString(own, "project\n");
+            SkillLocator.Lookup lookup = new SkillLocator.Lookup(p, home, "2.2.0", () -> true);
+            assertNull(lookup.machine(tool("agents"), SKILL, true), "a project with skills of its own");
+            // The handoff takes Claude's project skill before any machine step: the verdict is never even asked.
+            WorkflowInvocation.Found found = WorkflowInvocation.find(p, "2.2.0", AiToolRegistry.all(),
+                    WorkflowInvocation.EXPLORE, SKILL, home, null, () -> { throw new AssertionError("the machine step ran"); });
+            assertNotNull(found);
+            assertEquals("claude", found.tool().id());
         }
 
         @Test
@@ -173,7 +249,7 @@ class SkillLocatorTest {
             Path file = h.resolve(".minimax/skills").resolve(SKILL).resolve("SKILL.md");
             Files.createDirectories(file.getParent());
             Files.writeString(file, "minimax\n");
-            assertEquals(file, find(project(), HomeSkills.scan(h, MachineEnvForTest.at(h)), "minimax-code", false));
+            assertEquals(file, find(project(), HomeSkills.scan(h, MachineEnvForTest.at(h)), "minimax-code"));
         }
 
         @Test
@@ -182,7 +258,7 @@ class SkillLocatorTest {
             Path projectFile = shared(p);
             list(p, "cursor\n");
             shared(home());
-            assertEquals(projectFile, find(p, HomeSkills.scan(tmp.resolve("home"), MachineEnvForTest.at(tmp.resolve("home"))), "cursor", true));
+            assertEquals(projectFile, find(p, HomeSkills.scan(tmp.resolve("home"), MachineEnvForTest.at(tmp.resolve("home"))), "cursor"));
         }
 
         @Test
@@ -190,7 +266,7 @@ class SkillLocatorTest {
             Path h = home();
             HomeSkills home = HomeSkills.scan(h, MachineEnvForTest.at(h));
             shared(h); // written after the scan
-            assertNull(find(project(), home, "codex", false), "a snapshot never reads the disk again");
+            assertNull(find(project(), home, "codex"), "a snapshot never reads the disk again");
             assertTrue(home.isEmpty());
         }
     }
@@ -204,7 +280,7 @@ class SkillLocatorTest {
             shared(p);
             Files.createDirectories(p.resolve(".claude/skills"));
             Files.createSymbolicLink(p.resolve(".claude/skills").resolve(SKILL), Path.of("../../.agents/skills/" + SKILL));
-            Path found = find(p, HomeSkills.NONE, "claude", false);
+            Path found = find(p, HomeSkills.NONE, "claude");
             assertNotNull(found);
             assertEquals("shared\n", Files.readString(found));
         }
@@ -215,7 +291,7 @@ class SkillLocatorTest {
             Path p = project();
             Files.createDirectories(p.resolve(".claude/skills"));
             Files.createSymbolicLink(p.resolve(".claude/skills").resolve(SKILL), Path.of("../../.agents/skills/" + SKILL));
-            assertNull(find(p, HomeSkills.NONE, "claude", false));
+            assertNull(find(p, HomeSkills.NONE, "claude"));
         }
 
         @Test
@@ -225,7 +301,7 @@ class SkillLocatorTest {
             shared(h);
             Files.createDirectories(h.resolve(".claude/skills"));
             Files.createSymbolicLink(h.resolve(".claude/skills").resolve(SKILL), Path.of("../../.agents/skills/" + SKILL));
-            assertNotNull(find(project(), HomeSkills.scan(h, MachineEnvForTest.at(h)), "claude", false));
+            assertNotNull(find(project(), HomeSkills.scan(h, MachineEnvForTest.at(h)), "claude"));
         }
     }
 }

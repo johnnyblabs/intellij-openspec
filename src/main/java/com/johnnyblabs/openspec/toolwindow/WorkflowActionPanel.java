@@ -1708,7 +1708,7 @@ public class WorkflowActionPanel extends JPanel {
      */
     @Nullable
     static String applyHandoff(@Nullable String basePath, @Nullable String toolName, String changeName) {
-        return applyHandoff(basePath, toolName, changeName, com.johnnyblabs.openspec.services.HomeSkills.NONE, null);
+        return applyHandoff(basePath, toolName, changeName, com.johnnyblabs.openspec.services.HomeSkills.NONE, null, () -> true);
     }
 
     /**
@@ -1721,18 +1721,18 @@ public class WorkflowActionPanel extends JPanel {
                 project.getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class);
         return applyHandoff(project.getBasePath(), toolName, changeName,
                 com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(project).snapshot(),
-                tools == null ? null : tools.detectedCliVersion());
+                tools == null ? null : tools.detectedCliVersion(), () -> tools != null && tools.projectHasOwnSkills());
     }
 
     /** {@link #applyHandoff(String, String, String)}, also finding the selected tool's machine-wide skill in {@code home}. */
     @Nullable
     static String applyHandoff(@Nullable String basePath, @Nullable String toolName, String changeName,
-                               com.johnnyblabs.openspec.services.HomeSkills home, @Nullable String cliVersion) {
+                               com.johnnyblabs.openspec.services.HomeSkills home, @Nullable String cliVersion,
+                               java.util.function.BooleanSupplier projectHasOwnSkills) {
         AiTool tool = AiToolRegistry.byName(toolName);
         if (tool == null || basePath == null) return null;
-        // The selected tool is the one the user pastes into, so it counts as preferred for a machine-wide shared skill.
         WorkflowInvocation.Found found = WorkflowInvocation.find(Path.of(basePath), cliVersion, List.of(tool),
-                WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL, home, tool);
+                WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL, home, tool, projectHasOwnSkills); // the panel's tool is the user's pick
         return found == null ? null : WorkflowInvocation.handoff(found.invocation(), WorkflowInvocation.APPLY_SKILL, changeName);
     }
 

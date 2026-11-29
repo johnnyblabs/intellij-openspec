@@ -49,14 +49,17 @@ public enum DetectionRules {
 
     /**
      * The rules when no CLI is detected, from what is on disk: the newest 2.x rules when the project's tool list names
-     * more than one tool or carries an {@code own-files} mark, or a registry tool's folder holds a link (or link text)
-     * into {@code .agents/skills}; otherwise 1.x rules.
+     * more than one tool, carries an {@code own-files} mark, or names a tool 1.x never writes there, or a registry
+     * tool's folder holds a link (or link text) into {@code .agents/skills}; otherwise 1.x rules. 1.x writes the file
+     * only as the owner marker of a shared skills root ({@code sharedSkillTargetMarkerPath}), and the only shared root
+     * is {@code .agents}: a marker naming a tool outside it (Cursor, Claude) is 2.x's list.
      */
     public static DetectionRules fromDisk(Path project) {
         try {
             Path list = SkillToolList.path(project);
-            if (Files.isRegularFile(list) && SkillToolList.looks2x(Files.readString(list, StandardCharsets.UTF_8))) {
-                return V2_1_1;
+            if (Files.isRegularFile(list)) {
+                String text = Files.readString(list, StandardCharsets.UTF_8);
+                if (SkillToolList.looks2x(text) || namesAToolOutsideTheSharedRoot(text)) return V2_1_1;
             }
         } catch (IOException | RuntimeException e) {
             // An unreadable list says nothing either way.
@@ -72,6 +75,16 @@ public enum DetectionRules {
             }
         }
         return V1;
+    }
+
+    /** Whether a one-line list names a tool that no 1.x release keeps in {@code .agents}, so never writes as its owner. */
+    private static boolean namesAToolOutsideTheSharedRoot(String text) {
+        java.util.List<String> ids = SkillToolList.ids(SkillToolList.parse(text, true, id -> true));
+        if (ids.size() != 1) return false;
+        AiTool tool = AiToolRegistry.byId(ids.get(0));
+        if (tool == null) return false;
+        // A tool 1.17.0 doesn't have (2.1's additions) can't be its owner either.
+        return !AiToolRegistry.acceptedBy(tool, "1.17.0") || !".agents".equals(AiToolRegistry.asOf1x(tool, "1.17.0").skillsDir());
     }
 
     public boolean is2x() {

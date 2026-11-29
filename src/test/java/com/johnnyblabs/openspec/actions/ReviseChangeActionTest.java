@@ -225,6 +225,8 @@ public class ReviseChangeActionTest extends BasePlatformTestCase {
         Path agents = base().resolve(".agents/skills/openspec-update-change/SKILL.md");
         Files.createDirectories(agents.getParent());
         Files.writeString(agents, "UPDATE-WORKFLOW-BODY\n");
+        // Codex's skill as the CLI counts it: the shared root's owner (a 1.x marker; with none, the owner is agents).
+        Files.writeString(base().resolve(".agents/skills/.openspec-target"), "codex\n");
         noteDialog("");
 
         OpenSpecSettings.getInstance(getProject()).setPreferredTool("Codex");
@@ -274,6 +276,9 @@ public class ReviseChangeActionTest extends BasePlatformTestCase {
             Files.createDirectories(p.getParent());
             Files.writeString(p, "UPDATE-WORKFLOW-BODY\n");
         }
+        // With no marker 1.17.0 counts these for agents, not Codex (getToolSkillStatus on this layout); Codex owns the
+        // shared root once its marker says so.
+        Files.writeString(base().resolve(".agents/skills/.openspec-target"), "codex\n");
         OpenSpecSettings.getInstance(getProject()).setPreferredTool("Codex");
         noteDialog("");
 

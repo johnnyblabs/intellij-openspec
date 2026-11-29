@@ -26,8 +26,12 @@ public final class MachineSkillFolders {
 
     static final String RESOURCE = "/openspec/machine-skills-folders.txt";
 
-    /** One folder: a path under a root form ({@link CliMachineEnvironment#knownBase}). */
-    public record Folder(String base, String path) {
+    /**
+     * One folder: a path under a root form ({@link CliMachineEnvironment#knownBase}), and the tools whose machine skills
+     * upstream installs there ({@code installGlobalSkills}: the folder of {@code installerAgent(tool)}, else the shared
+     * one).
+     */
+    public record Folder(String base, String path, List<String> tools) {
         /** The folder on disk for the CLI's environment, or {@code null} when it names none there. */
         public @Nullable Path resolve(CliMachineEnvironment machine) {
             return machine.resolve(base, path);
@@ -45,6 +49,12 @@ public final class MachineSkillFolders {
         return Holder.ALL;
     }
 
+    /** The folder upstream installs {@code toolId}'s machine skills to, or {@code null} for a tool it has none for. */
+    public static @Nullable Folder of(String toolId) {
+        for (Folder f : all()) if (f.tools().contains(toolId)) return f;
+        return null;
+    }
+
     static List<Folder> load() {
         try (InputStream in = MachineSkillFolders.class.getResourceAsStream(RESOURCE)) {
             if (in == null) throw new IllegalStateException("missing resource " + RESOURCE);
@@ -60,9 +70,9 @@ public final class MachineSkillFolders {
         for (String line; (line = reader.readLine()) != null; ) {
             if (line.isBlank() || line.startsWith("#")) continue;
             String[] f = line.split("\t");
-            if (f.length != 2) throw new IllegalStateException("bad folder line: " + line);
+            if (f.length != 2 && f.length != 3) throw new IllegalStateException("bad folder line: " + line);
             if (!CliMachineEnvironment.knownBase(f[0])) throw new IllegalStateException("bad folder base: " + line);
-            out.add(new Folder(f[0], f[1]));
+            out.add(new Folder(f[0], f[1], f.length == 3 && !f[2].isEmpty() ? List.of(f[2].split(",")) : List.of()));
         }
         return List.copyOf(out);
     }

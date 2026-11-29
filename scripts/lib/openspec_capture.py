@@ -42,14 +42,31 @@ def newest_patch_per_minor(versions):
     return [best[m] for m in sorted(best)]
 
 
+MANIFEST = ".osp-complete"
+
+
+def _intact(prefix):
+    """Whether every file the install wrote is still there. The default cache is in the system temp folder, which
+    macOS purges file by file when unused for days, leaving a package with its package.json but not its code."""
+    manifest = prefix / MANIFEST
+    if not manifest.is_file():
+        return False
+    return all((prefix / rel).exists() for rel in manifest.read_text().splitlines() if rel)
+
+
 def package(version):
-    """The installed package directory for `version`, installing it into the cache on first use."""
+    """The installed package directory for `version`, installing it into the cache on first use and again whenever
+    a file of the install has gone missing."""
     require_runtime(version)
     prefix = CACHE / version
     pkg = prefix / "node_modules" / PACKAGE
-    if not (pkg / "package.json").is_file():
+    if not _intact(prefix):
+        shutil.rmtree(prefix, ignore_errors=True)
         subprocess.run(["npm", "install", "--silent", "--no-audit", "--no-fund", "--prefix", str(prefix),
                         f"{PACKAGE}@{version}"], check=True, capture_output=True)
+        files = sorted(str(p.relative_to(prefix)) for p in (prefix / "node_modules").rglob("*")
+                       if p.is_file() and not p.is_symlink())
+        (prefix / MANIFEST).write_text("\n".join(files) + "\n")
     installed = json.loads((pkg / "package.json").read_text())["version"]
     if installed != version:
         sys.exit(f"asked for {version} but the cache holds {installed} at {pkg}")

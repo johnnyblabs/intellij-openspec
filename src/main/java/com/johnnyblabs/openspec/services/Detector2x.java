@@ -120,6 +120,57 @@ final class Detector2x {
         return isListedToolPresent(ctx, tool, skillsDir);
     }
 
+    /**
+     * Upstream's 2.x {@code skillDirsForTool} ({@code shared/tool-detection.js}), in its order: the folders whose
+     * {@code <skill>/SKILL.md} counts for the tool. A tool that keeps its own folder ({@code !usesSharedSkills}: one
+     * with a home folder, MiniMax Code on 2.0.0) has that folder, under {@code home}, and its legacy folders. Every other
+     * tool has its link folder (2.1+ only; 2.0.0's list has none), the shared folder when {@link #isListedToolPresent}, its former own folder and its
+     * legacy folders.
+     */
+    static List<Path> skillDirsForTool(Context ctx, AiTool tool, @Nullable Path home) {
+        List<Path> legacy = new ArrayList<>();
+        for (String l : tool.legacySkillsDirs()) legacy.add(ctx.project.resolve(l).resolve("skills"));
+        String skillsDir = ctx.rules.skillsDir(tool);
+        String global = ctx.rules.globalSkillsDir(tool);
+        List<Path> out = new ArrayList<>();
+        if (skillsDir == null || global != null) {
+            Path own = global != null ? (home == null ? null : home.resolve(global).resolve("skills"))
+                    : null;
+            if (own != null) out.add(own);
+            out.addAll(legacy);
+            return out;
+        }
+        // 2.0.0's list has no link folder (tool-detection.js:88); 2.1 put the link folder first.
+        Path target = ctx.rules.linkLine() == SkillLinkDirs.Line.V2_1 ? linkDir(ctx, tool) : null;
+        Path own = formerOwnDir(ctx.project, skillsDir);
+        if (target != null) out.add(target);
+        if (ctx.listed.contains(tool.id()) && isListedToolPresent(ctx, tool, skillsDir)) {
+            out.add(ctx.project.resolve(SHARED_ROOT).resolve("skills"));
+        }
+        if (own != null && !own.equals(target)) out.add(own);
+        out.addAll(legacy);
+        return out;
+    }
+
+    /**
+     * Upstream's 2.1+ alias rule in {@code getConfiguredTools}: tools whose installer agents share one project skills
+     * folder ({@code qoder} and {@code qoder-cn}) are configured only as the listed one, or with none listed as the
+     * folder's first. {@code true} when {@code tool} is dropped.
+     */
+    static boolean droppedAlias(Context ctx, AiTool tool) {
+        if (ctx.rules.linkLine() != SkillLinkDirs.Line.V2_1 || ctx.listed.contains(tool.id())) return false;
+        String folder = SkillLinkDirs.linkDir(SkillLinkDirs.Line.V2_1, tool.id());
+        if (folder == null) return false;
+        List<String> aliases = new ArrayList<>();
+        for (AiTool other : AiToolRegistry.all()) {
+            if (ctx.rules.knows(other) && folder.equals(SkillLinkDirs.linkDir(SkillLinkDirs.Line.V2_1, other.id()))) {
+                aliases.add(other.id());
+            }
+        }
+        if (aliases.size() < 2) return false;
+        return aliases.stream().anyMatch(ctx.listed::contains) || !tool.id().equals(aliases.get(0));
+    }
+
     /** Upstream's {@code hasSkillLinks} for {@code tool}: its link folder holds OpenSpec's link, even as text. */
     static boolean hasSkillLinks(Context ctx, AiTool tool) {
         Path linkDir = linkDir(ctx, tool);

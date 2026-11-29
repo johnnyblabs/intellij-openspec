@@ -90,6 +90,8 @@ public class OpenSpecAskAgentActionTest extends BasePlatformTestCase {
 
     public void testCodexGetsItsOwnSpelling() throws Exception {
         installRouter(".agents");
+        // A 2.2 project's list: the shared router counts for a listed tool only (getToolSkillStatus, 1.17.0 and 2.2.0).
+        Files.writeString(Path.of(getProject().getBasePath(), ".agents/skills/.openspec-target"), "codex\nagents\n");
         Files.createDirectories(Path.of(getProject().getBasePath(), ".codex"));
         OpenSpecSettings.getInstance(getProject()).setPreferredDeliveryMethod("CLIPBOARD");
         OpenSpecSettings.getInstance(getProject()).setPreferredTool("Codex");

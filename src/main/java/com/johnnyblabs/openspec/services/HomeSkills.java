@@ -17,17 +17,33 @@ import java.util.Set;
  */
 public final class HomeSkills {
 
-    public static final HomeSkills NONE = new HomeSkills(null, Set.of(), Set.of());
+    public static final HomeSkills NONE = new HomeSkills(null, Set.of(), Set.of(), java.util.Map.of());
 
     private final @Nullable Path home;
     private final Set<String> present;
     /** The OpenSpec skill names found in any of the CLI's machine skill folders ({@link MachineSkillFolders}). */
     private final Set<String> onMachine;
 
-    private HomeSkills(@Nullable Path home, Set<String> present, Set<String> onMachine) {
+    /** Each machine folder's OpenSpec skill files as found ({@link MachineSkillFolders}), by folder. */
+    private final java.util.Map<MachineSkillFolders.Folder, java.util.Map<String, Path>> machineFiles;
+
+    private HomeSkills(@Nullable Path home, Set<String> present, Set<String> onMachine,
+                       java.util.Map<MachineSkillFolders.Folder, java.util.Map<String, Path>> machineFiles) {
         this.home = home;
         this.present = Set.copyOf(present);
         this.onMachine = Set.copyOf(onMachine);
+        this.machineFiles = java.util.Map.copyOf(machineFiles);
+    }
+
+    /**
+     * The {@code SKILL.md} of {@code skill} in the machine folder upstream installs {@code toolId}'s machine skills to
+     * ({@link MachineSkillFolders#of}), or {@code null} when it wasn't there when scanned.
+     */
+    public @Nullable Path machineSkill(String toolId, String skill) {
+        MachineSkillFolders.Folder folder = MachineSkillFolders.of(toolId);
+        if (folder == null) return null;
+        java.util.Map<String, Path> files = machineFiles.get(folder);
+        return files == null ? null : files.get(skill);
     }
 
     /** The folders, relative to home, whose skills are looked for. */
@@ -56,15 +72,27 @@ public final class HomeSkills {
         }
         // Upstream's readGlobalSkills: an existing <folder>/<name>/SKILL.md in any machine folder (links followed).
         Set<String> onMachine = new LinkedHashSet<>();
+        java.util.Map<MachineSkillFolders.Folder, java.util.Map<String, Path>> machineFiles = new java.util.HashMap<>();
         for (MachineSkillFolders.Folder folder : MachineSkillFolders.all()) {
             Path dir = folder.resolve(machine);
             // Most of the folders are absent: one check each, not one per skill name.
             if (dir == null || !Files.isDirectory(dir)) continue;
+            java.util.Map<String, Path> files = new java.util.HashMap<>();
             for (String skill : AiToolRegistry.SKILL_NAMES) {
-                if (Files.exists(dir.resolve(skill).resolve("SKILL.md"))) onMachine.add(skill);
+                Path file = dir.resolve(skill).resolve("SKILL.md");
+                if (Files.exists(file)) {
+                    onMachine.add(skill);
+                    files.put(skill, file);
+                }
             }
+            if (!files.isEmpty()) machineFiles.put(folder, files);
         }
-        return new HomeSkills(home, present, onMachine);
+        return new HomeSkills(home, present, onMachine, machineFiles);
+    }
+
+    /** The home folder this snapshot was read from, or {@code null} for none. */
+    public @Nullable Path home() {
+        return home;
     }
 
     /** The skill file at {@code dir/skill/SKILL.md} under home, or {@code null} when it wasn't there when scanned. */

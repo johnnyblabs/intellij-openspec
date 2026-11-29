@@ -51,6 +51,46 @@ public class ToolListCallersTest extends BasePlatformTestCase {
         service().setCliVersionForTest(() -> version);
     }
 
+    /**
+     * Upstream's projectHasOwnSkills decides the machine step: a project with a skill of its own (Claude's propose) uses
+     * no machine skill, even for a workflow it lacks (verify, explore) that the machine has in Claude's folder. Without
+     * a skill of its own, the machine's is used.
+     */
+    public void testAProjectWithSkillsOfItsOwnUsesNoMachineSkill() throws Exception {
+        Path home = Files.createTempDirectory("machine-home");
+        GlobalSkillsCache cache = GlobalSkillsCache.getInstance(getProject());
+        try {
+            for (String skill : java.util.List.of(WorkflowInvocation.VERIFY_SKILL, WorkflowInvocation.EXPLORE_SKILL)) {
+                Path f = home.resolve(".claude/skills").resolve(skill).resolve("SKILL.md");
+                Files.createDirectories(f.getParent());
+                Files.writeString(f, "---\nname: " + skill + "\n---\n\nRun the machine's " + skill + ".\n");
+            }
+            GlobalSkillsCacheTestSupport.setHome(cache, () -> home);
+            AiToolDetectionService.setHomeForTest(home);
+            OpenSpecSettings.getInstance(getProject()).setPreferredTool("Claude Code");
+            cliAt("2.2.0");
+
+            // No skill of its own: the machine's verify skill in Claude's folder is the handoff.
+            assertNotNull(GlobalSkillsCacheTestSupport.offEdt(() ->
+                    WorkflowInvocation.find(getProject(), WorkflowInvocation.VERIFY, WorkflowInvocation.VERIFY_SKILL)));
+
+            Path own = base.resolve(".claude/skills/openspec-propose/SKILL.md");
+            Files.createDirectories(own.getParent());
+            Files.writeString(own, "Run.\n");
+            cache.invalidate();
+            WorkflowInvocation.Found withOwn = GlobalSkillsCacheTestSupport.offEdt(() ->
+                    WorkflowInvocation.find(getProject(), WorkflowInvocation.VERIFY, WorkflowInvocation.VERIFY_SKILL));
+            assertNull("the project has a skill of its own", withOwn);
+            ExplorePromptService explore = getProject().getService(ExplorePromptService.class);
+            String source = GlobalSkillsCacheTestSupport.offEdt(() -> explore.loadInstructions().sourcePath());
+            assertNull("Explore takes no machine skill either", source);
+        } finally {
+            GlobalSkillsCacheTestSupport.setHome(cache, null);
+            AiToolDetectionService.setHomeForTest(null);
+            FileUtil.delete(home.toFile());
+        }
+    }
+
     /** A workflow's invocation, from the project: Claude, listed on 2.x, isn't on 1.17. */
     public void testAWorkflowInvocationFollowsTheDetectedRelease() throws Exception {
         layOut("claude\ncursor\n", WorkflowInvocation.APPLY_SKILL);

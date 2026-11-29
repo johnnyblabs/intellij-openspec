@@ -1050,6 +1050,19 @@ Real CLI **2.2.0** captures (released 2026-11-24, `dist.integrity` `sha512-tSLMp
 
 `src/main/resources/openspec/released-skill-fingerprints.txt` and `machine-tool-markers.txt` were rewritten from 2.2.0 and changed only in their header line (the same 2867 fingerprints). `src/main/resources/openspec/router-reference-fingerprints.txt` is new: the fingerprints of the router's `references/*.md` as 2.2.0's own `expectedSkillFiles` generates them, written by `scripts/capture-router-references.py`. Upstream's released set covers `SKILL.md` files only, and the update preview needs them to tell an untouched reference from an edited one. `engines.json` is the package's `engines` (`node >=22.20.0`, as 2.1.1). `errors/` holds the `init-*` cases only, as 2.1.1.
 
+## `<version>/skill-lookup/` — which folders a release counts for a tool's skill, and which copy it reads
+
+From `scripts/capture-skill-lookup.py`, on 1.6.0, 1.7.0, 1.8.0, 1.10.0, 1.11.0, 1.14.0, 1.17.0, 2.0.0, 2.1.0, 2.1.1 and 2.2.0, the releases where the folders, the rules or the shared roots change. One node process per release runs every case through that release's own `dist/core/shared/tool-detection.js`, with HOME and USERPROFILE isolated.
+- **The candidate folders** come from every captured release's own `AI_TOOLS` and `skill-paths.js`, unioned, so each release is asked about the others' folders too: link, shared, own, former own, legacy, and MiniMax Code's home folder.
+- **The cases:** per tool, `openspec-explore` in one candidate folder. Link folders also get the link, broken-link and link-text shapes. The tool list varies: absent, the tool, the tool `own-files`, or another tool; on 1.8–1.17 the owner marker is absent, the tool, or another. Every pair of folders is also captured, each copy stamped, with the tool listed.
+
+`cases.json` records each case and:
+- `configured`: `getToolSkillStatus`;
+- `read`: the `generatedBy` stamp `getToolVersionStatus` returns, which names the copy it reads;
+- `listed`: whether `getConfiguredTools` names the tool.
+
+It also records `candidates`, and the sha256 of `tool-detection.js`, `skill-paths.js`, `shared-skill-target.js` and `config.js`. Folders are `p:<path in the project>` or `h:<path in HOME>`. `SkillLookupContractTest` replays every case through `SkillLocator.findInProject` on its release.
+
 ## `2.x/machine-homes/` — where the CLI looks on this machine, per environment
 
 From `scripts/capture-machine-homes.py`, on 2.1.0, 2.1.1 and 2.2.0. Each case is one node run of the release's own modules (the bundled `skills` package, `dist/core/global-skills.js` and `dist/core/global-config.js`) in a fresh scratch folder. HOME, the XDG folders and every moving variable are set only as the case says, and node runs in the project folder, as the CLI does when the plugin starts it. `<case>.json` holds the case's setup and what upstream found:

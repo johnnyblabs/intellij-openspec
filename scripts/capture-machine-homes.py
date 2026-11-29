@@ -134,7 +134,7 @@ def cases():
 PROBE = r"""
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-const [skillsUrl, globalSkillsUrl, globalConfigUrl, project, platform, pretendJson, read] = process.argv.slice(1);
+const [skillsUrl, globalSkillsUrl, globalConfigUrl, project, platform, pretendJson, read, configUrl] = process.argv.slice(1);
 if (platform) Object.defineProperty(process, 'platform', { value: platform });
 const pretend = new Set(JSON.parse(pretendJson));
 let pretending = false;
@@ -152,6 +152,10 @@ for (const a of skills.getSupportedAgents()) {
   if ((!a.universal || a.id === 'antigravity' || a.id === 'antigravity-cli') && a.globalSkillsDir) folders[a.id] = a.globalSkillsDir;
 }
 const out = { homedir: os.homedir(), configDir: c.getGlobalConfigDir(), folders, isHomeFolder: g.isHomeFolder(project) };
+// installGlobalSkills writes a tool's machine skills to dirs.get(installerAgent(tool).id) ?? dirs.get('universal').
+const cfg = await import(configUrl);
+out.installer = Object.fromEntries(cfg.AI_TOOLS.filter(t => t.skillsDir || t.globalSkillsDir)
+  .map(t => [t.value, cfg.installerAgent(t.value).id]));
 if (read === '1') {
   out.globalSkills = await g.readGlobalSkills();
   out.globalSkills.agents.sort(); out.globalSkills.skills.sort();
@@ -202,7 +206,7 @@ def run_case(pkg, name, case):
         result = subprocess.run(["node", "--input-type=module", "-e", PROBE, "--", skills.as_uri(),
                                  (core / "global-skills.js").as_uri(), (core / "global-config.js").as_uri(),
                                  str(project), case.get("platform", ""), json.dumps(case.get("pretend", [])),
-                                 "0" if case.get("read") is False else "1"],
+                                 "0" if case.get("read") is False else "1", (core / "config.js").as_uri()],
                                 cwd=project, env=env, check=True, capture_output=True, text=True)
         text = json.dumps(json.loads(result.stdout), indent=2, sort_keys=True)
         text = text.replace(str(scratch), "<scratch>")
@@ -284,10 +288,17 @@ def roots(version):
 
 
 def write_lists(version):
-    folders = sorted({"\t".join(form) for form in roots(version).values()})
+    forms = roots(version)
+    # Which tools read each folder: installGlobalSkills' dirs.get(installerAgent(tool).id) ?? dirs.get('universal').
+    installer = result(version, "default")["installer"]
+    readers = {}
+    for tool, agent in sorted(installer.items()):
+        readers.setdefault(forms[agent] if agent in forms else forms["universal"], []).append(tool)
+    folders = sorted("\t".join(form) + "\t" + ",".join(readers.get(form, [])) for form in set(forms.values()))
     write_fixture(FOLDERS, "# The folders the OpenSpec CLI reads machine-wide OpenSpec skills from (2.1+ "
                   "global-skills.js globalDirectories()).\n# Written by scripts/capture-machine-homes.py from CLI "
-                  + version + "; do not edit.\n" + HEADER + "# base<TAB>path.\n" + "\n".join(folders) + "\n")
+                  + version + "; do not edit.\n" + HEADER + "# base<TAB>path<TAB>the tools whose machine skills are installed there (empty: none).\n"
+                  + "\n".join(folders) + "\n")
 
     doc = json.loads((FIXTURES / version / "skills-scope/machine-markers.json").read_text())
     tools_of = {}

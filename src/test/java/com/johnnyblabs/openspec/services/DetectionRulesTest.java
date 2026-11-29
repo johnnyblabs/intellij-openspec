@@ -50,6 +50,24 @@ class DetectionRulesTest {
         assertEquals(DetectionRules.V1, DetectionRules.fromDisk(tmp));
     }
 
+    /**
+     * 1.x writes the file only as a shared root's owner marker (sharedSkillTargetMarkerPath), and the only shared root
+     * is .agents: a one-line list naming a tool outside it is 2.x's; a 1.x group tool or an unknown id stays 1.x.
+     */
+    @Test
+    void aOneLineListNamingAToolOutsideTheSharedRootIs2x() throws IOException {
+        writeList("cursor\n");
+        assertEquals(DetectionRules.V2_1_1, DetectionRules.fromDisk(tmp));
+        writeList("claude\n");
+        assertEquals(DetectionRules.V2_1_1, DetectionRules.fromDisk(tmp));
+        writeList("firebender\n"); // an .agents tool 2.1 added: no 1.x release has it, so it owns no 1.x root
+        assertEquals(DetectionRules.V2_1_1, DetectionRules.fromDisk(tmp));
+        for (String oneX : java.util.List.of("codex\n", "agents\n", "zed\n", "antigravity\n", "no-such-tool\n")) {
+            writeList(oneX);
+            assertEquals(DetectionRules.V1, DetectionRules.fromDisk(tmp), oneX.strip());
+        }
+    }
+
     @Test
     void severalListedToolsOrOwnFilesIs2x() throws IOException {
         writeList("antigravity\ncodex\n");
