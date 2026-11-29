@@ -290,6 +290,10 @@ On CLI 2.0.0 or later, when the plan adds or updates `.agents/skills/.openspec-t
 - **WHEN** the plan deletes `.claude/commands/opsx/apply.md` or `.gemini/commands/opsx/apply.toml`
 - **THEN** the preview SHALL list it in the command-files group
 
+#### Scenario: Command files of an older 1.x release
+- **WHEN** the plan deletes a 1.x command file that only an older 1.x release wrote, such as Kilo Code's `.kilocode/workflows/opsx-apply.md` (up to 1.13.1) or Qwen's `.qwen/commands/opsx-apply.toml` (up to 1.6.0), which the plan lists when every legacy file is unedited
+- **THEN** the preview SHALL list it in the command-files group, as for any release's command file
+
 #### Scenario: A tool-folder link
 - **WHEN** the plan adds a tool-folder entry such as `.claude/skills/openspec-explore` with no file extension
 - **THEN** the preview SHALL show it as a link to `.agents/skills/openspec-explore`
@@ -325,6 +329,14 @@ When the plan deletes or updates a file in an OpenSpec skill folder that OpenSpe
 #### Scenario: An overwritten copy
 - **WHEN** on CLI 2.1 the plan updates an edited copy that the CLI writes in place of a link, such as Eve's `agent/skills/openspec-explore/SKILL.md`
 - **THEN** the preview SHALL name that file in the warning
+
+#### Scenario: A skill of the user's own in the shared folder
+- **WHEN** on CLI 2.1 or later the plan updates a `.agents/skills/openspec-<name>/SKILL.md` whose front matter lacks the `metadata.author: openspec` that every OpenSpec release writes
+- **THEN** the preview SHALL name that file in the warning, because the update overwrites it without saying so
+
+#### Scenario: A file reached through a former tool folder's link
+- **WHEN** CLI 2.0.0 plans to delete a skill file through a per-skill link in a former tool folder such as `.kimi/skills/`
+- **THEN** the preview SHALL judge the shared copy at its own path, which the same plan rewrites, and SHALL NOT name the linked path
 
 #### Scenario: Unedited files
 - **WHEN** every file the plan deletes or updates in a skill folder is a released OpenSpec file, or still equals the project's shared copy apart from upstream's per-tool front-matter difference
