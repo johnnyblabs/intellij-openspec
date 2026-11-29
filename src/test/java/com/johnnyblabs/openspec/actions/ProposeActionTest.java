@@ -132,7 +132,7 @@ public class ProposeActionTest extends BasePlatformTestCase {
         OpenSpecProposeAction.propose(getProject());
 
         assertEquals("/openspec-propose " + DESCRIPTION, clipboard());
-        assertTrue(lastContent(), lastContent().startsWith("Copied /openspec-propose " + DESCRIPTION + " for Claude Code"));
+        assertTrue(lastContent(), lastContent().startsWith("Copied \u201C/openspec-propose " + DESCRIPTION + "\u201D for Claude Code"));
         assertTrue("the plugin creates no change", proposed.isEmpty());
         assertFalse(Files.exists(base().resolve("openspec/changes")));
     }

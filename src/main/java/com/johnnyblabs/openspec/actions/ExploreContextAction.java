@@ -252,10 +252,18 @@ public class ExploreContextAction extends OpenSpecBaseAction implements com.inte
         OpenSpecNotifier.info(project, "Explore", copiedNote(prompt));
     }
 
-    /** The no-provider notice, naming the short handoff when that's what was copied. */
+    /** The no-provider notice for a notification (escaped HTML), naming the short handoff when that's what was copied. */
     static String noProviderNote(Prompt prompt) {
+        return noProviderNote(prompt, true);
+    }
+
+    /** The no-provider notice; {@code forNotification}: escaped for a notification, else plain for a panel that escapes. */
+    static String noProviderNote(Prompt prompt, boolean forNotification) {
         if (prompt.handoff() != null && prompt.instructions().tool() != null) {
-            return NO_PROVIDER_NOTICE + " Copied: " + prompt.handoff() + " (for " + prompt.instructions().tool().name() + ").";
+            String copied = forNotification ? com.johnnyblabs.openspec.services.WorkflowInvocation.quotedForNotice(prompt.handoff())
+                    : com.johnnyblabs.openspec.services.WorkflowInvocation.quoted(prompt.handoff());
+            return NO_PROVIDER_NOTICE + " Copied: " + copied
+                    + " (for " + prompt.instructions().tool().name() + ").";
         }
         return NO_PROVIDER_NOTICE;
     }
@@ -267,7 +275,8 @@ public class ExploreContextAction extends OpenSpecBaseAction implements com.inte
     static String copiedNote(Prompt prompt) {
         if (prompt.handoff() != null && prompt.instructions().tool() != null) {
             String tool = prompt.instructions().tool().name();
-            return "Copied " + prompt.handoff() + " for " + tool + ". Paste it into " + tool + "'s chat to start exploring.";
+            return "Copied " + com.johnnyblabs.openspec.services.WorkflowInvocation.quotedForNotice(prompt.handoff()) + " for " + tool
+                    + ". Paste it into " + tool + "'s chat to start exploring.";
         }
         return "Explore prompt copied \u2014 paste into your AI tool to start exploring." + sourceNote(prompt.instructions());
     }
@@ -296,7 +305,7 @@ public class ExploreContextAction extends OpenSpecBaseAction implements com.inte
                         if (existing != null) {
                             // The user is looking at the panel; say it there (onFinished gives the input back).
                             existing.setInstructionsSource(prompt.instructions());
-                            existing.showNotice(topic, noProviderNote(prompt));
+                            existing.showNotice(topic, noProviderNote(prompt, false)); // the panel escapes its text itself
                         } else {
                             OpenSpecNotifier.info(project, "Explore",
                                     noProviderNote(prompt) + sourceNote(prompt.instructions()));

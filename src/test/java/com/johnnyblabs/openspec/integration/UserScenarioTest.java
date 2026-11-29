@@ -65,7 +65,6 @@ class UserScenarioTest {
 
             assertEquals("Copilot Chat", guidance.chatPanelName());
             assertEquals("Open Copilot Chat and paste the prompt", guidance.pasteAction());
-            assertEquals("/opsx-", guidance.promptPrefix());
             assertFalse(guidance.canAutoSave());
         }
 

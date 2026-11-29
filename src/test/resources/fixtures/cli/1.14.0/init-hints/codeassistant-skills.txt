@@ -1,0 +1,8 @@
+hint: Start your first change: ask SourceCraft Code Assistant to use the openspec-propose skill with "your idea"
+files:
+  .codeassistant/skills/openspec-apply-change/SKILL.md
+  .codeassistant/skills/openspec-archive-change/SKILL.md
+  .codeassistant/skills/openspec-explore/SKILL.md
+  .codeassistant/skills/openspec-propose/SKILL.md
+  .codeassistant/skills/openspec-sync-specs/SKILL.md
+  .codeassistant/skills/openspec-update-change/SKILL.md

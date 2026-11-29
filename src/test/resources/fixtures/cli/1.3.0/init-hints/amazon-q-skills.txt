@@ -1,0 +1,6 @@
+hint: Start your first change: /opsx:propose "your idea"
+files:
+  .amazonq/skills/openspec-apply-change/SKILL.md
+  .amazonq/skills/openspec-archive-change/SKILL.md
+  .amazonq/skills/openspec-explore/SKILL.md
+  .amazonq/skills/openspec-propose/SKILL.md

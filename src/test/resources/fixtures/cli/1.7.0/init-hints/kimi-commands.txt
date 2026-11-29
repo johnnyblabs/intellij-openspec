@@ -1,0 +1,2 @@
+hint: (none) No skills or commands were generated for Kimi Code: delivery is set to 'commands' but it supports only skills. Run 'openspec config set delivery both' to generate skills.
+files:

@@ -41,7 +41,26 @@ public final class WorkflowInvocation {
     public static final String VERIFY = "verify";
     public static final String VERIFY_SKILL = "openspec-verify-change";
 
-    /** Tools upstream gives no slash invocation for skills; their skills are named in plain words. */
+    /** From this release the CLI installs skills only, so a skill wins over a leftover command file. */
+    static final String SKILLS_ONLY_FROM = "2.0.0";
+    /** The release {@link #of} follows for a project on disk laid out for 1.x, when no CLI is detected. */
+    static final String LAST_1X = "1.17.0";
+
+    /**
+     * The release {@link #of} follows: the detected one, or with none (or a blank one) the project's own line, read
+     * from disk as detection reads it ({@link DetectionRules#fromDisk}): a 1.x layout follows 1.x, otherwise the target
+     * release ({@code null}).
+     */
+    public static @Nullable String rulesRelease(Path base, @Nullable String cliVersion) {
+        if (cliVersion != null && !cliVersion.isBlank()) return cliVersion;
+        return DetectionRules.fromDisk(base).is2x() ? null : LAST_1X;
+    }
+
+    /**
+     * Tools with no slash surface: upstream names their skills in plain words ({@code NATURAL_LANGUAGE_SKILL_TOOLS}).
+     * Each joined in the release that added the tool (rovodev 1.8.0, codeassistant 1.12.0, gsd 1.14.0), so no
+     * release gate is needed.
+     */
     private static final Set<String> PLAIN_WORDS_SKILL_TOOLS = Set.of("gsd", "rovodev", "codeassistant");
 
     private WorkflowInvocation() {
@@ -103,11 +122,15 @@ public final class WorkflowInvocation {
                                        String skillName, HomeSkills home, @Nullable AiTool preferred) {
         // The tools the shared folder's list (or 1.x owner marker) names, as the detected release reads it.
         List<String> listed = SkillToolList.listed(base, cliVersion);
+        String rules = rulesRelease(base, cliVersion);
         for (AiTool tool : candidates) {
+            // A tool the release doesn't have (Amazon Q from 2.0.0) gets no handoff, whatever leftover files it has: 2.x
+            // removes them on its next init or update ("Removed … OpenSpec files from .amazonq/").
+            if (!AiToolRegistry.acceptedBy(tool, cliVersion)) continue;
             String commandPath = AiToolRegistry.commandPath(tool, workflowId, cliVersion);
             boolean hasCommand = commandPath != null && Files.isRegularFile(base.resolve(commandPath));
             boolean hasSkill = SkillLocator.find(base, listed, home, tool, skillName, tool.equals(preferred), cliVersion) != null;
-            String invocation = of(tool.id(), workflowId, skillName, commandPath, hasCommand, hasSkill);
+            String invocation = of(tool.id(), workflowId, skillName, commandPath, hasCommand, hasSkill, rules);
             if (invocation != null) return new Found(tool, invocation);
         }
         return null;
@@ -123,16 +146,26 @@ public final class WorkflowInvocation {
      * {@code devin}, not the {@code windsurf} alias older CLIs accept), given which of its files for that workflow exist,
      * or {@code null} when it has neither.
      *
+     * <p>The rules are 1.7's ({@code dist/core/command-generation/invocation.js}, {@code utils/command-references.js}),
+     * applied to every 1.x release: 1.3 to 1.6 print one fixed {@code /opsx:propose} for every tool, which 1.7 calls a
+     * bug (deliberate difference, docs/cli-parity.md). From 2.0.0 a skill wins over a command file: 2.x installs skills
+     * only, removes the generated command files, and its start hint always names the skill ({@code 2.0.0
+     * dist/core/init.js:1005-1030}); a leftover command is used only when the tool has no skill.
+     *
      * @param commandPath the tool's command path for the workflow; its file name decides {@code /opsx-<id>} vs
      *                    {@code /opsx:<id>}
+     * @param release     the release whose rules apply ({@link #rulesRelease}); {@code null} or blank follows the target
+     *                    release, which is a 2.x one
      */
     public static @Nullable String of(String toolId, String workflowId, String skillName, @Nullable String commandPath,
-                                      boolean hasCommand, boolean hasSkill) {
+                                      boolean hasCommand, boolean hasSkill, @Nullable String release) {
         if (!hasCommand && !hasSkill) return null;
         // Codex invokes skills directly (skills-invocable), in every delivery.
         if ("codex".equals(toolId) && hasSkill) return "$" + skillName;
-        // Devin with both: only Devin Desktop reads its workflows, while the skill works on both agents.
-        boolean commandWins = hasCommand && !("devin".equals(toolId) && hasSkill);
+        boolean skillsOnly = release == null || release.isBlank()
+                || com.johnnyblabs.openspec.util.CliVersion.atLeast(release, SKILLS_ONLY_FROM);
+        // On 2.x the skill wins; before, Devin with both: only Devin Desktop reads its workflows, the skill works on both.
+        boolean commandWins = hasCommand && !(hasSkill && (skillsOnly || "devin".equals(toolId)));
         if (commandWins && commandPath != null) {
             String prefix = "amazon-q".equals(toolId) ? "@" : "/";
             String name = commandPath.substring(commandPath.lastIndexOf('/') + 1);
@@ -143,14 +176,28 @@ public final class WorkflowInvocation {
         return "/" + skillName;
     }
 
+    /** {@code handoff} as a message shows it: quoted, its first line only (the clipboard and the editor tab hold all of it). */
+    public static String quoted(String handoff) {
+        String first = handoff.strip();
+        int nl = first.indexOf('\n');
+        if (nl >= 0) first = first.substring(0, nl).stripTrailing() + " \u2026";
+        return "\u201C" + first + "\u201D";
+    }
+
+    /** {@link #quoted} for a notification, whose content renders as HTML: escaped. A panel that escapes takes {@link #quoted}. */
+    public static String quotedForNotice(String handoff) {
+        return com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(quoted(handoff));
+    }
+
     /**
-     * What to hand the agent: the invocation and its arguments, or for the plain-words form, a sentence naming the
-     * skill.
+     * What to hand the agent: the invocation and its arguments, or for the plain-words form, upstream's start-hint
+     * sentence ({@code ask <Tool> to use the <skill> skill with "your idea"}, {@code dist/core/init.js}) without the part
+     * addressed to the user.
      */
     public static String handoff(String invocation, String skillName, @Nullable String args) {
         String a = args == null ? "" : args.strip();
         if (plainWords(skillName).equals(invocation)) {
-            return a.isEmpty() ? "Use the " + skillName + " skill." : "Use the " + skillName + " skill: " + a;
+            return a.isEmpty() ? "Use the " + skillName + " skill." : "Use the " + skillName + " skill with \"" + a + "\"";
         }
         return a.isEmpty() ? invocation : invocation + " " + a;
     }

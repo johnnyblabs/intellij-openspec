@@ -1,0 +1,8 @@
+hint: Start your first change: ask Rovo Dev CLI to use the openspec-propose skill with "your idea"
+files:
+  .rovodev/skills/openspec-apply-change/SKILL.md
+  .rovodev/skills/openspec-archive-change/SKILL.md
+  .rovodev/skills/openspec-explore/SKILL.md
+  .rovodev/skills/openspec-propose/SKILL.md
+  .rovodev/skills/openspec-sync-specs/SKILL.md
+  .rovodev/skills/openspec-update-change/SKILL.md

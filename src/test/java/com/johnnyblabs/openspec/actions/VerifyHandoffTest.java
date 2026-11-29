@@ -58,7 +58,7 @@ class VerifyHandoffTest {
                 String invocation = row.get("invocation").getAsString();
                 String handoff = VerifyHandoff.handoff(new WorkflowInvocation.Found(null, invocation), "demo");
                 if (invocation.equals("the openspec-verify-change skill")) {
-                    assertEquals("Use the openspec-verify-change skill: demo", handoff, v + " " + row);
+                    assertEquals("Use the openspec-verify-change skill with \"demo\"", handoff, v + " " + row);
                     plain = true;
                 } else {
                     assertEquals(invocation + " demo", handoff, v + " " + row);

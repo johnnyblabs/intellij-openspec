@@ -68,32 +68,6 @@ class ToolGuidanceTest {
     }
 
     @Nested
-    class PromptPrefixCorrectness {
-
-        @Test
-        void claudeCode_hasOpsxColonPrefix() {
-            assertEquals("/opsx:", AiToolDetectionService.getToolGuidance("Claude Code").promptPrefix());
-        }
-
-        @Test
-        void copilot_hasOpsxDashPrefix() {
-            assertEquals("/opsx-", AiToolDetectionService.getToolGuidance("GitHub Copilot").promptPrefix());
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = {"Cursor", "Windsurf", "Cline"})
-        void otherIdePanelTools_haveNullPrefix(String toolName) {
-            assertNull(AiToolDetectionService.getToolGuidance(toolName).promptPrefix(),
-                    toolName + " should have null promptPrefix");
-        }
-
-        @Test
-        void gemini_hasNullPrefix() {
-            assertNull(AiToolDetectionService.getToolGuidance("Gemini").promptPrefix());
-        }
-    }
-
-    @Nested
     class DefaultGuidanceFallback {
 
         @ParameterizedTest
@@ -103,7 +77,6 @@ class ToolGuidanceTest {
             ToolGuidance guidance = AiToolDetectionService.getToolGuidance(toolName);
             assertNotNull(guidance);
             assertEquals("your AI tool", guidance.chatPanelName());
-            assertNull(guidance.promptPrefix());
             assertFalse(guidance.canAutoSave());
         }
     }

@@ -245,7 +245,7 @@ public class ReviseChangeActionTest extends BasePlatformTestCase {
         ReviseChangeAction.revise(getProject(), CHANGE);
 
         assertEquals("/opsx:update add-auth drop the export feature", clipboard());
-        assertTrue(lastContent(), lastContent().contains("Copied /opsx:update add-auth drop the export feature for Claude Code"));
+        assertTrue(lastContent(), lastContent().contains("Copied \u201C/opsx:update add-auth drop the export feature\u201D for Claude Code"));
     }
 
     public void testAnEmptyNoteHandsOffTheChangeAlone() throws Exception {

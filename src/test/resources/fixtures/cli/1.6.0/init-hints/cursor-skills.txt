@@ -1,0 +1,8 @@
+hint: Start your first change: /opsx:propose "your idea"
+files:
+  .cursor/skills/openspec-apply-change/SKILL.md
+  .cursor/skills/openspec-archive-change/SKILL.md
+  .cursor/skills/openspec-explore/SKILL.md
+  .cursor/skills/openspec-propose/SKILL.md
+  .cursor/skills/openspec-sync-specs/SKILL.md
+  .cursor/skills/openspec-update-change/SKILL.md

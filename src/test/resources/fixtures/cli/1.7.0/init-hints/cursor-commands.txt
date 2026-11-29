@@ -1,0 +1,8 @@
+hint: Start your first change: /opsx-propose "your idea"
+files:
+  .cursor/commands/opsx-apply.md
+  .cursor/commands/opsx-archive.md
+  .cursor/commands/opsx-explore.md
+  .cursor/commands/opsx-propose.md
+  .cursor/commands/opsx-sync.md
+  .cursor/commands/opsx-update.md

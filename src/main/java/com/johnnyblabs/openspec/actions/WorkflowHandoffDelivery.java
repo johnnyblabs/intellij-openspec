@@ -34,7 +34,8 @@ public final class WorkflowHandoffDelivery {
             }
             case CLIPBOARD, DIRECT_API -> {
                 CopyPasteManager.getInstance().setContents(new StringSelection(handoff));
-                String copied = "Copied " + handoff + " for " + tool + ". Paste it into " + tool + "'s chat.";
+                String copied = "Copied " + com.johnnyblabs.openspec.services.WorkflowInvocation.quotedForNotice(handoff) + " for " + tool
+                        + ". Paste it into " + tool + "'s chat.";
                 OpenSpecNotifier.info(project, title, mode == DeliveryMode.DIRECT_API ? copied + " " + directApiNote : copied);
             }
         }

@@ -1,0 +1,14 @@
+hint: Start your first change: /opsx:propose "your idea"
+files:
+  .cursor/commands/opsx-apply.md
+  .cursor/commands/opsx-archive.md
+  .cursor/commands/opsx-explore.md
+  .cursor/commands/opsx-propose.md
+  .cursor/commands/opsx-sync.md
+  .cursor/commands/opsx-update.md
+  .cursor/skills/openspec-apply-change/SKILL.md
+  .cursor/skills/openspec-archive-change/SKILL.md
+  .cursor/skills/openspec-explore/SKILL.md
+  .cursor/skills/openspec-propose/SKILL.md
+  .cursor/skills/openspec-sync-specs/SKILL.md
+  .cursor/skills/openspec-update-change/SKILL.md

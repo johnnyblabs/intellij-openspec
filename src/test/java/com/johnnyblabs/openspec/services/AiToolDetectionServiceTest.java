@@ -356,7 +356,6 @@ class AiToolDetectionServiceTest {
             var g = AiToolDetectionService.getToolGuidance("ForgeCode");
             assertEquals("terminal", g.chatPanelName());
             assertEquals("Paste into ForgeCode", g.pasteAction());
-            assertNull(g.promptPrefix());
             assertTrue(g.canAutoSave());
         }
 
@@ -366,7 +365,6 @@ class AiToolDetectionServiceTest {
             assertEquals("terminal", g.chatPanelName());
             assertEquals("Paste into IBM Bob", g.pasteAction());
             assertSame(g, AiToolDetectionService.getToolGuidance("Bob Shell"), "the former name still resolves");
-            assertNull(g.promptPrefix());
             assertTrue(g.canAutoSave());
         }
 
@@ -375,7 +373,6 @@ class AiToolDetectionServiceTest {
             var g = AiToolDetectionService.getToolGuidance("Junie");
             assertEquals("Junie", g.chatPanelName());
             assertEquals("Open Junie and paste the prompt", g.pasteAction());
-            assertEquals("/opsx-", g.promptPrefix());
             assertFalse(g.canAutoSave());
         }
 
@@ -384,7 +381,6 @@ class AiToolDetectionServiceTest {
             var g = AiToolDetectionService.getToolGuidance("Lingma");
             assertEquals("Lingma chat", g.chatPanelName());
             assertEquals("Open Lingma chat and paste the prompt", g.pasteAction());
-            assertNull(g.promptPrefix());
             assertFalse(g.canAutoSave());
         }
 
@@ -393,7 +389,6 @@ class AiToolDetectionServiceTest {
             var g = AiToolDetectionService.getToolGuidance("Kimi Code");
             assertEquals("terminal", g.chatPanelName());
             assertEquals("Paste into Kimi Code", g.pasteAction());
-            assertNull(g.promptPrefix());
             assertTrue(g.canAutoSave(),
                     "Kimi CLI must report canAutoSave=true so the IDE watches tasks.md instead of prompting for manual save");
         }
@@ -403,7 +398,6 @@ class AiToolDetectionServiceTest {
             var g = AiToolDetectionService.getToolGuidance("Mistral Vibe");
             assertEquals("terminal", g.chatPanelName());
             assertEquals("Paste into Mistral Vibe", g.pasteAction());
-            assertNull(g.promptPrefix());
             assertTrue(g.canAutoSave(),
                     "Mistral Vibe must report canAutoSave=true so the IDE watches tasks.md instead of prompting for manual save");
         }

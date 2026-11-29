@@ -25,6 +25,8 @@ transformer (Codex `$openspec-<skill>`, Kimi `/skill:openspec-<skill>`, prose fo
 `linkPath`, the tool-folder path that links to it (null when the tool reads `.agents/skills/` itself).
 
 Usage: scripts/capture-workflow-invocations.py   (uses the `openspec` on PATH, or $OPENSPEC_BIN pointing at it)
+       CAPTURE_VERSION=1.7.0 scripts/capture-workflow-invocations.py   (a release from the shared scratch cache, scripts/lib;
+       1.7.0 or later: earlier releases have no per-tool invocation, see scripts/capture-init-hints.py)
 """
 import json
 import os
@@ -93,6 +95,11 @@ console.log(JSON.stringify(rows));
 
 
 def package_dir() -> Path:
+    if os.environ.get("CAPTURE_VERSION"):
+        # A release installed into the shared scratch cache (scripts/lib), never a pinned npx.
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+        from openspec_capture import package
+        return package(os.environ["CAPTURE_VERSION"])
     exe = os.environ.get("OPENSPEC_BIN") or shutil.which("openspec")
     if not exe:
         sys.exit("openspec not found on PATH; set OPENSPEC_BIN")

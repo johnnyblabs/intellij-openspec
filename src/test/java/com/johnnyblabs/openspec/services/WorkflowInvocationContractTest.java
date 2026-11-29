@@ -44,12 +44,25 @@ class WorkflowInvocationContractTest {
     private static final String TARGET = AiToolRegistryContractTest.TARGET;
 
     /** Each release's row count: 2 workflows x tools with skills x deliveries (one delivery from 2.0). */
-    private static final Map<String, Integer> ROWS = Map.of("1.17.0", 735, "2.0.0", 240, "2.1.0", 435, "2.1.1", 435, "2.2.0", 522);
+    private static final Map<String, Integer> ROWS = Map.ofEntries(
+            Map.entry("1.7.0", 510), Map.entry("1.8.0", 540), Map.entry("1.9.0", 555), Map.entry("1.10.0", 570),
+            Map.entry("1.11.0", 570), Map.entry("1.12.0", 585), Map.entry("1.13.0", 585), Map.entry("1.13.1", 585),
+            Map.entry("1.13.2", 585), Map.entry("1.14.0", 735), Map.entry("1.14.1", 735), Map.entry("1.14.2", 735),
+            Map.entry("1.14.3", 735), Map.entry("1.15.0", 735), Map.entry("1.16.0", 735), Map.entry("1.16.1", 735),
+            Map.entry("1.17.0", 735), Map.entry("2.0.0", 240), Map.entry("2.1.0", 435), Map.entry("2.1.1", 435),
+            Map.entry("2.2.0", 522));
 
     @TempDir Path root;
 
+    /** Every captured release, 1.7.0 onward (earlier releases have no per-tool invocation: init-hints/ pins them). */
     private static List<String> releases() {
-        return FixtureVersions.atLeast(FixtureVersions.versionsWith("workflow-invocations.json", ROWS.keySet()), TARGET);
+        return FixtureVersions.versionsWith("workflow-invocations.json", ROWS.keySet());
+    }
+
+    @Test
+    void everyCapturedReleaseIsReplayed() {
+        assertEquals(new java.util.TreeSet<>(ROWS.keySet()), new java.util.TreeSet<>(releases()),
+                "a capture without a row count here, or a count without a capture");
     }
 
     private static List<JsonObject> rows(String version) throws IOException {
@@ -91,7 +104,7 @@ class WorkflowInvocationContractTest {
         service.setCliVersionForTest(() -> version);
         Instructions instructions = service.loadInstructions();
         return instructions.tool() == null ? null : WorkflowInvocation.of(tool.id(), workflow, skill,
-                AiToolRegistry.exploreCommandPath(tool), instructions.hasCommand(), instructions.hasSkill());
+                AiToolRegistry.exploreCommandPath(tool, version), instructions.hasCommand(), instructions.hasSkill(), version);
     }
 
     /**
@@ -162,6 +175,7 @@ class WorkflowInvocationContractTest {
                 Files.writeString(file, path.endsWith(".toml") ? "prompt = \"\"\"Run.\"\"\"\n" : "Run.\n");
             }
             if (is2x) layOutWhatInitAdds(project, row, tool, layout);
+            else writeTheOneIdList(project, row, tool, version);
             String actual = pluginInvocation(row, project, byUpstreamId(tool), version);
             if (!Objects.equals(expected, actual)) {
                 wrong.add(workflow + " " + tool + "/" + delivery + ": upstream " + expected + ", plugin " + actual);
@@ -175,6 +189,19 @@ class WorkflowInvocationContractTest {
         assertEquals(java.util.Set.of(), unknown, "every tool in CLI " + version + "'s matrix is in the registry");
         assertEquals(ROWS.get(version), checked, "every row of CLI " + version + "'s matrix is checked");
         assertTrue(wrong.isEmpty(), "invocations that differ from upstream's:\n" + String.join("\n", wrong));
+    }
+
+    /**
+     * What a 1.x {@code init --tools <tool>} writes beside a skill it puts in the shared {@code .agents/skills/}: from
+     * 1.8.0 ({@code dist/core/shared-skill-target.js}), the tool's id alone in {@code .openspec-target} (captured as
+     * {@code init-hints/gsd-both.txt} on 1.14.0, and as {@code tool-list.json}'s one-id content on 1.8.0).
+     */
+    private static void writeTheOneIdList(Path project, JsonObject row, String tool, String version) throws IOException {
+        String skillPath = stringOrNull(row, "skillPath");
+        if (skillPath == null || !skillPath.startsWith(".agents/skills/") || FixtureVersions.compare(version, "1.8.0") < 0) return;
+        Path list = SkillToolList.path(project);
+        Files.createDirectories(list.getParent());
+        Files.writeString(list, tool + "\n");
     }
 
     /**
@@ -222,13 +249,14 @@ class WorkflowInvocationContractTest {
             String commandPath = stringOrNull(row, "commandPath");
             String skillPath = stringOrNull(row, "skillPath");
             String linkPath = stringOrNull(row, "linkPath");
-            if (commandPath != null && !commandPath.equals(AiToolRegistry.commandPath(tool, workflow))) {
+            // The registry's paths for this release (paths-by-release), as find() uses them.
+            if (commandPath != null && !commandPath.equals(AiToolRegistry.commandPath(tool, workflow, version))) {
                 drift.add(workflow + " " + tool.id() + " command: upstream " + commandPath + ", registry "
-                        + AiToolRegistry.commandPath(tool, workflow));
+                        + AiToolRegistry.commandPath(tool, workflow, version));
             }
-            if (skillPath != null && !skillPath.equals(AiToolRegistry.skillPath(tool, skill, rules))) {
+            if (skillPath != null && !skillPath.equals(AiToolRegistry.skillPath(tool, skill, version))) {
                 drift.add(workflow + " " + tool.id() + " skill: upstream " + skillPath + ", registry "
-                        + AiToolRegistry.skillPath(tool, skill, rules));
+                        + AiToolRegistry.skillPath(tool, skill, version));
             }
             if (is2x && !Objects.equals(linkPath, SkillLinkDirs.linkPath(line, tool.id(), skill))) {
                 drift.add(workflow + " " + tool.id() + " link: upstream " + linkPath + ", plugin "
@@ -246,7 +274,10 @@ class WorkflowInvocationContractTest {
      */
     @TestFactory
     Stream<DynamicTest> theUpdatePathsAreWhatInitWrites() {
-        return FixtureVersions.atLeast(FixtureVersions.versionsWith("update/listing-skills.txt", ROWS.keySet()), TARGET)
+        // Upstream against its own init, from the target release (the listings exist from there; not every release).
+        java.util.Set<String> fromTarget = new java.util.TreeSet<>();
+        for (String v : ROWS.keySet()) if (FixtureVersions.compare(v, TARGET) >= 0) fromTarget.add(v);
+        return FixtureVersions.atLeast(FixtureVersions.versionsWith("update/listing-skills.txt", fromTarget), TARGET)
                 .stream().map(v -> DynamicTest.dynamicTest(v, () -> updatePathsAreWhatInitWrites(v)));
     }
 
@@ -288,16 +319,30 @@ class WorkflowInvocationContractTest {
     }
 
     @Test
+    void thePlainWordsHandoffIsUpstreamsHintWithoutWhatItSaysToTheUser() throws IOException {
+        // The captured 1.14.0 start hint for each tool with no slash surface: "ask <Tool> to use <skill> with "your idea"".
+        for (String tool : List.of("rovodev", "codeassistant", "gsd")) {
+            String hint = Files.readString(AiToolRegistryContractTest.FIXTURES.resolve("1.14.0/init-hints/" + tool + "-skills.txt"))
+                    .lines().filter(l -> l.startsWith("hint: ")).findFirst().orElseThrow();
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("Start your first change: ask .+? to (use .+)$").matcher(hint);
+            assertTrue(m.find(), tool + ": " + hint);
+            String expected = Character.toUpperCase(m.group(1).charAt(0)) + m.group(1).substring(1);
+            assertEquals(expected, WorkflowInvocation.handoff(WorkflowInvocation.plainWords(WorkflowInvocation.PROPOSE_SKILL),
+                    WorkflowInvocation.PROPOSE_SKILL, "your idea"), tool);
+        }
+    }
+
+    @Test
     void theHandoffAddsTheArgumentsOrNamesTheSkillInWords() throws IOException {
         String explore = WorkflowInvocation.EXPLORE_SKILL;
         String update = WorkflowInvocation.UPDATE_SKILL;
         assertEquals("/opsx:explore why caching", WorkflowInvocation.handoff("/opsx:explore", explore, "why caching"));
         assertEquals("/opsx:explore", WorkflowInvocation.handoff("/opsx:explore", explore, "  "));
-        assertEquals("Use the openspec-explore skill: why caching",
+        assertEquals("Use the openspec-explore skill with \"why caching\"",
                 WorkflowInvocation.handoff(WorkflowInvocation.plainWords(explore), explore, "why caching"));
         assertEquals("Use the openspec-explore skill.",
                 WorkflowInvocation.handoff(WorkflowInvocation.plainWords(explore), explore, null));
-        assertEquals("Use the openspec-update-change skill: add-auth drop export",
+        assertEquals("Use the openspec-update-change skill with \"add-auth drop export\"",
                 WorkflowInvocation.handoff(WorkflowInvocation.plainWords(update), update, "add-auth drop export"));
         String propose = WorkflowInvocation.PROPOSE_SKILL;
         int proposeRows = 0;
@@ -317,7 +362,7 @@ class WorkflowInvocationContractTest {
         assertEquals("/openspec-propose add a dark mode toggle",
                 WorkflowInvocation.handoff("/openspec-propose", propose, "add a dark mode toggle"));
         assertEquals("/openspec-propose", WorkflowInvocation.handoff("/openspec-propose", propose, ""));
-        assertEquals("Use the openspec-propose skill: add a dark mode toggle",
+        assertEquals("Use the openspec-propose skill with \"add a dark mode toggle\"",
                 WorkflowInvocation.handoff(WorkflowInvocation.plainWords(propose), propose, "add a dark mode toggle"));
     }
 }

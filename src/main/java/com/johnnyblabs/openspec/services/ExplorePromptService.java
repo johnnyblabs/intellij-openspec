@@ -154,9 +154,12 @@ public final class ExplorePromptService {
         Instructions instructions = loadInstructions();
         if (delivery == Delivery.AGENT && instructions.tool() != null) {
             AiTool tool = instructions.tool();
+            String release = cliVersion(); // read once: the path and the rule must agree
+            String base = project.getBasePath();
             String invocation = WorkflowInvocation.of(tool.id(), WorkflowInvocation.EXPLORE,
-                    WorkflowInvocation.EXPLORE_SKILL, AiToolRegistry.exploreCommandPath(tool, cliVersion()),
-                    instructions.hasCommand(), instructions.hasSkill());
+                    WorkflowInvocation.EXPLORE_SKILL, AiToolRegistry.exploreCommandPath(tool, release),
+                    instructions.hasCommand(), instructions.hasSkill(),
+                    base == null ? release : WorkflowInvocation.rulesRelease(java.nio.file.Path.of(base), release));
             if (invocation != null) {
                 String handoff = WorkflowInvocation.handoff(invocation, WorkflowInvocation.EXPLORE_SKILL, topic);
                 return new Prompt(handoff, instructions, handoff);
@@ -183,6 +186,7 @@ public final class ExplorePromptService {
             HomeSkills home = cache != null ? cache.snapshot() : HomeSkills.NONE;
             AiTool preferred = WorkflowInvocation.preferredTool(project);
             for (AiTool tool : candidateTools()) {
+                if (!AiToolRegistry.acceptedBy(tool, cliVersion())) continue; // not a tool of this release (Amazon Q on 2.x)
                 Path skillFile = SkillLocator.find(base, listed, home, tool, WorkflowInvocation.EXPLORE_SKILL,
                         tool.equals(preferred), cliVersion());
                 String skill = skillFile == null ? null : shown(base, skillFile);

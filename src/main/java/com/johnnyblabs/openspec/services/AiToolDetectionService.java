@@ -41,12 +41,11 @@ public final class AiToolDetectionService {
     public record ToolGuidance(
             String chatPanelName,
             String pasteAction,
-            String promptPrefix,
             boolean canAutoSave
     ) {}
 
     private static final ToolGuidance DEFAULT_GUIDANCE =
-            new ToolGuidance("your AI tool", "Paste into your AI tool", null, false);
+            new ToolGuidance("your AI tool", "Paste into your AI tool", false);
 
     private final Project project;
     private volatile List<String> detectedTools = List.of();

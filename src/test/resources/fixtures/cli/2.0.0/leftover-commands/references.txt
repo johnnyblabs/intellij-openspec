@@ -1,0 +1,6 @@
+.agents/skills/openspec-apply-change/SKILL.md: (none)
+.agents/skills/openspec-archive-change/SKILL.md: (none)
+.agents/skills/openspec-explore/SKILL.md: (none)
+.agents/skills/openspec-propose/SKILL.md: (none)
+.agents/skills/openspec-sync-specs/SKILL.md: (none)
+.agents/skills/openspec-update-change/SKILL.md: (none)

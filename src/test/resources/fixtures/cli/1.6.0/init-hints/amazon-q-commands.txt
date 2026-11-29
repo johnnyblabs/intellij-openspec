@@ -1,0 +1,8 @@
+hint: Start your first change: /opsx:propose "your idea"
+files:
+  .amazonq/prompts/opsx-apply.md
+  .amazonq/prompts/opsx-archive.md
+  .amazonq/prompts/opsx-explore.md
+  .amazonq/prompts/opsx-propose.md
+  .amazonq/prompts/opsx-sync.md
+  .amazonq/prompts/opsx-update.md

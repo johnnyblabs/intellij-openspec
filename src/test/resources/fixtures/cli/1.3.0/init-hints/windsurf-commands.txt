@@ -1,0 +1,6 @@
+hint: Start your first change: /opsx:propose "your idea"
+files:
+  .windsurf/workflows/opsx-apply.md
+  .windsurf/workflows/opsx-archive.md
+  .windsurf/workflows/opsx-explore.md
+  .windsurf/workflows/opsx-propose.md

@@ -1,0 +1,10 @@
+hint: Start your first change: /opsx:propose "your idea"
+files:
+  .claude/commands/opsx/apply.md
+  .claude/commands/opsx/archive.md
+  .claude/commands/opsx/explore.md
+  .claude/commands/opsx/propose.md
+  .claude/skills/openspec-apply-change/SKILL.md
+  .claude/skills/openspec-archive-change/SKILL.md
+  .claude/skills/openspec-explore/SKILL.md
+  .claude/skills/openspec-propose/SKILL.md

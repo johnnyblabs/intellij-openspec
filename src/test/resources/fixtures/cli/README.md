@@ -898,7 +898,9 @@ On 2.1.0 and later a plain `init --tools` installs skills for the whole machine.
 |---|---|
 | `ai-tools.json`, `init-help.txt`, `detect/` | `CAPTURE_VERSIONS=<v> scripts/capture-ai-tools-fixtures.py` |
 | `workflows.json` | `OPENSPEC_BIN=<package>/bin/openspec.js scripts/capture-workflow-ids.py` |
-| `workflow-invocations.json` | `OPENSPEC_BIN=<package>/bin/openspec.js scripts/capture-workflow-invocations.py` (explore, update, propose, ff and verify; verify added 2026-11-27 and re-captured on 1.15.0 through 2.2.0, the earlier rows unchanged) |
+| `workflow-invocations.json` | `CAPTURE_VERSION=<v> scripts/capture-workflow-invocations.py` (explore, update, propose, ff and verify; on every release 1.7.0–2.2.0; 1.3–1.6 have no per-tool invocation) |
+| `init-hints/<tool>-<delivery>.txt` | `scripts/capture-init-hints.py hints <v> <tools>`: the start hint a real `init --tools <tool>` printed (`(none)` with upstream's reason when it installed nothing) and the files it wrote. 1.3.0 and 1.6.0 print one fixed `/opsx:propose` line for every tool; from 1.7.0 each tool's line is its invocation. On 1.3.0, 1.6.0, 1.7.0, 1.14.0 (the plain-words tools) and 2.0.0 |
+| `leftover-commands/` | `scripts/capture-init-hints.py leftover <v>`: a project set up by 1.17.0 (claude, cursor, amazon-q, delivery both, one command edited), then the 2.x `init` and `update`. 2.x removes the generated commands, keeps the edited one, names the skill, and its skills never refer to a command. On 2.0.0 and 2.2.0 |
 | `explore/`, `update/` | `OPENSPEC_BIN="node <package>/bin/openspec.js" scripts/capture-explore-fixtures.py` |
 | `update-dry-run/` | `CAPTURE_VERSION=<v> scripts/capture-update-dry-run-fixtures.py` |
 | `update-migration/` | `CAPTURE_VERSIONS=<v>,... scripts/capture-update-migration-fixtures.py` |

@@ -1,0 +1,8 @@
+hint: Start your first change: /opsx-propose "your idea"
+files:
+  .devin/workflows/opsx-apply.md
+  .devin/workflows/opsx-archive.md
+  .devin/workflows/opsx-explore.md
+  .devin/workflows/opsx-propose.md
+  .devin/workflows/opsx-sync.md
+  .devin/workflows/opsx-update.md

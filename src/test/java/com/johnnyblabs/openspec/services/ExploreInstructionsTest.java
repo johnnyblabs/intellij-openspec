@@ -89,6 +89,34 @@ class ExploreInstructionsTest {
     }
 
     @Test
+    void exploreHandsOffTheSkillOverALeftoverCommandOnTwoXAndTheCommandOnOneX() throws IOException {
+        place(".claude/skills/openspec-explore/SKILL.md", "claude-skill-both.md");
+        place(".claude/commands/opsx/explore.md", "claude-command.md");
+        service.setCandidateToolsForTest(() -> List.of(tool("claude")));
+
+        service.setCliVersionForTest(() -> "2.2.0");
+        assertEquals("/openspec-explore why caching",
+                service.build("why caching", ExplorePromptService.Delivery.AGENT).handoff(), "2.x names the skill");
+        service.setCliVersionForTest(() -> "1.17.0");
+        assertEquals("/opsx:explore why caching",
+                service.build("why caching", ExplorePromptService.Delivery.AGENT).handoff(), "1.x: the command wins");
+    }
+
+    @Test
+    void onTwoXALeftoverAmazonQExploreIsNotHandedOff() throws IOException {
+        // 2.x has no Amazon Q, and removes its 1.x files on the next init or update.
+        Path prompt = project.resolve(".amazonq/prompts/opsx-explore.md");
+        Files.createDirectories(prompt.getParent());
+        Files.writeString(prompt, "Run.\n");
+        service.setCandidateToolsForTest(() -> List.of(tool("amazon-q")));
+
+        service.setCliVersionForTest(() -> "2.2.0");
+        assertNull(service.loadInstructions().tool(), "2.2.0: no Amazon Q");
+        service.setCliVersionForTest(() -> "1.17.0");
+        assertEquals("amazon-q", service.loadInstructions().tool().id(), "1.17.0 still has it");
+    }
+
+    @Test
     void directApiStillGetsTheExpandedPromptWhenTheToolHasExplore() throws IOException {
         place(".claude/commands/opsx/explore.md", "claude-command.md");
         service.setCandidateToolsForTest(() -> List.of(tool("claude")));

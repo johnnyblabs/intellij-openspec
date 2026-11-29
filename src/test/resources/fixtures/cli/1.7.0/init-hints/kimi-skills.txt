@@ -1,0 +1,2 @@
+hint: Start your first change: /skill:openspec-propose "your idea"
+files:
