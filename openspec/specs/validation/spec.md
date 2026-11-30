@@ -359,7 +359,7 @@ The plugin SHALL accept `workspace-planning` as a valid workflow schema for proj
 
 ### Requirement: Delta spec validation
 
-The plugin SHALL validate delta spec files: section headings, removal metadata, scenario coverage and rename FROM/TO structure. It SHALL discover delta specs recursively under `specs/`, matching the CLI, and report a regular `spec.md` directly at the `specs/` root as a misplaced-delta ERROR. A change whose schema requires specs and has no delta SHALL get a no-deltas ERROR, suppressed for `skip_specs: true`. INFO issues SHALL never affect the verdict.
+The plugin SHALL validate delta spec files: section headings, removal metadata, scenario coverage and rename FROM/TO structure. It SHALL discover delta specs recursively under `specs/`, matching the CLI, and report a regular `spec.md` directly at the `specs/` root as a misplaced-delta ERROR. A change whose schema requires specs and has no delta SHALL get a no-deltas ERROR, suppressed for `skip_specs: true` from CLI 1.7.0. INFO issues SHALL never affect the verdict.
 
 #### Scenario: Missing delta sections
 - **WHEN** a delta spec file under a change's `specs/` directory has no ADDED, MODIFIED, REMOVED, or RENAMED sections
@@ -391,11 +391,11 @@ The plugin SHALL validate delta spec files: section headings, removal metadata, 
 - **THEN** neither SHALL report `delta-renamed-fields` for that section, matching the OpenSpec client, which reports a change `valid:true` when its delta has an empty RENAMED section beside a parsed ADDED requirement — so the fallback is never more restrictive than the client
 
 #### Scenario: Renamed section with valid FROM/TO
-- **WHEN** a `## RENAMED Requirements` section contains one or more `FROM:`/`TO:` pairs carrying the requirement header (non-bullet form, or bulleted with any of `-`, `*`, `+`)
+- **WHEN** a `## RENAMED Requirements` section contains one or more `FROM:`/`TO:` pairs carrying the requirement header (non-bullet form, or bulleted with `-`, and from CLI 1.13.0 also `*` or `+`)
 - **THEN** the validator SHALL NOT report `delta-renamed-fields` or `delta-spec-sections` for that file
 
 #### Scenario: Star- or plus-bulleted RENAMED pair is accepted, matching CLI 1.13
-- **WHEN** a `## RENAMED Requirements` section's only pair is written with `*` or `+` bullets (e.g. ``* FROM: `### Requirement: Old` `` followed by ``* TO: `### Requirement: New` ``), and the built-in validator or the delta IDE inspection evaluates it
+- **WHEN** a `## RENAMED Requirements` section's only pair is written with `*` or `+` bullets (e.g. ``* FROM: `### Requirement: Old` `` followed by ``* TO: `### Requirement: New` ``), the followed release is 1.13.0 or later, and the built-in validator or the delta IDE inspection evaluates it
 - **THEN** neither SHALL report `delta-renamed-fields`, matching CLI 1.13.0+, which parses every CommonMark bullet marker and reports such a change `valid:true` — so the fallback is never more restrictive than the client
 
 #### Scenario: Verdict parity with the 1.6 CLI
@@ -415,7 +415,7 @@ The plugin SHALL validate delta spec files: section headings, removal metadata, 
 - **THEN** the validator SHALL report an ERROR with code `delta-none-found`, matching the CLI which reports such a change `valid:false`
 
 #### Scenario: A skip_specs change with no deltas is not an error
-- **WHEN** a change declares `skip_specs: true` in its `.openspec.yaml` and has no delta `spec.md`
+- **WHEN** a change declares `skip_specs: true` in its `.openspec.yaml`, has no delta `spec.md`, and the followed release is 1.7.0 or later
 - **THEN** the validator SHALL NOT report a `delta-none-found` error, matching the CLI which treats a `skip_specs` change with no deltas as valid
 
 #### Scenario: A misplaced delta does not also trigger the no-deltas error
@@ -717,3 +717,67 @@ From release 2.1.1, a front-matter block at the start of a delta spec SHALL be i
 #### Scenario: Merging a delta with front matter
 - **WHEN** the plugin's own merge applies a delta that starts with front matter, or writes to a main spec that starts with it
 - **THEN** the merged main spec SHALL NOT receive the delta's front-matter lines, and the main spec's own Purpose SHALL be read past its front matter
+
+### Requirement: Requirements outside delta sections follow the CLI release
+
+From CLI 1.13.1 the plugin SHALL report a `### Requirement:` block outside every delta section, with OpenSpec's message, including one above the first `## ` section. It SHALL be a WARNING, and from 1.16.1 an ERROR under an unrecognized `## ... Requirement(s)` header (`/\brequirements?$/i`). Before 1.13.1 it SHALL NOT be reported. The release is the one the plugin follows.
+
+#### Scenario: Not reported before 1.13.1
+- **WHEN** the followed release is 1.13.0 and a delta has a requirement under `## Deprecated Requirements`
+- **THEN** the validator SHALL report nothing for it
+
+#### Scenario: A warning on 1.13.1 to 1.16.0
+- **WHEN** the followed release is 1.16.0 and the same requirement is validated
+- **THEN** the validator SHALL report a WARNING with OpenSpec's message
+
+#### Scenario: An error under a Requirements-like header from 1.16.1
+- **WHEN** the followed release is 1.16.1 or later and the section is `## Deprecated Requirement` or `## Deprecated Requirements`
+- **THEN** the validator SHALL report an ERROR; under a section such as `## Nonrequirements` or `## Notes` it SHALL stay a WARNING
+
+#### Scenario: Above the first section
+- **WHEN** the followed release is 1.13.1 or later and a requirement appears before any `## ` section
+- **THEN** the validator SHALL report it as being above the first `## ` section
+
+### Requirement: Rename bullets and skip_specs follow the CLI release
+
+Before CLI 1.13.0 a `*`/`+` bulleted rename or removal line SHALL NOT be read, and before 1.13.1 an unpaired rename SHALL NOT be reported. From 1.7.0 `skip_specs: true` SHALL suppress the no-deltas ERROR, SHALL be an ERROR beside any file under `specs/`, and set in invalid metadata SHALL be an ERROR and not honored. Before 1.7.0 it SHALL mean nothing.
+
+#### Scenario: A star-bulleted rename before 1.13.0
+- **WHEN** the followed release is 1.12.0 and a delta's only entries are a `*`-bulleted `FROM:`/`TO:` pair
+- **THEN** the validator SHALL give the verdict 1.12.0 gives
+
+#### Scenario: An unpaired rename before 1.13.1
+- **WHEN** the followed release is 1.13.0 and a delta has a lone `FROM:` beside an ADDED requirement
+- **THEN** the validator SHALL report no unpaired-rename ERROR
+
+#### Scenario: skip_specs beside a delta
+- **WHEN** the followed release is 1.7.0 or later and a change declaring `skip_specs: true` has a delta file
+- **THEN** the validator SHALL report OpenSpec's conflict ERROR
+
+#### Scenario: skip_specs before 1.7.0
+- **WHEN** the followed release is 1.6.0 and a change declaring `skip_specs: true` has no delta
+- **THEN** the validator SHALL report the no-deltas ERROR, as 1.6.0 does
+
+### Requirement: Main spec Purpose checks follow the CLI release
+
+A main spec with no Purpose, or an empty one, SHALL get OpenSpec's one ERROR. A Purpose under 50 characters SHALL get OpenSpec's too-brief WARNING. From CLI 1.11.0 a placeholder Purpose (the sentence `openspec archive` writes, or a leading `TBD`/`TODO`) SHALL get OpenSpec's placeholder WARNING instead, detected as the followed release detects it.
+
+#### Scenario: A placeholder Purpose from 1.11.0
+- **WHEN** the followed release is 1.11.0 or later and a main spec's Purpose is the archive's "TBD - created by archiving change" sentence
+- **THEN** the validator SHALL report OpenSpec's placeholder WARNING and not the too-brief one
+
+#### Scenario: Before 1.11.0
+- **WHEN** the followed release is 1.10.0 and the same spec is validated
+- **THEN** the validator SHALL report what 1.10.0 reports for it
+
+#### Scenario: No Purpose
+- **WHEN** a main spec has no Purpose section, or an empty one
+- **THEN** the validator SHALL report OpenSpec's "Spec must have a Purpose section" ERROR and no other issue for that spec
+
+#### Scenario: A closing hash sequence from 1.16.1
+- **WHEN** a main spec's Purpose heading is `## Purpose ##`
+- **THEN** it SHALL be the Purpose from 1.16.1, and before 1.16.1 the spec SHALL have no Purpose
+
+#### Scenario: A short Purpose
+- **WHEN** a main spec's Purpose is shorter than OpenSpec's minimum and is not a placeholder
+- **THEN** the validator SHALL report OpenSpec's too-brief WARNING
