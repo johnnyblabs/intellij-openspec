@@ -24,8 +24,8 @@ public class InstallToolListDialogTest extends BasePlatformTestCase {
         AiTool claude = AiToolRegistry.byId("claude");
         AiTool cursor = AiToolRegistry.byId("cursor");
         AiTool codex = AiToolRegistry.byId("codex");
-        InstallToolListDialog dialog = open(List.of(new InstallToolTicks.Row(cursor, true),
-                new InstallToolTicks.Row(claude, true), new InstallToolTicks.Row(codex, false)));
+        InstallToolListDialog dialog = open(List.of(new InstallToolTicks.Row(cursor, true, true),
+                new InstallToolTicks.Row(claude, true, false), new InstallToolTicks.Row(codex, false, false)));
 
         assertTrue(dialog.okEnabledForTest());
         assertEquals(List.of(cursor, claude), dialog.ticked());
@@ -53,7 +53,43 @@ public class InstallToolListDialogTest extends BasePlatformTestCase {
     }
 
     public void testNothingTickedOpensWithInstallDisabled() {
-        assertFalse(open(List.of(new InstallToolTicks.Row(AiToolRegistry.byId("claude"), false))).okEnabledForTest());
+        assertFalse(open(List.of(new InstallToolTicks.Row(AiToolRegistry.byId("claude"), false, true))).okEnabledForTest());
+    }
+
+    /** An unticked detected row says so, as the CLI's picker marks it; a ticked one doesn't. */
+    public void testADetectedRowIsMarkedUntilTicked() {
+        AiTool claude = AiToolRegistry.byId("claude");
+        AiTool cursor = AiToolRegistry.byId("cursor");
+        AiTool codex = AiToolRegistry.byId("codex");
+        InstallToolListDialog dialog = open(List.of(new InstallToolTicks.Row(claude, false, true),
+                new InstallToolTicks.Row(cursor, true, true), new InstallToolTicks.Row(codex, false, false)));
+        assertEquals(claude.name() + InstallToolListDialog.DETECTED, dialog.labelForTest(claude));
+        assertEquals(cursor.name(), dialog.labelForTest(cursor));
+        assertEquals(codex.name(), dialog.labelForTest(codex));
+        assertTrue("the explanation says how detected tools are shown", InstallToolListDialog.EXPLANATION.contains("detected"));
+    }
+
+    /** The install's list follows the CLI's picker, which has no preferred tool: Settings' choice isn't read. */
+    public void testTheListDoesNotReadThePreferredTool() throws Exception {
+        String source = Files.readString(Path.of("src/main/java/com/johnnyblabs/openspec/dialogs/ManageAiToolsDialog.java"));
+        int start = source.indexOf("private void installIntoProject()");
+        String body = source.substring(start, source.indexOf("static com.johnnyblabs.openspec.util.CliArgs installArgs(", start));
+        assertFalse(body.contains("getPreferredTool"));
+        assertTrue("ticked by the detected CLI's release", body.contains("String version = detectedVersion(project);")
+                && body.contains("installEnvironment(basePath), version)"));
+    }
+
+    /** The version the list is ticked by is the detected CLI's, and none without one. */
+    public void testTheListIsTickedByTheDetectedCliVersion() {
+        com.johnnyblabs.openspec.services.CliDetectionService cli =
+                org.mockito.Mockito.mock(com.johnnyblabs.openspec.services.CliDetectionService.class);
+        org.mockito.Mockito.when(cli.isAvailable()).thenReturn(true);
+        org.mockito.Mockito.when(cli.getDetectedVersion()).thenReturn("2.1.1");
+        com.intellij.testFramework.ServiceContainerUtil.replaceService(getProject(),
+                com.johnnyblabs.openspec.services.CliDetectionService.class, cli, getTestRootDisposable());
+        assertEquals("2.1.1", ManageAiToolsDialog.detectedVersion(getProject()));
+        org.mockito.Mockito.when(cli.isAvailable()).thenReturn(false);
+        assertNull(ManageAiToolsDialog.detectedVersion(getProject()));
     }
 
     /** Cancel returns before the command is built; the install runs only after the list is confirmed. */

@@ -1,0 +1,87 @@
+{
+  "cliVersion": "2.1.1",
+  "openspecDir": true,
+  "available": 87,
+  "selected": [
+    "Claude Code"
+  ],
+  "rows": [
+    {
+      "name": "Claude Code",
+      "ticked": true,
+      "label": "refresh"
+    },
+    {
+      "name": "Codex",
+      "ticked": false,
+      "label": "detected"
+    },
+    {
+      "name": "Cursor",
+      "ticked": false,
+      "label": "detected"
+    },
+    {
+      "name": "Amp",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Antigravity",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "AtomCode",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Auggie (Augment CLI)",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "IBM Bob",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Cline",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Command Code",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "CodeArts",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "DeepSeek Harness",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Devin Desktop (formerly Windsurf)",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "ForgeCode",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "CodeBuddy Code (CLI)",
+      "ticked": false,
+      "label": null
+    }
+  ],
+  "configuredLine": "OpenSpec configured: Claude Code (pre-selected)",
+  "detectedLine": "Detected tool directories: Cursor (not pre-selected)"
+}

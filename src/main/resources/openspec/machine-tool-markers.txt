@@ -1,8 +1,18 @@
 # Paths the OpenSpec CLI's skills installer checks to call a tool installed on this machine.
 # Written by scripts/capture-machine-homes.py from CLI 2.2.0 (skills 1.8.1); do not edit.
 # Each line's first column says where it starts (scripts/capture-machine-homes.py explains each form):
-# home, configHome, env:VAR=<default>, reasonixHome, firstExisting:a|b|c, envOnly:VAR, absolute.
+# home, configHome, env:VAR=<default>, reasonixHome, firstExisting:a|b|c, envOnly:VAR, absolute,
+# and for the markers only project (the CLI's working directory) and projectDependency:<name> (the project,
+# whose package.json must also list <name> in dependencies or devDependencies).
 # base<TAB>path<TAB>tool ids. A path of . is the base itself.
+project	.codebuddy	codebuddy
+project	.continue	continue
+project	.jazz	jazz
+project	.promptscript	promptscript
+project	.replit	replit
+projectDependency:eve	agent	eve
+project	data/skills	astrbot
+project	promptscript.yaml	promptscript
 home	.adal	adal
 home	.aider-desk	aider-desk
 home	.astrbot	astrbot

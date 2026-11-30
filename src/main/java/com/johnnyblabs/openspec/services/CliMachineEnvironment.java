@@ -124,13 +124,15 @@ public record CliMachineEnvironment(Map<String, String> env, boolean windows, St
     /**
      * Whether {@code base} is a root form the shipped lists may use ({@code scripts/capture-machine-homes.py} documents
      * each): {@code home}, {@code configHome}, {@code env:VAR=<default>}, {@code reasonixHome},
-     * {@code firstExisting:a|b|c}, {@code envOnly:VAR} or {@code absolute}.
+     * {@code firstExisting:a|b|c}, {@code envOnly:VAR} or {@code absolute}, and for the installer's project checks
+     * {@code project} (the working directory) or {@code projectDependency:<name>} (the same, with a package.json
+     * dependency the check also needs).
      */
     static boolean knownBase(String base) {
         return switch (base) {
-            case "home", "configHome", "reasonixHome", "absolute" -> true;
+            case "home", "configHome", "reasonixHome", "absolute", "project" -> true;
             default -> base.matches("env:[A-Z_]+=[^=|]+") || base.matches("firstExisting:[^|]+(\\|[^|]+)*")
-                    || base.matches("envOnly:[A-Z_]+");
+                    || base.matches("envOnly:[A-Z_]+") || base.matches("projectDependency:[A-Za-z0-9@/._-]+");
         };
     }
 
@@ -144,7 +146,9 @@ public record CliMachineEnvironment(Map<String, String> env, boolean windows, St
             case "configHome": return configHome();
             case "reasonixHome": return reasonixHome();
             case "absolute": return "";
+            case "project": return cwd == null ? null : cwd.toString();
             default:
+                if (base.startsWith("projectDependency:")) return cwd == null ? null : cwd.toString();
                 if (base.startsWith("env:")) {
                     int eq = base.indexOf('=');
                     return toolHome(base.substring(4, eq), base.substring(eq + 1));

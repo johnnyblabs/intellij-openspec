@@ -245,7 +245,9 @@ def capture(version):
 FOLDERS = REPO / "src/main/resources/openspec/machine-skills-folders.txt"
 MARKERS = REPO / "src/main/resources/openspec/machine-tool-markers.txt"
 HEADER = ("# Each line's first column says where it starts (scripts/capture-machine-homes.py explains each form):\n"
-          "# home, configHome, env:VAR=<default>, reasonixHome, firstExisting:a|b|c, envOnly:VAR, absolute.\n")
+          "# home, configHome, env:VAR=<default>, reasonixHome, firstExisting:a|b|c, envOnly:VAR, absolute,\n"
+          "# and for the markers only project (the CLI's working directory) and projectDependency:<name> (the project,\n"
+          "# whose package.json must also list <name> in dependencies or devDependencies).\n")
 
 
 def result(version, name):
@@ -311,6 +313,10 @@ def write_lists(version):
             continue
         base, path = e["base"], e["path"]
         agents = e["agents"]
+        if base == "cwd":
+            # A project path the installer also checks (the init picker runs it in the project): `project`, or with
+            # the package.json dependency its check also needs.
+            base = f"projectDependency:{e['requiresDependency']}" if e.get("requiresDependency") else "project"
         for var, _, root in TOOL_HOMES:
             name = var.lower().replace("_", "-")
             if base == "home" and path == root:

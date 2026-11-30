@@ -155,8 +155,7 @@ public class ManageAiToolsDialog extends DialogWrapper {
         }
         showLoading();
         long generation = scanGeneration.incrementAndGet();
-        CliDetectionService cli = project.getService(CliDetectionService.class);
-        String version = cli != null && cli.isAvailable() ? cli.getDetectedVersion() : null;
+        String version = detectedVersion(project);
         String basePath = project.getBasePath();
         scanThenPost(toolService, version, basePath == null ? null : java.nio.file.Path.of(basePath), dialogModality,
                 ignored -> isDisposed() || project.isDisposed(), scan -> {
@@ -219,18 +218,25 @@ public class ManageAiToolsDialog extends DialogWrapper {
         String basePath = project.getBasePath();
         if (basePath == null) return;
         Component parent = getContentPanel();
-        String preferred = com.johnnyblabs.openspec.settings.OpenSpecSettings.getInstance(project).getPreferredTool();
         Condition<?> expired = ignored -> isDisposed() || project.isDisposed();
+        // Read on the EDT, as loadTools does: cached state only, and never a service lookup on a disposed project.
+        String version = detectedVersion(project);
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
             List<com.johnnyblabs.openspec.services.InstallToolTicks.Row> rows =
                     com.johnnyblabs.openspec.services.InstallToolTicks.rows(java.nio.file.Path.of(basePath),
-                            installEnvironment(basePath), preferred);
+                            installEnvironment(basePath), version);
             ApplicationManager.getApplication().invokeLater(() -> {
                 InstallToolListDialog list = new InstallToolListDialog(parent, rows);
                 if (!list.showAndGet()) return;
                 runCliAction(installArgs(list.ticked()), "Installing skills into this project", null, null);
             }, dialogModality, expired);
         });
+    }
+
+    /** The detected CLI's version, or {@code null} when none is available. Cached state: safe on the EDT. */
+    static @Nullable String detectedVersion(Project project) {
+        CliDetectionService cli = project.getService(CliDetectionService.class);
+        return cli != null && cli.isAvailable() ? cli.getDetectedVersion() : null;
     }
 
     /** The CLI environment the install's ticks read: the CLI runs in the project, so relative values resolve there. */
@@ -624,8 +630,7 @@ public class ManageAiToolsDialog extends DialogWrapper {
                     CliRunner.CliResult result = CliRunner.run(project, command);
                     if (result.isSuccess()) {
                         // The wording reads the detected version and, with none, the project's layout: decided here.
-                        CliDetectionService cli = project.getService(CliDetectionService.class);
-                        String version = cli != null && cli.isAvailable() ? cli.getDetectedVersion() : null;
+                        String version = detectedVersion(project);
                         boolean twoX = cli2x(version, project.getBasePath() == null ? null : java.nio.file.Path.of(project.getBasePath()));
                         com.johnnyblabs.openspec.services.AiToolRegistry.AiTool entry =
                                 setUpTool == null ? null : com.johnnyblabs.openspec.services.AiToolRegistry.byName(setUpTool);

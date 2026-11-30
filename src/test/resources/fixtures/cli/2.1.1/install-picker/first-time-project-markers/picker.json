@@ -1,0 +1,90 @@
+{
+  "cliVersion": "2.1.1",
+  "openspecDir": false,
+  "available": 87,
+  "selected": [
+    "Codex",
+    "Cursor",
+    "Eve",
+    "Jazz"
+  ],
+  "rows": [
+    {
+      "name": "Codex",
+      "ticked": true,
+      "label": "selected"
+    },
+    {
+      "name": "Cursor",
+      "ticked": true,
+      "label": "selected"
+    },
+    {
+      "name": "Eve",
+      "ticked": true,
+      "label": "selected"
+    },
+    {
+      "name": "Jazz",
+      "ticked": true,
+      "label": "selected"
+    },
+    {
+      "name": "Amp",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Antigravity",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "AtomCode",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Auggie (Augment CLI)",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "IBM Bob",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Claude Code",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Cline",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Command Code",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "CodeArts",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "DeepSeek Harness",
+      "ticked": false,
+      "label": null
+    },
+    {
+      "name": "Devin Desktop (formerly Windsurf)",
+      "ticked": false,
+      "label": null
+    }
+  ],
+  "configuredLine": null,
+  "detectedLine": "Detected tool directories: Cursor (pre-selected for first-time setup)"
+}

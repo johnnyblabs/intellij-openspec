@@ -26,7 +26,13 @@ public final class InstallToolListDialog extends DialogWrapper {
 
     static final String TITLE = "Install Skills into This Project";
     static final String EXPLANATION = "<html>The skills are installed only on this machine. Pick the tools that get "
-            + "OpenSpec skills in this project, so they're committed with it.</html>";
+            + "OpenSpec skills in this project, so they're committed with it. As in <code>openspec init</code>, tools "
+            + "already set up in the project are ticked and listed first, then tools found in the project or on this "
+            + "machine, ticked only for a first-time setup and otherwise marked detected. If the project has no "
+            + "<code>openspec/</code> folder yet, init creates it too.</html>";
+
+    /** The label of an unticked detected row, as the CLI's picker marks it. */
+    static final String DETECTED = " (detected)";
 
     private final Map<AiTool, JBCheckBox> boxes = new LinkedHashMap<>();
 
@@ -35,7 +41,8 @@ public final class InstallToolListDialog extends DialogWrapper {
         setTitle(TITLE);
         setOKButtonText("Install");
         for (InstallToolTicks.Row row : rows) {
-            JBCheckBox box = new JBCheckBox(row.tool().name(), row.ticked());
+            JBCheckBox box = new JBCheckBox(row.tool().name() + (row.detected() && !row.ticked() ? DETECTED : ""),
+                    row.ticked());
             box.addItemListener(e -> updateOk());
             boxes.put(row.tool(), box);
         }
@@ -65,6 +72,11 @@ public final class InstallToolListDialog extends DialogWrapper {
 
     private void updateOk() {
         setOKActionEnabled(!ticked().isEmpty());
+    }
+
+    @org.jetbrains.annotations.TestOnly
+    String labelForTest(AiTool tool) {
+        return boxes.get(tool).getText();
     }
 
     /** The ticked tools, in list order. */

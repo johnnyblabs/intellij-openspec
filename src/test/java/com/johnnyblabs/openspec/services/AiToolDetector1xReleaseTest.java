@@ -80,6 +80,6 @@ class AiToolDetector1xReleaseTest {
     void theInstallTicksStillTickA21Tool() throws IOException {
         Files.createDirectories(project.resolve(".aider-desk/skills"));
         assertTrue(AiToolDetector.detect(project, null, DetectionRules.fromDisk(project)).stream()
-                .anyMatch(t -> t.id().equals("aider-desk")), "the no-release entry point InstallToolTicks uses");
+                .anyMatch(t -> t.id().equals("aider-desk")), "the no-release entry point, for callers working from disk");
     }
 }

@@ -35,50 +35,91 @@
     {
       "base": "cwd",
       "path": ".codebuddy",
-      "tickable": false,
-      "why": "a project path; the plugin's own project detection covers it"
+      "agents": [
+        "codebuddy"
+      ],
+      "tools": [
+        "codebuddy"
+      ],
+      "tickable": true
     },
     {
       "base": "cwd",
       "path": ".continue",
-      "tickable": false,
-      "why": "a project path; the plugin's own project detection covers it"
+      "agents": [
+        "continue"
+      ],
+      "tools": [
+        "continue"
+      ],
+      "tickable": true
     },
     {
       "base": "cwd",
       "path": ".jazz",
-      "tickable": false,
-      "why": "a project path; the plugin's own project detection covers it"
+      "agents": [
+        "jazz"
+      ],
+      "tools": [
+        "jazz"
+      ],
+      "tickable": true
     },
     {
       "base": "cwd",
       "path": ".promptscript",
-      "tickable": false,
-      "why": "a project path; the plugin's own project detection covers it"
+      "agents": [
+        "promptscript"
+      ],
+      "tools": [
+        "promptscript"
+      ],
+      "tickable": true
     },
     {
       "base": "cwd",
       "path": ".replit",
-      "tickable": false,
-      "why": "a project path; the plugin's own project detection covers it"
+      "agents": [
+        "replit"
+      ],
+      "tools": [
+        "replit"
+      ],
+      "tickable": true
     },
     {
       "base": "cwd",
       "path": "agent",
-      "tickable": false,
-      "why": "a project path; the plugin's own project detection covers it"
+      "agents": [
+        "eve"
+      ],
+      "tools": [
+        "eve"
+      ],
+      "tickable": true,
+      "requiresDependency": "eve"
     },
     {
       "base": "cwd",
       "path": "data/skills",
-      "tickable": false,
-      "why": "a project path; the plugin's own project detection covers it"
+      "agents": [
+        "astrbot"
+      ],
+      "tools": [
+        "astrbot"
+      ],
+      "tickable": true
     },
     {
       "base": "cwd",
       "path": "promptscript.yaml",
-      "tickable": false,
-      "why": "a project path; the plugin's own project detection covers it"
+      "agents": [
+        "promptscript"
+      ],
+      "tools": [
+        "promptscript"
+      ],
+      "tickable": true
     },
     {
       "base": "home",

@@ -1,0 +1,11 @@
+{
+  "project": {
+    ".cursor/.keep": "",
+    ".jazz/.keep": "",
+    "agent/.keep": "",
+    "package.json": "{\"devDependencies\": {\"eve\": \"1.0.0\"}}\n"
+  },
+  "home": {
+    ".codex/.keep": ""
+  }
+}

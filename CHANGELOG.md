@@ -15,6 +15,7 @@
 
 ### Changed
 
+- **"Install into this project" ticks tools as `openspec init`'s own picker does.** The list now ticks only the tools already set up in the project, and lists them first. Tools found in the project or on your machine come next, marked "(detected)", and are ticked only when the project has no `openspec/` folder yet. Your preferred AI tool is no longer ticked, since OpenSpec has no such setting; tick it like any other. The list now shows only your CLI release's tools, so Amazon Q is gone on OpenSpec 2, and it also finds tools from their project folders (such as `.jazz`, `.replit`, or `agent/` in an eve project).
 - **Claude requests use the latest Anthropic API version, `2026-10-21`.** Direct API requests to Claude (generation, the connection test and the model list) now send it. Per Anthropic's migration guide, none of the version's changes touch what the plugin sends or reads.
 - **Verify reports and no longer archives when you click OK.** From the Verify menu action and the tool window's Verify button, the dialog's main button is now **Close**, as OpenSpec's verify workflow never archives. To archive from there, click **Archive…** ("Archive anyway…" while tasks are open), which appears only when your profile includes `archive` and is disabled when validation fails. Archive itself still checks the change first and archives on OK.
 - **The plugin supports OpenSpec CLI 1.3.0 through 2.2.x and targets 2.2.0.** With no CLI installed, Validate and Sync Specs follow 2.2.0, whose rules are 2.1.1's, so nothing changes for you.

@@ -34,7 +34,12 @@ final class Detector2x {
 
     /** The tools {@code rules} detect, counting only the skill names of {@code release} ({@code null}: the newest). */
     static List<AiTool> detect(Path project, @Nullable Path home, DetectionRules rules, @Nullable String release) {
-        Context ctx = new Context(project, rules, release);
+        return detect(new Context(project, rules, release), home);
+    }
+
+    /** {@link #detect(Path, Path, DetectionRules, String)} on a context already read. */
+    static List<AiTool> detect(Context ctx, @Nullable Path home) {
+        DetectionRules rules = ctx.rules;
         List<AiTool> detected = new ArrayList<>();
         for (AiTool tool : AiToolRegistry.all()) {
             if (!rules.knows(tool)) continue;
@@ -174,6 +179,20 @@ final class Detector2x {
         }
         if (aliases.size() < 2) return false;
         return aliases.stream().anyMatch(ctx.listed::contains) || !tool.id().equals(aliases.get(0));
+    }
+
+    /**
+     * Upstream's 2.x {@code getToolStates} entry for {@code tool} ({@code shared/tool-detection.js}), which init's tool
+     * picker ticks: listed and present ({@code isListedToolPresent}), or one of the release's skill names in a folder
+     * the tool reads ({@code getToolSkillStatus} over {@code skillDirsForTool}). Unlike {@code getConfiguredTools},
+     * command files and links don't count, and tools sharing a folder are both kept.
+     */
+    static boolean isSetUpForPicker(Context ctx, AiTool tool, @Nullable Path home) {
+        if (isListedToolPresent(ctx, tool)) return true;
+        for (Path dir : skillDirsForTool(ctx, tool, home)) {
+            if (hasOpenSpecSkillIn(dir, ctx.skillNames)) return true;
+        }
+        return false;
     }
 
     /** Upstream's {@code hasSkillLinks} for {@code tool}: its link folder holds OpenSpec's link, even as text. */

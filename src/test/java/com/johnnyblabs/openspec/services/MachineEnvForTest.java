@@ -14,6 +14,11 @@ public final class MachineEnvForTest {
         return new CliMachineEnvironment(Map.of(), false, home.toString(), null);
     }
 
+    /** The same, with the CLI running in {@code project}: its working directory, which the project markers read. */
+    public static CliMachineEnvironment in(Path home, Path project) {
+        return new CliMachineEnvironment(Map.of(), false, home.toString(), project);
+    }
+
     /** The same with {@code XDG_CONFIG_HOME} set to {@code configHome}. */
     public static CliMachineEnvironment at(Path home, Path configHome) {
         return new CliMachineEnvironment(Map.of("XDG_CONFIG_HOME", configHome.toString()), false, home.toString(), null);

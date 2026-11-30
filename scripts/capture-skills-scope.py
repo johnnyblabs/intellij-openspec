@@ -247,8 +247,32 @@ def capture_markers(version, tmp):
         elif path.startswith(real_home + "/"):
             where, rel = "home", path[len(real_home) + 1:]
         elif path.startswith(str(cwd) + "/"):
-            entries.append({"base": "cwd", "path": path[len(str(cwd)) + 1:], "tickable": False,
-                            "why": "a project path; the plugin's own project detection covers it"})
+            # A project path: what it alone marks, as the init picker reads it in the project. The `agent` check also
+            # needs an `eve` dependency in package.json (read, not probed, so never in `probed`).
+            rel = path[len(str(cwd)) + 1:]
+            target = Path(path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            before = set(probe(pkg, home, cwd)["agents"])
+            target.mkdir(exist_ok=True)
+            agents = sorted(set(probe(pkg, home, cwd)["agents"]) - before)
+            requires = None
+            if not agents:
+                # The only dependency-gated check in skills 1.8.1 is eve's; any other agent appearing here is a check
+                # this capture doesn't know how to ship, so stop rather than record it under eve.
+                (cwd / "package.json").write_text('{"dependencies": {"eve": "*"}}\n')
+                agents = sorted(set(probe(pkg, home, cwd)["agents"]) - before)
+                if agents and agents != ["eve"]:
+                    sys.exit(f"{rel}: a dependency-gated check for {agents}, not eve's; teach this capture its dependency")
+                requires = "eve" if agents else None
+            shutil.rmtree(cwd)
+            cwd.mkdir()
+            tools = sorted(t for a in agents for t in by_agent.get(a, []))
+            entry = {"base": "cwd", "path": rel, "agents": agents, "tools": tools, "tickable": bool(tools)}
+            if requires:
+                entry["requiresDependency"] = requires
+            if not tools:
+                entry["why"] = "the folder alone marks no tool" if not agents else "its agent maps to no OpenSpec tool"
+            entries.append(entry)
             continue
         else:
             entries.append({"base": "absolute", "path": path, "tickable": False,

@@ -1000,7 +1000,22 @@ From `scripts/capture-skills-scope.py`, on 2.1.0 and 2.1.1 (2.0.0 has only `env-
   - `errors/init-scope-project-no-tools.*`: `init --scope project` with no `--tools`, not interactive, on a machine-scoped project.
   - 2.1.0 `errors/init-no-git.*`: no Git on `PATH`. The reason is on stdout (`Failed: Claude Code (… Git is needed …)`), only the tool on stderr, and `openspec/` was already written.
 - **`setup-notes.json`** (2.1.0, 2.1.1, and 1.17.0 for Hermes only): the `Setup required for <tool>: <note>` lines `init` printed for Hermes and GSD, with `--scope project` and with the default scope. On 2.1, Hermes, which isn't a universal-folder tool, gets no note when the skills went to the machine; GSD gets one either way.
-- **`machine-markers.json`:** every path the `skills` installer (its version recorded) checks to call a tool installed on this machine, probed by patching `fs.existsSync` in a fresh `node` under an empty home. Each `home` or `configHome` path is then created alone (after its parent folder) and recorded with the agents it adds and the OpenSpec tools those map to. `cwd` and `absolute` paths are recorded but not tickable. `skipped` lists the tools that map to the `universal` agent, which the CLI's picker never ticks from the machine.
+- **`machine-markers.json`:** every path the `skills` installer (its version recorded) checks to call a tool installed on this machine, probed by patching `fs.existsSync` in a fresh `node` under an empty home. Each `home`, `configHome` or `cwd` (project) path is then created alone (after its parent folder) and recorded with the agents it adds and the OpenSpec tools those map to; the `agent` path also needs an `eve` dependency in `package.json` (`requiresDependency`). `absolute` paths are recorded but not tickable. `scripts/capture-machine-homes.py` ships the `cwd` ones as `project` and `projectDependency:<name>` markers. `skipped` lists the tools that map to the `universal` agent, which the CLI's picker never ticks from the machine.
+
+### `install-picker/`: what `init`'s tool picker selects (2.1.0, 2.1.1, 2.2.0)
+
+From `scripts/capture-install-picker.py`. Each case builds a project and an isolated `HOME`, then runs `openspec init --scope project` with no `--tools` in a pseudo-terminal, without `CI` or `OPEN_SPEC_INTERACTIVE=0`, presses Enter on the welcome screen, reads the picker's first screen and cancels with Ctrl-C. `<case>/layout.json` is the project and `HOME` before the run (the `openspec/` tree left out; `picker.json`'s `openspecDir` says whether it was a folder). `<case>/picker.json` holds the CLI version, the header's tool count, the `Selected:` line and the first page's rows (name, tick, label). Every case has a `.cursor` folder and Codex on the machine. The ten cases:
+- `extend-machine-wide`: nothing selected, the detected tools listed first.
+- `extend-configured` and `first-time-configured`: only Claude selected.
+- `first-time`: the detected tools selected.
+- `first-time-project-markers`: the installer's project checks (Eve, Jazz) selected with the others.
+- `extend-router-lock`: the universal entry selected on 2.2.0 only.
+- `extend-project-markers`: Eve, Jazz and Replit detected.
+- `extend-alias-pair`: Qoder and Qoder CN both selected.
+- `extend-commands-only`: nothing selected.
+- `extend-listed-only`: Cursor selected from the tool list alone, with no skill.
+
+`InstallPickerContractTest` replays them.
 
 ### Contract tests across releases, and the gaps
 

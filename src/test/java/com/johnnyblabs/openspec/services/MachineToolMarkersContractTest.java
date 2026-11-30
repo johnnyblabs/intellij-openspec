@@ -59,14 +59,17 @@ class MachineToolMarkersContractTest {
         }
         // Each shipped marker at its default (no tool variable set; the config home moved off home, as captured).
         // The absolute and variable-only markers have no default here: MachineHomesContractTest replays them.
-        Path h = Path.of("/H").toAbsolutePath(), x = Path.of("/X").toAbsolutePath();
-        CliMachineEnvironment defaults = MachineEnvForTest.at(h, x);
+        Path h = Path.of("/H").toAbsolutePath(), x = Path.of("/X").toAbsolutePath(), c = Path.of("/P").toAbsolutePath();
+        CliMachineEnvironment defaults = new CliMachineEnvironment(Map.of("XDG_CONFIG_HOME", x.toString()), false,
+                h.toString(), c);
         Map<String, List<String>> shipped = new TreeMap<>();
         for (MachineToolMarkers.Marker m : MachineToolMarkers.all()) {
             if (m.base().equals("absolute") || m.base().startsWith("envOnly:")) continue;
             Path p = m.resolve(defaults);
-            shipped.put(p.startsWith(x) ? key("configHome", x.relativize(p).toString().replace('\\', '/'))
-                    : key("home", h.relativize(p).toString().replace('\\', '/')), m.tools());
+            String rel = p.startsWith(c) ? c.relativize(p).toString() : p.startsWith(x) ? x.relativize(p).toString()
+                    : h.relativize(p).toString();
+            shipped.put(key(p.startsWith(c) ? "cwd" : p.startsWith(x) ? "configHome" : "home", rel.replace('\\', '/')),
+                    m.tools());
         }
         assertEquals(expected, shipped);
         assertTrue(shipped.size() > 50, "sanity: the table was read");
@@ -104,12 +107,19 @@ class MachineToolMarkersContractTest {
                 e.get("base").getAsString() + " " + e.get("path").getAsString(), () -> {
                     Path home = Files.createTempDirectory(tmp, "home");
                     Path xdg = home.resolve("xdg-config");
-                    boolean inConfig = e.get("base").getAsString().equals("configHome");
+                    Path project = Files.createTempDirectory(tmp, "project");
+                    String base = e.get("base").getAsString();
+                    Path root = base.equals("configHome") ? xdg : base.equals("cwd") ? project : home;
                     String path = e.get("path").getAsString();
-                    Files.createDirectories((inConfig ? xdg : home).resolve(path));
+                    Files.createDirectories(root.resolve(path));
+                    if (e.has("requiresDependency")) {
+                        Files.writeString(project.resolve("package.json"),
+                                "{\"dependencies\": {\"" + e.get("requiresDependency").getAsString() + "\": \"*\"}}\n");
+                    }
 
-                    Path created = (inConfig ? xdg : home).resolve(path);
-                    CliMachineEnvironment machine = MachineEnvForTest.at(home, xdg);
+                    Path created = root.resolve(path);
+                    CliMachineEnvironment machine = new CliMachineEnvironment(Map.of("XDG_CONFIG_HOME", xdg.toString()),
+                            false, home.toString(), project);
                     Set<String> expected = new LinkedHashSet<>(tools(e));
                     // A marker inside another marker's folder also creates that folder (.gemini for .gemini/antigravity).
                     for (MachineToolMarkers.Marker m : MachineToolMarkers.all()) {
