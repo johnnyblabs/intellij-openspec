@@ -847,9 +847,10 @@ Manage AI Tools and the OpenSpec Settings page SHALL show one read-only line say
 
 #### Scenario: Picking the tools to install into the project
 - **WHEN** the user chooses "Install into this project"
-- **THEN** a tool list SHALL open with ticks set as the CLI's own picker sets them for a project with no configured tools: each tool detected in the project, and each tool the CLI detects as installed on the machine, except the "Other / Universal" entry
+- **THEN** a tool list of the detected release's tools SHALL open ticked and ordered as the CLI's own picker is for that project: tools set up in the project by the picker's rule (a skill of the release's in a folder the tool reads, or listed and present; command files don't count) ticked and first, then tools detected in the project or by the installer's checks of the machine and the project, marked as detected, then the rest
+- **AND** tools the installer treats as universal SHALL NOT count as detected by its checks
+- **AND** detected tools SHALL be ticked only where the CLI's picker ticks them, when the project has no `openspec/` folder and no tool is set up; with `openspec/` present, no detected tool SHALL be ticked, matching the CLI's captured picker
 - **AND** a tool's machine marker SHALL be read where the CLI reads it: under the CLI's home folder, moved by its variable (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `SARVAM_HOME`, ...), Zed's also under `APPDATA` and `FLATPAK_XDG_CONFIG_HOME` when set, Reasonix's under `%APPDATA%` on Windows, and the absolute paths the CLI checks (`/etc/codex`)
-- **AND** the preferred AI tool SHALL also be ticked
 - **AND** confirming SHALL run `init --tools <ticked ids> --scope project`, and confirming SHALL NOT be possible with no tool ticked
 
 #### Scenario: Cancelling the tool list
