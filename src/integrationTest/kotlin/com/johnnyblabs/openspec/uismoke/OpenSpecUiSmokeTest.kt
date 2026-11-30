@@ -299,8 +299,9 @@ class OpenSpecUiSmokeTest {
 
     /**
      * Journey: a project whose skills are only on the machine shows that in Manage AI Tools and offers "Install into
-     * this project" on CLI 2.1. The link opens the tool list over the dialog, with Claude ticked from the machine's
-     * ~/.claude; Install is disabled once nothing is ticked; Cancel changes nothing in the project or the home folder.
+     * this project" on CLI 2.1. The link opens the tool list over the dialog. As in init's picker, the project has an
+     * openspec/ folder and no tool set up, so nothing is ticked: Claude is listed "(detected)" from the machine's
+     * ~/.claude. Install is disabled until a tool is ticked; Cancel changes nothing in the project or the home folder.
      * The home folder is a throwaway one (HOME and XDG), so the run never touches the real one.
      */
     @Test
@@ -348,13 +349,17 @@ class OpenSpecUiSmokeTest {
 
             val list = ui.x { byTitle("Install Skills into This Project") }
             waitUntil("install list open over the dialog", timeout = 2.minutes) { list.present() }
-            val claude = cast(list.x { byAccessibleName("Claude Code") }.component, AbstractButtonRef::class)
+            val claude = cast(list.x { byAccessibleName("Claude Code (detected)") }.component, AbstractButtonRef::class)
             val install = cast(list.x { byAccessibleName("Install") }.component, AbstractButtonRef::class)
             withContext(OnDispatcher.EDT) {
-                check(claude.isSelected()) { "Claude Code is installed on the machine (~/.claude) but not ticked" }
-                check(install.isEnabled()) { "Install disabled with a tool ticked" }
-                claude.setSelected(false)
+                check(!claude.isSelected()) { "Claude Code ticked in a project that has openspec/ and no tool set up" }
+                check(!install.isEnabled()) { "Install enabled with nothing ticked" }
+                claude.setSelected(true)
             }
+            waitUntil("Install enabled once a tool is ticked") {
+                withContext(OnDispatcher.EDT) { install.isEnabled() }
+            }
+            withContext(OnDispatcher.EDT) { claude.setSelected(false) }
             waitUntil("Install disabled with nothing ticked") {
                 withContext(OnDispatcher.EDT) { !install.isEnabled() }
             }
