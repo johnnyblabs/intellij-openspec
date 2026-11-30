@@ -334,12 +334,17 @@ When the plan deletes or updates a file in an OpenSpec skill folder that OpenSpe
 - **WHEN** on CLI 2.1 or later the plan updates a `.agents/skills/openspec-<name>/SKILL.md` whose front matter lacks the `metadata.author: openspec` that every OpenSpec release writes
 - **THEN** the preview SHALL name that file in the warning, because the update overwrites it without saying so
 
+#### Scenario: An edited shared skill a 2.x release wrote
+- **WHEN** on CLI 2.0.0 or later the plan updates a shared `SKILL.md` in `.agents/skills/`, the router's `openspec/SKILL.md` included, that CLI 2.0.0, 2.1.0, 2.1.1 or 2.2.0 wrote and the user then edited, so it is in neither upstream's released set nor the captured 2.x set
+- **THEN** the preview SHALL name that file in the warning, because the update overwrites it and keeps no copy
+- **AND** on CLI 2.0.0, whose plan also notes the edited skill, the file SHALL be named in the warning as well as in that note
+
 #### Scenario: A file reached through a former tool folder's link
 - **WHEN** CLI 2.0.0 plans to delete a skill file through a per-skill link in a former tool folder such as `.kimi/skills/`
 - **THEN** the preview SHALL judge the shared copy at its own path, which the same plan rewrites, and SHALL NOT name the linked path
 
 #### Scenario: Unedited files
-- **WHEN** every file the plan deletes or updates in a skill folder is a released OpenSpec file, or still equals the project's shared copy apart from upstream's per-tool front-matter difference
+- **WHEN** every file the plan deletes or updates in a skill folder is a released OpenSpec file (one in upstream's released set, or a skill file a 2.x release writes into the shared folder, as captured from that release), or still equals the project's shared copy apart from upstream's per-tool front-matter difference
 - **THEN** the preview SHALL show no warning, and Apply SHALL depend only on the plan's failures
 
 #### Scenario: Unreadable file
