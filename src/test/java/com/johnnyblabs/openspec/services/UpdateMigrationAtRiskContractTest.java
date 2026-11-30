@@ -44,7 +44,21 @@ class UpdateMigrationAtRiskContractTest {
             Map.entry("eve-edited", Set.of("agent/skills/openspec-explore/SKILL.md")),
             Map.entry("shared-own-skill", Set.of(".agents/skills/openspec-explore/SKILL.md")),
             Map.entry("router-reference-edited", Set.of(".agents/skills/openspec/references/answers.md")),
-            Map.entry("router-copy-edited", Set.of("agent/skills/openspec/references/answers.md")));
+            Map.entry("router-copy-edited", Set.of("agent/skills/openspec/references/answers.md")),
+            Map.entry("router-skill-edited", Set.of(".agents/skills/openspec/SKILL.md")),
+            Map.entry("shared-2x-edited", Set.of(".agents/skills/openspec-explore/SKILL.md")),
+            Map.entry("shared-2x-edited-from-2.0.0", Set.of(".agents/skills/openspec-explore/SKILL.md")),
+            Map.entry("shared-2x-edited-from-2.1.1", Set.of(".agents/skills/openspec-explore/SKILL.md")));
+
+    /**
+     * The unedited 2.x cases and the shared skills each plan updates though nobody edited them: an older release's
+     * text the release under test renders differently. They are the negatives of the 2.x set, so they must plan
+     * something.
+     */
+    static final Map<String, Set<String>> UNEDITED_2X_PLANNED = Map.of(
+            "shared-2x-unedited-from-2.0.0-custom", Set.of(".agents/skills/openspec-explore/SKILL.md",
+                    ".agents/skills/openspec-propose/SKILL.md"),
+            "shared-2x-unedited-from-2.1.0", Set.of(".agents/skills/openspec-archive-change/SKILL.md"));
 
     /**
      * The known false warning (design Risks): 1.17 writes a narrow profile's skills in text the released-file set
@@ -110,6 +124,25 @@ class UpdateMigrationAtRiskContractTest {
         }
         assertTrue(withRisk >= 10, "sanity: cases with files at risk " + withRisk);
         assertEquals(List.of(), wrong, String.join("\n", wrong));
+    }
+
+    /** The unedited 2.x negatives can't pass empty: each plan updates the shared skills an older release wrote. */
+    @Test
+    void theUnedited2xCasesPlanTheOlderReleasesSkills() throws IOException {
+        int checked = 0;
+        for (Case c : cases()) {
+            Set<String> planned = UNEDITED_2X_PLANNED.get(c.name());
+            if (planned == null) continue;
+            Plan plan = UpdateMigrationTest.plan(c.dir().resolve("plan.json"), c.dir().resolve("plan.exit"));
+            Set<String> updated = plan.changes().stream().filter(ch -> ch.action().equals("update"))
+                    .map(com.johnnyblabs.openspec.util.UpdatePlanParser.Change::path)
+                    .filter(p -> p.startsWith(".agents/skills/") && p.endsWith("/SKILL.md"))
+                    .collect(Collectors.toCollection(TreeSet::new));
+            assertEquals(planned, updated, c.id());
+            assertEquals(Set.of(), atRisk(c), c.id() + ": unedited, so nothing at risk");
+            checked++;
+        }
+        assertEquals(5, checked, "sanity: the 2.0.0 custom case on 2.1.0, 2.1.1, 2.2.0, the 2.1.0 case on 2.1.1, 2.2.0");
     }
 
     /** 2.0.0 keeps edited copies and leaves them out of its plan: nothing to warn about, though the files are edited. */
@@ -190,49 +223,6 @@ class UpdateMigrationAtRiskContractTest {
             }
         }
         assertTrue(checked >= 6, "sanity: router references checked " + checked);
-    }
-
-    /**
-     * The evidence the shared-folder rule rests on: every skill file a release wrote, before and after each captured
-     * update, names OpenSpec as its author. Only the user's own skill (shared-own-skill's seed) doesn't.
-     */
-    @Test
-    void everySkillAReleaseWroteNamesOpenSpecAsItsAuthor() throws IOException {
-        List<String> wrong = new java.util.ArrayList<>();
-        int checked = 0, own = 0;
-        for (Case c : cases()) {
-            JsonObject texts = json(c.dir().getParent().resolve("texts.json"));
-            JsonObject seeded = json(c.dir().resolve("before.json")).getAsJsonObject("project");
-            for (String layout : List.of("before.json", "after.json")) {
-                JsonObject project = json(c.dir().resolve(layout)).getAsJsonObject("project");
-                for (String path : project.keySet()) {
-                    if (!path.endsWith("/SKILL.md") || !UpdateMigration.inSkillFolder(path)) continue;
-                    String text = texts.get(project.get(path).getAsString().substring(1)).getAsString();
-                    // The user's own: the seeded skill, before the update and wherever the update kept it (2.0.0).
-                    boolean users = c.name().equals("shared-own-skill") && SEEDED.get("shared-own-skill").contains(path)
-                            && project.get(path).equals(seeded.get(path));
-                    if (users) own++;
-                    else checked++;
-                    if (UpdateMigration.openSpecAuthored(text) == users) wrong.add(c.id() + " " + layout + " " + path);
-                }
-            }
-        }
-        assertTrue(checked >= 500, "sanity: skills checked " + checked);
-        assertEquals(4, own, "sanity: the user's own skill before the update on 2.0.0, 2.1.1 and 2.2.0, and kept by 2.0.0");
-        assertEquals(List.of(), wrong, String.join("\n", wrong));
-    }
-
-    @Test
-    void authorshipIsReadFromTheFrontMatterAsData() {
-        String body = "\n\nText.\n";
-        assertTrue(UpdateMigration.openSpecAuthored("---\nname: x\nmetadata:\n  author: \"openspec\"\n---" + body));
-        assertTrue(UpdateMigration.openSpecAuthored("---\nname: x\nmetadata: {author: openspec, version: \"1.0\"}\n---" + body));
-        assertFalse(UpdateMigration.openSpecAuthored("---\nname: x\nauthor: openspec\n---" + body), "not under metadata");
-        assertFalse(UpdateMigration.openSpecAuthored("---\nname: x\nmetadata:\n  author: me\n---" + body));
-        assertFalse(UpdateMigration.openSpecAuthored("---\nname: x\n---\n\nmetadata:\n  author: openspec\n"),
-                "in the body, not the front matter");
-        assertFalse(UpdateMigration.openSpecAuthored("---\nname: [x\n---" + body), "front matter that isn't YAML");
-        assertFalse(UpdateMigration.openSpecAuthored("No front matter.\n"));
     }
 
     @Test

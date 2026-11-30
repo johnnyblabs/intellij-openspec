@@ -132,10 +132,9 @@ public final class UpdateMigration {
      *   <li>A {@code SKILL.md} that is a released file ({@link ReleasedSkillFingerprints}) is never at risk.</li>
      *   <li>Any other {@code SKILL.md} in a tool folder is at risk unless it still equals the shared copy, apart from
      *       upstream's per-tool front-matter rewrite ({@code allowed-tools} dropped).</li>
-     *   <li>Any other {@code SKILL.md} in the shared folder is at risk when its front matter doesn't name OpenSpec as
-     *       its author (a skill of the user's own, which 2.1 overwrites without a note), or when its
-     *       {@code generatedBy} names a 1.x release. 2.1 writes no {@code generatedBy}, 2.0.0 its own version, and the
-     *       plugin can't reproduce a 2.x rendering to compare an edited 2.x copy with (a known gap, docs/cli-parity.md).</li>
+     *   <li>Any other {@code SKILL.md} in the shared folder is at risk unless it is a text a 2.x release writes there
+     *       ({@link ReleasedSkillFingerprints#isReleased2xSkill}): an edited copy, whichever release wrote it, or a
+     *       skill of the user's own. From 2.1 the update overwrites it without naming it in its plan.</li>
      *   <li>A file that can't be read is at risk.</li>
      * </ul>
      */
@@ -170,11 +169,8 @@ public final class UpdateMigration {
         }
         if (ReleasedSkillFingerprints.isReleased(content)) return false;
         if (path.startsWith(SHARED_PREFIX)) {
-            // Not OpenSpec's (every release writes metadata.author: openspec), or a 1.x copy that isn't released, so
-            // edited. An edited 2.x copy can't be judged: there is no 2.x rendering to compare with.
-            if (!openSpecAuthored(content)) return true;
-            String version = ReleasedSkillFingerprints.generatedVersion(content);
-            return version != null && !com.johnnyblabs.openspec.util.CliVersion.atLeast(version, "2.0.0");
+            // Upstream's released set stops at 1.16.1; the 2.x set holds every text a 2.x release writes here.
+            return !ReleasedSkillFingerprints.isReleased2xSkill(content);
         }
         String skill = file.getParent().getFileName().toString();
         java.nio.file.Path shared = root.resolve(SHARED_PREFIX + skill + "/SKILL.md");
@@ -182,21 +178,6 @@ public final class UpdateMigration {
             return !java.nio.file.Files.isRegularFile(shared) || !sameSkill(content, java.nio.file.Files.readString(shared));
         } catch (java.io.IOException | RuntimeException e) {
             return true;
-        }
-    }
-
-    /**
-     * Whether a skill file's front matter, read as data, names OpenSpec as its author ({@code metadata.author:
-     * openspec}), as every release's skill generator writes it ({@code dist/core/shared/skill-generation.js}).
-     */
-    static boolean openSpecAuthored(String content) {
-        String[] parts = split(ReleasedSkillFingerprints.normalizeFile(content));
-        if (parts == null) return false;
-        try {
-            return frontMatter(parts[0]).get("metadata") instanceof Map<?, ?> metadata
-                    && "openspec".equals(metadata.get("author"));
-        } catch (RuntimeException e) { // front matter that isn't YAML
-            return false;
         }
     }
 

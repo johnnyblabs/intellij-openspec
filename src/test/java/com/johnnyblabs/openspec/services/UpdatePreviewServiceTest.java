@@ -401,6 +401,48 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         assertTrue(shown.get(0).canApply(false));
     }
 
+    /** The preview a capture's plan shows over its project, on its release. */
+    private UpdatePreviewModel previewOf(String version, String name) throws IOException {
+        projectBefore(version, name);
+        List<UpdatePreviewModel> shown = new ArrayList<>();
+        service.setSeamsForTest(cli(migrationPlan(version, name), OK, null), model -> {
+            shown.add(model);
+            return false;
+        });
+        service.setCliVersionForTest(version);
+        service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> {});
+        assertEquals(1, shown.size());
+        return shown.get(0);
+    }
+
+    public void testAnEdited2xSharedSkillIsNamedAndHoldsApply() throws IOException {
+        UpdatePreviewModel m = previewOf("2.2.0", "shared-2x-edited-from-2.1.1");
+        assertEquals(List.of(".agents/skills/openspec-explore/SKILL.md"),
+                m.atRisk().stream().map(UpdateMigration.AtRisk::path).toList());
+        assertFalse("Apply waits for the backed-up confirmation", m.canApply(false));
+        assertTrue(m.canApply(true));
+    }
+
+    public void testUnedited2xSharedSkillsAnUpdateRewritesRaiseNoWarning() throws IOException {
+        UpdatePreviewModel m = previewOf("2.2.0", "after-2.0.0-kept");
+        assertEquals("only the tool-folder copies 2.0.0 kept are the user's",
+                List.of(".claude/skills/openspec-explore/SKILL.md", ".cursor/skills/openspec-explore/SKILL.md"),
+                m.atRisk().stream().map(UpdateMigration.AtRisk::path).sorted().toList());
+        UpdatePreviewModel unedited = previewOf("2.2.0", "shared-2x-unedited-from-2.0.0-custom");
+        assertEquals(List.of(), unedited.atRisk());
+        assertTrue(unedited.canApply(false));
+    }
+
+    public void testOn200AnEditedSharedSkillIsNamedBesideItsOwnNote() throws IOException {
+        UpdatePreviewModel m = previewOf("2.0.0", "shared-2x-edited");
+        assertEquals(List.of(".agents/skills/openspec-explore/SKILL.md"),
+                m.atRisk().stream().map(UpdateMigration.AtRisk::path).toList());
+        assertTrue("2.0.0's own note is shown as a warning", m.notes().stream()
+                .anyMatch(n -> n.code().equals("edited-skills") && n.warning()
+                        && n.message().contains("openspec-explore")));
+        assertFalse(m.canApply(false));
+    }
+
     public void testTheFilesAreReadInTheBackgroundNotInTheUiStep() throws IOException {
         projectBefore("2.1.1", "edited");
         boolean[] inBackground = {false};

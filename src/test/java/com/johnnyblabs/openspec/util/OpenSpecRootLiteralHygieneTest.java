@@ -39,8 +39,6 @@ class OpenSpecRootLiteralHygieneTest {
             entry("com/johnnyblabs/openspec/services/WorkflowInvocation.java:\"openspec\"", "the CLI 2.2 router skill's name"),
             entry("com/johnnyblabs/openspec/services/CliArchiveMerge.java:\"openspec\"",
                     "the copy's own layout in a temporary folder, for the CLI to find as its root"),
-            entry("com/johnnyblabs/openspec/services/UpdateMigration.java:\"openspec\"",
-                    "the author every release writes in a skill's front matter"),
             entry("com/johnnyblabs/openspec/services/AiToolDetectionService.java:\"openspec\"",
                     "part of a skill file name"),
             entry("com/johnnyblabs/openspec/scaffolding/ScaffoldingService.java:\"/openspec\"",
@@ -53,6 +51,8 @@ class OpenSpecRootLiteralHygieneTest {
                     + "\"/openspec/released-skill-fingerprints.txt\"", "a bundled resource"),
             entry("com/johnnyblabs/openspec/services/ReleasedSkillFingerprints.java:"
                     + "\"/openspec/router-reference-fingerprints.txt\"", "a bundled resource"),
+            entry("com/johnnyblabs/openspec/services/ReleasedSkillFingerprints.java:"
+                    + "\"/openspec/released-2x-skill-fingerprints.txt\"", "a bundled resource"),
             entry("com/johnnyblabs/openspec/services/MachineToolMarkers.java:\"/openspec/machine-tool-markers.txt\"",
                     "a bundled resource"),
             entry("com/johnnyblabs/openspec/services/MachineSkillFolders.java:\"/openspec/machine-skills-folders.txt\"",

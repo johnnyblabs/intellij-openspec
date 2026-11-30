@@ -48,13 +48,19 @@ class UpdateMigrationTest {
     private static final Set<String> OFFLINE = Set.of("kilocode-1131", "kilocode-1131-edited", "qwen-160",
             "qwen-160-edited", "former-root-link", "former-root-link-edited", "shared-own-skill");
 
+    /** The cases on every release after 2.0.0: shared skills a 2.x release wrote, updated by a later one. */
+    private static final Set<String> LATER_2X = Set.of("shared-2x-edited", "shared-2x-edited-from-2.0.0",
+            "shared-2x-unedited-from-2.0.0-custom");
+
     /** Every captured case, by release: an exact guard, so a missing or extra capture fails instead of going unread. */
     static final Map<String, Set<String>> CASES = Map.of(
-            "2.0.0", union(COMMON, OFFLINE),
-            "2.1.0", union(COMMON, Set.of("after-2.0.0-kept", "no-git", "no-network", "read-only-applied")),
-            "2.1.1", union(COMMON, OFFLINE, Set.of("after-2.0.0-kept", "eve-edited", "eve-from-2.1.0")),
-            "2.2.0", union(COMMON, OFFLINE, Set.of("after-2.0.0-kept", "eve-edited", "router-copy-edited",
-                    "router-from-2.1.1", "router-reference-edited", "router-unedited")));
+            "2.0.0", union(COMMON, OFFLINE, Set.of("shared-2x-edited")),
+            "2.1.0", union(COMMON, LATER_2X, Set.of("after-2.0.0-kept", "no-git", "no-network", "read-only-applied")),
+            "2.1.1", union(COMMON, OFFLINE, LATER_2X, Set.of("after-2.0.0-kept", "eve-edited", "eve-from-2.1.0",
+                    "shared-2x-unedited-from-2.1.0")),
+            "2.2.0", union(COMMON, OFFLINE, LATER_2X, Set.of("after-2.0.0-kept", "eve-edited", "router-copy-edited",
+                    "router-from-2.1.1", "router-reference-edited", "router-unedited", "router-skill-edited",
+                    "shared-2x-edited-from-2.1.1", "shared-2x-unedited-from-2.1.0")));
 
     @SafeVarargs
     private static Set<String> union(Set<String>... sets) {
@@ -64,11 +70,14 @@ class UpdateMigrationTest {
     }
     /**
      * The captured cases that don't: a 2.x project changing its profile, Eve set up by 2.1, a project 2.0.0 already
-     * migrated (no marker change), and Amazon Q alone (retired, so no shared skills are written).
+     * migrated (no marker change), Amazon Q alone (retired, so no shared skills are written), and 2.x projects whose
+     * shared skills a later release updates.
      */
     static final Set<String> NOT_MIGRATIONS = Set.of("profile-shrink", "profile-empty", "eve-edited", "eve-from-2.1.0",
             "after-2.0.0-kept", "retired-tool-edited",
-            "router-from-2.1.1", "router-unedited", "router-reference-edited", "router-copy-edited");
+            "router-from-2.1.1", "router-unedited", "router-reference-edited", "router-copy-edited",
+            "router-skill-edited", "shared-2x-edited", "shared-2x-edited-from-2.0.0", "shared-2x-edited-from-2.1.1",
+            "shared-2x-unedited-from-2.0.0-custom", "shared-2x-unedited-from-2.1.0");
 
     static Plan plan(Path json, Path exit) throws IOException {
         var run = new CliRunner.CliResult(Integer.parseInt(Files.readString(exit).strip()), Files.readString(json), "");
@@ -326,5 +335,68 @@ class UpdateMigrationTest {
         Plan neither = new Plan(commandsOnly.changes().stream()
                 .filter(c -> UpdateMigration.kind(c) != Kind.COMMAND_FILE).toList(), full.notes(), full.failures());
         assertFalse(UpdateMigration.isMigration(neither, "2.1.1"), "the marker alone is not a migration");
+    }
+
+    @org.junit.jupiter.api.io.TempDir
+    Path tmp;
+
+    /** The text a captured case's {@code before.json} holds at {@code path}. */
+    private static String capturedText(String version, String name, String path) throws IOException {
+        Path dir = FixtureVersions.CLI.resolve(version).resolve("update-migration");
+        JsonObject before = JsonParser.parseString(Files.readString(dir.resolve(name).resolve("before.json")))
+                .getAsJsonObject().getAsJsonObject("project");
+        assertTrue(before.has(path), version + "/" + name + " has " + path);
+        JsonObject texts = JsonParser.parseString(Files.readString(dir.resolve("texts.json"))).getAsJsonObject();
+        return texts.get(before.get(path).getAsString().substring(1)).getAsString();
+    }
+
+    /** Whether a plan updating the shared {@code SKILL.md} at {@code path}, holding {@code text}, puts it at risk. */
+    private boolean sharedAtRisk(String path, String text) throws IOException {
+        Path project = Files.createTempDirectory(tmp, "p");
+        Path file = project.resolve(path);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text);
+        Plan plan = new Plan(List.of(new Change(path, "update", "openspec")), List.of(), List.of());
+        return !UpdateMigration.atRiskFiles(project, plan).isEmpty();
+    }
+
+    private static final String EXPLORE = ".agents/skills/openspec-explore/SKILL.md";
+
+    @Test
+    void aSharedSkillUpstreamReleasedIsNotAtRisk() throws IOException {
+        String text = capturedText("2.2.0", "shared-folder", ".agents/skills/openspec-propose/SKILL.md");
+        assertTrue(ReleasedSkillFingerprints.isReleased(text), "sanity: 1.17.0's unedited copy");
+        assertFalse(sharedAtRisk(".agents/skills/openspec-propose/SKILL.md", text));
+    }
+
+    @Test
+    void aSharedSkillA2xReleaseWroteIsNotAtRisk() throws IOException {
+        String path = ".agents/skills/openspec-archive-change/SKILL.md";
+        String text = capturedText("2.2.0", "shared-2x-unedited-from-2.1.0", path);
+        assertFalse(ReleasedSkillFingerprints.isReleased(text), "sanity: upstream's set doesn't hold 2.1.0's text");
+        assertFalse(sharedAtRisk(path, text));
+    }
+
+    @Test
+    void anEdited2xSharedSkillIsAtRisk() throws IOException {
+        assertTrue(sharedAtRisk(EXPLORE, capturedText("2.2.0", "shared-2x-edited-from-2.1.1", EXPLORE)));
+        assertTrue(sharedAtRisk(EXPLORE, capturedText("2.2.0", "shared-2x-edited-from-2.0.0", EXPLORE)));
+    }
+
+    @Test
+    void aSharedSkillOfTheUsersOwnIsAtRisk() throws IOException {
+        assertTrue(sharedAtRisk(EXPLORE, capturedText("2.2.0", "shared-own-skill", EXPLORE)));
+    }
+
+    @Test
+    void anEdited1xSharedSkillIsAtRisk() throws IOException {
+        assertTrue(sharedAtRisk(EXPLORE, capturedText("2.2.0", "shared-folder", EXPLORE)));
+    }
+
+    @Test
+    void theRoutersSkillIsAtRiskOnlyWhenEdited() throws IOException {
+        String router = ".agents/skills/openspec/SKILL.md";
+        assertFalse(sharedAtRisk(router, capturedText("2.2.0", "router-unedited", router)));
+        assertTrue(sharedAtRisk(router, capturedText("2.2.0", "router-skill-edited", router)));
     }
 }

@@ -1,0 +1,8 @@
+Updating 1 tool(s): claude (2.0.0 → 2.1.0)
+
+
+✓ Updated: Claude Code (v2.1.0)
+Note: Your custom profile is missing 4 core workflows: apply, update, sync, archive
+Run `openspec config profile` to add them, or `openspec config profile core` to use the core set.
+Tools: Claude Code
+

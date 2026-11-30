@@ -122,6 +122,60 @@ def eve_from_210(project, home, v):
     run(cli("2.1.0") + ["init", "--tools", "eve", "--scope", "project", "."], project, home)
 
 
+def _init_2x(project, home, seed, workflows=None):
+    """A project set up by the 2.x release `seed` for Claude, under a custom profile when `workflows` is given."""
+    if seed == "2.1.0":
+        require_git_and_network()
+    if workflows is not None:
+        run(cli(seed) + ["config", "set", "profile", "custom"], project, home)
+        run(cli(seed) + ["config", "set", "workflows", json.dumps(workflows)], project, home)
+    scope = ["--scope", "project"] if key(seed) >= key("2.1.0") else []
+    run(cli(seed) + ["init", "--tools", "claude", *scope, "."], project, home)
+
+
+def shared_2x_edited(project, home, v):
+    """A shared skill the release itself wrote, then edited: 2.1+ plans it only because of the edit."""
+    _init_2x(project, home, v)
+    append(project, ".agents/skills/openspec-explore/SKILL.md")
+
+
+def shared_2x_edited_from_200(project, home, v):
+    """A shared skill 2.0.0 wrote, then edited, updated by a later release."""
+    if key(v) < key("2.1.0"):
+        raise Skip("a later release updating 2.0.0's edited copy")
+    _init_2x(project, home, "2.0.0")
+    append(project, ".agents/skills/openspec-explore/SKILL.md")
+
+
+def shared_2x_edited_from_211(project, home, v):
+    """A shared skill 2.1.1 wrote, then edited: 2.2.0 writes the same text, so only the edit is planned."""
+    if v != "2.2.0":
+        raise Skip("2.2.0 updating 2.1.1's edited copy")
+    _init_2x(project, home, "2.1.1")
+    append(project, ".agents/skills/openspec-explore/SKILL.md")
+
+
+def shared_2x_unedited_from_200_custom(project, home, v):
+    """2.0.0's texts for a profile without apply, unedited: a later release plans them (the 2.0.0 renderings negative)."""
+    if key(v) < key("2.1.0"):
+        raise Skip("a later release updating 2.0.0's custom-profile texts")
+    _init_2x(project, home, "2.0.0", ["propose", "explore"])
+
+
+def shared_2x_unedited_from_210(project, home, v):
+    """2.1.0's core texts, unedited: its archive-change differs from 2.1.1's, so a later release plans it."""
+    if v not in ("2.1.1", "2.2.0"):
+        raise Skip("a later release updating 2.1.0's texts")
+    _init_2x(project, home, "2.1.0")
+
+
+def router_skill_edited(project, home, v):
+    """The router's own SKILL.md edited: the update repairs (overwrites) it."""
+    _router_release(v)
+    _init_2x(project, home, v)
+    append(project, ".agents/skills/openspec/SKILL.md")
+
+
 def _router_release(v):
     if key(v) < key("2.2.0"):
         raise Skip("the router skill arrived in 2.2.0")
@@ -284,6 +338,12 @@ CASES = {
     "router-unedited": router_unedited,
     "router-reference-edited": router_reference_edited,
     "router-copy-edited": router_copy_edited,
+    "router-skill-edited": router_skill_edited,
+    "shared-2x-edited": shared_2x_edited,
+    "shared-2x-edited-from-2.0.0": shared_2x_edited_from_200,
+    "shared-2x-edited-from-2.1.1": shared_2x_edited_from_211,
+    "shared-2x-unedited-from-2.0.0-custom": shared_2x_unedited_from_200_custom,
+    "shared-2x-unedited-from-2.1.0": shared_2x_unedited_from_210,
     "profile-shrink": profile_shrink,
     "profile-empty": profile_empty,
     "command-left-in-place": command_left_in_place,

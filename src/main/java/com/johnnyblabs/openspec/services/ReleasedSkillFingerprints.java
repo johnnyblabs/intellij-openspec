@@ -32,6 +32,12 @@ public final class ReleasedSkillFingerprints {
      * own {@code expectedSkillFiles}: upstream's released set covers {@code SKILL.md} files only.
      */
     static final String ROUTER_REFERENCES = "/openspec/router-reference-fingerprints.txt";
+    /**
+     * Every shared skill text ({@code .agents/skills/openspec*}/{@code SKILL.md}) a 2.x release can write, from each
+     * release's own renderer ({@code scripts/capture-2x-skill-fingerprints.py}): upstream's released set stops at
+     * 1.16.1, so without it an unedited 2.x copy can't be told from an edited one.
+     */
+    static final String RELEASED_2X_SKILLS = "/openspec/released-2x-skill-fingerprints.txt";
 
     /** Upstream's {@code GENERATED_VERSION}: a full semantic version. */
     private static final Pattern GENERATED_VERSION = Pattern.compile(
@@ -52,6 +58,7 @@ public final class ReleasedSkillFingerprints {
     private static final class Holder {
         static final Set<String> SET = load(RESOURCE);
         static final Set<String> ROUTER = load(ROUTER_REFERENCES);
+        static final Set<String> SKILLS_2X = load(RELEASED_2X_SKILLS);
     }
 
     /** Whether {@code content}, after normalization, is a file some released OpenSpec version generated. */
@@ -64,9 +71,19 @@ public final class ReleasedSkillFingerprints {
         return Holder.ROUTER.contains(fingerprint(content));
     }
 
+    /** Whether {@code content}, after normalization, is a shared skill text some 2.x release writes. */
+    public static boolean isReleased2xSkill(String content) {
+        return Holder.SKILLS_2X.contains(fingerprint(content));
+    }
+
     /** The number of fingerprints shipped, for tests. */
     static int size() {
         return Holder.SET.size();
+    }
+
+    /** The number of 2.x skill fingerprints shipped, for tests. */
+    static int size2x() {
+        return Holder.SKILLS_2X.size();
     }
 
     /** Upstream's {@code normalizeGeneratedFile}: drop a leading BOM and turn CRLF into LF. */
@@ -91,18 +108,6 @@ public final class ReleasedSkillFingerprints {
         String replaced = frontmatter.substring(0, line.start()) + line.group(1) + "\"<generated-version>\""
                 + frontmatter.substring(line.end());
         return replaced + normalized.substring(frontmatter.length());
-    }
-
-    /**
-     * The version in the front matter's first {@code generatedBy:} line, when it is a valid version, else {@code null}.
-     */
-    static @org.jetbrains.annotations.Nullable String generatedVersion(String content) {
-        Matcher fm = FRONTMATTER.matcher(normalizeFile(content));
-        if (!fm.find()) return null;
-        Matcher line = VERSION_LINE.matcher(fm.group());
-        if (!line.find()) return null;
-        String version = line.group(2) != null ? line.group(2) : line.group(3) != null ? line.group(3) : line.group(4);
-        return version != null && GENERATED_VERSION.matcher(version).matches() ? version : null;
     }
 
     /** Upstream's {@code fingerprintGeneratedContent}: the first 16 hex digits of the normalized text's sha256. */

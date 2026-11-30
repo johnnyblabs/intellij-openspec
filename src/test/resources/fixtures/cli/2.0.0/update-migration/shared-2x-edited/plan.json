@@ -1,0 +1,21 @@
+{
+  "changes": [
+    {
+      "path": ".agents/skills/openspec-explore/SKILL.md",
+      "action": "update",
+      "tool": "openspec"
+    },
+    {
+      "path": "~/.config/openspec/config.json",
+      "action": "add",
+      "tool": "openspec"
+    }
+  ],
+  "notes": [
+    {
+      "code": "edited-skills",
+      "message": "Update will replace your edits in .agents/skills/openspec-explore/SKILL.md and keep no copy. OpenSpec refreshes the skills it installs on every update. Save your text first, and keep lasting changes in a skill of your own under another name."
+    }
+  ],
+  "failures": []
+}

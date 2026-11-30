@@ -909,6 +909,7 @@ On 2.1.0 and later a plain `init --tools` installs skills for the whole machine.
 | `version.txt`, `config-list.json`, `errors/init-*`, `home-state/projects.json`, `validate-parity-corpus{,-strict}.json`, `instructions/instructions-{design,specs}.json` | `scripts/capture-cli-generation.py <v>...` |
 | `help/` (every supported line, not only 2.x) | `scripts/capture-help-sweep.py` |
 | `fingerprints/vectors.json`, and `src/main/resources/openspec/released-skill-fingerprints.txt` | `CAPTURE_VERSION=<v> scripts/capture-released-fingerprints.py` (`--vectors-only` leaves the resource alone) |
+| `skill-2x/init-texts.json`, and `src/main/resources/openspec/released-2x-skill-fingerprints.txt` | `scripts/capture-2x-skill-fingerprints.py 2.0.0 2.1.0 2.1.1 2.2.0`: the fingerprints of every shared skill text each 2.x release's own renderer produces (2.0.0: every workflow-subset rendering), checked against a real `init` of each release under the core profile and every workflow (and on 2.0.0 a custom `propose`/`explore` profile), whose texts are kept. 2.1.0's `init` downloads its skills from the repository at its tag, so this is where they meet the renderer |
 | `skill-spots/` | `CAPTURE_VERSION=<v> scripts/capture-skill-spot-verdicts.py` |
 | `skills-scope/`, `errors/init-home-global.*`, `errors/init-scope-project-no-tools.*`, `errors/init-no-git.*` (2.1.0) | `CAPTURE_VERSIONS=<v> scripts/capture-skills-scope.py` |
 | `store-root/` | `CAPTURE_VERSIONS=<v>,... scripts/capture-store-root.py` |
@@ -1138,6 +1139,12 @@ From `scripts/capture-update-migration-fixtures.py`, on 2.0.0, 2.1.0, 2.1.1 and 
 | `router-unedited` (2.2.0) | set up by 2.2.0, untouched | nothing of the router is planned: the at-risk negative |
 | `router-reference-edited` (2.2.0) | set up by 2.2.0, `.agents/skills/openspec/references/answers.md` edited | the edited reference alone is planned as an `update`, which repairs (overwrites) it |
 | `router-copy-edited` (2.2.0) | Eve set up by 2.2.0, `agent/skills/openspec/references/answers.md` edited | the edited copy is overwritten in place: an `update` tagged `eve` |
+| `router-skill-edited` (2.2.0) | set up by 2.2.0, the router's `.agents/skills/openspec/SKILL.md` edited | the edited `SKILL.md` alone is planned as an `update` |
+| `shared-2x-edited` | set up by the release under test (Claude), the shared `openspec-explore/SKILL.md` edited | planned as an `update` on every release; only 2.0.0 notes `edited-skills` |
+| `shared-2x-edited-from-2.0.0` (2.1.x, 2.2.0) | set up by 2.0.0, the shared `openspec-explore/SKILL.md` edited | every shared skill is planned, since 2.0.0's texts differ; only the edited one is the user's |
+| `shared-2x-edited-from-2.1.1` (2.2.0) | set up by 2.1.1, the shared `openspec-explore/SKILL.md` edited | 2.2.0 writes 2.1.1's texts, so only the edited skill (and the router's add) is planned |
+| `shared-2x-unedited-from-2.0.0-custom` (2.1.x, 2.2.0) | set up by 2.0.0 under a custom profile (`propose`, `explore`), untouched | 2.0.0's texts for that profile are planned as `update`s that are not edits |
+| `shared-2x-unedited-from-2.1.0` (2.1.1, 2.2.0) | set up by 2.1.0 (core), untouched | 2.1.0's `openspec-archive-change` differs from 2.1.1's, so it is planned: an `update` that is not an edit |
 | `profile-shrink` | set up by the release under test, then the profile cut to `propose` and `explore` | shared skills and their links deleted, tagged `openspec` |
 | `profile-empty` | the same with no workflows | the marker `.agents/skills/.openspec-target` deleted too |
 | `command-left-in-place` | as `unedited`, with `.claude/commands/opsx/` made read-only | `Left N command files in place because they could not be read or removed:` |
