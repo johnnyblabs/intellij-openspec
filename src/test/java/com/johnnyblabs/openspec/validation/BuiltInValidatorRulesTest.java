@@ -912,9 +912,18 @@ class BuiltInValidatorRulesTest {
      * vacuity smell — it could pass while production was wrong (and it never fence-masked, unlike
      * production). Fence masking now happens inside the production method.
      */
+    /**
+     * {@code spec} with a Purpose appended when it has none: OpenSpec stops a main spec without one at "Spec must have a
+     * Purpose section", before the rules these tests check. Appended, so every line number holds.
+     */
+    static String withPurpose(String spec) {
+        return java.util.regex.Pattern.compile("(?im)^#{1,6}\\s+Purpose\\b").matcher(spec).find() ? spec
+                : spec + "\n\n## Purpose\nA purpose long enough for OpenSpec's minimum, appended for this test.\n";
+    }
+
     private List<ValidationIssue> validateSpec(String content) {
         List<ValidationIssue> issues = new ArrayList<>();
-        BuiltInValidator.validateSpecContent(content, "test-spec.md", issues);
+        BuiltInValidator.validateSpecContent(withPurpose(content), "test-spec.md", issues);
         return issues;
     }
 
@@ -925,7 +934,8 @@ class BuiltInValidatorRulesTest {
      */
     private List<ValidationIssue> validateDeltaStructure(String content) {
         List<ValidationIssue> issues = new ArrayList<>();
-        BuiltInValidator.validateDeltaContent(content, "test-delta.md", issues);
+        // The target release: the rules a release introduced are all in force.
+        BuiltInValidator.validateDeltaContent(content, "test-delta.md", issues, "2.2.0", null);
         return issues;
     }
 

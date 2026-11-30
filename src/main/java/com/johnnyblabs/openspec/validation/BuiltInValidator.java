@@ -154,6 +154,12 @@ public final class BuiltInValidator {
      */
     static void validateSpecContent(String rawContent, String path, List<ValidationIssue> issues,
                                     @org.jetbrains.annotations.Nullable String release) {
+        // The Purpose, as OpenSpec checks it. A missing one stops OpenSpec's validation of the spec at one ERROR.
+        for (PurposeChecks.Finding f : PurposeChecks.check(rawContent, release)) {
+            issues.add(new ValidationIssue(f.severity(), path, Math.max(f.line(), 1), f.message(), f.code()));
+            if (PurposeChecks.MISSING.equals(f.message())) return;
+        }
+
         // All structural matching runs on the fence-masked form (offsets preserved).
         String content = maskFences(rawContent);
 
@@ -364,7 +370,7 @@ public final class BuiltInValidator {
         // misplaced ERROR alone, matching the CLI. A negative count means the change dir could not be
         // resolved on disk, so we do not guess (no false positive). skip_specs suppresses it exactly as
         // the CLI does (which reports a skip_specs change with no deltas valid, with an INFO note).
-        boolean skipSpecs = change.getMetadata() != null && change.getMetadata().isSkipSpecs();
+        boolean skipSpecs = skipSpecs(change, changePath, issues);
         // `required.contains("specs")` is defensive future-proofing: the single V1_2 baseline always
         // requires specs, so this arm is constant-true today (the CLI likewise errors regardless of the
         // declared schema). It is retained so a future config-format baseline that drops the specs
@@ -393,6 +399,56 @@ public final class BuiltInValidator {
      * multi-segment capability paths) is a valid delta and is structurally validated, matching the CLI's
      * recursive discovery.
      */
+    static final String SKIP_SPECS_CONFLICT = "skip_specs is set in .openspec.yaml but spec files exist under specs/. "
+            + "Remove skip_specs or delete the delta spec files";
+    static final String SKIP_SPECS_INVALID_METADATA = "skip_specs is set but .openspec.yaml is not valid change "
+            + "metadata, so the marker is not honored. Fix the metadata";
+
+    /**
+     * Whether the change's {@code skip_specs} is honored, as upstream decides from 1.7.0 ({@code validator.js}): read as
+     * {@code readBooleanMarker} reads it. A marker set in metadata that isn't valid is an ERROR and not honored; an
+     * honored marker with any file under {@code specs/} is a conflict ERROR. Before 1.7.0 the key means nothing.
+     */
+    private boolean skipSpecs(Change change, String changePath, List<ValidationIssue> issues) {
+        if (!ValidationRelease.has(release(), ValidationRelease.SKIP_SPECS)) return false;
+        VirtualFile changeDir = changeDir(changePath);
+        VirtualFile yaml = changeDir == null ? null : changeDir.findChild(".openspec.yaml");
+        String raw = yaml == null ? null : readFile(yaml);
+        if (raw == null) return change.getMetadata() != null && change.getMetadata().isSkipSpecs();
+        if (!com.johnnyblabs.openspec.services.RetirementMarkers.isSet(raw, com.johnnyblabs.openspec.services.RetirementMarkers.SKIP_SPECS)) {
+            return false;
+        }
+        com.johnnyblabs.openspec.services.SpecMerge.RetirementMarker marker = com.johnnyblabs.openspec.services.RetirementMarkers.parse(
+                raw, project.getService(com.johnnyblabs.openspec.services.SpecSyncService.class).schemaCheck(),
+                com.johnnyblabs.openspec.services.RetirementMarkers.SKIP_SPECS);
+        if (!marker.declared()) {
+            String reason = marker.invalidReason() == null ? "" : " (" + marker.invalidReason() + ")";
+            issues.add(new ValidationIssue(ValidationIssue.Severity.ERROR, yaml.getPath(), 1,
+                    SKIP_SPECS_INVALID_METADATA + reason, "change-skip-specs-invalid"));
+            return false;
+        }
+        VirtualFile specs = changeDir.findChild("specs");
+        if (specs != null && hasAnyFile(specs)) {
+            issues.add(new ValidationIssue(ValidationIssue.Severity.ERROR, changePath, 1, SKIP_SPECS_CONFLICT,
+                    "change-skip-specs-conflict"));
+        }
+        return true;
+    }
+
+    private static boolean hasAnyFile(VirtualFile dir) {
+        if (!dir.isDirectory()) return true; // a stray `specs` file: upstream fails closed, as a conflict
+        for (VirtualFile child : dir.getChildren()) {
+            if (!child.isDirectory() || hasAnyFile(child)) return true;
+        }
+        return false;
+    }
+
+    private @org.jetbrains.annotations.Nullable VirtualFile changeDir(String changePath) {
+        VirtualFile changesDir = OpenSpecFileUtil.getChangesDir(project);
+        VirtualFile dir = changesDir == null ? null : changesDir.findChild(changePath.substring(changePath.lastIndexOf('/') + 1));
+        return dir != null ? dir : com.intellij.openapi.vfs.LocalFileSystem.getInstance().findFileByPath(changePath);
+    }
+
     private int validateDeltaSpecs(String changePath, List<ValidationIssue> issues) {
         // Resolve through the project's changes dir first (works on any VFS, including
         // the test fixture's temp filesystem); fall back to a local-path lookup.
@@ -722,7 +778,8 @@ public final class BuiltInValidator {
         }
         // Entries are recognised exactly as OpenSpec's reader (and the plugin's merge) recognise them.
         com.johnnyblabs.openspec.services.SpecMerge.DeltaSummary summary =
-                com.johnnyblabs.openspec.services.SpecMerge.summarize(raw);
+                com.johnnyblabs.openspec.services.SpecMerge.summarize(raw,
+                        ValidationRelease.has(release, ValidationRelease.RENAME_BULLETS));
         if (!summary.sections().isEmpty() && summary.entries() == 0) {
             issues.add(new ValidationIssue(ValidationIssue.Severity.ERROR, path, firstSectionLine(raw),
                     "Delta sections " + sectionList(summary.sections()) + " were found, but no requirement entries "
@@ -730,18 +787,23 @@ public final class BuiltInValidator {
                             + "(REMOVED may use bullet list syntax).",
                     "delta-no-entries"));
         }
-        for (com.johnnyblabs.openspec.services.SpecMerge.Unpaired u : summary.unpaired()) {
+        for (com.johnnyblabs.openspec.services.SpecMerge.Unpaired u
+                : ValidationRelease.has(release, ValidationRelease.UNPAIRED_RENAMES) ? summary.unpaired()
+                : List.<com.johnnyblabs.openspec.services.SpecMerge.Unpaired>of()) {
             String missing = "FROM".equals(u.side()) ? "TO" : "FROM";
             issues.add(new ValidationIssue(ValidationIssue.Severity.ERROR, path, u.line(),
                     "RENAMED " + u.side() + ": \"" + u.name() + "\" has no matching " + missing + ": line. "
                             + "Write each rename as a FROM: line followed immediately by its TO: line.",
                     "delta-renamed-fields"));
         }
-        for (com.johnnyblabs.openspec.services.SpecMerge.Orphan orphan : com.johnnyblabs.openspec.services.SpecMerge.orphans(raw)) {
-            issues.add(new ValidationIssue(
-                    orphan.fails() ? ValidationIssue.Severity.ERROR : ValidationIssue.Severity.WARNING,
+        // Reported from 1.13.1 as a WARNING; from 1.16.1 an ERROR under an unrecognized "... Requirement(s)" header.
+        for (com.johnnyblabs.openspec.services.SpecMerge.Orphan orphan
+                : ValidationRelease.has(release, ValidationRelease.ORPHANS) ? com.johnnyblabs.openspec.services.SpecMerge.orphans(raw)
+                : List.<com.johnnyblabs.openspec.services.SpecMerge.Orphan>of()) {
+            boolean error = orphan.fails() && ValidationRelease.has(release, ValidationRelease.ORPHAN_ERRORS);
+            issues.add(new ValidationIssue(error ? ValidationIssue.Severity.ERROR : ValidationIssue.Severity.WARNING,
                     path, orphan.line(), com.johnnyblabs.openspec.services.SpecMerge.orphanMessage(orphan),
-                    orphan.fails() ? "delta-requirement-unrecognized-section" : "delta-requirement-orphan"));
+                    error ? "delta-requirement-unrecognized-section" : "delta-requirement-orphan"));
         }
         // All structural matching runs on the fence-masked form (offsets preserved).
         String content = maskFences(raw);

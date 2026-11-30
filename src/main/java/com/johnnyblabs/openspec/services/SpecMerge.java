@@ -72,6 +72,10 @@ public final class SpecMerge {
     private static final Pattern REMOVED_BULLET = Pattern.compile("^\\s*[-*+]\\s*`?###\\s*Requirement:\\s*(.+?)`?\\s*$");
     private static final Pattern RENAMED_FROM = Pattern.compile("^\\s*[-*+]?\\s*FROM:\\s*`?###\\s*Requirement:\\s*(.+?)`?\\s*$");
     private static final Pattern RENAMED_TO = Pattern.compile("^\\s*[-*+]?\\s*TO:\\s*`?###\\s*Requirement:\\s*(.+?)`?\\s*$");
+    /** Before 1.13.0 only {@code -} bullets (1.12.0 {@code requirement-blocks.js}). */
+    private static final Pattern REMOVED_BULLET_DASH = Pattern.compile("^\\s*-\\s*`?###\\s*Requirement:\\s*(.+?)`?\\s*$");
+    private static final Pattern RENAMED_FROM_DASH = Pattern.compile("^\\s*-?\\s*FROM:\\s*`?###\\s*Requirement:\\s*(.+?)`?\\s*$");
+    private static final Pattern RENAMED_TO_DASH = Pattern.compile("^\\s*-?\\s*TO:\\s*`?###\\s*Requirement:\\s*(.+?)`?\\s*$");
     private static final Pattern SCENARIO_HEADER = Pattern.compile("^####\\s+");
     private static final Pattern CLOSING_HASHES = Pattern.compile("[ \\t]+#+[ \\t]*$");
     private static final Pattern SCENARIO_PREFIX = Pattern.compile("^Scenario:\\s*", Pattern.CASE_INSENSITIVE);
@@ -152,7 +156,12 @@ public final class SpecMerge {
     private static final String[] SECTION_TITLES = {"ADDED", "MODIFIED", "REMOVED", "RENAMED"};
 
     public static DeltaSummary summarize(String deltaContent) {
-        Plan plan = parseDelta(deltaContent);
+        return summarize(deltaContent, true);
+    }
+
+    /** As {@link #summarize(String)}; {@code anyBullet} reads {@code *} and {@code +} bullets as 1.13.0 and later do. */
+    public static DeltaSummary summarize(String deltaContent, boolean anyBullet) {
+        Plan plan = parseDelta(deltaContent, anyBullet);
         List<String> present = new ArrayList<>();
         List<String> lines = lines(deltaContent);
         boolean[] mask = CodeFences.mask(lines);
@@ -196,11 +205,12 @@ public final class SpecMerge {
                 continue;
             }
             Matcher requirement = SpecPatterns.DELTA_REQUIREMENT_HEADER.matcher(line);
-            if (section == null || !requirement.find()) continue;
-            String title = section.toLowerCase(Locale.ROOT);
-            if (DELTA_HEADINGS.contains(title)) continue;
+            if (!requirement.find()) continue;
+            // Above the first section too: upstream reports it there (1.13.1 validator.js "above the first").
+            if (section != null && DELTA_HEADINGS.contains(section.toLowerCase(Locale.ROOT))) continue;
             // Upstream's isUnrecognizedDeltaSection (2.2.0 requirement-blocks.js:177): "...Requirement" or "...Requirements".
-            found.add(new Orphan(normalizeName(requirement.group(1)), section, i + 1, UNRECOGNIZED_DELTA.matcher(section).find()));
+            found.add(new Orphan(normalizeName(requirement.group(1)), section, i + 1,
+                    section != null && UNRECOGNIZED_DELTA.matcher(section).find()));
         }
         return List.copyOf(found);
     }
@@ -254,7 +264,8 @@ public final class SpecMerge {
 
     /** The message for an orphan, in OpenSpec's wording, so the plugin and the CLI report the same text. */
     public static String orphanMessage(Orphan orphan) {
-        return "Requirement \"" + orphan.name() + "\" is under \"## " + orphan.section() + "\", which is not a delta "
+        String where = orphan.section() == null ? "above the first \"## \" section" : "under \"## " + orphan.section() + "\"";
+        return "Requirement \"" + orphan.name() + "\" is " + where + ", which is not a delta "
                 + "section, so it is ignored. Move it under \"## ADDED Requirements\", \"## MODIFIED Requirements\", "
                 + "\"## REMOVED Requirements\", or \"## RENAMED Requirements\".";
     }
@@ -287,6 +298,13 @@ public final class SpecMerge {
     }
 
     static Plan parseDelta(String content) {
+        return parseDelta(content, true);
+    }
+
+    static Plan parseDelta(String content, boolean anyBullet) {
+        Pattern removedBullet = anyBullet ? REMOVED_BULLET : REMOVED_BULLET_DASH;
+        Pattern renamedFrom = anyBullet ? RENAMED_FROM : RENAMED_FROM_DASH;
+        Pattern renamedTo = anyBullet ? RENAMED_TO : RENAMED_TO_DASH;
         List<String> lines = lines(content);
         boolean[] mask = CodeFences.mask(lines);
         Map<String, List<Body>> sections = new HashMap<>();
@@ -315,10 +333,12 @@ public final class SpecMerge {
         for (Body b : sections.getOrDefault("added requirements", List.of())) added.addAll(blocks(b));
         for (Body b : sections.getOrDefault("modified requirements", List.of())) modified.addAll(blocks(b));
         for (Body b : sections.getOrDefault("removed requirements", List.of())) {
-            removed.addAll(removedNames(b));
+            removed.addAll(removedNames(b, removedBullet));
             for (Block block : blocks(b)) removedBlocks.putIfAbsent(block.name(), block.raw());
         }
-        for (Body b : sections.getOrDefault("renamed requirements", List.of())) renamed.addAll(renamePairs(b, unpaired));
+        for (Body b : sections.getOrDefault("renamed requirements", List.of())) {
+            renamed.addAll(renamePairs(b, unpaired, renamedFrom, renamedTo));
+        }
         unpaired.sort(Comparator.comparingInt(Unpaired::line));
         return new Plan(added, modified, removed, removedBlocks, renamed, unpaired);
     }
@@ -354,7 +374,7 @@ public final class SpecMerge {
         return blocks;
     }
 
-    private static List<String> removedNames(Body body) {
+    private static List<String> removedNames(Body body, Pattern removedBullet) {
         List<String> names = new ArrayList<>();
         for (int i = 0; i < body.lines().size(); i++) {
             if (body.mask()[i]) continue;
@@ -364,21 +384,21 @@ public final class SpecMerge {
                 names.add(normalizeName(header.group(1)));
                 continue;
             }
-            Matcher bullet = REMOVED_BULLET.matcher(line);
+            Matcher bullet = removedBullet.matcher(line);
             if (bullet.find()) names.add(normalizeName(bullet.group(1)));
         }
         return names;
     }
 
-    private static List<RenamePair> renamePairs(Body body, List<Unpaired> unpaired) {
+    private static List<RenamePair> renamePairs(Body body, List<Unpaired> unpaired, Pattern renamedFrom, Pattern renamedTo) {
         List<RenamePair> pairs = new ArrayList<>();
         String pending = null;
         int pendingLine = 0;
         for (int i = 0; i < body.lines().size(); i++) {
             if (body.mask()[i]) continue;
             String line = body.lines().get(i);
-            Matcher from = RENAMED_FROM.matcher(line);
-            Matcher to = RENAMED_TO.matcher(line);
+            Matcher from = renamedFrom.matcher(line);
+            Matcher to = renamedTo.matcher(line);
             if (from.find()) {
                 if (pending != null) unpaired.add(new Unpaired("FROM", pending, pendingLine));
                 pending = normalizeName(from.group(1));
@@ -438,7 +458,8 @@ public final class SpecMerge {
             }
             delta = com.johnnyblabs.openspec.util.FrontMatter.blank(delta);
         }
-        Plan plan = parseDelta(delta);
+        // Before 1.13.0 the archive reads only `-` bullets (requirement-blocks.js).
+        Plan plan = parseDelta(delta, from(release, com.johnnyblabs.openspec.validation.ValidationRelease.RENAME_BULLETS));
         List<DeltaSpecOperation> ops = operations(capability, plan);
         try {
             String projected = apply(capability, changeName, delta, main, mainSpecPath, plan, warnings, layout211, release);

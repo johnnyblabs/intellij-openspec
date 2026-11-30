@@ -56,7 +56,7 @@ class UnrecognizedDeltaSectionContractTest {
     @Test
     void theValidatorReportsTheCapturedErrorWordForWord() {
         List<ValidationIssue> issues = new java.util.ArrayList<>();
-        BuiltInValidator.validateDeltaContent(CliFixtures.text(DELTA), "feat/spec.md", issues);
+        BuiltInValidator.validateDeltaContent(CliFixtures.text(DELTA), "feat/spec.md", issues, "2.2.0", null);
 
         ValidationIssue error = issues.stream()
                 .filter(issue -> issue.severity() == ValidationIssue.Severity.ERROR)
@@ -73,7 +73,7 @@ class UnrecognizedDeltaSectionContractTest {
         // The CLI also warns that archive does not carry the section. The plugin reports the requirement itself, which
         // gives the same verdict; the section-level note is not mirrored.
         List<ValidationIssue> issues = new java.util.ArrayList<>();
-        BuiltInValidator.validateDeltaContent(CliFixtures.text(DELTA), "feat/spec.md", issues);
+        BuiltInValidator.validateDeltaContent(CliFixtures.text(DELTA), "feat/spec.md", issues, "2.2.0", null);
         assertTrue(issues.stream().noneMatch(issue -> issue.severity() == ValidationIssue.Severity.ERROR
                 && !issue.rule().equals("delta-requirement-unrecognized-section")), issues.toString());
     }
@@ -142,7 +142,7 @@ class UnrecognizedDeltaSectionContractTest {
         assertFalse(orphans.get(0).fails(), "a requirement under prose is a warning");
 
         List<ValidationIssue> issues = new java.util.ArrayList<>();
-        BuiltInValidator.validateDeltaContent(delta, "feat/spec.md", issues);
+        BuiltInValidator.validateDeltaContent(delta, "feat/spec.md", issues, "2.2.0", null);
         assertTrue(issues.stream().anyMatch(issue -> issue.severity() == ValidationIssue.Severity.WARNING
                 && issue.rule().equals("delta-requirement-orphan")), issues.toString());
         assertFalse(issues.stream().anyMatch(issue -> issue.severity() == ValidationIssue.Severity.ERROR), issues.toString());
@@ -209,7 +209,7 @@ class UnrecognizedDeltaSectionContractTest {
 
         assertTrue(SpecMerge.orphans(delta).isEmpty(), "the CLI ignores a commented-out draft");
         List<ValidationIssue> issues = new java.util.ArrayList<>();
-        BuiltInValidator.validateDeltaContent(delta, "feat/spec.md", issues);
+        BuiltInValidator.validateDeltaContent(delta, "feat/spec.md", issues, "2.2.0", null);
         assertTrue(issues.isEmpty(), issues.toString());
         assertFalse(SpecMerge.merge("feat", "change", delta, null).refused());
     }

@@ -126,6 +126,29 @@ public class DeltaSpecQuickFixTest extends OpenSpecIntegrationTestBase {
                 problems.get(0).getDescriptionTemplate());
     }
 
+    /** The inspection follows the detected release, as the validator does (validator-rules captures). */
+    public void testAnUnpairedRenameIsMarkedFrom1131Only() throws Exception {
+        String delta = com.johnnyblabs.openspec.util.CliFixtures.text("1.13.1/validator-rules/cases.json");
+        com.google.gson.JsonObject files = com.google.gson.JsonParser.parseString(delta).getAsJsonObject()
+                .getAsJsonObject("cases").getAsJsonObject("rename-lone-from-dash-beside-added").getAsJsonObject("files");
+        String content = files.get("openspec/changes/c1/specs/demo/spec.md").getAsString();
+        var detection = getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class);
+        myFixture.addFileToProject("openspec/changes/fix-change/specs/actions/spec.md", content);
+        refreshVfs();
+        PsiFile file = myFixture.configureByFile("openspec/changes/fix-change/specs/actions/spec.md");
+        java.util.function.Supplier<Boolean> marked = () -> java.util.Arrays.stream(new DeltaSpecInspection()
+                .checkFile(file, InspectionManager.getInstance(getProject()), false))
+                .anyMatch(p -> p.getDescriptionTemplate().contains("has no matching"));
+        try {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(detection, "1.13.0");
+            assertFalse("1.13.0 reports no unpaired rename", marked.get());
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(detection, "1.13.1");
+            assertTrue("1.13.1 does", marked.get());
+        } finally {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(detection);
+        }
+    }
+
     private java.util.List<ProblemDescriptor> renamedProblems(String deltaContent) {
         myFixture.addFileToProject("openspec/changes/fix-change/specs/actions/spec.md", deltaContent);
         refreshVfs();

@@ -15,6 +15,21 @@ public final class ValidationRelease {
 
     /** Long requirements are a warning (strict-failing) from here: main specs and ADDED deltas. */
     public static final String TOO_LONG = "1.14.1";
+    /** A {@code *} or {@code +} bullet on a RENAMED {@code FROM:}/{@code TO:} line or a REMOVED entry is read from here. */
+    public static final String RENAME_BULLETS = "1.13.0";
+    /** A requirement outside every delta section, and an unpaired rename, are reported from here. */
+    public static final String ORPHANS = "1.13.1";
+    public static final String UNPAIRED_RENAMES = "1.13.1";
+    /** From here an orphan under an unrecognized {@code ## ... Requirement(s)} header is an ERROR. */
+    public static final String ORPHAN_ERRORS = "1.16.1";
+    /** {@code skip_specs} in a change's metadata, honored from here (with its conflict and metadata errors). */
+    public static final String SKIP_SPECS = "1.7.0";
+    /** A main spec's placeholder Purpose is reported from here. */
+    public static final String PURPOSE_PLACEHOLDER = "1.11.0";
+    /** From here a lowercase {@code tbd}/{@code todo} is a placeholder only when punctuation follows it. */
+    public static final String PURPOSE_MARKER_CASE = "1.13.2";
+    /** From here a heading's closing {@code #} sequence is dropped, so {@code ## Purpose ##} is the Purpose. */
+    public static final String CLOSING_HEADING_HASHES = "1.16.1";
     /** A scenario needs a trigger and an outcome from here. */
     public static final String SCENARIO_STEPS = "1.16.0";
     /** A MODIFIED requirement that grows past the limit, and delta front matter, from here. */

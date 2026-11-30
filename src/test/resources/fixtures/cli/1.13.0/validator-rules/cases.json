@@ -1,0 +1,4756 @@
+{
+ "cases": {
+  "delta-purpose-tbd": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## Purpose\nTBD\n\n## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "no-delta": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 8,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 8,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "orphan-above-first-section": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "### Requirement: Stray\nThe system SHALL do Stray.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n\n## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "orphan-deprecated-requirement": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n\n## Deprecated Requirement\n\n### Requirement: Stray\nThe system SHALL do Stray.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "orphan-deprecated-requirements": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n\n## Deprecated Requirements\n\n### Requirement: Stray\nThe system SHALL do Stray.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "orphan-in-a-fence": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n\n## Notes\n\n```\n### Requirement: Stray\nThe system SHALL do Stray.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n```\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "orphan-nonrequirements": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n\n## Nonrequirements\n\n### Requirement: Stray\nThe system SHALL do Stray.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "orphan-notes": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n\n## Notes\n\n### Requirement: Stray\nThe system SHALL do Stray.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-49-chars": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "message": "Purpose section is too brief (less than 50 characters)",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "message": "Purpose section is too brief (less than 50 characters)",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-50-chars": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-archive-sentence": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTBD - created by archiving change add-demo. Update Purpose after archive.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-closing-hashes": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose ##\nTBD - created by archiving change add-demo. Update Purpose after archive.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 1,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...",
+        "path": "file"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 1,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...",
+        "path": "file"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-empty": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\n\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 8,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 0,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...",
+        "path": "file"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 1,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...",
+        "path": "file"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-fenced-short": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nShort.\n\n```\nfenced lines that are long enough to count\n```\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-level-3": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n### Purpose\nTBD\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-missing": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 1,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...",
+        "path": "file"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 0,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...",
+        "path": "file"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-missing-untitled-no-keyword": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "## Requirements\n\n### Requirement: Old\nThe system does Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 0,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...",
+        "path": "file"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 0,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...",
+        "path": "file"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-ok": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-placeholder-short": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTBD - later\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-prose-then-archive-sentence": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nPayments are described here. TBD - created by archiving change add-demo. Update Purpose after archive.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 12,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-short": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nShort.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "message": "Purpose section is too brief (less than 50 characters)",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "message": "Purpose section is too brief (less than 50 characters)",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-spanish-todo": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTodo el sistema de pagos se describe aqui con detalle suficiente.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-tbd": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTBD\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-tbd-colon-long": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTBD: the payment flow is described here once it settles.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-tbd-dash-long": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTBD - write the purpose of this capability once it is settled.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-tbd-dot": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTBD.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-tbds-word": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTBDs are tracked elsewhere; this capability covers payments.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-tbdx-word": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTBDX is the codename of the payment capability described here.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-todo-accent-word": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTODO\u00e9 is a made-up word opening this long enough Purpose.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-todo-caps-spanish": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTODO el sistema de pagos se describe aqui con detalle.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-todo-caps-words": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTODO write this purpose later on, once we know more.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-todo-colon": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTODO: describe this capability properly before the release.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-todo-lower-dash": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\ntodo - write this later, it is not done yet but will be.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-todo-lower-word": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\ntodo el sistema de pagos se describe aqui con detalle.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-todo-mixed-colon": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nTodo: describe the payment capability before the release.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "line": 4,
+        "message": "Purpose section is still a placeholder rather than a Purpose anyone wrote (the sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). Replace it with what this capability is for, editing the main spec directly: a `## Purpose` in a delta is read only when the capability is created, so it cannot replace this one.",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "removed-dash": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## REMOVED Requirements\n\n- `### Requirement: Old`\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "removed-star": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## REMOVED Requirements\n\n* `### Requirement: Old`\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "rename-dash": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## RENAMED Requirements\n\n- FROM: `### Requirement: Old`\n- TO: `### Requirement: Renamed`\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "rename-lone-from-dash-beside-added": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n\n## RENAMED Requirements\n\n- FROM: `### Requirement: Old`\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "rename-lone-from-star-beside-added": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n\n## RENAMED Requirements\n\n* FROM: `### Requirement: Old`\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "rename-plus": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## RENAMED Requirements\n\n+ FROM: `### Requirement: Old`\n+ TO: `### Requirement: Renamed`\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "rename-star": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## RENAMED Requirements\n\n* FROM: `### Requirement: Old`\n* TO: `### Requirement: Renamed`\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "rename-star-beside-added": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n\n## RENAMED Requirements\n\n* FROM: `### Requirement: Old`\n* TO: `### Requirement: Renamed`\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 11,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "skip-specs-no-delta": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\nskip_specs: true\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 10,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "INFO",
+        "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "INFO",
+        "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "skip-specs-unknown-schema": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: no-such-schema\ncreated: 2026-10-17\nskip_specs: true\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 4,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (schema: unknown schema 'no-such-schema')",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 4,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (schema: unknown schema 'no-such-schema')",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "skip-specs-with-a-delta": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\nskip_specs: true\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 12,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set in .openspec.yaml but spec files exist under specs/. Remove skip_specs or delete the delta spec files",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 12,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set in .openspec.yaml but spec files exist under specs/. Remove skip_specs or delete the delta spec files",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  }
+ },
+ "cliVersion": "1.13.0"
+}

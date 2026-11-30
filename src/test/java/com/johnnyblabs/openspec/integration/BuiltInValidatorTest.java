@@ -55,7 +55,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
     public void testMissingTitleTriggersWarning() {
         // The CLI requires no `# Title` H1 (it derives the name from the directory), so a missing
         // title is a WARNING, not an ERROR — the plugin must not exceed the CLI's default verdict.
-        myFixture.addFileToProject("openspec/specs/bad-title/spec.md",
+        addSpec("openspec/specs/bad-title/spec.md",
                 "## No title heading here\n\n### Requirement: Something\n\nThe system SHALL work.\n");
         refreshVfs();
 
@@ -70,7 +70,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
     public void testUntitledButOtherwiseValidSpecPasses() {
         // A spec with no `# Title` but a well-formed requirement + scenario is CLI-valid, so the
         // built-in fallback must pass it (the title WARNING does not fail the verdict).
-        myFixture.addFileToProject("openspec/specs/untitled-ok/spec.md",
+        addSpec("openspec/specs/untitled-ok/spec.md",
                 "## Purpose\n\nDoes a thing.\n\n### Requirement: Something\n\nThe system SHALL work.\n\n" +
                 "#### Scenario: Works\n- **WHEN** invoked\n- **THEN** it works\n");
         refreshVfs();
@@ -85,7 +85,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testMissingRequirementTriggersError() {
-        myFixture.addFileToProject("openspec/specs/bad-req/spec.md",
+        addSpec("openspec/specs/bad-req/spec.md",
                 "# Title Only\n\nSome description but no requirements.\n");
         refreshVfs();
 
@@ -98,7 +98,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testMissingKeywordBodyPresentIsWarningNotError() {
-        myFixture.addFileToProject("openspec/specs/bad-kw/spec.md",
+        addSpec("openspec/specs/bad-kw/spec.md",
                 "# Keywords Spec\n\n### Requirement: No Keywords\n\nThis has no RFC 2119 keywords at all.\n\n#### Scenario: Test\n- **WHEN** triggered\n- **THEN** nothing\n");
         refreshVfs();
 
@@ -122,7 +122,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testMissingKeywordNoBodyTriggersError() {
-        myFixture.addFileToProject("openspec/specs/nobody-kw/spec.md",
+        addSpec("openspec/specs/nobody-kw/spec.md",
                 "# No Body Spec\n\n### Requirement: Empty\n\n#### Scenario: Test\n- **WHEN** triggered\n- **THEN** nothing\n");
         refreshVfs();
 
@@ -139,7 +139,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         // Both requirements are otherwise clean (SHALL body + scenario) so the duplicate is the SOLE
         // failure cause — the strict assertion then means "a hard ERROR fails in both modes", not that
         // strict promoted anything (applyStrictFallbackVerdict is a no-op on an existing ERROR).
-        myFixture.addFileToProject("openspec/specs/dup-req/spec.md",
+        addSpec("openspec/specs/dup-req/spec.md",
                 "# Dup Spec\n\n## Requirements\n\n"
                         + "### Requirement: Works\nThe system SHALL work first.\n\n"
                         + "#### Scenario: A\n- **WHEN** x\n- **THEN** y\n\n"
@@ -168,7 +168,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         // also lacks SHALL/MUST emits ONE duplicate ERROR plus a missing-keyword issue for EACH
         // occurrence. Asserting the keyword-warning COUNT is 2 (not merely "any") is what catches a
         // loop-skip that would swallow the second occurrence's checks.
-        myFixture.addFileToProject("openspec/specs/dup-nokw/spec.md",
+        addSpec("openspec/specs/dup-nokw/spec.md",
                 "# Dup NoKw Spec\n\n## Requirements\n\n"
                         + "### Requirement: Twin\nThe system will do the twin thing.\n\n"
                         + "#### Scenario: A\n- **WHEN** x\n- **THEN** y\n\n"
@@ -192,7 +192,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         // Below CLI 1.16 there is no WHEN/THEN clause validation (a scenario need only be non-empty), so a
         // missing-clause scenario is an INFO hint that does not fail the verdict. From 1.16 the step check applies.
         validator.followReleaseForTest("1.15.0");
-        myFixture.addFileToProject("openspec/specs/bad-scenario/spec.md",
+        addSpec("openspec/specs/bad-scenario/spec.md",
                 "# Scenario Spec\n\n### Requirement: Bad Scenario\n\nThe system SHALL work.\n\n" +
                 "#### Scenario: Missing clauses\nJust a description with no structured clauses.\n");
         refreshVfs();
@@ -210,7 +210,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         // Corrected after empirical CLI capture: a scenarioless main-spec requirement is CLI
         // valid:false (Zod .min(1) schema error), so it stays an ERROR — demoting would make the
         // plugin laxer than the CLI.
-        myFixture.addFileToProject("openspec/specs/no-scenario/spec.md",
+        addSpec("openspec/specs/no-scenario/spec.md",
                 "# No Scenario Spec\n\n### Requirement: Needs A Scenario\n\nThe system SHALL work.\n");
         refreshVfs();
 
@@ -705,7 +705,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
 
     public void testShouldOnlyRequirementIsWarning() {
         // SHOULD/MAY never satisfy the keyword rule; 1.8 makes a body-carrying miss a WARNING, not ERROR.
-        myFixture.addFileToProject("openspec/specs/should-kw/spec.md",
+        addSpec("openspec/specs/should-kw/spec.md",
                 "# Should Spec\n\n### Requirement: Soft wording\n\nThe system SHOULD work and MAY retry.\n\n#### Scenario: T\n- **WHEN** x\n- **THEN** y\n");
         refreshVfs();
 
@@ -717,7 +717,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testKeywordOnlyInsideFenceIsWarning() {
-        myFixture.addFileToProject("openspec/specs/fenced-kw/spec.md",
+        addSpec("openspec/specs/fenced-kw/spec.md",
                 "# Fenced Spec\n\n### Requirement: Fenced keyword\n\nBody without the magic word.\n\n```\nThe system SHALL work.\n```\n\n#### Scenario: T\n- **WHEN** x\n- **THEN** y\n");
         refreshVfs();
 
@@ -729,7 +729,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testScenarioOnlyInsideFenceTriggersError() {
-        myFixture.addFileToProject("openspec/specs/fenced-scen/spec.md",
+        addSpec("openspec/specs/fenced-scen/spec.md",
                 "# Fenced Scenario Spec\n\n### Requirement: Fenced scenario\n\nThe system SHALL work.\n\n```\n#### Scenario: only an example\n- **WHEN** x\n- **THEN** y\n```\n");
         refreshVfs();
 
@@ -814,7 +814,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         // spec ERROR must not leak in. This fails if the old `merge(validateAll(), cli)` (which runs
         // the full built-in over specs) is restored.
         overwriteFile("openspec/config.yaml", "schema: spec-driven\n");
-        myFixture.addFileToProject("openspec/specs/broken/spec.md",
+        addSpec("openspec/specs/broken/spec.md",
                 "# Broken\n\nNo requirements section at all.\n");
         refreshVfs();
 
@@ -865,5 +865,10 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         ValidationResult result = com.johnnyblabs.openspec.actions.OpenSpecValidateAction
                 .combineWithCli(validator, com.johnnyblabs.openspec.actions.ValidateTarget.change("x"), cli);
         assertSame(cli, result);
+    }
+
+    /** Adds a main spec, with a Purpose appended when it has none (see BuiltInValidatorRulesTest.withPurpose). */
+    private void addSpec(String path, String text) {
+        myFixture.addFileToProject(path, com.johnnyblabs.openspec.validation.BuiltInValidatorRulesTestAccess.withPurpose(text));
     }
 }

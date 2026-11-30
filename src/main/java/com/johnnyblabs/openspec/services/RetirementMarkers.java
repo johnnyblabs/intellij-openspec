@@ -29,7 +29,8 @@ import java.util.regex.Pattern;
 public final class RetirementMarkers {
 
     static final String KEY = "retire_capabilities";
-    private static final Pattern MENTIONED = Pattern.compile("^\\s*(['\"]?)" + KEY + "\\1\\s*:", Pattern.MULTILINE);
+    /** The other boolean marker upstream's {@code readBooleanMarker} reads, from 1.7.0. */
+    public static final String SKIP_SPECS = "skip_specs";
     private static final Pattern DATE = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
     private static final Pattern KEBAB = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
     /** The (expected, received) pairs whose zod wording a captured run pins. */
@@ -50,6 +51,11 @@ public final class RetirementMarkers {
 
     /** Reads {@code <changeDir>/.openspec.yaml}. */
     public static SpecMerge.RetirementMarker read(Path changeDir, SchemaCheck schemas) {
+        return read(changeDir, schemas, KEY);
+    }
+
+    /** Reads marker {@code key} ({@link #KEY} or {@link #SKIP_SPECS}) from {@code <changeDir>/.openspec.yaml}. */
+    public static SpecMerge.RetirementMarker read(Path changeDir, SchemaCheck schemas, String key) {
         String raw;
         try {
             raw = Files.readString(changeDir.resolve(".openspec.yaml"), StandardCharsets.UTF_8);
@@ -58,22 +64,42 @@ public final class RetirementMarkers {
         } catch (IOException e) {
             return unhonorable("the metadata file cannot be read (" + e.getMessage() + ")");
         }
-        return parse(raw, schemas);
+        return parse(raw, schemas, key);
     }
 
     static SpecMerge.RetirementMarker parse(String raw, SchemaCheck schemas) {
+        return parse(raw, schemas, KEY);
+    }
+
+    /**
+     * Whether {@code raw} sets marker {@code key} to anything but {@code false}: upstream then reports the marker as
+     * not honored when it can't be ({@code invalidReason}), so a caller can say so even where no reason is captured.
+     */
+    public static boolean isSet(String raw, String key) {
+        try {
+            return yaml().load(raw) instanceof Map<?, ?> map && map.containsKey(key) && !Boolean.FALSE.equals(map.get(key));
+        } catch (RuntimeException e) {
+            return mentioned(key).matcher(raw).find();
+        }
+    }
+
+    private static Pattern mentioned(String key) {
+        return Pattern.compile("^\\s*(['\"]?)" + Pattern.quote(key) + "\\1\\s*:", Pattern.MULTILINE);
+    }
+
+    public static SpecMerge.RetirementMarker parse(String raw, SchemaCheck schemas, String key) {
         Object parsed;
         try {
             parsed = yaml().load(raw);
         } catch (RuntimeException e) {
-            return MENTIONED.matcher(raw).find() ? unhonorable("the file is not valid YAML") : SpecMerge.RetirementMarker.NONE;
+            return mentioned(key).matcher(raw).find() ? unhonorable("the file is not valid YAML") : SpecMerge.RetirementMarker.NONE;
         }
-        if (!(parsed instanceof Map<?, ?> map) || !map.containsKey(KEY)) return SpecMerge.RetirementMarker.NONE;
-        Object marker = map.get(KEY);
+        if (!(parsed instanceof Map<?, ?> map) || !map.containsKey(key)) return SpecMerge.RetirementMarker.NONE;
+        Object marker = map.get(key);
         if (Boolean.FALSE.equals(marker)) return SpecMerge.RetirementMarker.NONE;
         // The schema's first failing field, in ChangeMetadataSchema's key order, decides; the marker's own value only
         // counts once every other field is valid, exactly as zod's first issue does.
-        Failure first = firstFailure(map);
+        Failure first = firstFailure(map, key);
         if (first != null) {
             return first.reason() == null ? new SpecMerge.RetirementMarker(false, null) : unhonorable(first.reason());
         }
@@ -91,7 +117,7 @@ public final class RetirementMarkers {
     }
 
     /** ChangeMetadataSchema (identical 1.8.0 through 2.2.0), field by field in its declaration order. */
-    private static @Nullable Failure firstFailure(Map<?, ?> map) {
+    private static @Nullable Failure firstFailure(Map<?, ?> map, String key) {
         Object schema = map.get("schema");
         if (!(schema instanceof String s)) return typeFailure("schema", "string", schema, map.containsKey("schema"));
         if (s.isEmpty()) return new Failure(null);
@@ -114,9 +140,12 @@ public final class RetirementMarkers {
                 return new Failure(null);
             }
         }
-        if (map.containsKey("skip_specs") && !(map.get("skip_specs") instanceof Boolean)) return new Failure(null);
-        Object marker = map.get(KEY);
-        if (!(marker instanceof Boolean)) return typeFailure(KEY, "boolean", marker, true);
+        if (map.containsKey(SKIP_SPECS) && !(map.get(SKIP_SPECS) instanceof Boolean)) {
+            return SKIP_SPECS.equals(key) ? typeFailure(SKIP_SPECS, "boolean", map.get(SKIP_SPECS), true) : new Failure(null);
+        }
+        if (map.containsKey(KEY) && !(map.get(KEY) instanceof Boolean)) {
+            return KEY.equals(key) ? typeFailure(KEY, "boolean", map.get(KEY), true) : new Failure(null);
+        }
         return null;
     }
 

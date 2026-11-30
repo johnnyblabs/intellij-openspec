@@ -1175,3 +1175,14 @@ One scratch world holds every layout. The CLI sets up the healthy store `demo` i
 - **What they show.** One change point per tool: Trae gains a command in 1.6.0; Kimi's skills (`.kimi` → `.kimi-code`), Qwen's command (`.toml` → `.md`) and Devin's (`.windsurf/workflows` → `.devin/workflows`) move in 1.7.0; Codex's skills move into `.agents` in 1.8.0; Antigravity's skills and workflows from `.agent` to `.agents` in 1.11.0; Kilo Code's command from `.kilocode/workflows` to `.kilo/command` in 1.13.2. On 1.3–1.6 Codex also writes `~/.codex/prompts/opsx-*.md`, which the plugin deliberately doesn't read (see `docs/cli-parity.md`).
 - **`update/` listings** for these releases are captured by the same runs but not yet replayed. They are the 1.x evidence for the update-migration parity entry (leftover command files a 2.x `update` removes).
 
+## `<version>/validator-rules/`: validator rules that arrived by release
+
+From `scripts/capture-validator-rules.py`, on 1.6.0, 1.7.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.13.1, 1.13.2, 1.14.0, 1.16.0, 1.16.1, 2.1.1 and 2.2.0. `cases.json` holds one small project per case (`files`), run as `openspec validate --all --json` (`exit`, `result`) and again with `--strict` (`exitStrict`, `resultStrict`), the project path replaced by `/fixture/demo-project`.
+
+The cases, by the release each rule arrived in:
+- **A requirement outside every delta section** (`orphan-*`): reported from 1.13.1 as a WARNING, and from 1.16.1 an ERROR under `## Deprecated Requirement(s)`. That includes one above the first section.
+- **`*`/`+` bullets** (`rename-*`, `removed-*`): read from 1.13.0. An unpaired rename (`rename-lone-from-*`) is an ERROR from 1.13.1.
+- **`skip_specs`** (`skip-specs-*`): honored from 1.7.0, with the conflict and invalid-metadata errors.
+- **A main spec's Purpose** (`purpose-*`): a missing or empty Purpose stops the spec at one ERROR, and one under 50 characters is too brief, on every release. A placeholder is reported from 1.11.0, a lowercase marker only before punctuation from 1.13.2, and `## Purpose ##` is read from 1.16.1. `delta-purpose-tbd` shows a delta's Purpose isn't checked.
+
+`ValidatorRulesByReleaseContractTest` replays every case's delta and main spec through the validator on its release. `SkipSpecsByReleaseTest` replays the `skip_specs` cases on the platform.

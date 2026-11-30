@@ -1,7 +1,7 @@
 # Actions
 
-## Domain
-Plugin actions for the OpenSpec workflow.
+## Purpose
+Plugin actions for the OpenSpec workflow, from setting up a project to archiving a change.
 
 ## Requirements
 

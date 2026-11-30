@@ -60,7 +60,7 @@ class ClosingRunHeadingContractTest {
     @Test
     void aMainSpecWithClosingRunHeadingsHasNoErrors() {
         List<ValidationIssue> issues = new ArrayList<>();
-        BuiltInValidator.validateSpecContent(CLOSED_SPEC, "closed/spec.md", issues);
+        BuiltInValidator.validateSpecContent(CLOSED_SPEC, "closed/spec.md", issues, "2.2.0");
 
         assertTrue(issues.stream().noneMatch(issue -> issue.severity() == ValidationIssue.Severity.ERROR),
                 "the CLI validates this spec clean: " + issues);
@@ -77,7 +77,7 @@ class ClosingRunHeadingContractTest {
     @Test
     void aDeltaWithClosingRunSectionHeadingHasNoErrors() {
         List<ValidationIssue> issues = new ArrayList<>();
-        BuiltInValidator.validateDeltaContent(CLOSED_ADDED_DELTA, "feat/spec.md", issues);
+        BuiltInValidator.validateDeltaContent(CLOSED_ADDED_DELTA, "feat/spec.md", issues, "2.2.0", null);
 
         assertTrue(issues.stream().noneMatch(issue -> issue.severity() == ValidationIssue.Severity.ERROR),
                 "the CLI validates this delta clean: " + issues);
