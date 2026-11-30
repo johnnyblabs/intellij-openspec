@@ -87,7 +87,7 @@ public final class SkillLocator {
             String r = WorkflowInvocation.rulesRelease(project, cliVersion);
             this.release = r == null ? NEWEST : r;
             this.rules = java.util.Objects.requireNonNull(DetectionRules.forVersion(release));
-            this.context = rules.is2x() ? new Detector2x.Context(project, rules) : null;
+            this.context = rules.is2x() ? new Detector2x.Context(project, rules, release) : null;
             this.owners = !rules.is2x() && CliVersion.atLeast(release, "1.8.0") ? SkillToolList.listed(project, release)
                     : List.of();
         }

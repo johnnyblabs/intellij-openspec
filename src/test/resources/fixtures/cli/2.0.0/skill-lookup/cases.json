@@ -787,6 +787,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.agent/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.agent/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "antigravity own-files\n",
+   "read": null,
+   "tool": "antigravity"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -1103,6 +1125,28 @@
    "listed": true,
    "marker": "atomcode\n",
    "read": "case-p:.agents/skills",
+   "tool": "atomcode"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.atomcode/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.atomcode/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "atomcode own-files\n",
+   "read": null,
    "tool": "atomcode"
   },
   {
@@ -1427,6 +1471,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.augment/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.augment/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "auggie own-files\n",
+   "read": null,
+   "tool": "auggie"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -1743,6 +1809,28 @@
    "listed": true,
    "marker": "bob\n",
    "read": "case-p:.agents/skills",
+   "tool": "bob"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.bob/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.bob/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "bob own-files\n",
+   "read": null,
    "tool": "bob"
   },
   {
@@ -2067,6 +2155,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.claude/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.claude/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "claude own-files\n",
+   "read": null,
+   "tool": "claude"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -2383,6 +2493,28 @@
    "listed": true,
    "marker": "cline\n",
    "read": "case-p:.agents/skills",
+   "tool": "cline"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.cline/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.cline/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "cline own-files\n",
+   "read": null,
    "tool": "cline"
   },
   {
@@ -2707,6 +2839,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.codeartsdoer/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.codeartsdoer/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "codeartsagent own-files\n",
+   "read": null,
+   "tool": "codeartsagent"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -3023,6 +3177,28 @@
    "listed": true,
    "marker": "codeassistant\n",
    "read": "case-p:.agents/skills",
+   "tool": "codeassistant"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.codeassistant/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.codeassistant/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "codeassistant own-files\n",
+   "read": null,
    "tool": "codeassistant"
   },
   {
@@ -3347,6 +3523,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.codebuddy/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.codebuddy/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "codebuddy own-files\n",
+   "read": null,
+   "tool": "codebuddy"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -3663,6 +3861,28 @@
    "listed": true,
    "marker": "codestudio\n",
    "read": "case-p:.agents/skills",
+   "tool": "codestudio"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.codestudio/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.codestudio/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "codestudio own-files\n",
+   "read": null,
    "tool": "codestudio"
   },
   {
@@ -3987,6 +4207,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.codex/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.codex/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "codex own-files\n",
+   "read": null,
+   "tool": "codex"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -4303,6 +4545,28 @@
    "listed": true,
    "marker": "command-code\n",
    "read": "case-p:.agents/skills",
+   "tool": "command-code"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.commandcode/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.commandcode/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "command-code own-files\n",
+   "read": null,
    "tool": "command-code"
   },
   {
@@ -4627,6 +4891,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.continue/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.continue/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "continue own-files\n",
+   "read": null,
+   "tool": "continue"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -4943,6 +5229,28 @@
    "listed": true,
    "marker": "costrict\n",
    "read": "case-p:.agents/skills",
+   "tool": "costrict"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.cospec/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.cospec/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "costrict own-files\n",
+   "read": null,
    "tool": "costrict"
   },
   {
@@ -5267,6 +5575,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.crush/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.crush/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "crush own-files\n",
+   "read": null,
+   "tool": "crush"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -5583,6 +5913,28 @@
    "listed": true,
    "marker": "cursor\n",
    "read": "case-p:.agents/skills",
+   "tool": "cursor"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.cursor/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.cursor/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "cursor own-files\n",
+   "read": null,
    "tool": "cursor"
   },
   {
@@ -5907,6 +6259,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.devin/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.devin/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "devin own-files\n",
+   "read": null,
+   "tool": "devin"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -6223,6 +6597,28 @@
    "listed": true,
    "marker": "dsh\n",
    "read": "case-p:.agents/skills",
+   "tool": "dsh"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.dsh/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.dsh/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "dsh own-files\n",
+   "read": null,
    "tool": "dsh"
   },
   {
@@ -6547,6 +6943,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.easycode/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.easycode/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "easycode own-files\n",
+   "read": null,
+   "tool": "easycode"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -6863,6 +7281,28 @@
    "listed": true,
    "marker": "factory\n",
    "read": "case-p:.agents/skills",
+   "tool": "factory"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.factory/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.factory/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "factory own-files\n",
+   "read": null,
    "tool": "factory"
   },
   {
@@ -7187,6 +7627,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.forge/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.forge/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "forgecode own-files\n",
+   "read": null,
+   "tool": "forgecode"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -7503,6 +7965,28 @@
    "listed": true,
    "marker": "gemini\n",
    "read": "case-p:.agents/skills",
+   "tool": "gemini"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.gemini/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.gemini/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "gemini own-files\n",
+   "read": null,
    "tool": "gemini"
   },
   {
@@ -7827,6 +8311,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.gigacode/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.gigacode/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "gigacode own-files\n",
+   "read": null,
+   "tool": "gigacode"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -8147,6 +8653,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.github/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.github/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "github-copilot own-files\n",
+   "read": null,
+   "tool": "github-copilot"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -8463,6 +8991,28 @@
    "listed": true,
    "marker": "grok\n",
    "read": "case-p:.agents/skills",
+   "tool": "grok"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.grok/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.grok/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "grok own-files\n",
+   "read": null,
    "tool": "grok"
   },
   {
@@ -8847,6 +9397,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.hermes/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.hermes/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "hermes own-files\n",
+   "read": null,
+   "tool": "hermes"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -9167,6 +9739,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.iflow/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.iflow/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "iflow own-files\n",
+   "read": null,
+   "tool": "iflow"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -9487,6 +10081,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.junie/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.junie/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "junie own-files\n",
+   "read": null,
+   "tool": "junie"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -9803,6 +10419,28 @@
    "listed": true,
    "marker": "kilocode\n",
    "read": "case-p:.agents/skills",
+   "tool": "kilocode"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.kilocode/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.kilocode/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "kilocode own-files\n",
+   "read": null,
    "tool": "kilocode"
   },
   {
@@ -10407,6 +11045,50 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.kimi-code/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.kimi-code/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "kimi own-files\n",
+   "read": null,
+   "tool": "kimi"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.kimi/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.kimi/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "kimi own-files\n",
+   "read": null,
+   "tool": "kimi"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -10723,6 +11405,28 @@
    "listed": true,
    "marker": "kiro\n",
    "read": "case-p:.agents/skills",
+   "tool": "kiro"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.kiro/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.kiro/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "kiro own-files\n",
+   "read": null,
    "tool": "kiro"
   },
   {
@@ -11046,6 +11750,28 @@
    "tool": "lingma"
   },
   {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.lingma/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.lingma/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "lingma own-files\n",
+   "read": null,
+   "tool": "lingma"
+  },
+  {
    "configured": true,
    "files": [
     {
@@ -11462,6 +12188,28 @@
    "list": "listed",
    "listed": false,
    "marker": "minimax-code\n",
+   "read": null,
+   "tool": "minimax-code"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.minimax/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.minimax/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "minimax-code own-files\n",
    "read": null,
    "tool": "minimax-code"
   },
@@ -11787,6 +12535,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.omp/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.omp/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "oh-my-pi own-files\n",
+   "read": null,
+   "tool": "oh-my-pi"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -12103,6 +12873,28 @@
    "listed": true,
    "marker": "opencode\n",
    "read": "case-p:.agents/skills",
+   "tool": "opencode"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.opencode/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.opencode/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "opencode own-files\n",
+   "read": null,
    "tool": "opencode"
   },
   {
@@ -12427,6 +13219,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.pi/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.pi/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "pi own-files\n",
+   "read": null,
+   "tool": "pi"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -12818,6 +13632,28 @@
    "listed": true,
    "marker": "qoder\n",
    "read": "case-p:.agents/skills",
+   "tool": "qoder"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.qoder/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.qoder/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "qoder own-files\n",
+   "read": null,
    "tool": "qoder"
   },
   {
@@ -13142,6 +13978,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.qwen/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.qwen/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "qwen own-files\n",
+   "read": null,
+   "tool": "qwen"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -13458,6 +14316,28 @@
    "listed": true,
    "marker": "roocode\n",
    "read": "case-p:.agents/skills",
+   "tool": "roocode"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.roo/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.roo/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "roocode own-files\n",
+   "read": null,
    "tool": "roocode"
   },
   {
@@ -13782,6 +14662,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.rovodev/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.rovodev/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "rovodev own-files\n",
+   "read": null,
+   "tool": "rovodev"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -14173,6 +15075,28 @@
    "listed": true,
    "marker": "trae\n",
    "read": "case-p:.agents/skills",
+   "tool": "trae"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.trae/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.trae/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "trae own-files\n",
+   "read": null,
    "tool": "trae"
   },
   {
@@ -14497,6 +15421,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.veai/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.veai/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "veai own-files\n",
+   "read": null,
+   "tool": "veai"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -14817,6 +15763,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.vibe/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.vibe/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "vibe own-files\n",
+   "read": null,
+   "tool": "vibe"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -15137,6 +16105,28 @@
   },
   {
    "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.warp/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.warp/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "warp own-files\n",
+   "read": null,
+   "tool": "warp"
+  },
+  {
+   "configured": false,
    "files": [
     {
      "dir": "p:.agents/skills",
@@ -15453,6 +16443,28 @@
    "listed": true,
    "marker": "zcode\n",
    "read": "case-p:.agents/skills",
+   "tool": "zcode"
+  },
+  {
+   "configured": false,
+   "explore": false,
+   "files": [
+    {
+     "dir": "p:.agents/skills",
+     "shape": "copy",
+     "stamp": "case-p:.agents/skills"
+    },
+    {
+     "dir": "p:.zcode/skills",
+     "shape": "copy",
+     "skill": "openspec",
+     "stamp": "router-p:.zcode/skills"
+    }
+   ],
+   "list": "own-files-router",
+   "listed": false,
+   "marker": "zcode own-files\n",
+   "read": null,
    "tool": "zcode"
   },
   {

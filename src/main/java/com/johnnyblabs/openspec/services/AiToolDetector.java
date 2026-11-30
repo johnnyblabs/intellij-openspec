@@ -34,11 +34,12 @@ public final class AiToolDetector {
     }
 
     /**
-     * {@link #detect(Path, Path, DetectionRules)}, under 1.x rules as the 1.x {@code release} applies them. A
-     * {@code null} release keeps 1.17's shapes and rules with no release filter.
+     * {@link #detect(Path, Path, DetectionRules)} as the CLI {@code release} applies {@code rules}: under 1.x rules its
+     * shapes, rules and tools; under 2.x rules the skill names it uses (the router only from 2.2.0). A {@code null}
+     * release keeps 1.17's shapes and rules with no release filter, and the newest skill names.
      */
     public static List<AiTool> detect(Path project, @Nullable Path home, DetectionRules rules, @Nullable String release) {
-        return rules.is2x() ? Detector2x.detect(project, home, rules) : detect1x(project, home, release);
+        return rules.is2x() ? Detector2x.detect(project, home, rules, release) : detect1x(project, home, release);
     }
 
     /**

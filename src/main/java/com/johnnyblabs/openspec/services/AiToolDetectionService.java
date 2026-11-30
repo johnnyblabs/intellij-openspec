@@ -329,7 +329,8 @@ public final class AiToolDetectionService {
         boolean known = version != null && !version.isBlank();
         if (known && !CliVersion.atLeast(version, "2.1.0")) {
             if (projectHasOwnSkills()) return ProjectSkillsScope.IN_PROJECT;
-            return home.holdsAny(".agents/skills") ? ProjectSkillsScope.ON_MACHINE : ProjectSkillsScope.NONE;
+            return home.holdsAny(".agents/skills", AiToolRegistry.skillNames(version)) ? ProjectSkillsScope.ON_MACHINE
+                    : ProjectSkillsScope.NONE;
         }
         return ProjectSkillsScope.of(projectHasOwnSkills(), home, AiToolRegistry.skillNames(known ? version : null));
     }
@@ -385,12 +386,14 @@ public final class AiToolDetectionService {
             this.rules = rules(base);
             String version = cliVersion();
             boolean known = version != null && !version.isBlank();
-            this.skillNames = AiToolRegistry.skillNames(known ? version : null);
+            // One release for every probe: the listing's and the folder checks' skill names must agree.
+            String release = known ? version : null;
+            this.skillNames = AiToolRegistry.skillNames(release);
             // 2.x, and no CLI, keep 1.17's rules: both count.
             this.countsCommands = rules.is2x() || !known || CliVersion.atLeast(version, "1.7.0");
             this.countsLegacyCommands = rules.is2x() || !known || CliVersion.atLeast(version, "1.17.0");
             this.sharedFolderOwnership = !known || CliVersion.atLeast(version, "1.8.0");
-            this.listing = rules.is2x() ? new Detector2x.Context(base, rules) : null;
+            this.listing = rules.is2x() ? new Detector2x.Context(base, rules, release) : null;
             this.release1x = known && !rules.is2x() ? version : null;
             this.listed = SkillToolList.listed(base, version);
         }
@@ -470,9 +473,12 @@ public final class AiToolDetectionService {
     boolean viaSharedFolder(Path base, AiToolRegistry.AiTool tool) {
         DetectionRules rules = rules(base);
         if (!rules.is2x() || tool.skillsDir() == null || ".agents".equals(tool.skillsDir())) return false;
-        if (!SkillToolList.listed(base, cliVersion()).contains(tool.id())) return false;
+        String version = cliVersion();
+        if (!SkillToolList.listed(base, version).contains(tool.id())) return false;
+        // The skill names the release uses, as the set-up verdict counts them.
+        List<String> names = AiToolRegistry.skillNames(version);
         Path shared = base.resolve(".agents/skills");
-        boolean sharedHolds = AiToolRegistry.SKILL_NAMES.stream()
+        boolean sharedHolds = names.stream()
                 .anyMatch(s -> Files.isRegularFile(shared.resolve(s).resolve("SKILL.md")));
         if (!sharedHolds) return false;
         List<Path> own = new ArrayList<>();
@@ -480,7 +486,7 @@ public final class AiToolDetectionService {
         if (linkDir != null) own.add(base.resolve(linkDir));
         own.add(base.resolve(tool.skillsDir()).resolve("skills"));
         for (Path dir : own) {
-            for (String s : AiToolRegistry.SKILL_NAMES) {
+            for (String s : names) {
                 if (Files.exists(dir.resolve(s), java.nio.file.LinkOption.NOFOLLOW_LINKS)) return false;
             }
         }

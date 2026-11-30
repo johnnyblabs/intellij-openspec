@@ -171,4 +171,40 @@ public class ConfiguredToolsContractTest extends BasePlatformTestCase {
         assertTrue("sanity: 1.6.0's own windsurf id is read through the alias", aliased > 0);
         assertTrue("set-up tools that differ from upstream's:\n" + String.join("\n", wrong), wrong.isEmpty());
     }
+
+    /**
+     * For the router-only layouts, the tools Manage AI Tools shows at all (detected or set up) are the CLI's detected
+     * and configured tools together, on every 2.x release: a tool the router alone would wrongly detect shows here.
+     */
+    public void testRouterOnlyLayoutsShowWhatUpstreamDetects() throws Exception {
+        List<String> wrong = new ArrayList<>();
+        int checked = 0;
+        List<String> names = List.of("router-listed-shared-only", "router-own-beside-shared-skill",
+                "router-own-files-dangling-link", "router-own-files-file", "router-own-files-link",
+                "router-released-shared-unlisted", "router-skill-minimax-home", "router-skill-only",
+                "router-skill-shared-only", "router-skills-lock", "router-unlisted-own-skills");
+        for (String v : List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0")) {
+            List<Path> cases;
+            try (Stream<Path> s = Files.list(FixtureVersions.CLI.resolve(v).resolve("detect"))) {
+                cases = s.filter(d -> d.getFileName().toString().startsWith("router-")).sorted().toList();
+            }
+            assertEquals(v + ": the router cases", names, cases.stream().map(c -> c.getFileName().toString()).toList());
+            for (Path c : cases) {
+                TreeSet<String> upstream = new TreeSet<>();
+                for (String file : List.of("detected.json", "configured.json")) {
+                    for (JsonElement e : JsonParser.parseString(Files.readString(c.resolve(file))).getAsJsonArray()) {
+                        upstream.add(e.getAsString());
+                    }
+                }
+                TreeSet<String> shown = new TreeSet<>();
+                for (AiToolDetectionService.ToolInfo info : toolsFor(v, c)) {
+                    if (info.status() != ToolStatus.AVAILABLE) shown.add(AiToolRegistry.byName(info.name()).id());
+                }
+                if (!upstream.equals(shown)) wrong.add(v + "/" + c.getFileName() + ": upstream " + upstream + ", plugin " + shown);
+                checked++;
+            }
+        }
+        assertEquals("router cases checked", names.size() * 4, checked);
+        assertTrue("shown tools that differ from upstream's:\n" + String.join("\n", wrong), wrong.isEmpty());
+    }
 }

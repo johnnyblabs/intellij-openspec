@@ -19,7 +19,7 @@ import java.util.*;
  *       inference ({@link AiToolDetector#sharedRootOwner});</li>
  *   <li>from 2.0.0 it is the tool list: one tool per line, its first token, ids the release's registry lacks skipped,
  *       an {@code own-files} token after the id; from 2.1.0 ids go through upstream's aliases; a list that names no
- *       tool falls back to upstream's inference ({@link Detector2x#listedTools}).</li>
+ *       tool falls back to upstream's inference ({@link Detector2x#withInference}), read under the release's skill names.</li>
  * </ul>
  * Whitespace is JavaScript's ({@code trim()} and {@code \s}): a byte-order mark and a non-breaking space count.
  * Pure nio, so it is safe in plain unit tests; callers run off the EDT.
@@ -68,7 +68,7 @@ public final class SkillToolList {
             // The release's own registry decides which ids count, not its line's.
             List<Entry> listed = entries(project, rules.resolvesListAliases(),
                     id -> AiToolRegistry.acceptedBy(AiToolRegistry.byId(id), version));
-            return Detector2x.withInference(project, rules, ids(listed));
+            return Detector2x.withInference(project, rules, ids(listed), AiToolRegistry.skillNames(version));
         }
         if (!CliVersion.atLeast(version, "1.8.0")) return List.of();
         AiToolRegistry.AiTool agents = AiToolRegistry.byId(AiToolRegistry.UNIVERSAL_ID);

@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- **On OpenSpec CLI 2.0 to 2.1.1, the `openspec` skill alone no longer makes a tool detected or set up.** Only CLI 2.2 knows the `openspec` skill. The plugin counted it on every 2.x release, so a tool folder holding only that skill could show a tool as set up, or detect one, where your CLI doesn't. Detection, set-up status, the "through the shared folder" hint and the skills scope line now count only the skill names your CLI release has.
 - **The plugin's own validation follows your OpenSpec release's rules, and checks a main spec's Purpose.** When the plugin validates without running the CLI, it now follows your installed release (with no CLI, OpenSpec 2.2), and several rules apply only from the release that introduced them:
   - a requirement written outside every delta section is reported from CLI 1.13.1, and from 1.16.1 is an error under a `## ... Requirements` heading OpenSpec doesn't recognize;
   - a `*` or `+` bullet on a rename or removal is read from 1.13.0, and an unpaired rename is an error from 1.13.1;

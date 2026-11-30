@@ -15,7 +15,11 @@ Each release runs in one node process of its own modules, in a scratch folder wi
   2. cases, per tool: the skill (`openspec-explore`) in one candidate folder alone; in a link folder also as a link,
      a broken link and link text (the shared copy then present); the shared folder's tool list absent, naming the tool,
      naming it `own-files`, or naming another tool (on 1.8-1.17 the owner marker: absent, the tool, another tool);
-     and every pair of candidate folders, each copy stamped, the tool listed.
+     and every pair of candidate folders, each copy stamped, the tool listed. On 2.x also the skill in the shared
+     folder with the tool listed `own-files` and the 2.2 router (`openspec`) alone in one of its project folders, which
+     makes the shared folder the tool's only from a release that knows the router's name.
+  3a. For those cases also `explore`: whether `openspec-explore` itself is counted, measured as a drop in
+     getToolSkillStatus' skillCount when its copies are removed (the router alone decides which folders count).
   3. verdicts, per case: `configured` (getToolSkillStatus), `read` (the stamp getToolVersionStatus returns, or null)
      and `listed` (whether getConfiguredTools names the tool).
 
@@ -82,12 +86,13 @@ if (mode === 'candidates') {
     if (!toolIds.has(c.tool)) { results.push(null); continue; }
     for (const d of [root, home]) { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
     for (const f of c.files) {
-      const spot = path.join(abs(f.dir), c.skill);
+      const skill = f.skill ?? c.skill;
+      const spot = path.join(abs(f.dir), skill);
       fs.mkdirSync(path.dirname(spot), { recursive: true });
       if (f.shape === 'copy') {
         fs.mkdirSync(spot, { recursive: true });
         fs.writeFileSync(path.join(spot, 'SKILL.md'),
-          `---\nname: ${c.skill}\ndescription: case\nmetadata:\n  author: openspec\n  generatedBy: "${f.stamp}"\n---\n\nCase.\n`);
+          `---\nname: ${skill}\ndescription: case\nmetadata:\n  author: openspec\n  generatedBy: "${f.stamp}"\n---\n\nCase.\n`);
       } else {
         const shared = path.join(root, '.agents', 'skills', c.skill);
         fs.mkdirSync(shared, { recursive: true });
@@ -110,7 +115,17 @@ if (mode === 'candidates') {
       read = v && v.configured ? (v.generatedByVersion ?? null) : null;
       listed = td.getConfiguredTools(root).includes(c.tool);
     } catch (e) { error = String(e && e.message || e); }
-    results.push({ configured, read, listed, error });
+    const result = { configured, read, listed, error };
+    // A case that also holds another skill (the router): whether the looked-up skill itself is counted. Its copies are
+    // only in .agents/skills, which isListedToolPresent never reads (the link folder, the former own folder, commands
+    // and links: 2.2.0 tool-detection.js:55-62), so removing them changes no folder the tool reads, and it counts
+    // exactly when getToolSkillStatus' count drops.
+    if (!error && c.files.some(f => f.skill)) {
+      const before = td.getToolSkillStatus(root, c.tool).skillCount;
+      for (const f of c.files) if (!f.skill) fs.rmSync(path.join(abs(f.dir), c.skill), { recursive: true, force: true });
+      result.explore = td.getToolSkillStatus(root, c.tool).skillCount < before;
+    }
+    results.push(result);
   }
   process.stdout.write(JSON.stringify(results));
 }
@@ -176,6 +191,13 @@ def cases_for(version, candidates):
                     out.append({"tool": tool, "skill": SKILL, "marker": marker, "list": label,
                                 "files": [{"dir": a, "shape": "copy", "stamp": "case-" + a},
                                           {"dir": b, "shape": "copy", "stamp": "case-" + b}]})
+        if key(version) >= key("2.0.0"):
+            for d in dirs:
+                if not d.startswith("p:") or d.startswith("p:.agents/skills"):
+                    continue
+                out.append({"tool": tool, "skill": SKILL, "marker": f"{tool} own-files\n", "list": "own-files-router",
+                            "files": [{"dir": "p:.agents/skills", "shape": "copy", "stamp": "case-p:.agents/skills"},
+                                      {"dir": d, "shape": "copy", "stamp": "router-" + d, "skill": "openspec"}]})
     return out
 
 
@@ -201,7 +223,8 @@ def main():
                     sys.exit(f"{v} {c['tool']} {c['files']}: {r['error']}")
                 c = dict(c)
                 c.pop("skill")
-                recorded.append({**c, "configured": r["configured"], "read": r["read"], "listed": r["listed"]})
+                verdicts = {k: r[k] for k in ("configured", "read", "listed", "explore") if k in r}
+                recorded.append({**c, **verdicts})
             pkg = package(v)
             doc = {"cliVersion": v, "skill": SKILL,
                    "sha256": {f: sha(pkg / "dist/core" / f) for f in

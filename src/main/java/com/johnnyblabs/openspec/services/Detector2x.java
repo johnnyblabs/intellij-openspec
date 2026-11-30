@@ -32,8 +32,9 @@ final class Detector2x {
     private Detector2x() {
     }
 
-    static List<AiTool> detect(Path project, @Nullable Path home, DetectionRules rules) {
-        Context ctx = new Context(project, rules);
+    /** The tools {@code rules} detect, counting only the skill names of {@code release} ({@code null}: the newest). */
+    static List<AiTool> detect(Path project, @Nullable Path home, DetectionRules rules, @Nullable String release) {
+        Context ctx = new Context(project, rules, release);
         List<AiTool> detected = new ArrayList<>();
         for (AiTool tool : AiToolRegistry.all()) {
             if (!rules.knows(tool)) continue;
@@ -42,36 +43,40 @@ final class Detector2x {
         return detected;
     }
 
-    /** What one detection run reads once: the listed tools (with inference) and the tools marked {@code own-files}. */
+    /**
+     * What one detection run reads once: the skill names the release uses, the listed tools (with inference) and the
+     * tools marked {@code own-files}.
+     */
     static final class Context {
         final Path project;
         final DetectionRules rules;
+        /** Upstream's {@code OPENSPEC_SKILL_NAMES} as the release has it: the router only from 2.2.0. */
+        final List<String> skillNames;
         final List<String> listed;
         final Set<String> ownFiles;
 
-        Context(Path project, DetectionRules rules) {
+        /** {@code release} is the detected CLI's, or {@code null} for the newest. */
+        Context(Path project, DetectionRules rules, @Nullable String release) {
             this.project = project;
             this.rules = rules;
+            this.skillNames = AiToolRegistry.skillNames(release);
             List<Entry> entries = SkillToolList.entries(project, rules);
             Set<String> own = new HashSet<>();
             for (Entry e : entries) if (e.ownFiles()) own.add(e.id());
             this.ownFiles = own;
-            this.listed = withInference(project, rules, SkillToolList.ids(entries));
+            this.listed = withInference(project, rules, SkillToolList.ids(entries), skillNames);
         }
     }
 
     /**
-     * Upstream 2.x's {@code readSkillToolList}: the list's tools by {@code rules}, or when it names none, the tool the
-     * shared folder's released wording names, then (2.1.1+) the one {@code skills-lock.json} implies.
+     * Upstream 2.x's {@code readSkillToolList} after reading the list: its {@code ids}, or when it names none, the
+     * tool the shared folder's released wording names, then (2.1.1+) the one {@code skills-lock.json} implies, both
+     * read under the release's {@code skillNames}.
      */
-    static List<String> listedTools(Path project, DetectionRules rules) {
-        return withInference(project, rules, SkillToolList.ids(SkillToolList.entries(project, rules)));
-    }
-
-    static List<String> withInference(Path project, DetectionRules rules, List<String> ids) {
+    static List<String> withInference(Path project, DetectionRules rules, List<String> ids, List<String> skillNames) {
         if (!ids.isEmpty()) return ids;
-        String inferred = inferPreListTool(project);
-        if (inferred == null && rules.readsSkillsLock()) inferred = inferSkillsLockTool(project);
+        String inferred = inferPreListTool(project, skillNames);
+        if (inferred == null && rules.readsSkillsLock()) inferred = inferSkillsLockTool(project, skillNames);
         return inferred == null ? List.of() : List.of(inferred);
     }
 
@@ -82,7 +87,7 @@ final class Detector2x {
         if (global != null) {
             if (home == null) return false;
             Path skills = home.resolve(global).resolve("skills");
-            return AiToolRegistry.SKILL_NAMES.stream().anyMatch(n -> Files.exists(skills.resolve(n).resolve("SKILL.md")));
+            return hasOpenSpecSkillIn(skills, ctx.skillNames);
         }
         boolean shared = SHARED_ROOT.equals(skillsDir);
         boolean hasOwnPath;
@@ -95,7 +100,7 @@ final class Detector2x {
                         // When the project lists its tools and leaves this one out, a skills folder of its own counts
                         // only with an OpenSpec skill in it.
                         if (p.endsWith("/skills") && !ctx.listed.isEmpty() && !ctx.listed.contains(tool.id())) {
-                            return hasOpenSpecSkillIn(ctx.project.resolve(p), AiToolRegistry.SKILL_NAMES);
+                            return hasOpenSpecSkillIn(ctx.project.resolve(p), ctx.skillNames);
                         }
                         return true;
                     });
@@ -174,7 +179,7 @@ final class Detector2x {
     /** Upstream's {@code hasSkillLinks} for {@code tool}: its link folder holds OpenSpec's link, even as text. */
     static boolean hasSkillLinks(Context ctx, AiTool tool) {
         Path linkDir = linkDir(ctx, tool);
-        return linkDir != null && hasSkillLinks(ctx.project, linkDir);
+        return linkDir != null && hasSkillLinks(ctx.project, linkDir, ctx.skillNames);
     }
 
     /** Upstream's {@code isListedToolPresent}, for a tool already known to be listed. */
@@ -185,8 +190,8 @@ final class Detector2x {
         Path probe = linkDir;
         // 2.1 falls back to the tool's former own folder when it gets no links.
         if (probe == null && ctx.rules.linkLine() == SkillLinkDirs.Line.V2_1) probe = formerOwnDir(ctx.project, skillsDir);
-        if (probe != null && hasOpenSpecSkillIn(probe, AiToolRegistry.SKILL_NAMES)) return true;
-        return linkDir != null && hasSkillLinks(ctx.project, linkDir);
+        if (probe != null && hasOpenSpecSkillIn(probe, ctx.skillNames)) return true;
+        return linkDir != null && hasSkillLinks(ctx.project, linkDir, ctx.skillNames);
     }
 
     private static @Nullable Path linkDir(Context ctx, AiTool tool) {
@@ -203,9 +208,9 @@ final class Detector2x {
      * Upstream's {@code hasSkillLinks}: the tool's link folder still holds OpenSpec's link to a shared skill, even one
      * that points nowhere now, or the text git writes for one.
      */
-    private static boolean hasSkillLinks(Path project, Path linkDir) {
+    private static boolean hasSkillLinks(Path project, Path linkDir, List<String> skillNames) {
         Path shared = project.resolve(SHARED_ROOT).resolve("skills");
-        for (String name : AiToolRegistry.SKILL_NAMES) {
+        for (String name : skillNames) {
             Path spot = linkDir.resolve(name);
             SkillSpot.Shape shape = SkillSpot.classify(spot, shared.resolve(name));
             if (Files.isSymbolicLink(spot) || isJunction(spot)) {
@@ -243,11 +248,11 @@ final class Detector2x {
      * Upstream's {@code inferPreListTool}: the tool a shared folder written before any list was for, from the invocation
      * syntax of a skill that is exactly a release's own output ({@link ReleasedSkillFingerprints}).
      */
-    static @Nullable String inferPreListTool(Path project) {
+    static @Nullable String inferPreListTool(Path project, List<String> skillNames) {
         Path shared = project.resolve(SHARED_ROOT).resolve("skills");
         if (!Files.exists(shared)) return null;
         boolean generic = false;
-        for (String skill : AiToolRegistry.SKILL_NAMES) {
+        for (String skill : skillNames) {
             Path file = shared.resolve(skill).resolve("SKILL.md");
             if (!Files.exists(file)) continue;
             try {
@@ -266,14 +271,14 @@ final class Detector2x {
      * Upstream's {@code inferSkillsLockTool} (2.1.1): {@code skills-lock.json} records a skill of OpenSpec's, from
      * {@code Fission-AI/OpenSpec}, that is in the shared folder, so the folder is set up for the {@code agents} tool.
      */
-    static @Nullable String inferSkillsLockTool(Path project) {
+    static @Nullable String inferSkillsLockTool(Path project, List<String> skillNames) {
         try {
             Path lock = project.resolve("skills-lock.json");
             if (!Files.exists(lock)) return null;
             JsonElement root = JsonParser.parseString(Files.readString(lock, StandardCharsets.UTF_8));
             JsonObject skills = root.isJsonObject() && root.getAsJsonObject().get("skills") instanceof JsonObject o ? o : new JsonObject();
             List<String> fromOpenSpec = new ArrayList<>();
-            for (String name : AiToolRegistry.SKILL_NAMES) {
+            for (String name : skillNames) {
                 if (skills.get(name) instanceof JsonObject entry && isOpenSpecSource(entry.get("source"))) fromOpenSpec.add(name);
             }
             Path shared = project.resolve(SHARED_ROOT).resolve("skills");

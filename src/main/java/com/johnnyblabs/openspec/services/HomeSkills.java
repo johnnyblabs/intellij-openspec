@@ -101,9 +101,9 @@ public final class HomeSkills {
         return home != null && present.contains(rel) ? home.resolve(rel) : null;
     }
 
-    /** Whether any OpenSpec skill was under {@code dir} (relative to home) when scanned. */
-    public boolean holdsAny(String dir) {
-        return AiToolRegistry.SKILL_NAMES.stream().anyMatch(s -> skill(dir, s) != null);
+    /** Whether any of {@code skillNames} (the detected release's) was under {@code dir} (relative to home) when scanned. */
+    public boolean holdsAny(String dir, java.util.List<String> skillNames) {
+        return skillNames.stream().anyMatch(s -> skill(dir, s) != null);
     }
 
     /**

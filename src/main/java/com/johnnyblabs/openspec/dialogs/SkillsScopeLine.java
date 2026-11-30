@@ -107,7 +107,8 @@ public final class SkillsScopeLine {
                 project.getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class);
         ProjectSkillsScope scope = tools == null ? ProjectSkillsScope.NONE : tools.skillsScope(home);
         boolean visible = visible(version, DetectionRules.fromDisk(base).is2x(),
-                version != null && !CliVersion.atLeast(version, SCOPE_SINCE) ? home.holdsAny(".agents/skills")
+                version != null && !CliVersion.atLeast(version, SCOPE_SINCE)
+                        ? home.holdsAny(".agents/skills", com.johnnyblabs.openspec.services.AiToolRegistry.skillNames(version))
                         : home.holdsAnyOnMachine(com.johnnyblabs.openspec.services.AiToolRegistry.skillNames(version)));
         return new State(visible, scope, recordsProjectScope(base), canInstall(scope, version));
     }

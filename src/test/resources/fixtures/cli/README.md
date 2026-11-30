@@ -1048,15 +1048,27 @@ Real CLI **2.2.0** captures (released 2026-11-24, `dist.integrity` `sha512-tSLMp
 
 - **The router.** 2.2.0 installs an `openspec` skill with every profile that has workflows: `.agents/skills/openspec/SKILL.md` and `references/{answers,where-things-stand,without-skills}.md`, plus a link in each tool folder (`.claude/skills/openspec`). It is a skill, not a workflow: `workflows.json` and `workflow-invocations.json` are 2.1.1's, and upstream appends `openspec` to `OPENSPEC_SKILL_NAMES`. So the update plans in `update-migration/` and `update-dry-run/` gain the router's `add` rows, tagged `openspec`, and `skills-scope/` and `detect/` layouts hold the router's files.
 - `durationMs` in the parity-corpus runs. The verdicts are 2.1.1's on all four corpora.
+
 - The version stamps, and the `dist.integrity` in `store-root/world.json`.
 
 `src/main/resources/openspec/released-skill-fingerprints.txt` and `machine-tool-markers.txt` were rewritten from 2.2.0 and changed only in their header line (the same 2867 fingerprints). `src/main/resources/openspec/router-reference-fingerprints.txt` is new: the fingerprints of the router's `references/*.md` as 2.2.0's own `expectedSkillFiles` generates them, written by `scripts/capture-router-references.py`. Upstream's released set covers `SKILL.md` files only, and the update preview needs them to tell an untouched reference from an edited one. `engines.json` is the package's `engines` (`node >=22.20.0`, as 2.1.1). `errors/` holds the `init-*` cases only, as 2.1.1.
+
+### `detect/router-*` on 2.0.0–2.2.0: the router as the only skill
+
+`scripts/capture-ai-tools-fixtures.py` cases, captured on 2.0.0, 2.1.0, 2.1.1 and 2.2.0 with `CAPTURE_VERSIONS=<v> CAPTURE_CASES=<cases>`. Each layout is built by the script the same way on every release, so only the verdicts differ. Upstream's detection reads one list, `OPENSPEC_SKILL_NAMES`, which gains `openspec` in 2.2.0, so each case shows whether a probe counts the router:
+
+- `router-own-files-file`, `router-own-files-link`, `router-own-files-dangling-link`: the list says `claude own-files`, and `.claude/skills/openspec` is the router's file, a link to a shared router, or a link whose target is gone (seen only by `hasSkillLinks`). `configured.json` is `[]` on 2.0.0–2.1.1 and `["claude"]` on 2.2.0; `detected.json` is `["claude"]` on every release, from the `.claude` folder.
+- `router-unlisted-own-skills`: the list says `codex`, and AiderDesk's own `.aider-desk/skills/openspec/SKILL.md` exists. AiderDesk is detected on 2.2.0 only.
+- `router-skills-lock`: no list, the router in `.agents/skills`, and a `skills-lock.json` recording only `openspec` from OpenSpec. `agents` is inferred on 2.2.0 only; on 2.0.0 and 2.1.0 the case shows only that no lock is read (2.1.1 added that inference).
+- `router-released-shared-unlisted`: 2.2.0's own router (whole text, `references/` too), alone and unlisted. No release infers a tool from it: the released-wording inference knows only 0.12.0–1.16.1 output, and the router names no `/openspec-` skill.
+- `router-listed-shared-only`, `router-own-beside-shared-skill`: Claude listed, with only the router in the shared folder, or a shared workflow skill beside a dangling router link as Claude's only entry. Claude is set up on every release; `ViaSharedFolderTest` reads the plugin's "set up through the shared folder" hint from them under each release's names.
+- `router-skill-only`, `router-skill-shared-only` and `router-skill-minimax-home` were added on 2.0.0 and 2.1.0. On 2.0.0, MiniMax Code's home folder holding only the router detects nothing, as 2.0.0 doesn't know the name; no later release has a home skills folder.
 
 ## `<version>/skill-lookup/` — which folders a release counts for a tool's skill, and which copy it reads
 
 From `scripts/capture-skill-lookup.py`, on 1.6.0, 1.7.0, 1.8.0, 1.10.0, 1.11.0, 1.14.0, 1.17.0, 2.0.0, 2.1.0, 2.1.1 and 2.2.0, the releases where the folders, the rules or the shared roots change. One node process per release runs every case through that release's own `dist/core/shared/tool-detection.js`, with HOME and USERPROFILE isolated.
 - **The candidate folders** come from every captured release's own `AI_TOOLS` and `skill-paths.js`, unioned, so each release is asked about the others' folders too: link, shared, own, former own, legacy, and MiniMax Code's home folder.
-- **The cases:** per tool, `openspec-explore` in one candidate folder. Link folders also get the link, broken-link and link-text shapes. The tool list varies: absent, the tool, the tool `own-files`, or another tool; on 1.8–1.17 the owner marker is absent, the tool, or another. Every pair of folders is also captured, each copy stamped, with the tool listed.
+- **The cases:** per tool, `openspec-explore` in one candidate folder. Link folders also get the link, broken-link and link-text shapes. The tool list varies: absent, the tool, the tool `own-files`, or another tool; on 1.8–1.17 the owner marker is absent, the tool, or another. Every pair of folders is also captured, each copy stamped, with the tool listed. On 2.x the `own-files-router` cases put the skill in the shared folder, list the tool `own-files`, and put the 2.2 router (`openspec`) alone in one of the tool's project folders: from 2.2.0 it makes the tool present, so the shared skill counts. These cases also record `explore`: whether `openspec-explore` itself counts, measured as a drop in `getToolSkillStatus`' skill count when its copies are removed. Where upstream counts the tool through the router alone (a router in a legacy folder, on 2.2.0), it is false, and `SkillLookupContractTest` expects no skill found.
 
 `cases.json` records each case and:
 - `configured`: `getToolSkillStatus`;

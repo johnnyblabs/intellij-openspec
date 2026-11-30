@@ -108,7 +108,10 @@ public final class FixtureLayout {
                     try {
                         Files.createSymbolicLink(link, linkValue(link, target, resolved));
                     } catch (IOException | UnsupportedOperationException e) {
-                        copyTree(resolved, link);
+                        // A link whose target is gone can't be copied. Git checks out a link it can't make as its target
+                        // text, which upstream also reads as a link.
+                        if (Files.exists(resolved)) copyTree(resolved, link);
+                        else Files.writeString(link, linkValue(link, target, resolved).toString().replace('\\', '/'));
                     }
                 }
                 case COPY -> copyTree(resolved, link);

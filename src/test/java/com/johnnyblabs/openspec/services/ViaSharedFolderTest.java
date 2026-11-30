@@ -83,4 +83,34 @@ public class ViaSharedFolderTest extends BasePlatformTestCase {
         service().detect();
         for (ToolInfo info : service().getAllToolsWithStatus()) assertFalse(info.name(), info.viaShared());
     }
+
+    private void layOutCase(String version, String name) throws Exception {
+        Path base = Path.of(getProject().getBasePath());
+        File[] files = base.toFile().listFiles();
+        if (files != null) for (File f : files) FileUtil.delete(f);
+        FixtureLayout.materialize(JsonParser.parseString(Files.readString(
+                        FixtureVersions.CLI.resolve(version).resolve("detect").resolve(name).resolve("layout.json"))).getAsJsonObject(),
+                base, home, FixtureLayout.LinkMode.SYMLINK_OR_COPY);
+        service().setCliVersionForTest(() -> version);
+        service().detect();
+    }
+
+    /**
+     * The hint is the plugin's own wording, not CLI output: its expectation is the release's skill names (pinned per
+     * release by {@code SkillNamesContractTest}) applied to the captured layout, where the CLI counts Claude as set up.
+     */
+    public void testTheHintCountsOnlyTheReleasesSkillNames() throws Exception {
+        // Only the router in the shared folder: a skill to 2.2.0, nothing to 2.1.1.
+        layOutCase("2.1.1", "router-listed-shared-only");
+        assertEquals(ToolStatus.CONFIGURED, row("claude").status());
+        assertFalse("2.1.1: the shared folder holds no skill it knows", row("claude").viaShared());
+        layOutCase("2.2.0", "router-listed-shared-only");
+        assertEquals(ToolStatus.CONFIGURED, row("claude").status());
+        assertTrue("2.2.0: the shared router is Claude's only skill", row("claude").viaShared());
+        // A shared workflow skill, and a dangling router link as Claude's only entry: its own to 2.2.0 only.
+        layOutCase("2.1.1", "router-own-beside-shared-skill");
+        assertTrue("2.1.1: the router link isn't an OpenSpec entry", row("claude").viaShared());
+        layOutCase("2.2.0", "router-own-beside-shared-skill");
+        assertFalse("2.2.0: Claude links the router into its own folder", row("claude").viaShared());
+    }
 }

@@ -34,8 +34,8 @@ class SkillLookupContractTest {
     /** The captured cases per release: an exact guard, so a re-capture that loses cases fails. */
     static final Map<String, Integer> CASES = Map.ofEntries(Map.entry("1.6.0", 92), Map.entry("1.7.0", 103),
             Map.entry("1.8.0", 261), Map.entry("1.10.0", 271), Map.entry("1.11.0", 271), Map.entry("1.14.0", 340),
-            Map.entry("1.17.0", 340), Map.entry("2.0.0", 995), Map.entry("2.1.0", 1660), Map.entry("2.1.1", 1660),
-            Map.entry("2.2.0", 1660));
+            Map.entry("1.17.0", 340), Map.entry("2.0.0", 1041), Map.entry("2.1.0", 1735), Map.entry("2.1.1", 1735),
+            Map.entry("2.2.0", 1735));
     /** Upstream tools the plugin doesn't list, whose cases are skipped; a ceiling, so no tool silently goes missing. */
     static final int SKIPPED_TOOLS_CEILING = 2;
 
@@ -83,17 +83,19 @@ class SkillLookupContractTest {
             JsonObject f = el.getAsJsonObject();
             String dir = f.get("dir").getAsString();
             Path base = (dir.startsWith("p:") ? project : home).resolve(dir.substring(2));
-            Path spot = base.resolve("openspec-explore");
+            // A case's files are the looked-up skill unless one names another (the 2.2 router).
+            String name = f.has("skill") ? f.get("skill").getAsString() : "openspec-explore";
+            Path spot = base.resolve(name);
             Files.createDirectories(spot.getParent());
             String stamp = f.get("stamp").getAsString();
             String shape = f.get("shape").getAsString();
             if (shape.equals("copy")) {
                 Files.createDirectories(spot);
-                Files.writeString(spot.resolve("SKILL.md"), skill(stamp));
+                Files.writeString(spot.resolve("SKILL.md"), skill(name, stamp));
                 continue;
             }
             Path shared = Files.createDirectories(project.resolve(".agents/skills/openspec-explore"));
-            Files.writeString(shared.resolve("SKILL.md"), skill("shared-" + stamp));
+            Files.writeString(shared.resolve("SKILL.md"), skill("openspec-explore", "shared-" + stamp));
             Path rel = spot.getParent().relativize(shared);
             switch (shape) {
                 case "link" -> link(spot, rel);
@@ -117,8 +119,18 @@ class SkillLookupContractTest {
         }
     }
 
-    static String skill(String stamp) {
-        return "---\nname: openspec-explore\ndescription: case\nmetadata:\n  author: openspec\n  generatedBy: \""
+    /**
+     * Whether upstream finds the looked-up {@code openspec-explore} for the case: {@code getToolSkillStatus} counts the
+     * tool and {@code getConfiguredTools} keeps it. A case that also holds the router can be counted through the router
+     * alone, so there the capture's {@code explore} verdict (the count dropping without the explore copies) decides.
+     */
+    static boolean counted(JsonObject o) {
+        boolean counted = o.get("configured").getAsBoolean() && o.get("listed").getAsBoolean();
+        return o.has("explore") ? counted && o.get("explore").getAsBoolean() : counted;
+    }
+
+    static String skill(String name, String stamp) {
+        return "---\nname: " + name + "\ndescription: case\nmetadata:\n  author: openspec\n  generatedBy: \""
                 + stamp + "\"\n---\n\nCase.\n";
     }
 
@@ -149,7 +161,9 @@ class SkillLookupContractTest {
         StringBuilder files = new StringBuilder();
         for (JsonElement f : o.getAsJsonArray("files")) {
             files.append(f.getAsJsonObject().get("dir").getAsString()).append('(')
-                    .append(f.getAsJsonObject().get("shape").getAsString()).append(')');
+                    .append(f.getAsJsonObject().get("shape").getAsString());
+            if (f.getAsJsonObject().has("skill")) files.append(' ').append(f.getAsJsonObject().get("skill").getAsString());
+            files.append(')');
         }
         return c[0] + " " + o.get("tool").getAsString() + " " + o.get("list").getAsString() + " " + files;
     }
@@ -188,7 +202,7 @@ class SkillLookupContractTest {
             if (!DetectionRules.fromDisk(b.project()).is2x()) continue; // reads as 1.x with no CLI
             HomeSkills home = HomeSkills.scan(b.home(), MachineEnvForTest.at(b.home()));
             Path found = SkillLocator.findInProject(b.project(), home, tool, "openspec-explore", null);
-            boolean counted = o.get("configured").getAsBoolean() && o.get("listed").getAsBoolean();
+            boolean counted = counted(o);
             checked++;
             if (counted != (found != null)) wrong.add(label(c) + ": expected " + (counted ? "found" : "none") + ", got " + found);
         }
@@ -218,7 +232,7 @@ class SkillLookupContractTest {
                 HomeSkills home = HomeSkills.scan(b.home(), MachineEnvForTest.at(b.home()));
                 Path found = SkillLocator.findInProject(b.project(), home, tool, "openspec-explore", v);
                 // Counted by getToolSkillStatus, and a tool getConfiguredTools keeps (2.1+ drops an unlisted alias).
-                boolean counted = o.get("configured").getAsBoolean() && o.get("listed").getAsBoolean();
+                boolean counted = counted(o);
                 checked++;
                 if (counted != (found != null)) {
                     wrong.add(label(c) + ": expected " + (counted ? "found" : "none") + ", got " + found);

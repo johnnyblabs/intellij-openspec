@@ -162,6 +162,26 @@ public class SkillsScopeLineTest extends HeavyPlatformTestCase {
         assertFalse(applied(old, true).shownForTest());
     }
 
+    /**
+     * On 2.0, which has no machine scope, the plugin reads only {@code ~/.agents/skills}, and only under the skill names
+     * 2.0.0 uses: the 2.2 router alone there is nothing, while a workflow skill makes the skills "on this machine".
+     */
+    public void testTheRouterAloneInTheSharedHomeFolderIsNothingOn200() throws Exception {
+        cliAt("2.0.0");
+        Files.createDirectories(home.resolve(".agents/skills/openspec"));
+        Files.writeString(home.resolve(".agents/skills/openspec/SKILL.md"), "Run /openspec.\n");
+        SkillsScopeLine.State router = SkillsScopeLine.read(getProject(),
+                HomeSkills.scan(home, com.johnnyblabs.openspec.services.MachineEnvForTest.at(home)));
+        assertEquals(ProjectSkillsScope.NONE, router.scope());
+        assertFalse("2.0.0 doesn't know the router", applied(router, true).shownForTest());
+        Files.createDirectories(home.resolve(".agents/skills/openspec-explore"));
+        Files.writeString(home.resolve(".agents/skills/openspec-explore/SKILL.md"), "Run /openspec-explore.\n");
+        SkillsScopeLine.State skill = SkillsScopeLine.read(getProject(),
+                HomeSkills.scan(home, com.johnnyblabs.openspec.services.MachineEnvForTest.at(home)));
+        assertEquals(ProjectSkillsScope.ON_MACHINE, skill.scope());
+        assertEquals("Skills: on this machine", applied(skill, true).textForTest());
+    }
+
     public void testNothingInstalledOn211() throws Exception {
         cliAt("2.1.1");
         SkillsScopeLine line = applied(SkillsScopeLine.read(getProject(), HomeSkills.scan(home, com.johnnyblabs.openspec.services.MachineEnvForTest.at(home))), true);

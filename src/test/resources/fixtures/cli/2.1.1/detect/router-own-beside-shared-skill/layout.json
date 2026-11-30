@@ -1,0 +1,12 @@
+{
+  "project": {
+    ".agents/skills/.openspec-target": "claude\n",
+    ".agents/skills/openspec-explore/SKILL.md": "Run /openspec-explore.\n"
+  },
+  "home": {},
+  "links": {
+    "project": {
+      ".claude/skills/openspec": "../../.agents/skills/openspec"
+    }
+  }
+}

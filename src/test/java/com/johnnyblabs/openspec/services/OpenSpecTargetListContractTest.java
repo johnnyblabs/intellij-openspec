@@ -28,6 +28,14 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class OpenSpecTargetListContractTest {
 
+    /** Hand-made router-only layouts whose set-up verdict isn't the list's: it turns on the release's skill names. */
+    static final Set<String> ROUTER_NOT_LISTED = Set.of("router-own-files-file", "router-own-files-link",
+            "router-own-files-dangling-link", "router-unlisted-own-skills");
+
+    /** Hand-made router-only layouts whose list names a linked tool without {@code own-files}. */
+    static final Set<String> ROUTER_HAND_LISTS = Set.of("router-listed-shared-only", "router-own-beside-shared-skill");
+
+
     static final Set<String> REQUIRED = Set.of("1.14.3", "1.16.1", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0");
 
     @TempDir
@@ -64,16 +72,19 @@ class OpenSpecTargetListContractTest {
                         assertTrue(detected.containsAll(ids), "every listed tool is detected: " + ids + " vs " + detected);
                         // A case made by init alone sets up exactly the tools it lists. The builtin-add-* cases also
                         // hold a tool folder the plugin created without the CLI, detected from that folder, not the list,
-                        // and own-files-links-removed deletes a listed tool's links after init.
+                        // own-files-links-removed deletes a listed tool's links after init, and in ROUTER_NOT_LISTED the
+                        // only skill is the router, which sets up a listed tool from 2.2.0 or detects an unlisted one.
                         String name = c.getFileName().toString();
-                        if (!name.startsWith("builtin-add-") && !name.equals("own-files-links-removed")) {
+                        if (!name.startsWith("builtin-add-") && !ROUTER_NOT_LISTED.contains(name)
+                                && !name.equals("own-files-links-removed")) {
                             // Upstream's set-up verdict: Trae CN's folder also makes Trae available, but only the listed
                             // one is set up.
                             assertEquals(configured(c, detected), ids.stream().sorted().toList(), "the listed tools are upstream's verdict");
                         }
-                        // own-files marks a tool OpenSpec gave files of its own: on 2.x, its links (no commands).
+                        // own-files marks a tool OpenSpec gave files of its own: on 2.x, its links (no commands). The
+                        // ROUTER_HAND_LISTS name a linked tool without the mark init would write.
                         Set<String> linked = linkedTools(v);
-                        for (Entry e : SkillToolList.entries(project, rules)) {
+                        for (Entry e : ROUTER_HAND_LISTS.contains(name) ? List.<Entry>of() : SkillToolList.entries(project, rules)) {
                             if (!linked.contains(e.id()) && !unlinked(v).contains(e.id())) continue;
                             assertEquals(linked.contains(e.id()), e.ownFiles(),
                                     e.id() + " is own-files exactly when CLI " + v + " links it");

@@ -1,0 +1,7 @@
+{
+  "project": {
+    ".agents/skills/.openspec-target": "claude\n",
+    ".agents/skills/openspec/SKILL.md": ""
+  },
+  "home": {}
+}
