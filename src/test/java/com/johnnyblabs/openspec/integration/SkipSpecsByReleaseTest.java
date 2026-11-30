@@ -24,7 +24,9 @@ import java.util.Map;
 public class SkipSpecsByReleaseTest extends BasePlatformTestCase {
 
     private static final List<String> CASES = List.of("skip-specs-no-delta", "skip-specs-with-a-delta",
-            "skip-specs-unknown-schema", "no-delta");
+            "skip-specs-unknown-schema", "no-delta", "skip-specs-string", "skip-specs-empty-schema",
+            "skip-specs-retire-not-boolean", "skip-specs-bad-yaml", "skip-specs-false-bad-schema", "skip-specs-bad-date",
+            "skip-specs-empty-dirs");
 
     private static JsonObject capture(String v, String name) throws Exception {
         String text = Files.readString(Path.of("src/test/resources/fixtures/cli/" + v + "/validator-rules/cases.json"),
@@ -62,13 +64,19 @@ public class SkipSpecsByReleaseTest extends BasePlatformTestCase {
     public void testEachReleasesSkipSpecsVerdictIsThePlugins() throws Exception {
         List<String> wrong = new ArrayList<>();
         int run = 0;
-        for (String v : List.of("1.6.0", "1.7.0", "2.2.0")) {
+        for (String v : List.of("1.6.0", "1.7.0", "1.8.0", "2.2.0")) {
             for (String name : CASES) {
                 JsonObject c = capture(v, name);
                 String dir = "case" + (run++);
                 for (Map.Entry<String, JsonElement> f : c.getAsJsonObject("files").entrySet()) {
                     // The config and main spec are the same in every case: written once.
                     if (!f.getKey().startsWith("openspec/changes/") && run > 1) continue;
+                    String path = f.getKey().replace("openspec/changes/c1/", "openspec/changes/" + dir + "/");
+                    if (path.endsWith("/")) {
+                        // An empty directory, as the capture made it.
+                        myFixture.getTempDirFixture().findOrCreateDir(path.substring(0, path.length() - 1));
+                        continue;
+                    }
                     myFixture.addFileToProject(f.getKey().replace("openspec/changes/c1/", "openspec/changes/" + dir + "/"),
                             f.getValue().getAsString());
                 }

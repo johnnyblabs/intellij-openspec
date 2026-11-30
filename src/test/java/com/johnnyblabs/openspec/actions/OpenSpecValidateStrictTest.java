@@ -127,8 +127,11 @@ class OpenSpecValidateStrictTest {
         // it is the sole member. A future addition must still be source-verified against the real CLI —
         // this exact-set assertion is the tripwire that forces that justification.
         Set<String> set = OpenSpecValidateAction.CLI_MIRRORING_STRICT_WARNINGS;
-        assertEquals(Set.of("spec-rfc-keywords", "spec-rfc-keyword-in-header"), set,
-                "the strict-warning set is exactly the missing-keyword rules 1.8 fails on under --strict");
+        // Also OpenSpec's Purpose warnings and the orphan warning, each failing --strict in the captured runs
+        // (fixtures/cli/<v>/validator-rules/, resultStrict; ValidatorRulesByReleaseContractTest checks each).
+        assertEquals(Set.of("spec-rfc-keywords", "spec-rfc-keyword-in-header", "spec-purpose-too-brief",
+                        "spec-purpose-placeholder", "delta-requirement-orphan"), set,
+                "the strict-warning set is exactly the warnings the CLI fails on under --strict");
         // Plugin-invented lints the CLI never emits must stay OUT (never more restrictive than the CLI).
         assertFalse(set.contains("spec-title-required"), "plugin-invented lints must not flip strict");
         assertFalse(set.contains("change-artifact-missing"), "plugin-invented lints must not flip strict");

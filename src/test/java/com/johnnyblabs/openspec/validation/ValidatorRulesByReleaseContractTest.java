@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class ValidatorRulesByReleaseContractTest {
 
-    static final List<String> RELEASES = List.of("1.6.0", "1.7.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.13.1",
+    static final List<String> RELEASES = List.of("1.6.0", "1.7.0", "1.8.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.13.1",
             "1.13.2", "1.14.0", "1.16.0", "1.16.1", "2.1.1", "2.2.0");
 
     /** The delta issues this change ports, as OpenSpec words them. */
@@ -48,7 +48,7 @@ class ValidatorRulesByReleaseContractTest {
     @Test
     void everyBoundaryReleaseIsCapturedWithEveryCase() throws IOException {
         Set<String> names = cases("2.2.0").keySet();
-        assertTrue(names.size() >= 46, "cases: " + names.size());
+        assertTrue(names.size() >= 54, "cases: " + names.size());
         for (String v : RELEASES) assertEquals(names, cases(v).keySet(), v + " has the same cases");
     }
 
@@ -86,6 +86,21 @@ class ValidatorRulesByReleaseContractTest {
                         if (!rule.test(issue.message())) continue;
                         boolean lined = expected.stream().anyMatch(x -> x.matches("^\\w+ \\d+ .*") && x.endsWith(issue.message()));
                         actual.add(issue.severity().name() + " " + (lined ? issue.line() + " " : "") + issue.message());
+                        // Where the release names no line, the plugin anchors the issue on the file's first line.
+                        if (!lined && issue.line() != 1) wrong.add(e.getKey() + ": no line upstream, but line " + issue.line());
+                    }
+                    // --strict: the release fails a WARNING of these rules, so the plugin's strict run must flip on it.
+                    JsonObject strictItem = null;
+                    for (JsonElement si : c.getAsJsonObject("resultStrict").getAsJsonArray("items")) {
+                        if (si.getAsJsonObject().get("id").getAsString().equals(it.get("id").getAsString())) strictItem = si.getAsJsonObject();
+                    }
+                    if (strictItem != null && !strictItem.get("valid").getAsBoolean()) {
+                        for (ValidationIssue issue : issues) {
+                            if (rule.test(issue.message()) && issue.severity() == ValidationIssue.Severity.WARNING
+                                    && !com.johnnyblabs.openspec.actions.OpenSpecValidateAction.CLI_MIRRORING_STRICT_WARNINGS.contains(issue.rule())) {
+                                wrong.add(e.getKey() + ": --strict fails on " + issue.rule() + ", which the plugin's strict run doesn't");
+                            }
+                        }
                     }
                     // A missing Purpose stops the spec at that one issue, as the release reports it alone.
                     if (!change && expected.size() == 1 && expected.get(0).contains("Spec must have a Purpose section")

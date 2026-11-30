@@ -60,4 +60,13 @@ public final class ValidationRelease {
     public static boolean has(@Nullable String release, String since) {
         return release != null && CliVersion.atLeast(release, since);
     }
+
+    /**
+     * Whether {@code release} has the behavior introduced in {@code since}, a missing release (a CLI whose version
+     * can't be read) counting as the newest, as the merge counts it. For rules where the newer behavior is the laxer
+     * one (bullets, {@code skip_specs}), so an unreadable version never makes the validator stricter than the target.
+     */
+    public static boolean from(@Nullable String release, String since) {
+        return release == null || CliVersion.atLeast(release, since);
+    }
 }

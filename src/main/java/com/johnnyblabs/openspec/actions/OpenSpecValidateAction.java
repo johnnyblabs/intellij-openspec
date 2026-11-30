@@ -162,8 +162,10 @@ public class OpenSpecValidateAction extends OpenSpecBaseAction {
      * new rule then defaults to non-flipping (laxer — the safe direction for a never-more-restrictive
      * invariant) rather than flipping (stricter).
      */
-    static final Set<String> CLI_MIRRORING_STRICT_WARNINGS =
-            Set.of("spec-rfc-keywords", "spec-rfc-keyword-in-header");
+    public static final Set<String> CLI_MIRRORING_STRICT_WARNINGS =
+            Set.of("spec-rfc-keywords", "spec-rfc-keyword-in-header",
+                    // OpenSpec's own warnings, failing --strict as captured (fixtures/cli/<v>/validator-rules/ resultStrict).
+                    "spec-purpose-too-brief", "spec-purpose-placeholder", "delta-requirement-orphan");
 
     /**
      * Apply the per-run strict verdict flip to a built-in fallback result (used when the CLI is

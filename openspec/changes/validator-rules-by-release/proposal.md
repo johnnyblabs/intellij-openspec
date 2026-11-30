@@ -18,7 +18,7 @@ The built-in validator, which gives the verdict when no CLI runs, applies some o
 - The validator gains the Purpose checks: too brief on every release, and the placeholder warning from 1.11.0 with each release's detection and OpenSpec's messages.
 - The delta IDE inspection follows the same release for unpaired renames and bullets.
 - Captures of 45 cases on 13 releases (1.6.0, 1.7.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.13.1, 1.13.2, 1.14.0, 1.16.0, 1.16.1, 2.1.1, 2.2.0), default and `--strict`.
-- Out of scope, tracked separately: the orphan finder's finer details by release (comment masking, closing `##` on section names), the 1.16.0 fence change, and the 1.16.0 warning for delta text archive doesn't carry.
+- Out of scope, tracked separately: the orphan finder's finer details by release (comment masking, closing `##` on section names), the 1.16.0 fence change, the 1.16.0 warning for delta text archive doesn't carry, the parser's stop on a missing `## Requirements`, the byte-order mark (1.7.0) and fence mask (1.3.1) in the spec parser, and an archive capture of `*` bullets on 1.12.0 and 1.13.0.
 
 ## Capabilities
 

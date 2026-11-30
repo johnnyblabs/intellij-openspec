@@ -386,19 +386,6 @@ public final class BuiltInValidator {
         return new ValidationResult(passed, issues, "built-in");
     }
 
-    /**
-     * Discover and validate a change's delta spec files, mirroring the CLI's discovery rules. Returns
-     * the number of {@code spec.md} files found under the change's {@code specs/} directory — a misplaced
-     * root {@code spec.md} counts as found — or {@code -1} when the change directory could not be
-     * resolved on disk (so the caller does not fire the no-deltas ERROR on a resolution failure).
-     *
-     * <p>CLI 1.7 parity (upstream #1392/#1385): a regular file named exactly {@code spec.md} directly at
-     * the {@code specs/} root is a misplaced delta — the apply/archive merge only reads capability
-     * folders, so a root-level file is silently dropped. Detection is path-based and content-independent.
-     * A {@code spec.md} at any depth of at least one directory below {@code specs/} (including
-     * multi-segment capability paths) is a valid delta and is structurally validated, matching the CLI's
-     * recursive discovery.
-     */
     static final String SKIP_SPECS_CONFLICT = "skip_specs is set in .openspec.yaml but spec files exist under specs/. "
             + "Remove skip_specs or delete the delta spec files";
     static final String SKIP_SPECS_INVALID_METADATA = "skip_specs is set but .openspec.yaml is not valid change "
@@ -410,7 +397,7 @@ public final class BuiltInValidator {
      * honored marker with any file under {@code specs/} is a conflict ERROR. Before 1.7.0 the key means nothing.
      */
     private boolean skipSpecs(Change change, String changePath, List<ValidationIssue> issues) {
-        if (!ValidationRelease.has(release(), ValidationRelease.SKIP_SPECS)) return false;
+        if (!ValidationRelease.from(release(), ValidationRelease.SKIP_SPECS)) return false;
         VirtualFile changeDir = changeDir(changePath);
         VirtualFile yaml = changeDir == null ? null : changeDir.findChild(".openspec.yaml");
         String raw = yaml == null ? null : readFile(yaml);
@@ -419,8 +406,8 @@ public final class BuiltInValidator {
             return false;
         }
         com.johnnyblabs.openspec.services.SpecMerge.RetirementMarker marker = com.johnnyblabs.openspec.services.RetirementMarkers.parse(
-                raw, project.getService(com.johnnyblabs.openspec.services.SpecSyncService.class).schemaCheck(),
-                com.johnnyblabs.openspec.services.RetirementMarkers.SKIP_SPECS);
+                raw, honorUncheckable(project.getService(com.johnnyblabs.openspec.services.SpecSyncService.class).schemaCheck()),
+                com.johnnyblabs.openspec.services.RetirementMarkers.SKIP_SPECS, release());
         if (!marker.declared()) {
             String reason = marker.invalidReason() == null ? "" : " (" + marker.invalidReason() + ")";
             issues.add(new ValidationIssue(ValidationIssue.Severity.ERROR, yaml.getPath(), 1,
@@ -443,12 +430,35 @@ public final class BuiltInValidator {
         return false;
     }
 
+    /** A schema override the plugin can't check without a CLI counts as loadable: the laxer reading. */
+    private static com.johnnyblabs.openspec.services.RetirementMarkers.SchemaCheck honorUncheckable(
+            com.johnnyblabs.openspec.services.RetirementMarkers.SchemaCheck check) {
+        return name -> {
+            var v = check.check(name);
+            return v == com.johnnyblabs.openspec.services.RetirementMarkers.SchemaVerdict.CANNOT_LOAD
+                    ? com.johnnyblabs.openspec.services.RetirementMarkers.SchemaVerdict.LOADS : v;
+        };
+    }
+
     private @org.jetbrains.annotations.Nullable VirtualFile changeDir(String changePath) {
         VirtualFile changesDir = OpenSpecFileUtil.getChangesDir(project);
         VirtualFile dir = changesDir == null ? null : changesDir.findChild(changePath.substring(changePath.lastIndexOf('/') + 1));
         return dir != null ? dir : com.intellij.openapi.vfs.LocalFileSystem.getInstance().findFileByPath(changePath);
     }
 
+    /**
+     * Discover and validate a change's delta spec files, mirroring the CLI's discovery rules. Returns
+     * the number of {@code spec.md} files found under the change's {@code specs/} directory — a misplaced
+     * root {@code spec.md} counts as found — or {@code -1} when the change directory could not be
+     * resolved on disk (so the caller does not fire the no-deltas ERROR on a resolution failure).
+     *
+     * <p>CLI 1.7 parity (upstream #1392/#1385): a regular file named exactly {@code spec.md} directly at
+     * the {@code specs/} root is a misplaced delta — the apply/archive merge only reads capability
+     * folders, so a root-level file is silently dropped. Detection is path-based and content-independent.
+     * A {@code spec.md} at any depth of at least one directory below {@code specs/} (including
+     * multi-segment capability paths) is a valid delta and is structurally validated, matching the CLI's
+     * recursive discovery.
+     */
     private int validateDeltaSpecs(String changePath, List<ValidationIssue> issues) {
         // Resolve through the project's changes dir first (works on any VFS, including
         // the test fixture's temp filesystem); fall back to a local-path lookup.
@@ -779,7 +789,7 @@ public final class BuiltInValidator {
         // Entries are recognised exactly as OpenSpec's reader (and the plugin's merge) recognise them.
         com.johnnyblabs.openspec.services.SpecMerge.DeltaSummary summary =
                 com.johnnyblabs.openspec.services.SpecMerge.summarize(raw,
-                        ValidationRelease.has(release, ValidationRelease.RENAME_BULLETS));
+                        ValidationRelease.from(release, ValidationRelease.RENAME_BULLETS));
         if (!summary.sections().isEmpty() && summary.entries() == 0) {
             issues.add(new ValidationIssue(ValidationIssue.Severity.ERROR, path, firstSectionLine(raw),
                     "Delta sections " + sectionList(summary.sections()) + " were found, but no requirement entries "
@@ -788,7 +798,7 @@ public final class BuiltInValidator {
                     "delta-no-entries"));
         }
         for (com.johnnyblabs.openspec.services.SpecMerge.Unpaired u
-                : ValidationRelease.has(release, ValidationRelease.UNPAIRED_RENAMES) ? summary.unpaired()
+                : ValidationRelease.from(release, ValidationRelease.UNPAIRED_RENAMES) ? summary.unpaired()
                 : List.<com.johnnyblabs.openspec.services.SpecMerge.Unpaired>of()) {
             String missing = "FROM".equals(u.side()) ? "TO" : "FROM";
             issues.add(new ValidationIssue(ValidationIssue.Severity.ERROR, path, u.line(),
@@ -798,9 +808,9 @@ public final class BuiltInValidator {
         }
         // Reported from 1.13.1 as a WARNING; from 1.16.1 an ERROR under an unrecognized "... Requirement(s)" header.
         for (com.johnnyblabs.openspec.services.SpecMerge.Orphan orphan
-                : ValidationRelease.has(release, ValidationRelease.ORPHANS) ? com.johnnyblabs.openspec.services.SpecMerge.orphans(raw)
+                : ValidationRelease.from(release, ValidationRelease.ORPHANS) ? com.johnnyblabs.openspec.services.SpecMerge.orphans(raw)
                 : List.<com.johnnyblabs.openspec.services.SpecMerge.Orphan>of()) {
-            boolean error = orphan.fails() && ValidationRelease.has(release, ValidationRelease.ORPHAN_ERRORS);
+            boolean error = orphan.fails() && ValidationRelease.from(release, ValidationRelease.ORPHAN_ERRORS);
             issues.add(new ValidationIssue(error ? ValidationIssue.Severity.ERROR : ValidationIssue.Severity.WARNING,
                     path, orphan.line(), com.johnnyblabs.openspec.services.SpecMerge.orphanMessage(orphan),
                     error ? "delta-requirement-unrecognized-section" : "delta-requirement-orphan"));

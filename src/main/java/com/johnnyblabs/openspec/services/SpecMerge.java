@@ -80,9 +80,9 @@ public final class SpecMerge {
     private static final Pattern CLOSING_HASHES = Pattern.compile("[ \\t]+#+[ \\t]*$");
     private static final Pattern SCENARIO_PREFIX = Pattern.compile("^Scenario:\\s*", Pattern.CASE_INSENSITIVE);
 
-    static final String PURPOSE_PLACEHOLDER_PREFIX = "TBD - created by archiving change ";
-    static final String PURPOSE_PLACEHOLDER_SUFFIX = ". Update Purpose after archive.";
-    static final int MIN_PURPOSE_LENGTH = 50;
+    public static final String PURPOSE_PLACEHOLDER_PREFIX = "TBD - created by archiving change ";
+    public static final String PURPOSE_PLACEHOLDER_SUFFIX = ". Update Purpose after archive.";
+    public static final int MIN_PURPOSE_LENGTH = 50;
     private static final int MAX_LISTED_ADDED_SCENARIOS = 3;
 
     private SpecMerge() {

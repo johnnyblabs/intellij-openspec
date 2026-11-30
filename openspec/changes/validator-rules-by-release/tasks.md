@@ -16,6 +16,18 @@
 
 - [x] 3.1 Contract tests replaying each capture on its release.
 - [x] 3.2 The delta IDE inspection agrees with the validator for each rule.
+- [x] 3.4 Review findings:
+  - a missing release counts as the newest, as the merge counts it;
+  - `retire_capabilities` fails a `skip_specs` marker from 1.8.0 only (1.8.0 captured);
+  - a schema the plugin can't check without a CLI counts as loadable;
+  - the captured empty-schema reason is pinned;
+  - JavaScript's whitespace in trimming and headings;
+  - the new warnings fail a strict run, replayed from the strict captures;
+  - an issue the release gives no line is anchored on line 1, checked;
+  - the merge's Purpose constants are shared;
+  - seven more `skip_specs` read paths and a no-break-space Purpose are captured.
+
+  Eight more mutations, all killed.
 - [x] 3.3 Mutations through `scripts/mutation-check.py`: 16 run, 15 killed (every boundary, above the first section, the minimum length, the archive sentence, a missing Purpose reported alone (after a new capture case), the two `skip_specs` errors, the inspection's gate). `merge-bullets-ungated` survives: the merge's bullet gate uses the readers the validator captures prove, and an old-release merge runs only as the fallback when a detected CLI can't run; no archive capture has a `*` bullet.
 
 ## 4. Docs and checks

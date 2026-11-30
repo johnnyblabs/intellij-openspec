@@ -30,7 +30,7 @@
    - **The placeholder** check follows `findPurposePlaceholderIssue` in its three versions: 1.11.0, 1.13.2 (shouted, or punctuated lowercase) and 1.16.1 (the heading locator).
 
    The hashes of `purpose-placeholder.js` confirm those boundaries, and the minimum and both messages are unchanged in every `constants.js`.
-5. **No release** (`null`, a CLI whose version can't be read) applies none of these rules, as for the validator's other release gates.
+5. **No release** (`null`, a CLI whose version can't be read) counts as the newest for these rules (`ValidationRelease.from`), as the merge counts it. Some of these rules make the validator laxer (bullets, `skip_specs`), so the older convention, where a missing release meant none of the newer rules, would make an unreadable version stricter than the target. A schema override the plugin can't check without a CLI counts as loadable, so `skip_specs` is honored rather than reported as invalid. From 1.8.0 the metadata schema includes `retire_capabilities`, so a non-boolean one fails a `skip_specs` marker from 1.8.0 only.
 6. **Captures.** `scripts/capture-validator-rules.py` writes 45 cases on 13 releases, with default and `--strict` runs. `ValidatorRulesByReleaseContractTest` replays every delta and main spec on its release. `SkipSpecsByReleaseTest` replays the `skip_specs` cases on the platform.
 
 ## Risks / Trade-offs

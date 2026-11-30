@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  */
 final class PurposeChecks {
 
-    static final int MIN_LENGTH = 50;
+    static final int MIN_LENGTH = com.johnnyblabs.openspec.services.SpecMerge.MIN_PURPOSE_LENGTH;
     static final String TOO_BRIEF = "Purpose section is too brief (less than 50 characters)";
     static final String PLACEHOLDER = "Purpose section is still a placeholder rather than a Purpose anyone wrote (the "
             + "sentence `openspec archive` writes for a new capability, or a `TBD`/`TODO` marker left in its place). "
@@ -37,11 +37,16 @@ final class PurposeChecks {
             + "### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n"
             + "- **WHEN** ...\n- **THEN** ...";
 
-    static final String PLACEHOLDER_PREFIX = "TBD - created by archiving change ";
-    static final String PLACEHOLDER_SUFFIX = ". Update Purpose after archive.";
+    /** The sentence the archive writes for a new capability: one copy, shared with the merge that writes it. */
+    static final String PLACEHOLDER_PREFIX = com.johnnyblabs.openspec.services.SpecMerge.PURPOSE_PLACEHOLDER_PREFIX;
+    static final String PLACEHOLDER_SUFFIX = com.johnnyblabs.openspec.services.SpecMerge.PURPOSE_PLACEHOLDER_SUFFIX;
 
-    private static final Pattern HEADER = Pattern.compile("^(#{1,6})\\s+(.+)$");
-    private static final Pattern HEADER_START = Pattern.compile("^(#{1,6})\\s+");
+    /** JavaScript's {@code \\s}, which {@code trim()} also strips: wider than Java's (no-break space, BOM, ...). */
+    static final String JS_SPACE = "[\\t\\n\\u000B\\f\\r \\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]";
+    private static final Pattern HEADER = Pattern.compile("^(#{1,6})" + JS_SPACE + "+(.+)$");
+    private static final Pattern HEADER_START = Pattern.compile("^(#{1,6})" + JS_SPACE + "+");
+    private static final Pattern LEADING_SPACE = Pattern.compile("^" + JS_SPACE + "+");
+    private static final Pattern TRAILING_SPACE = Pattern.compile(JS_SPACE + "+$");
     private static final Pattern CLOSING_SEQUENCE = Pattern.compile("[ \\t]+#+[ \\t]*$");
     private static final String WORD_END = "(?![\\p{L}\\p{N}\\p{M}_])";
     /** 1.11.0 to 1.13.1: a leading marker in any case. */
@@ -74,8 +79,8 @@ final class PurposeChecks {
         if (purpose == null || purpose.isEmpty()) {
             return List.of(new Finding(ValidationIssue.Severity.ERROR, MISSING, 0, "spec-purpose-required"));
         }
-        if (ValidationRelease.has(release, ValidationRelease.PURPOSE_PLACEHOLDER)) {
-            String prose = String.join("\n", unfenced(purpose)).strip();
+        if (ValidationRelease.from(release, ValidationRelease.PURPOSE_PLACEHOLDER)) {
+            String prose = trim(String.join("\n", unfenced(purpose)));
             boolean leading = leadingMarker(prose, release);
             if (leading || placeholderAt(prose) >= 0) {
                 return List.of(new Finding(ValidationIssue.Severity.WARNING, PLACEHOLDER,
@@ -88,18 +93,23 @@ final class PurposeChecks {
         return List.of();
     }
 
+    /** JavaScript's {@code String.prototype.trim}. */
+    static String trim(String s) {
+        return TRAILING_SPACE.matcher(LEADING_SPACE.matcher(s).replaceFirst("")).replaceFirst("");
+    }
+
     static String normalize(String raw) {
         return raw.replaceFirst("^﻿", "").replaceAll("\r\n?", "\n");
     }
 
     /** The first Purpose section's content in document order, trimmed; {@code null} when there is none. */
     static @Nullable String purposeContent(List<String> lines, boolean[] fenced, @Nullable String release) {
-        boolean closing = ValidationRelease.has(release, ValidationRelease.CLOSING_HEADING_HASHES);
+        boolean closing = ValidationRelease.from(release, ValidationRelease.CLOSING_HEADING_HASHES);
         for (int i = 0; i < lines.size(); i++) {
             if (fenced[i]) continue;
             Matcher h = HEADER.matcher(lines.get(i));
             if (!h.find()) continue;
-            String title = closing ? CLOSING_SEQUENCE.matcher(h.group(2)).replaceFirst("").strip() : h.group(2).strip();
+            String title = trim(closing ? CLOSING_SEQUENCE.matcher(h.group(2)).replaceFirst("") : h.group(2));
             if (!title.toLowerCase(Locale.ROOT).equals("purpose")) continue;
             int level = h.group(1).length();
             List<String> content = new ArrayList<>();
@@ -108,7 +118,7 @@ final class PurposeChecks {
                 if (next != null && next.find() && next.group(1).length() <= level) break;
                 content.add(lines.get(j));
             }
-            return String.join("\n", content).strip();
+            return trim(String.join("\n", content));
         }
         return null;
     }
@@ -122,7 +132,7 @@ final class PurposeChecks {
     }
 
     private static boolean leadingMarker(String prose, @Nullable String release) {
-        if (!ValidationRelease.has(release, ValidationRelease.PURPOSE_MARKER_CASE)) {
+        if (!ValidationRelease.from(release, ValidationRelease.PURPOSE_MARKER_CASE)) {
             return MARKER_ANY_CASE.matcher(prose).find();
         }
         return MARKER_SHOUTED.matcher(prose).find() || MARKER_PUNCTUATED.matcher(prose).find();
@@ -141,7 +151,7 @@ final class PurposeChecks {
 
     /** Upstream's {@code findPlaceholderLine}: the line under {@code ## Purpose} the finding points at, or 0. */
     private static int placeholderLine(List<String> lines, boolean[] fenced, boolean leading, @Nullable String release) {
-        Pattern header = ValidationRelease.has(release, ValidationRelease.CLOSING_HEADING_HASHES)
+        Pattern header = ValidationRelease.from(release, ValidationRelease.CLOSING_HEADING_HASHES)
                 ? PURPOSE_HEADER_CLOSING : PURPOSE_HEADER;
         int headerIndex = -1;
         for (int i = 0; i < lines.size(); i++) {
@@ -156,7 +166,7 @@ final class PurposeChecks {
         for (int i = headerIndex + 1; i < lines.size(); i++) {
             if (fenced[i]) continue;
             if (TOP_LEVEL_HEADER.matcher(lines.get(i)).find()) break;
-            if (leading && !lines.get(i).strip().isEmpty()) return i + 1;
+            if (leading && !trim(lines.get(i)).isEmpty()) return i + 1;
             numbers.add(i + 1);
             texts.add(lines.get(i));
         }

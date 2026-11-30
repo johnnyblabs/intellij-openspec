@@ -8,8 +8,8 @@ The rules, and the release each arrived in (from the CLI's own `dist/core/valida
     unrecognized `## ... Requirement(s)` header;
   - `*` and `+` bullets on RENAMED `FROM:`/`TO:` lines and REMOVED entries: read from 1.13.0;
   - `skip_specs: true` suppressing the no-deltas error: from 1.7.0;
-  - a main spec's Purpose: too brief on every release; a placeholder from 1.11.0 (detection refined at 1.14.0 and
-    1.16.1).
+  - a main spec's Purpose: too brief on every release; a placeholder from 1.11.0 (detection refined at 1.13.2 and
+    1.16.1); the metadata schema gains `retire_capabilities` at 1.8.0, which a `skip_specs` marker then depends on.
 
 Each case is one small project, run as `openspec validate --all --json`, and again with `--strict`, in isolated HOME/XDG
 directories. The placeholder detection changed at 1.11.0, 1.13.2 (lowercase markers) and 1.16.1 (a closing `#`
@@ -34,7 +34,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 from openspec_capture import cli, leaks, run, sanitize, write_fixture  # noqa: E402
 
 FIXTURES = REPO / "src/test/resources/fixtures/cli"
-RELEASES = ["1.6.0", "1.7.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "1.16.0",
+RELEASES = ["1.6.0", "1.7.0", "1.8.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "1.16.0",
             "1.16.1", "2.1.1", "2.2.0"]
 
 REQ = "### Requirement: {name}\nThe system SHALL do {name}.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
@@ -90,6 +90,8 @@ CASES = {
     # skip_specs with no delta, and the control without it.
     "skip-specs-no-delta": case(None, yaml="schema: spec-driven\ncreated: 2026-10-17\nskip_specs: true\n"),
     "no-delta": case(None),
+    "skip-specs-empty-dirs": {**case(None, yaml="schema: spec-driven\ncreated: 2026-10-17\nskip_specs: true\n"),
+                              "openspec/changes/c1/specs/demo/": ""},
     # A main spec's Purpose.
     "purpose-archive-sentence": case(added(), main_spec(
         "TBD - created by archiving change add-demo. Update Purpose after archive.")),
@@ -102,6 +104,8 @@ CASES = {
     "purpose-spanish-todo": case(added(), main_spec("Todo el sistema de pagos se describe aqui con detalle suficiente.")),
     "purpose-tbds-word": case(added(), main_spec("TBDs are tracked elsewhere; this capability covers payments.")),
     "purpose-short": case(added(), main_spec("Short.")),
+    # No-break spaces: JavaScript's trim() removes them, so this is "Short." to OpenSpec, too brief.
+    "purpose-nbsp-padded": case(added(), main_spec("\u00a0" * 60 + "Short.")),
     "purpose-ok": case(added()),
     "purpose-tbd-dot": case(added(), main_spec("TBD.")),
     "purpose-tbd-colon-long": case(added(), main_spec("TBD: the payment flow is described here once it settles.")),
@@ -118,6 +122,13 @@ CASES = {
     # skip_specs's errors from 1.7.0: a file under specs/ anyway, and invalid metadata.
     "skip-specs-with-a-delta": case(added(), yaml="schema: spec-driven\ncreated: 2026-10-17\nskip_specs: true\n"),
     "skip-specs-unknown-schema": case(None, yaml="schema: no-such-schema\ncreated: 2026-10-17\nskip_specs: true\n"),
+    "skip-specs-string": case(None, yaml="schema: spec-driven\ncreated: 2026-10-17\nskip_specs: \"yes\"\n"),
+    "skip-specs-empty-schema": case(None, yaml="schema: \"\"\ncreated: 2026-10-17\nskip_specs: true\n"),
+    "skip-specs-retire-not-boolean": case(None, yaml="schema: spec-driven\ncreated: 2026-10-17\nskip_specs: true\n"
+                                                     "retire_capabilities: \"maybe\"\n"),
+    "skip-specs-bad-yaml": case(None, yaml="schema: spec-driven\nskip_specs: true\n  bad: [indent\n"),
+    "skip-specs-false-bad-schema": case(None, yaml="schema: no-such-schema\ncreated: 2026-10-17\nskip_specs: false\n"),
+    "skip-specs-bad-date": case(None, yaml="schema: spec-driven\ncreated: yesterday\nskip_specs: true\n"),
     # The Purpose section itself.
     "purpose-missing": case(added(), main_spec().replace("## Purpose\n" + PURPOSE_OK + "\n\n", "")),
     "purpose-empty": case(added(), main_spec("")),
@@ -144,6 +155,9 @@ def capture(version, scratch):
         home.mkdir(parents=True)
         for rel, text in files.items():
             p = project / rel
+            if rel.endswith("/"):  # an empty directory
+                p.mkdir(parents=True, exist_ok=True)
+                continue
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text)
         entry = {"files": files}

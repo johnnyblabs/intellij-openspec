@@ -63,7 +63,7 @@
       "valid": true
      },
      {
-      "durationMs": 2,
+      "durationMs": 1,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -217,7 +217,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 8,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -313,7 +313,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 9,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -451,14 +451,14 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 8,
       "id": "c1",
       "issues": [],
       "type": "change",
       "valid": true
      },
      {
-      "durationMs": 1,
+      "durationMs": 2,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -650,7 +650,7 @@
       "valid": true
      },
      {
-      "durationMs": 1,
+      "durationMs": 2,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -704,7 +704,7 @@
       "valid": true
      },
      {
-      "durationMs": 2,
+      "durationMs": 1,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -848,7 +848,7 @@
       "valid": true
      },
      {
-      "durationMs": 2,
+      "durationMs": 1,
       "id": "demo",
       "issues": [
        {
@@ -1100,7 +1100,7 @@
       "valid": true
      },
      {
-      "durationMs": 1,
+      "durationMs": 0,
       "id": "demo",
       "issues": [
        {
@@ -1141,7 +1141,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 7,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -1201,14 +1201,14 @@
    "result": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 7,
       "id": "c1",
       "issues": [],
       "type": "change",
       "valid": true
      },
      {
-      "durationMs": 0,
+      "durationMs": 1,
       "id": "demo",
       "issues": [
        {
@@ -1256,7 +1256,7 @@
       "valid": true
      },
      {
-      "durationMs": 1,
+      "durationMs": 0,
       "id": "demo",
       "issues": [
        {
@@ -1309,7 +1309,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 8,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -1412,7 +1412,7 @@
       "valid": true
      },
      {
-      "durationMs": 2,
+      "durationMs": 1,
       "id": "demo",
       "issues": [
        {
@@ -1621,7 +1621,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 7,
+      "durationMs": 8,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -1669,7 +1669,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 7,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -1683,6 +1683,114 @@
         "level": "ERROR",
         "message": "Spec must have a Purpose section. Missing required sections. Expected headers: \"## Purpose\" and \"## Requirements\". Example:\n## Purpose\n[brief purpose]\n\n## Requirements\n### Requirement: Clear requirement statement\nUsers SHALL ...\n\n#### Scenario: Descriptive name\n- **WHEN** ...\n- **THEN** ...",
         "path": "file"
+       }
+      ],
+      "type": "spec",
+      "valid": false
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "purpose-nbsp-padded": {
+   "exit": 0,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: New\nThe system SHALL do New.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0Short.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 8,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "message": "Purpose section is too brief (less than 50 characters)",
+        "path": "overview"
+       }
+      ],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 8,
+      "id": "c1",
+      "issues": [],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 1,
+      "id": "demo",
+      "issues": [
+       {
+        "level": "WARNING",
+        "message": "Purpose section is too brief (less than 50 characters)",
+        "path": "overview"
        }
       ],
       "type": "spec",
@@ -1975,7 +2083,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 7,
+      "durationMs": 8,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -2179,14 +2287,14 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 18,
       "id": "c1",
       "issues": [],
       "type": "change",
       "valid": true
      },
      {
-      "durationMs": 1,
+      "durationMs": 4,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -2281,7 +2389,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 10,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -2341,7 +2449,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 8,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -2437,14 +2545,14 @@
    "result": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 9,
       "id": "c1",
       "issues": [],
       "type": "change",
       "valid": true
      },
      {
-      "durationMs": 1,
+      "durationMs": 2,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -2479,7 +2587,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 8,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -2533,14 +2641,14 @@
    "result": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 9,
       "id": "c1",
       "issues": [],
       "type": "change",
       "valid": true
      },
      {
-      "durationMs": 1,
+      "durationMs": 2,
       "id": "demo",
       "issues": [
        {
@@ -2581,7 +2689,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 8,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -2737,7 +2845,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 7,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -2840,7 +2948,7 @@
       "valid": true
      },
      {
-      "durationMs": 2,
+      "durationMs": 1,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -2875,7 +2983,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 9,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -2929,7 +3037,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 7,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -3121,14 +3229,14 @@
    "result": {
     "items": [
      {
-      "durationMs": 7,
+      "durationMs": 9,
       "id": "c1",
       "issues": [],
       "type": "change",
       "valid": true
      },
      {
-      "durationMs": 2,
+      "durationMs": 1,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -3320,7 +3428,7 @@
       "valid": true
      },
      {
-      "durationMs": 1,
+      "durationMs": 2,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -3409,7 +3517,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 9,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -3547,7 +3655,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 7,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -3822,7 +3930,7 @@
       "valid": true
      },
      {
-      "durationMs": 1,
+      "durationMs": 2,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -3857,7 +3965,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 9,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -3911,7 +4019,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 9,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -3953,7 +4061,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 8,
       "id": "c1",
       "issues": [],
       "type": "change",
@@ -4178,7 +4286,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 8,
+      "durationMs": 10,
       "id": "c1",
       "issues": [
        {
@@ -4196,7 +4304,7 @@
       "valid": false
      },
      {
-      "durationMs": 2,
+      "durationMs": 3,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -4292,7 +4400,7 @@
       "valid": true
      },
      {
-      "durationMs": 2,
+      "durationMs": 1,
       "id": "demo",
       "issues": [],
       "type": "spec",
@@ -4325,6 +4433,572 @@
     "version": "1.0"
    }
   },
+  "skip-specs-bad-date": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: yesterday\nskip_specs: true\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 3,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (created: created must be YYYY-MM-DD format)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 4,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (created: created must be YYYY-MM-DD format)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "skip-specs-bad-yaml": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\nskip_specs: true\n  bad: [indent\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 4,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (the file is not valid YAML)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 1,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 3,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (the file is not valid YAML)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "skip-specs-empty-dirs": {
+   "exit": 0,
+   "exitStrict": 0,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\nskip_specs: true\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/specs/demo/": "",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "INFO",
+        "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 9,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "INFO",
+        "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": true
+     },
+     {
+      "durationMs": 1,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 0,
+      "items": 2,
+      "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "skip-specs-empty-schema": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: \"\"\ncreated: 2026-10-17\nskip_specs: true\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 4,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (schema: schema is required)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 4,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (schema: schema is required)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "skip-specs-false-bad-schema": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: no-such-schema\ncreated: 2026-10-17\nskip_specs: false\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 3,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 3,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
   "skip-specs-no-delta": {
    "exit": 0,
    "exitStrict": 0,
@@ -4338,7 +5012,7 @@
    "result": {
     "items": [
      {
-      "durationMs": 9,
+      "durationMs": 8,
       "id": "c1",
       "issues": [
        {
@@ -4427,6 +5101,240 @@
       "failed": 0,
       "items": 2,
       "passed": 2
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "skip-specs-retire-not-boolean": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\nskip_specs: true\nretire_capabilities: \"maybe\"\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 4,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (retire_capabilities: Invalid input: expected boolean, received string)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 1,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 4,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (retire_capabilities: Invalid input: expected boolean, received string)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   }
+  },
+  "skip-specs-string": {
+   "exit": 1,
+   "exitStrict": 1,
+   "files": {
+    "openspec/changes/c1/.openspec.yaml": "schema: spec-driven\ncreated: 2026-10-17\nskip_specs: \"yes\"\n",
+    "openspec/changes/c1/proposal.md": "## Why\n\nA capture case for the validator rules by release.\n\n## What Changes\n\n- A case.\n",
+    "openspec/changes/c1/tasks.md": "## 1. Work\n\n- [x] 1.1 Done\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability that the validator rules are captured against, long enough to pass.\n\n## Requirements\n\n### Requirement: Old\nThe system SHALL do Old.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
+   },
+   "result": {
+    "items": [
+     {
+      "durationMs": 3,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (skip_specs: Invalid input: expected boolean, received string)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 2,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
+     }
+    },
+    "version": "1.0"
+   },
+   "resultStrict": {
+    "items": [
+     {
+      "durationMs": 4,
+      "id": "c1",
+      "issues": [
+       {
+        "level": "ERROR",
+        "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (skip_specs: Invalid input: expected boolean, received string)",
+        "path": ".openspec.yaml"
+       },
+       {
+        "level": "ERROR",
+        "message": "Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \"#### Scenario:\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \"skip_specs: true\" in the change's .openspec.yaml instead. Tip: run \"openspec change show <change-id> --json --deltas-only\" to inspect parsed deltas.",
+        "path": "file"
+       }
+      ],
+      "type": "change",
+      "valid": false
+     },
+     {
+      "durationMs": 3,
+      "id": "demo",
+      "issues": [],
+      "type": "spec",
+      "valid": true
+     }
+    ],
+    "root": {
+     "path": "/fixture/demo-project",
+     "source": "nearest"
+    },
+    "summary": {
+     "byType": {
+      "change": {
+       "failed": 1,
+       "items": 1,
+       "passed": 0
+      },
+      "spec": {
+       "failed": 0,
+       "items": 1,
+       "passed": 1
+      }
+     },
+     "totals": {
+      "failed": 1,
+      "items": 2,
+      "passed": 1
      }
     },
     "version": "1.0"
@@ -4611,7 +5519,7 @@
    "resultStrict": {
     "items": [
      {
-      "durationMs": 10,
+      "durationMs": 9,
       "id": "c1",
       "issues": [
        {

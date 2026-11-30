@@ -63,12 +63,11 @@ public class DeltaSpecInspection extends LocalInspectionTool {
         // Unpaired renames, read exactly as OpenSpec's reader (and the merge, and the built-in validator) pair them.
         String raw = file.getText();
         String[] rawLines = raw.split("\n", -1);
-        // Followed release, as the validator follows it: unpaired renames from 1.13.1, `*`/`+` bullets from 1.13.0.
+        // Followed release, as the validator follows it: unpaired renames from 1.13.1 (where every bullet is read).
         String release = ValidationRelease.followed(file.getProject());
         List<com.johnnyblabs.openspec.services.SpecMerge.Unpaired> unpaired =
-                ValidationRelease.has(release, ValidationRelease.UNPAIRED_RENAMES)
-                        ? com.johnnyblabs.openspec.services.SpecMerge.summarize(raw,
-                                ValidationRelease.has(release, ValidationRelease.RENAME_BULLETS)).unpaired()
+                ValidationRelease.from(release, ValidationRelease.UNPAIRED_RENAMES)
+                        ? com.johnnyblabs.openspec.services.SpecMerge.summarize(raw).unpaired()
                         : List.of();
         for (com.johnnyblabs.openspec.services.SpecMerge.Unpaired u : unpaired) {
             int offset = 0;

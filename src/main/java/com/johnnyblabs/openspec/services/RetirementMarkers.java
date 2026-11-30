@@ -88,6 +88,14 @@ public final class RetirementMarkers {
     }
 
     public static SpecMerge.RetirementMarker parse(String raw, SchemaCheck schemas, String key) {
+        return parse(raw, schemas, key, null);
+    }
+
+    /**
+     * As {@link #parse(String, SchemaCheck, String)}, following {@code release} ({@code null}: the newest): before 1.8.0
+     * the metadata schema has no {@code retire_capabilities}, so zod drops it and it can't fail {@code skip_specs}.
+     */
+    public static SpecMerge.RetirementMarker parse(String raw, SchemaCheck schemas, String key, @Nullable String release) {
         Object parsed;
         try {
             parsed = yaml().load(raw);
@@ -99,7 +107,7 @@ public final class RetirementMarkers {
         if (Boolean.FALSE.equals(marker)) return SpecMerge.RetirementMarker.NONE;
         // The schema's first failing field, in ChangeMetadataSchema's key order, decides; the marker's own value only
         // counts once every other field is valid, exactly as zod's first issue does.
-        Failure first = firstFailure(map, key);
+        Failure first = firstFailure(map, key, release == null || com.johnnyblabs.openspec.util.CliVersion.atLeast(release, "1.8.0"));
         if (first != null) {
             return first.reason() == null ? new SpecMerge.RetirementMarker(false, null) : unhonorable(first.reason());
         }
@@ -117,10 +125,10 @@ public final class RetirementMarkers {
     }
 
     /** ChangeMetadataSchema (identical 1.8.0 through 2.2.0), field by field in its declaration order. */
-    private static @Nullable Failure firstFailure(Map<?, ?> map, String key) {
+    private static @Nullable Failure firstFailure(Map<?, ?> map, String key, boolean knowsRetire) {
         Object schema = map.get("schema");
         if (!(schema instanceof String s)) return typeFailure("schema", "string", schema, map.containsKey("schema"));
-        if (s.isEmpty()) return new Failure(null);
+        if (s.isEmpty()) return new Failure("schema: schema is required"); // captured: validator-rules skip-specs-empty-schema
         if (map.containsKey("created")) {
             Object created = map.get("created");
             if (!(created instanceof String c)) return typeFailure("created", "string", created, true);
@@ -143,8 +151,8 @@ public final class RetirementMarkers {
         if (map.containsKey(SKIP_SPECS) && !(map.get(SKIP_SPECS) instanceof Boolean)) {
             return SKIP_SPECS.equals(key) ? typeFailure(SKIP_SPECS, "boolean", map.get(SKIP_SPECS), true) : new Failure(null);
         }
-        if (map.containsKey(KEY) && !(map.get(KEY) instanceof Boolean)) {
-            return KEY.equals(key) ? typeFailure(KEY, "boolean", map.get(KEY), true) : new Failure(null);
+        if ((knowsRetire || KEY.equals(key)) && map.containsKey(KEY) && !(map.get(KEY) instanceof Boolean)) {
+            return typeFailure(KEY, "boolean", map.get(KEY), true);
         }
         return null;
     }
