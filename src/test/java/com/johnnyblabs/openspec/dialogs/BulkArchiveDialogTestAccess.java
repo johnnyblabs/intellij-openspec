@@ -17,8 +17,8 @@ public final class BulkArchiveDialogTestAccess {
     }
 
     /**
-     * Runs the real archive loop with the production archiver over {@code changes}, in order; returns each row's final
-     * status. {@code beforeEachRecheck} runs just before each change's last check (after the whole selection was
+     * Runs the real archive loop with the production archiver over {@code changes} (which it archives oldest first);
+     * returns each row's final status, in {@code changes}' order. {@code beforeEachRecheck} runs just before each change's last check (after the whole selection was
      * checked), with the change's name, so a test can make a folder appear mid-run.
      */
     public static List<String> archiveAllWithProductionArchiver(Project project, List<Change> changes, ModalityState modality,
@@ -49,6 +49,15 @@ public final class BulkArchiveDialogTestAccess {
         List<BulkArchiveDialog.ChangeRow> rows = changes.stream().map(BulkArchiveDialog.ChangeRow::new).toList();
         BulkArchiveDialog.archiveAll(rows, modality, archiver, () -> { }, (i, name) -> { });
         return rows.stream().map(r -> r.archiveStatus).toList();
+    }
+
+    /** The conflict warning's text while it is shown, else {@code null}. */
+    public static String conflictWarning(BulkArchiveDialog dialog) {
+        return dialog.conflictLabelForTest().isVisible() ? dialog.conflictLabelForTest().getText() : null;
+    }
+
+    public static String conflictTooltip(BulkArchiveDialog dialog) {
+        return dialog.conflictLabelForTest().getToolTipText();
     }
 
     /** Runs the real archive loop with the production archiver for one change; returns that row's final status. */

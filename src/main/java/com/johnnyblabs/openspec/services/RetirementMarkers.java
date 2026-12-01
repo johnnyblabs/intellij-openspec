@@ -32,6 +32,12 @@ public final class RetirementMarkers {
     /** The other boolean marker upstream's {@code readBooleanMarker} reads, from 1.7.0. */
     public static final String SKIP_SPECS = "skip_specs";
     private static final Pattern DATE = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
+
+    /** Whether {@code created} has the {@code YYYY-MM-DD} format upstream's change-metadata schema requires. */
+    public static boolean isCreatedDate(@Nullable String created) {
+        return created != null && DATE.matcher(created).find();
+    }
+
     private static final Pattern KEBAB = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
     /** The (expected, received) pairs whose zod wording a captured run pins. */
     private static final Set<String> CAPTURED_TYPE_MESSAGES =
@@ -132,7 +138,7 @@ public final class RetirementMarkers {
         if (map.containsKey("created")) {
             Object created = map.get("created");
             if (!(created instanceof String c)) return typeFailure("created", "string", created, true);
-            if (!DATE.matcher(c).find()) return new Failure("created: created must be YYYY-MM-DD format");
+            if (!isCreatedDate(c)) return new Failure("created: created must be YYYY-MM-DD format");
         }
         if (map.containsKey("goal")) {
             if (!(map.get("goal") instanceof String g) || g.isEmpty()) return new Failure(null);

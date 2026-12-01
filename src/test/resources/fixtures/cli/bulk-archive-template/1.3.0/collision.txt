@@ -1,0 +1,8 @@
+mv openspec/changes/<name> openspec/changes/archive/YYYY-MM-DD-<name>
+- some-change: Archive directory already exists
+- <change-1> -> archive/YYYY-MM-DD-<change-1>/
+- <change-2> -> archive/YYYY-MM-DD-<change-2>/
+- <change-1> -> archive/YYYY-MM-DD-<change-1>/
+- <change-3>: Archive directory already exists
+- Archive directory target uses current date: YYYY-MM-DD-<name>
+- If archive target exists, fail that change but continue with others`,

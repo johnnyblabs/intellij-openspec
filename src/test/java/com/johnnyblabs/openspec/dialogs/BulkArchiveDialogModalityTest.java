@@ -8,6 +8,7 @@ import com.intellij.testFramework.PlatformTestUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import com.johnnyblabs.openspec.model.Change;
 import com.johnnyblabs.openspec.model.ChangeArtifactDag;
+import com.johnnyblabs.openspec.model.ChangeMetadata;
 import com.johnnyblabs.openspec.util.CliOutputParser;
 
 import java.io.IOException;
@@ -400,5 +401,95 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
         PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
 
         assertTrue("OK must be re-enabled so the dialog can be closed", dialog.isOKActionEnabled());
+    }
+
+    /** A row whose change has metadata with {@code created} (which may be null), or no metadata at all ({@code "-"}). */
+    private static BulkArchiveDialog.ChangeRow dated(String name, String created) {
+        Change change = new Change(name, "/fixture/openspec/changes/" + name);
+        if (!"-".equals(created)) {
+            ChangeMetadata metadata = new ChangeMetadata();
+            metadata.setCreated(created);
+            change.setMetadata(metadata);
+        }
+        return new BulkArchiveDialog.ChangeRow(change);
+    }
+
+    /** Runs archiveAll with an archiver that records every sync and archive, blocking the changes named. */
+    private static List<String> recordRun(List<BulkArchiveDialog.ChangeRow> rows, String... blocked) throws Exception {
+        List<String> calls = new ArrayList<>();
+        List<String> blockedNames = List.of(blocked);
+        BulkArchiveDialog.Archiver archiver = new BulkArchiveDialog.Archiver() {
+            @Override
+            public List<String> check(String changeName) {
+                return blockedNames.contains(changeName) ? List.of("blocked for the test") : List.of();
+            }
+
+            @Override
+            public void sync(String changeName) {
+                calls.add("sync " + changeName);
+            }
+
+            @Override
+            public void archive(Change change) {
+                calls.add("archive " + change.getName());
+            }
+        };
+        runOffTheEdt(() -> BulkArchiveDialog.archiveAll(rows, ModalityState.nonModal(), archiver, () -> { }, (i, n) -> { }));
+        return calls;
+    }
+
+    public void testClearChangesAreArchivedOldestFirstWhateverTheListOrder() throws Exception {
+        List<String> calls = recordRun(List.of(dated("c-newest", "2026-03-01"), dated("a-oldest", "2026-01-01"),
+                dated("b-middle", "2026-02-01")));
+
+        assertEquals("each change is synced then archived, oldest first, so the newest change's spec wins",
+                List.of("sync a-oldest", "archive a-oldest", "sync b-middle", "archive b-middle",
+                        "sync c-newest", "archive c-newest"), calls);
+    }
+
+    public void testTiesAndMissingDatesGoInNameOrderTheUndatedLast() throws Exception {
+        // Listed so that neither the list order nor the reverse name order is the expected order. The malformed values
+        // sort before every real date as text, so they land last only because they count as no date.
+        List<String> calls = recordRun(List.of(
+                dated("zeta-undated", null),
+                dated("tie-b", "2026-02-01"),
+                dated("bad-date", "1/5/2026"),
+                dated("no-metadata", "-"),
+                dated("tie-a", "2026-02-01"),
+                dated("stamped", "2025-12-31T10:00"),
+                dated("early", "2026-01-15")));
+
+        assertEquals(List.of("archive early", "archive tie-a", "archive tie-b",
+                        "archive bad-date", "archive no-metadata", "archive stamped", "archive zeta-undated"),
+                calls.stream().filter(c -> c.startsWith("archive")).toList());
+    }
+
+    public void testABlockedChangeIsStillLeftOutOfTheDatedOrder() throws Exception {
+        List<BulkArchiveDialog.ChangeRow> rows = List.of(dated("newer", "2026-03-01"),
+                dated("blocked-oldest", "2026-01-01"), dated("older", "2026-02-01"));
+        List<String> calls = recordRun(rows, "blocked-oldest");
+
+        assertEquals(List.of("sync older", "archive older", "sync newer", "archive newer"), calls);
+        assertTrue(rows.get(1).archiveStatus, rows.get(1).archiveStatus.startsWith("Blocked: "));
+    }
+
+    public void testTheConflictWarningNamesTheOrderTheRunUses() {
+        com.intellij.testFramework.ServiceContainerUtil.replaceService(getProject(),
+                com.johnnyblabs.openspec.services.ArtifactOrchestrationService.class,
+                org.mockito.Mockito.mock(com.johnnyblabs.openspec.services.ArtifactOrchestrationService.class),
+                getTestRootDisposable());
+        BulkArchiveDialog dialog = new BulkArchiveDialog(getProject(),
+                List.of(dated("add-graphql", "2026-02-01").change, dated("add-rest-api", "2026-01-10").change));
+        com.intellij.openapi.util.Disposer.register(getTestRootDisposable(), dialog.getDisposable());
+
+        dialog.showConflicts(java.util.Map.of("api", List.of("add-graphql", "add-rest-api")));
+
+        String expected = "<html>Conflicts: api (add-graphql, add-rest-api)"
+                + "<br>Will apply add-rest-api, then add-graphql (oldest first).</html>";
+        assertEquals(expected, BulkArchiveDialogTestAccess.conflictWarning(dialog));
+        assertEquals("the tooltip carries the whole text", expected, BulkArchiveDialogTestAccess.conflictTooltip(dialog));
+
+        dialog.showConflicts(java.util.Map.of());
+        assertNull("no conflict, no warning", BulkArchiveDialogTestAccess.conflictWarning(dialog));
     }
 }

@@ -8,6 +8,7 @@ import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.progress.ProgressManager;
 import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBLabel;
@@ -15,11 +16,13 @@ import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
 import com.johnnyblabs.openspec.model.Change;
 import com.johnnyblabs.openspec.model.ChangeArtifactDag;
+import com.johnnyblabs.openspec.model.ChangeMetadata;
 import com.johnnyblabs.openspec.model.SpecSyncResult;
 import com.johnnyblabs.openspec.services.ArtifactOrchestrationService;
 import com.johnnyblabs.openspec.services.ArchiveDispatch;
 import com.johnnyblabs.openspec.services.ArchiveRules;
 import com.johnnyblabs.openspec.services.ChangeService;
+import com.johnnyblabs.openspec.services.RetirementMarkers;
 import com.johnnyblabs.openspec.services.SpecSyncService;
 import com.johnnyblabs.openspec.util.OpenSpecNotifier;
 import org.jetbrains.annotations.NotNull;
@@ -46,6 +49,16 @@ public class BulkArchiveDialog extends DialogWrapper {
     private final AtomicInteger conflictRequest = new AtomicInteger();
     private final JPanel progressPanel = new JPanel();
     private JTable table;
+
+    /**
+     * The order Bulk Archive applies changes in: oldest first by {@code created}, as the bulk-archive workflow applies
+     * conflicting changes in chronological order (its example dates each change by creation). Changes with no valid
+     * date go last; ties go in name order, since the changes folder lists its children in no defined order.
+     */
+    @VisibleForTesting
+    static final Comparator<Change> OLDEST_FIRST = Comparator
+            .comparing(BulkArchiveDialog::createdDate, Comparator.nullsLast(Comparator.<String>naturalOrder()))
+            .thenComparing(Change::getName);
     private boolean archiveStarted = false;
     /**
      * The dialog's modality, captured once after {@code init()}. Background results posted without it would be held by
@@ -203,7 +216,45 @@ public class BulkArchiveDialog extends DialogWrapper {
                 });
     }
 
-    private void showConflicts(Map<String, List<String>> conflicts) {
+    /**
+     * The change's {@code created} date when it has the {@code YYYY-MM-DD} format upstream's schema requires, else
+     * {@code null}: any other value counts as no date.
+     */
+    private static @Nullable String createdDate(Change change) {
+        ChangeMetadata metadata = change.getMetadata();
+        String created = metadata != null ? metadata.getCreated() : null;
+        return RetirementMarkers.isCreatedDate(created) ? created : null;
+    }
+
+    /**
+     * The conflict warning: the shared capabilities, then the order the conflicting changes will be applied in, from
+     * {@link #OLDEST_FIRST} as the run uses it. Made before the run's checks, so a change found blocked is left out
+     * then.
+     */
+    @VisibleForTesting
+    static String conflictText(Map<String, List<String>> conflicts, List<Change> changes) {
+        Set<String> conflicting = new HashSet<>();
+        List<String> shared = new ArrayList<>();
+        conflicts.forEach((cap, names) -> {
+            conflicting.addAll(names);
+            shared.add(StringUtil.escapeXmlEntities(cap + " (" + String.join(", ", names) + ")"));
+        });
+        List<String> order = changes.stream()
+                .filter(c -> conflicting.contains(c.getName()))
+                .sorted(OLDEST_FIRST)
+                .map(c -> StringUtil.escapeXmlEntities(c.getName()))
+                .toList();
+        return "<html>Conflicts: " + String.join("; ", shared)
+                + "<br>Will apply " + String.join(", then ", order) + " (oldest first).</html>";
+    }
+
+    @VisibleForTesting
+    JBLabel conflictLabelForTest() {
+        return conflictLabel;
+    }
+
+    @VisibleForTesting
+    void showConflicts(Map<String, List<String>> conflicts) {
         Set<String> conflictingChanges = new HashSet<>();
         for (List<String> names : conflicts.values()) {
             conflictingChanges.addAll(names);
@@ -216,9 +267,10 @@ public class BulkArchiveDialog extends DialogWrapper {
         if (conflicts.isEmpty()) {
             conflictLabel.setVisible(false);
         } else {
-            StringBuilder sb = new StringBuilder("Conflicts: ");
-            conflicts.forEach((cap, names) -> sb.append(cap).append(" (").append(String.join(", ", names)).append(") "));
-            conflictLabel.setText(sb.toString().trim());
+            String text = conflictText(conflicts, rows.stream().map(r -> r.change).toList());
+            conflictLabel.setText(text);
+            // The label breaks only at its <br>: a long line is cut off at the dialog's edge, so the tooltip has it all.
+            conflictLabel.setToolTipText(text);
             conflictLabel.setVisible(true);
         }
 
@@ -410,8 +462,8 @@ public class BulkArchiveDialog extends DialogWrapper {
 
     /**
      * Checks every change first (any with a blocking sync result is shown as blocked and left alone), then archives the
-     * rest in order: spec sync off the EDT, then the archive itself on the EDT via
-     * {@code invokeAndWait} with {@code modality} (inline when already on the EDT). Row status updates are posted with
+     * rest oldest first ({@link #OLDEST_FIRST}), so a newer change is applied after an older one it conflicts with:
+     * spec sync off the EDT, then the archive itself on the EDT via {@code invokeAndWait} with {@code modality} (inline when already on the EDT). Row status updates are posted with
      * {@code modality} so they appear in the open dialog. A failure marks that row and processing continues.
      */
     @VisibleForTesting
@@ -455,7 +507,8 @@ public class BulkArchiveDialog extends DialogWrapper {
         }
         ApplicationManager.getApplication().invokeLater(onRowChanged, modality);
 
-        // Phase 2: sync and archive the rest, in order.
+        // Phase 2: sync and archive the rest, oldest first.
+        clear.sort(Comparator.comparing(row -> row.change, OLDEST_FIRST));
         for (int i = 0; i < clear.size(); i++) {
             ChangeRow row = clear.get(i);
             progress.step(i, row.change.getName());
