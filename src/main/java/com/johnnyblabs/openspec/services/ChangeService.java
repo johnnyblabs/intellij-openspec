@@ -18,8 +18,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service(Service.Level.PROJECT)
 public final class ChangeService {
@@ -33,6 +36,24 @@ public final class ChangeService {
 
     public List<Change> getActiveChanges() {
         return getChangesFromDir(OpenSpecFileUtil.getChangesDir(project));
+    }
+
+    /**
+     * Whether any active change exists: a subfolder of the changes folder other than the reserved ones, by the rule
+     * {@link #getChangesFromDir} uses. Reads no metadata, so it is cheap enough for an action's update.
+     */
+    public boolean hasActiveChanges() {
+        VirtualFile dir = OpenSpecFileUtil.getChangesDir(project);
+        if (dir == null || !dir.exists()) return false;
+        for (VirtualFile child : dir.getChildren()) {
+            if (isChangeDir(child)) return true;
+        }
+        return false;
+    }
+
+    /** A change folder: a subfolder of the changes (or archive) folder other than the reserved ones. */
+    private static boolean isChangeDir(VirtualFile child) {
+        return child.isDirectory() && !RESERVED_DIRS.contains(child.getName());
     }
 
     public List<Change> getArchivedChanges() {
@@ -318,13 +339,21 @@ public final class ChangeService {
 
     private static final Set<String> RESERVED_DIRS = Set.of("archive");
 
+    /**
+     * Each malformed {@code .openspec.yaml} the parse-error warning was shown for, by path, with the text it was shown
+     * for. The change list is read on every tool window refresh, so without this one broken file would warn each time.
+     * A file is forgotten once a read of its folder finds it not malformed (it parses, can't be read, or is gone), so
+     * breaking it again, or bringing it back, warns again.
+     */
+    private final Map<String, String> warnedMalformed = new ConcurrentHashMap<>();
+
     private List<Change> getChangesFromDir(VirtualFile dir) {
         List<Change> changes = new ArrayList<>();
         if (dir == null || !dir.exists()) return changes;
 
+        Set<String> malformedNow = new HashSet<>();
         for (VirtualFile changeDir : dir.getChildren()) {
-            if (!changeDir.isDirectory()) continue;
-            if (RESERVED_DIRS.contains(changeDir.getName())) continue;
+            if (!isChangeDir(changeDir)) continue;
             Change change = new Change(changeDir.getName(), changeDir.getPath());
 
             VirtualFile metaFile = changeDir.findChild(".openspec.yaml");
@@ -348,11 +377,17 @@ public final class ChangeService {
                     }
                     ChangeMetadataParser.ParseResult result = ChangeMetadataParser.parse(content);
                     if (result.isMalformed()) {
+                        malformedNow.add(metaFile.getPath());
+                        String previous = warnedMalformed.put(metaFile.getPath(), content);
                         String problem = result.problem() != null ? result.problem() : "invalid YAML";
-                        LOG.warn("Failed to parse change metadata: " + metaFile.getPath() + " — " + problem);
-                        OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_SYSTEM, "Configuration",
-                                ".openspec.yaml parse error in '" + changeDir.getName() + "': " + problem,
-                                com.intellij.notification.NotificationType.WARNING);
+                        if (!content.equals(previous)) {
+                            LOG.warn("Failed to parse change metadata: " + metaFile.getPath() + " — " + problem);
+                            OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_SYSTEM, "Configuration",
+                                    ".openspec.yaml parse error in '" + changeDir.getName() + "': " + problem,
+                                    com.intellij.notification.NotificationType.WARNING);
+                        } else {
+                            LOG.debug("Change metadata still malformed (already reported): " + metaFile.getPath());
+                        }
                     } else {
                         change.setMetadata(result.metadata());
                     }
@@ -372,6 +407,11 @@ public final class ChangeService {
 
             changes.add(change);
         }
+        // Forget this folder's files that weren't found malformed this time: fixed, unreadable, or gone.
+        String prefix = dir.getPath() + "/";
+        warnedMalformed.keySet().removeIf(path -> path.startsWith(prefix)
+                && path.indexOf('/', prefix.length()) == path.lastIndexOf('/')
+                && !malformedNow.contains(path));
         return changes;
     }
 }

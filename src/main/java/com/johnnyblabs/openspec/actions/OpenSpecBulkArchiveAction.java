@@ -43,6 +43,7 @@ public class OpenSpecBulkArchiveAction extends OpenSpecBaseAction {
         if (project == null) return;
         // Enabled with one or more active changes: the bulk-archive workflow accepts a single change ("1+ works").
         ChangeService changeService = project.getService(ChangeService.class);
-        e.getPresentation().setEnabled(!changeService.getActiveChanges().isEmpty());
+        // hasActiveChanges reads no change's metadata: update runs on every menu and toolbar refresh.
+        e.getPresentation().setEnabled(changeService.hasActiveChanges());
     }
 }

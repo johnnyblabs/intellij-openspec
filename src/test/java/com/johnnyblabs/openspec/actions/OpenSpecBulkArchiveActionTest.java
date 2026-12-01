@@ -3,7 +3,6 @@ package com.johnnyblabs.openspec.actions;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.Presentation;
 import com.intellij.openapi.project.Project;
-import com.johnnyblabs.openspec.model.Change;
 import com.johnnyblabs.openspec.services.ChangeService;
 import com.johnnyblabs.openspec.services.WorkflowProfileService;
 import com.johnnyblabs.openspec.util.OpenSpecFileUtil;
@@ -13,8 +12,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -44,12 +41,11 @@ class OpenSpecBulkArchiveActionTest {
         try (MockedStatic<OpenSpecFileUtil> fileUtil = mockStatic(OpenSpecFileUtil.class)) {
             fileUtil.when(() -> OpenSpecFileUtil.isOpenSpecProject(project)).thenReturn(true);
             lenient().when(profileService.isWorkflowEnabled("bulk-archive")).thenReturn(workflowEnabled);
-            List<Change> active = java.util.stream.IntStream.range(0, activeChanges)
-                    .mapToObj(i -> new Change("change-" + i, "/tmp/change-" + i)).toList();
-            lenient().when(changeService.getActiveChanges()).thenReturn(active);
+            lenient().when(changeService.hasActiveChanges()).thenReturn(activeChanges > 0);
 
             action.update(event);
             assertTrue(presentation.isVisible());
+            verify(changeService, never()).getActiveChanges();
             return presentation.isEnabled();
         }
     }
