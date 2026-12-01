@@ -66,7 +66,7 @@ The plugin SHALL detect OpenSpec projects by checking for `openspec/`, and initi
 
 ### Requirement: Configuration parsing
 
-The plugin SHALL parse `openspec/config.yaml` and each change's `.openspec.yaml`, ignoring unrecognized or newer keys rather than treating them as errors, matching upstream's strip contract. Genuinely malformed YAML in a change's `.openspec.yaml` SHALL raise a warning notification with the change name and parse error. The plugin SHALL persist a default schema preference in `OpenSpecSettings.State`, exposed through getter and setter methods.
+The plugin SHALL parse `openspec/config.yaml` and each change's `.openspec.yaml`, ignoring unrecognized or newer keys rather than treating them as errors, matching upstream's strip contract. Genuinely malformed YAML in a change's `.openspec.yaml` SHALL raise a warning notification with the change name and parse error, once per file content. The plugin SHALL persist a default schema preference in `OpenSpecSettings.State`, exposed through getter and setter methods.
 
 #### Scenario: Valid config
 - **WHEN** a valid `config.yaml` exists
@@ -98,6 +98,12 @@ The plugin SHALL parse `openspec/config.yaml` and each change's `.openspec.yaml`
 #### Scenario: Profile workflows
 - **WHEN** the CLI is available
 - **THEN** the plugin SHALL read the active profile's workflow configuration
+
+#### Scenario: A malformed file warns once
+- **WHEN** the plugin reads the change list again while a change's malformed `.openspec.yaml` is unchanged
+- **THEN** it SHALL NOT show the warning again
+- **AND WHEN** the file changes and is still malformed, or is fixed and later broken again
+- **THEN** the plugin SHALL show the warning again
 
 ### Requirement: AI tool detection
 
