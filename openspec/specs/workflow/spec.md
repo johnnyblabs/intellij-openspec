@@ -71,14 +71,14 @@ The plugin SHALL assemble a full-context implementation prompt (proposal, specs,
 
 ### Requirement: Archive action
 
-The plugin SHALL archive completed changes through the OpenSpec CLI when it is available, otherwise itself, with post-archive commit, push and tracker updates. A Bulk Archive option SHALL appear when several active changes exist. When a change has unsynced delta specs, the plugin SHALL show a three-option prompt first. Archiving SHALL run in a background task, with post-archive UI updates dispatched to the UI thread.
+The plugin SHALL archive completed changes through the OpenSpec CLI when it is available, otherwise itself, with post-archive commit, push and tracker updates. A Bulk Archive option SHALL be available when one or more active changes exist, as the bulk-archive workflow accepts a single change. When a change has unsynced delta specs, the plugin SHALL show a three-option prompt first. Archiving SHALL run in a background task, with post-archive UI updates dispatched to the UI thread.
 
 #### Scenario: Archive flow
 - **WHEN** the user archives a change
 - **THEN** the change SHALL be moved to the archive directory and post-archive steps SHALL execute
 
 #### Scenario: Bulk archive entry point
-- **WHEN** multiple active changes exist
+- **WHEN** one or more active changes exist
 - **THEN** a Bulk Archive action SHALL be available in the menu and toolbar
 
 #### Scenario: Archive guard with unsynced delta specs
