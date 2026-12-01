@@ -1,0 +1,8 @@
+- Include an option for "All changes"
+**IMPORTANT**: Do NOT auto-select. Always let the user choose.
+- If no tasks file exists, note as "No tasks"
+- add-verify-skill: 1 incomplete artifact, 3 incomplete tasks
+- "Archive all N changes"
+- "Archive only N ready changes (skip incomplete)"
+- "Cancel"
+If there are incomplete changes, make clear they'll be archived with warnings.

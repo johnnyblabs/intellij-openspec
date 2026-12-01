@@ -1,0 +1,10 @@
+- Include an option for "All changes"
+**IMPORTANT**: Do NOT auto-select. Always let the user choose.
+- If no tasks file exists, note as "No tasks"
+- add-verify-skill: 1 incomplete artifact, 3 incomplete tasks
+- "Archive all N changes"
+- "Archive only N ready changes (skip incomplete)"
+- "Cancel"
+If there are incomplete changes, make clear they'll be archived with warnings.
+- "Cancel" — stop, do not archive. Report that nothing was archived and skip the remaining steps.
+- The ready-only option — proceed with only the changes the step 6 table marks `Ready` or `Ready*`, and record the rest as Skipped in step 8d. If a `Ready*` change's conflict partner is skipped, re-derive that conflict's resolution using only the changes being archived.

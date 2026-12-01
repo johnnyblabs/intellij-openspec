@@ -10,7 +10,9 @@ import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.openapi.ui.DialogWrapper;
+import com.intellij.openapi.ui.Messages;
 import com.intellij.ui.JBColor;
+import com.intellij.ui.components.JBCheckBox;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBScrollPane;
 import com.intellij.util.ui.JBUI;
@@ -24,6 +26,7 @@ import com.johnnyblabs.openspec.services.ArchiveRules;
 import com.johnnyblabs.openspec.services.ChangeService;
 import com.johnnyblabs.openspec.services.RetirementMarkers;
 import com.johnnyblabs.openspec.services.SpecSyncService;
+import com.johnnyblabs.openspec.util.ApplyPromptBuilder;
 import com.johnnyblabs.openspec.util.OpenSpecNotifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -45,6 +48,8 @@ public class BulkArchiveDialog extends DialogWrapper {
     private final List<ChangeRow> rows = new ArrayList<>();
     private final ChangeTableModel tableModel = new ChangeTableModel();
     private final JBLabel conflictLabel = new JBLabel();
+    /** Ticks or unticks every row, as the bulk-archive workflow's "All changes" option selects every change. */
+    private final JBCheckBox selectAll = new JBCheckBox("Select all");
     /** Numbers each conflict check, so only the latest selection's result is shown when checks overlap. */
     private final AtomicInteger conflictRequest = new AtomicInteger();
     private final JPanel progressPanel = new JPanel();
@@ -79,17 +84,21 @@ public class BulkArchiveDialog extends DialogWrapper {
         }
 
         init();
+        // Nothing is selected at first: the bulk-archive workflow says not to auto-select.
+        if (!rows.isEmpty()) setOKActionEnabled(false);
         // The dialog window exists after init(), and the platform reuses its modality entity when the dialog is shown.
         // A headless peer has no content panel; fall back rather than fail (that path is never modal anyway).
         JComponent content = getContentPanel();
         dialogModality = content != null ? ModalityState.stateForComponent(content) : ModalityState.defaultModalityState();
+        // The status pass reads tasks.md from disk, as the archive does: save open edits first.
+        ArchiveDispatch.saveBeforeArchive();
         loadArtifactStatus();
     }
 
     @Override
     protected @Nullable JComponent createCenterPanel() {
         JPanel mainPanel = new JPanel(new BorderLayout(0, JBUI.scale(8)));
-        mainPanel.setPreferredSize(JBUI.size(550, 350));
+        mainPanel.setPreferredSize(JBUI.size(650, 380));
 
         if (rows.isEmpty()) {
             mainPanel.add(new JBLabel("No active changes to archive."), BorderLayout.CENTER);
@@ -97,16 +106,24 @@ public class BulkArchiveDialog extends DialogWrapper {
             return mainPanel;
         }
 
+        // Select all
+        selectAll.setMnemonic('a');
+        selectAll.getAccessibleContext().setAccessibleName("Select all changes");
+        selectAll.addActionListener(e -> setAllSelected(selectAll.isSelected()));
+        mainPanel.add(selectAll, BorderLayout.NORTH);
+
         // Table
         table = new JTable(tableModel);
         table.setRowHeight(JBUI.scale(26));
         table.getColumnModel().getColumn(0).setMaxWidth(JBUI.scale(30));  // checkbox
         table.getColumnModel().getColumn(0).setMinWidth(JBUI.scale(30));
-        table.getColumnModel().getColumn(2).setMaxWidth(JBUI.scale(100)); // status
-        table.getColumnModel().getColumn(3).setMaxWidth(JBUI.scale(60));  // conflicts
+        table.getColumnModel().getColumn(2).setMaxWidth(JBUI.scale(80));  // artifacts
+        table.getColumnModel().getColumn(3).setMaxWidth(JBUI.scale(100)); // tasks
+        table.getColumnModel().getColumn(5).setMaxWidth(JBUI.scale(60));  // conflicts
+        table.getColumnModel().getColumn(3).setCellRenderer(new TasksRenderer());
 
-        // Status column renderer
-        table.getColumnModel().getColumn(3).setCellRenderer(new DefaultTableCellRenderer() {
+        // Conflict column renderer
+        table.getColumnModel().getColumn(5).setCellRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object val, boolean sel, boolean focus, int r, int c) {
                 super.getTableCellRendererComponent(t, val, sel, focus, r, c);
@@ -123,28 +140,7 @@ public class BulkArchiveDialog extends DialogWrapper {
             }
         });
 
-        // Archive status column renderer
-        table.getColumnModel().getColumn(2).setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable t, Object val, boolean sel, boolean focus, int r, int c) {
-                super.getTableCellRendererComponent(t, val, sel, focus, r, c);
-                String status = String.valueOf(val);
-                // The column is narrow; the full status (e.g. why a change is blocked) is in the tooltip.
-                setToolTipText(status.startsWith("Blocked") || status.startsWith("Failed") ? status : null);
-                if (status.startsWith("Blocked")) {
-                    setForeground(JBColor.ORANGE);
-                } else if (status.contains("done") || status.contains("Done")) {
-                    setForeground(JBColor.GREEN.darker());
-                } else if (status.contains("fail") || status.contains("Failed")) {
-                    setForeground(JBColor.RED);
-                } else if (status.contains("Archiving")) {
-                    setForeground(JBColor.BLUE);
-                } else {
-                    setForeground(t.getForeground());
-                }
-                return this;
-            }
-        });
+        table.getColumnModel().getColumn(4).setCellRenderer(new ResultRenderer());
 
         JBScrollPane scrollPane = new JBScrollPane(table);
         mainPanel.add(scrollPane, BorderLayout.CENTER);
@@ -158,20 +154,127 @@ public class BulkArchiveDialog extends DialogWrapper {
         return mainPanel;
     }
 
+    /** The Result cell, coloured by the result's leading word only; the full result is in the tooltip. */
+    @VisibleForTesting
+    static class ResultRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object val, boolean sel, boolean focus, int r, int c) {
+            super.getTableCellRendererComponent(t, val, sel, focus, r, c);
+            String status = String.valueOf(val);
+            setToolTipText(status.isEmpty() ? null : status);
+            if (status.startsWith("Blocked") || status.startsWith("Skipped")) {
+                setForeground(JBColor.ORANGE);
+            } else if (status.equals("Done")) {
+                setForeground(JBColor.GREEN.darker());
+            } else if (status.startsWith("Failed")) {
+                setForeground(JBColor.RED);
+            } else if (status.startsWith("Archiving")) {
+                setForeground(JBColor.BLUE);
+            } else {
+                setForeground(t.getForeground());
+            }
+            return this;
+        }
+    }
+
+    /** The Tasks cell: the count, and a warning icon on a change that isn't ready, saying what is incomplete. */
+    @VisibleForTesting
+    class TasksRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object val, boolean sel, boolean focus, int r, int c) {
+            super.getTableCellRendererComponent(t, val, sel, focus, r, c);
+            ChangeRow row = rows.get(t.convertRowIndexToModel(r));
+            if (row.loaded && !BulkArchiveReadiness.ready(row)) {
+                String what = "Incomplete: " + BulkArchiveReadiness.incompleteText(row);
+                setIcon(AllIcons.General.Warning);
+                setToolTipText(what);
+                getAccessibleContext().setAccessibleName(val + ". " + what);
+            } else {
+                setIcon(null);
+                setToolTipText(null);
+                getAccessibleContext().setAccessibleName(String.valueOf(val));
+            }
+            return this;
+        }
+    }
+
+    /** Ticks or unticks every row (Select all). */
+    private void setAllSelected(boolean selected) {
+        if (archiveStarted) return;
+        if (table != null && table.isEditing()) table.getCellEditor().stopCellEditing();
+        for (ChangeRow row : rows) row.selected = selected;
+        tableModel.fireTableDataChanged();
+        selectionChanged();
+    }
+
+    /** After the selection changes: Select all follows the rows, Archive Selected follows any tick, conflicts refresh. */
+    private void selectionChanged() {
+        selectAll.setSelected(!rows.isEmpty() && rows.stream().allMatch(r -> r.selected));
+        updateOkEnabled();
+        updateConflicts();
+    }
+
+    /** Archive Selected: while a row is ticked, once every row's status has loaded, until the run starts. */
+    private void updateOkEnabled() {
+        if (archiveStarted) return;
+        boolean any = rows.stream().anyMatch(r -> r.selected);
+        setOKActionEnabled(any && rows.stream().allMatch(r -> r.loaded));
+    }
+
+    @VisibleForTesting
+    JBCheckBox selectAllForTest() {
+        return selectAll;
+    }
+
+    @VisibleForTesting
+    ChangeTableModel tableModelForTest() {
+        return tableModel;
+    }
+
+    @VisibleForTesting
+    List<ChangeRow> rowsForTest() {
+        return rows;
+    }
+
     private void loadArtifactStatus() {
         ArtifactOrchestrationService orchestration = project.getService(ArtifactOrchestrationService.class);
-        loadStatuses(rows, orchestration::getArtifactStatus, dialogModality, ignored -> isDisposed(), () -> {
+        loadStatuses(rows, orchestration::getArtifactStatus, BulkArchiveDialog::readTasks, dialogModality,
+                ignored -> isDisposed(), () -> {
             tableModel.fireTableDataChanged();
+            updateOkEnabled();
             updateConflicts();
         });
     }
 
+    /** The change's {@code [done, total]} tasks, counted as the tool window counts them ({@code null}: unreadable). */
+    static int[] readTasks(Change change) {
+        return ApplyPromptBuilder.readTaskCounts(change.getPath());
+    }
+
+    /** Records a row's artifact status ({@code null}: unreadable) and {@code [done, total]} tasks ({@code null}: unreadable). */
+    @VisibleForTesting
+    static void applyStatus(ChangeRow row, @Nullable ChangeArtifactDag dag, int[] tasks) {
+        if (dag != null) {
+            row.artifactsDone = (int) dag.getArtifacts().stream()
+                    .filter(a -> a.status() == com.johnnyblabs.openspec.model.ArtifactStatus.DONE)
+                    .count();
+            row.artifactsTotal = dag.getArtifacts().size();
+            row.allComplete = dag.isComplete();
+        }
+        if (tasks != null) {
+            row.tasksDone = tasks[0];
+            row.tasksTotal = tasks[1];
+        }
+        row.loaded = true;
+    }
+
     /**
-     * Computes each row's artifact status on a pooled thread, then posts {@code onLoaded} with {@code modality}
-     * (dropped if {@code expired} holds by then, e.g. the dialog has closed).
+     * Computes each row's artifact status and task counts on a pooled thread, then posts {@code onLoaded} with
+     * {@code modality} (dropped if {@code expired} holds by then, e.g. the dialog has closed).
      */
     @VisibleForTesting
-    static void loadStatuses(List<ChangeRow> rows, Function<String, ChangeArtifactDag> statusOf, ModalityState modality,
+    static void loadStatuses(List<ChangeRow> rows, Function<String, ChangeArtifactDag> statusOf,
+                             Function<Change, int[]> tasksOf, ModalityState modality,
                              com.intellij.openapi.util.Condition<?> expired, Runnable onLoaded) {
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
             for (ChangeRow row : rows) {
@@ -181,15 +284,13 @@ public class BulkArchiveDialog extends DialogWrapper {
                 } catch (RuntimeException e) {
                     dag = null; // one change's status failing must not leave every row on "loading..."
                 }
-                if (dag != null) {
-                    long done = dag.getArtifacts().stream()
-                            .filter(a -> a.status() == com.johnnyblabs.openspec.model.ArtifactStatus.DONE)
-                            .count();
-                    row.artifactStatus = done + "/" + dag.getArtifacts().size() + " complete";
-                    row.allComplete = dag.isComplete();
-                } else {
-                    row.artifactStatus = "unknown";
+                int[] tasks;
+                try {
+                    tasks = tasksOf.apply(row.change);
+                } catch (RuntimeException e) {
+                    tasks = null;
                 }
+                applyStatus(row, dag, tasks);
             }
             ApplicationManager.getApplication().invokeLater(onLoaded, modality, expired);
         });
@@ -299,13 +400,59 @@ public class BulkArchiveDialog extends DialogWrapper {
                 .toList();
     }
 
-    public void runBulkArchive() {
-        runBulkArchive(Archiver.forProject(project));
+    /**
+     * Archive Selected: when the selection holds an incomplete change, first asks the bulk-archive workflow's question
+     * (archive all, only the ready ones, or cancel), then runs. The question is the user's consent for what
+     * {@code openspec archive --yes} passes: the CLI's own stop for open tasks.
+     */
+    @VisibleForTesting
+    void archiveSelected(Archiver archiver) {
+        archiveSelected(archiver, this::ask);
+    }
+
+    /** Asks the question; returns the button index, or -1 when it is closed. */
+    @VisibleForTesting
+    interface Question {
+        int ask(String title, String message, String[] options, int defaultOption);
+    }
+
+    private int ask(String title, String message, String[] options, int defaultOption) {
+        // Over this dialog, so it isn't hidden behind it; a headless peer has no content panel.
+        JComponent parent = getContentPanel();
+        return parent != null
+                ? Messages.showDialog(parent, message, title, options, defaultOption, Messages.getWarningIcon())
+                : Messages.showDialog(project, message, title, options, defaultOption, Messages.getWarningIcon());
+    }
+
+    @VisibleForTesting
+    void archiveSelected(Archiver archiver, Question question) {
+        List<ChangeRow> selected = rows.stream().filter(r -> r.selected).toList();
+        if (selected.isEmpty()) return;
+        List<ChangeRow> incomplete = selected.stream().filter(r -> !BulkArchiveReadiness.ready(r)).toList();
+        if (!incomplete.isEmpty()) {
+            int ready = selected.size() - incomplete.size();
+            String[] options = BulkArchiveReadiness.options(selected.size(), ready);
+            // Cancel, the last option, is the default, so Enter never archives incomplete changes.
+            int answer = question.ask(BulkArchiveReadiness.title(selected.size()),
+                    BulkArchiveReadiness.message(incomplete, selected.size()), options, options.length - 1);
+            BulkArchiveReadiness.Choice choice = BulkArchiveReadiness.choice(answer, ready);
+            if (choice == BulkArchiveReadiness.Choice.CANCEL) return;
+            if (choice == BulkArchiveReadiness.Choice.READY_ONLY) {
+                for (ChangeRow row : incomplete) {
+                    row.selected = false;
+                    row.archiveStatus = BulkArchiveReadiness.SKIPPED;
+                }
+                tableModel.fireTableDataChanged();
+                selectionChanged(); // the conflict line, for the changes that will run
+            }
+        }
+        runBulkArchive(archiver);
     }
 
     @VisibleForTesting
     void runBulkArchive(Archiver archiver) {
         archiveStarted = true;
+        selectAll.setEnabled(false);
         setOKButtonText("Close");
         getOKAction().setEnabled(false);
         getCancelAction().setEnabled(false);
@@ -545,8 +692,16 @@ public class BulkArchiveDialog extends DialogWrapper {
     void onArchiveFinished(List<ChangeRow> selected) {
         getOKAction().setEnabled(true);
         tableModel.fireTableDataChanged();
-        long doneCount = selected.stream().filter(r -> "Done".equals(r.archiveStatus)).count();
-        OpenSpecNotifier.info(project, "Bulk Archive", doneCount + "/" + selected.size() + " changes archived");
+        OpenSpecNotifier.info(project, "Bulk Archive", finishedText(selected, rows));
+    }
+
+    /** "2/5 changes archived, 3 skipped (incomplete)": the skipped changes count as chosen but not archived. */
+    @VisibleForTesting
+    static String finishedText(List<ChangeRow> run, List<ChangeRow> rows) {
+        long done = run.stream().filter(r -> "Done".equals(r.archiveStatus)).count();
+        long skipped = rows.stream().filter(r -> BulkArchiveReadiness.SKIPPED.equals(r.archiveStatus)).count();
+        return done + "/" + (run.size() + skipped) + " changes archived"
+                + (skipped > 0 ? ", " + skipped + " skipped (incomplete)" : "");
     }
 
     @Override
@@ -555,11 +710,7 @@ public class BulkArchiveDialog extends DialogWrapper {
             super.doOKAction();
             return;
         }
-        List<String> selected = getSelectedChangeNames();
-        if (selected.isEmpty()) {
-            return;
-        }
-        runBulkArchive();
+        archiveSelected(Archiver.forProject(project));
     }
 
     // --- Table model ---
@@ -567,9 +718,16 @@ public class BulkArchiveDialog extends DialogWrapper {
     static class ChangeRow {
         // Written by background work, read by the table on the EDT.
         final Change change;
-        volatile boolean selected = true;
-        volatile String artifactStatus = "loading...";
+        volatile boolean selected = false;
+        /** The status pass has run for this row. */
+        volatile boolean loaded = false;
+        /** Done and total artifacts; total stays -1 when the status couldn't be read. */
+        volatile int artifactsDone = 0;
+        volatile int artifactsTotal = -1;
         volatile boolean allComplete = false;
+        /** Done and total tasks; total 0 is no tasks, -1 when the tasks file couldn't be read. */
+        volatile int tasksDone = 0;
+        volatile int tasksTotal = -1;
         volatile boolean hasConflict = false;
         volatile String archiveStatus = "";
 
@@ -579,7 +737,7 @@ public class BulkArchiveDialog extends DialogWrapper {
     }
 
     class ChangeTableModel extends AbstractTableModel {
-        private final String[] columns = {"", "Change", "Status", ""};
+        private final String[] columns = {"", "Change", "Artifacts", "Tasks", "Result", "Conflict"};
 
         @Override
         public int getRowCount() { return rows.size(); }
@@ -606,8 +764,10 @@ public class BulkArchiveDialog extends DialogWrapper {
             return switch (col) {
                 case 0 -> r.selected;
                 case 1 -> r.change.getName();
-                case 2 -> r.archiveStatus.isEmpty() ? r.artifactStatus : r.archiveStatus;
-                case 3 -> r.hasConflict ? "conflict" : "";
+                case 2 -> BulkArchiveReadiness.artifactsCell(r);
+                case 3 -> BulkArchiveReadiness.tasksCell(r);
+                case 4 -> r.archiveStatus;
+                case 5 -> r.hasConflict ? "conflict" : "";
                 default -> "";
             };
         }
@@ -617,7 +777,7 @@ public class BulkArchiveDialog extends DialogWrapper {
             if (col == 0) {
                 rows.get(row).selected = (Boolean) val;
                 fireTableCellUpdated(row, col);
-                updateConflicts();
+                selectionChanged();
             }
         }
     }

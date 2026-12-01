@@ -18,12 +18,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class BulkArchiveDialogTest {
 
     @Test
-    void changeRow_defaultsToSelected() {
+    void changeRow_startsUnselected() {
+        // The bulk-archive workflow: "Do NOT auto-select. Always let the user choose."
         Change change = new Change("test-change", "/tmp/test");
         BulkArchiveDialog.ChangeRow row = new BulkArchiveDialog.ChangeRow(change);
 
-        assertTrue(row.selected);
-        assertEquals("loading...", row.artifactStatus);
+        assertFalse(row.selected);
+        assertFalse(row.loaded);
         assertFalse(row.hasConflict);
         assertEquals("", row.archiveStatus);
     }

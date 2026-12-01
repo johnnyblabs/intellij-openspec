@@ -15,8 +15,6 @@ import com.johnnyblabs.openspec.version.VersionSupport;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -250,14 +248,8 @@ public class SpecTreeModel {
      * counts, or null when no tasks artifact exists (or it has no checkboxes).
      */
     private int[] readTaskCounts(Change change) {
-        Path tasksPath = Path.of(change.getPath(), "tasks.md");
-        if (!Files.isRegularFile(tasksPath)) return null;
-        try {
-            int[] counts = ApplyPromptBuilder.countTasks(Files.readString(tasksPath));
-            return counts[1] > 0 ? counts : null;
-        } catch (IOException e) {
-            return null;
-        }
+        int[] counts = ApplyPromptBuilder.readTaskCounts(change.getPath());
+        return counts != null && counts[1] > 0 ? counts : null;
     }
 
     private boolean addDagArtifactNodes(DefaultMutableTreeNode changeNode, Change change, ChangeArtifactDag dag) {

@@ -66,6 +66,20 @@ public final class ApplyPromptBuilder {
         return TaskLines.count(tasksContent);
     }
 
+    /**
+     * A change's {@code [complete, total]} tasks in its {@code tasks.md}: {@code [0, 0]} when there is no tasks file,
+     * {@code null} when it can't be read. Every surface that shows a change's tasks counts them here.
+     */
+    public static int[] readTaskCounts(String changeDir) {
+        Path tasks = Path.of(changeDir, "tasks.md");
+        if (!Files.isRegularFile(tasks)) return new int[]{0, 0};
+        try {
+            return countTasks(Files.readString(tasks));
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     private static String readFile(String changeDir, String fileName) {
         try {
             Path path = Path.of(changeDir, fileName);

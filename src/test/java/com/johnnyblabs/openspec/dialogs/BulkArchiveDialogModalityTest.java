@@ -76,8 +76,11 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
 
     public void testStatusesReachTheOpenDialog() throws Exception {
         ChangeArtifactDag dag = capturedStatus();
-        String expected = dag.getArtifacts().size() + "/" + dag.getArtifacts().size() + " complete";
-        List<BulkArchiveDialog.ChangeRow> rows = rows("alpha", "beta");
+        String expected = dag.getArtifacts().size() + "/" + dag.getArtifacts().size();
+        // beta is the captured 1.13.2 task-markers change, whose list reports 1 of 6 tasks done.
+        List<BulkArchiveDialog.ChangeRow> rows = List.of(rows("alpha").get(0), new BulkArchiveDialog.ChangeRow(
+                new Change("c", java.nio.file.Path.of("src/test/resources/fixtures/cli/1.13.2/task-markers/openspec/changes/c")
+                        .toAbsolutePath().toString())));
         AtomicBoolean refreshed = new AtomicBoolean();
 
         Object dialog = new Object();
@@ -85,7 +88,8 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
         LaterInvocator.enterModal(dialog);
         try {
             ModalityState modality = ModalityState.current();
-            BulkArchiveDialog.loadStatuses(rows, name -> dag, modality, NEVER_EXPIRED, () -> refreshed.set(true));
+            BulkArchiveDialog.loadStatuses(rows, name -> dag, BulkArchiveDialog::readTasks, modality, NEVER_EXPIRED,
+                    () -> refreshed.set(true));
             arrivedWhileOpen = within(refreshed::get);
         } finally {
             LaterInvocator.leaveModal(dialog);
@@ -94,9 +98,13 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
 
         assertTrue("the table refresh must run while the dialog is open", arrivedWhileOpen);
         for (BulkArchiveDialog.ChangeRow row : rows) {
-            assertEquals(expected, row.artifactStatus);
+            assertEquals(expected, BulkArchiveReadiness.artifactsCell(row));
             assertTrue(row.allComplete);
         }
+        assertEquals("No tasks", BulkArchiveReadiness.tasksCell(rows.get(0)));
+        assertTrue(BulkArchiveReadiness.ready(rows.get(0)));
+        assertEquals("1/6", BulkArchiveReadiness.tasksCell(rows.get(1)));
+        assertFalse(BulkArchiveReadiness.ready(rows.get(1)));
     }
 
     public void testWithoutTheDialogsModalityTheStatusRefreshIsHeld() throws Exception {
@@ -107,8 +115,8 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
         boolean arrivedWhileOpen;
         LaterInvocator.enterModal(dialog);
         try {
-            BulkArchiveDialog.loadStatuses(rows, name -> capturedStatus(), ModalityState.nonModal(), NEVER_EXPIRED,
-                    () -> refreshed.set(true));
+            BulkArchiveDialog.loadStatuses(rows, name -> capturedStatus(), BulkArchiveDialog::readTasks,
+                    ModalityState.nonModal(), NEVER_EXPIRED, () -> refreshed.set(true));
             arrivedWhileOpen = within(refreshed::get);
         } finally {
             LaterInvocator.leaveModal(dialog);
@@ -119,8 +127,8 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
 
     public void testAnExpiredDialogDropsTheStatusRefresh() throws Exception {
         AtomicBoolean refreshed = new AtomicBoolean();
-        BulkArchiveDialog.loadStatuses(rows("alpha"), name -> null, ModalityState.nonModal(), ignored -> true,
-                () -> refreshed.set(true));
+        BulkArchiveDialog.loadStatuses(rows("alpha"), name -> null, BulkArchiveDialog::readTasks,
+                ModalityState.nonModal(), ignored -> true, () -> refreshed.set(true));
         within(refreshed::get);
         assertFalse("a closed dialog must not be updated", refreshed.get());
     }
@@ -268,11 +276,18 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
                 throw new IllegalStateException("status failed");
             }
             return dag;
+        }, change -> {
+            if (change.getName().equals("beta")) throw new IllegalStateException("tasks failed");
+            return BulkArchiveDialog.readTasks(change);
         }, ModalityState.nonModal(), NEVER_EXPIRED, () -> refreshed.set(true));
         assertTrue("the refresh still runs", within(refreshed::get));
-        assertEquals("unknown", rows.get(0).artifactStatus);
-        assertEquals(dag.getArtifacts().size() + "/" + dag.getArtifacts().size() + " complete",
-                rows.get(1).artifactStatus);
+        assertEquals("?", BulkArchiveReadiness.artifactsCell(rows.get(0)));
+        assertFalse(BulkArchiveReadiness.ready(rows.get(0)));
+        assertEquals(dag.getArtifacts().size() + "/" + dag.getArtifacts().size(),
+                BulkArchiveReadiness.artifactsCell(rows.get(1)));
+        assertEquals("a task count that fails reads as unknown, not as no tasks", "?",
+                BulkArchiveReadiness.tasksCell(rows.get(1)));
+        assertFalse(BulkArchiveReadiness.ready(rows.get(1)));
     }
 
     public void testWithoutTheDialogsModalityTheArchiveStepWaitsForTheDialogToClose() throws Exception {
@@ -377,9 +392,13 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
         BulkArchiveDialog dialog = new BulkArchiveDialog(getProject(),
                 List.of(new Change("alpha", "/fixture/openspec/changes/alpha")));
         com.intellij.openapi.util.Disposer.register(getTestRootDisposable(), dialog.getDisposable());
+        // Rows start unticked: tick it, so the run reaches the failing check.
+        dialog.tableModelForTest().setValueAt(true, 0, 0);
+        AtomicBoolean checked = new AtomicBoolean();
         BulkArchiveDialog.Archiver dying = new BulkArchiveDialog.Archiver() {
             @Override
             public List<String> check(String changeName) {
+                checked.set(true);
                 throw new AssertionError("unexpected failure outside the per-change handling");
             }
 
@@ -400,6 +419,7 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
         }, () -> dialog.runBulkArchive(dying));
         PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
 
+        assertTrue("the run reached the failing check", checked.get());
         assertTrue("OK must be re-enabled so the dialog can be closed", dialog.isOKActionEnabled());
     }
 

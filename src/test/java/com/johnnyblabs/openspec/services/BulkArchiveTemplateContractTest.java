@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BulkArchiveTemplateContractTest {
 
     private static final Path ROOT = Path.of("src/test/resources/fixtures/cli/bulk-archive-template");
-    static final List<String> RELEASES = List.of("1.3.0", "1.7.0", "1.8.0", "1.13.0", "1.13.1", "2.2.0");
+    static final List<String> RELEASES = List.of("1.3.0", "1.7.0", "1.8.0", "1.13.0", "1.13.1", "1.13.2", "2.2.0");
     private static final String SHARED_TARGET = "another selected change resolves to the same target name";
 
     private static String lines(String release) throws IOException {
@@ -94,6 +94,53 @@ class BulkArchiveTemplateContractTest {
         for (String release : RELEASES) {
             assertTrue(order(release).contains("Checking add-rest-api (created 2026-01-10)"), release);
             assertTrue(order(release).contains("Will apply add-rest-api specs first"), release);
+        }
+    }
+
+    private static String selection(String release) throws IOException {
+        return Files.readString(ROOT.resolve(release).resolve("selection.txt"));
+    }
+
+    @Test
+    void everyCapturedReleaseSaysNotToAutoSelectAndOffersAllChanges() throws IOException {
+        for (String release : RELEASES) {
+            assertTrue(selection(release).contains("Do NOT auto-select. Always let the user choose."), release);
+            assertTrue(selection(release).contains("Include an option for \"All changes\""), release);
+        }
+    }
+
+    @Test
+    void everyCapturedReleaseAsksBeforeArchivingIncompleteChanges() throws IOException {
+        for (String release : RELEASES) {
+            String lines = selection(release);
+            assertTrue(lines.contains("\"Archive all N changes\""), release);
+            assertTrue(lines.contains("\"Archive only N ready changes (skip incomplete)\""), release);
+            assertTrue(lines.contains("make clear they'll be archived with warnings"), release);
+            assertTrue(lines.contains("add-verify-skill: 1 incomplete artifact, 3 incomplete tasks"), release);
+            assertTrue(lines.contains("note as \"No tasks\""), release);
+        }
+    }
+
+    private static boolean from(String release, String boundary) {
+        return com.johnnyblabs.openspec.util.CliVersion.atLeast(release, boundary);
+    }
+
+    @Test
+    void theQuestionsRoutingStartsIn170AndBlockedStaysFailedFrom1131() throws IOException {
+        for (String release : RELEASES) {
+            String lines = selection(release);
+            assertTrue(lines.contains("- \"Cancel\""), release);
+            assertEquals(from(release, "1.7.0"), lines.contains("\"Cancel\" — stop, do not archive"), release);
+            assertEquals(from(release, "1.7.0"), lines.contains("record the rest as Skipped"), release);
+            assertEquals(from(release, "1.13.1"), lines.contains("except `Blocked` changes, which stay Failed"), release);
+        }
+    }
+
+    @Test
+    void taskStatusIsShownInTheSelectionFrom1132() throws IOException {
+        for (String release : RELEASES) {
+            assertEquals(from(release, "1.13.2"),
+                    selection(release).contains("Show each change name and task status from the list output"), release);
         }
     }
 }
