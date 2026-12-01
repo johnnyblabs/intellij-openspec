@@ -31,10 +31,10 @@ The IntelliJ plugin supports OpenSpec CLI 1.3.0 through 2.2.x, targeting 2.2.0, 
 | List specs/changes | Yes (tree + menu) | No | Partial | Yes | Yes |
 | Full lifecycle (init -> archive) | Yes | No | Partial | No | No |
 | Fast-Forward (create + generate all) | Yes (one-click) | No | No | No | No |
-| Continue (generate next artifact) | Yes | No | No | No | No |
-| Verify (check completeness) | Yes (report dialog) | No | No | No | No |
-| Sync delta specs to main specs | Yes (preview dialog) | No | No | No | No |
-| Bulk archive (multi-change) | Yes (conflict detection) | No | No | No | No |
+| Continue (generate next artifact) | Yes (menu, change right-click, workflow panel) | No | No | No | No |
+| Verify (check completeness) | Yes (report-only dialog; hands the full check to your AI tool's verify workflow) | No | No | No | No |
+| Sync delta specs to main specs | Yes (preview runs your CLI's archive on a copy; retires capabilities, adds the retirement marker) | No | No | No | No |
+| Bulk archive (multi-change) | Yes (conflict detection, oldest-first order, asks before archiving incomplete changes) | No | No | No | No |
 | CLI update (refresh generated skills and commands) | Yes (Update OpenSpec…, previews every planned change on CLI 1.15+) | No | No | No | No |
 | Explore (first step, before a change) | Yes (uses your AI tool's own explore command; panel + copy; per-change Explore) | No | No | No | No |
 | Ask the Agent (CLI 2.2 router) | Yes (a plain-words request to OpenSpec's `/openspec` router, which answers or runs the right skill) | No | No | No | No |
@@ -75,7 +75,7 @@ The IntelliJ plugin supports OpenSpec CLI 1.3.0 through 2.2.x, targeting 2.2.0, 
 | Secure credential storage (OS keychain) | Yes (PasswordSafe) | No | No | No | No |
 | API connection test | Yes | No | No | No | No |
 | Actionable provider errors | Yes (billing/limit vs retry, request ID) | No | No | No | No |
-| AI tool auto-detection | Yes (every tool your OpenSpec CLI supports, 87 on 2.1, detected as the CLI detects them) | No | No | No | No |
+| AI tool auto-detection | Yes (every tool your OpenSpec CLI supports, 87 on 2.1 and 2.2, detected as the CLI detects them) | No | No | No | No |
 | Tool type classification (CLI/IDE panel) | Yes | No | No | No | No |
 | Tool-aware guidance text | Yes | No | No | No | No |
 | Preferred tool selection | Yes (persisted) | No | No | No | No |
@@ -180,14 +180,14 @@ The IntelliJ plugin supports OpenSpec CLI 1.3.0 through 2.2.x, targeting 2.2.0, 
 - Works fully offline without CLI (built-in fallback mode)
 - Fast-Forward: one-click change creation + full artifact generation
 - Spec sync: merge delta specs into main specs with preview dialog
-- Bulk archive with conflict detection for multi-change projects
+- Bulk archive with conflict detection, oldest-first order, and a question before archiving incomplete changes
 - Explore as the first step: hands your AI tool its own OpenSpec explore command, or assembles full project context (nested capabilities, every artifact) for the Explore tab
 - Ask the Agent (OpenSpec CLI 2.2): a plain-words request to OpenSpec's `/openspec` router, which answers or runs the right skill (or several in order)
 - Revise Change: send your agent back to a change's plan through OpenSpec's own update workflow
 - Direct API regenerations reviewed before they're written, and every API write labelled in Local History
 - Custom schema management: fork, create, and switch workflow schemas
 - Config profile display and workflow management
-- Verify action: completeness and task-progress checking with report dialog
+- Verify: a report that never archives, plus a handoff to your AI tool's verify workflow for correctness and coherence
 - Coordination tab tracking the OpenSpec client's evolving multi-repo model — 1.4 workspaces/context-stores/initiatives and the 1.5 store/workset model — with a read-only listing plus create/manage actions, version-gated to the detected CLI
 
 ### Codder13 (VS Code)

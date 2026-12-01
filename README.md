@@ -11,7 +11,7 @@ An IDE-native client for the [OpenSpec](https://github.com/fission-ai/openspec) 
 
 - **Changes browser & Change Deltas pane** — a Changes tree beside a pane that shows what the selected change will add, modify or remove in your specs, with its Validate verdict. Artifact-status badges and task counts on the tree show where each change stands, and Search Everywhere searches requirement and scenario text
 - **Validation you can navigate** — real-time editor inspections and quick-fixes matching the OpenSpec CLI's own parser, plus a Validate action (from the toolbar or the Project View context menu, scoped to the clicked change or spec) whose results render grouped by file with clickable file:line links and per-severity coloring
-- **Change lifecycle** — create, implement, verify, and archive OpenSpec changes from a dedicated tool window, with schema-aware completeness gates and task-level progress. With OpenSpec CLI 1.5 or later, archiving runs through your CLI's own rules, and a refusal shows the CLI's reason and suggested fix
+- **Change lifecycle** — create, implement, verify, and archive OpenSpec changes from a dedicated tool window, with schema-aware completeness gates and task-level progress. Continue a change from its right-click menu or the workflow panel; Verify reports without archiving, or hands the full check to your AI tool's verify workflow; Bulk Archive archives oldest first and asks before archiving an unfinished change. With OpenSpec CLI 1.5 or later, archiving runs through your CLI's own rules, and a refusal shows the CLI's reason and suggested fix. Sync Specs previews exactly what your CLI's archive would write, including retiring a capability, and offers to add the retirement marker when OpenSpec asks for it
 - **Works with your AI tooling** — detects the AI coding tools OpenSpec supports (87 on OpenSpec 2.1 and 2.2, including Claude Code, GitHub Copilot, Cursor and Gemini CLI), the way the OpenSpec CLI detects them, and hands generation off to the one you already use, or calls the Anthropic, OpenAI, or Google APIs directly with your own key. On OpenSpec 2.2, **Ask the Agent** hands a plain-words request to OpenSpec's `/openspec` router, which answers, or runs the right OpenSpec skill (or several in order)
 - **Schema authoring** — fork, create, and validate custom workflow schemas, with template editing and resolution-provenance tags straight from the CLI
 - **Stores & worksets** — browse and manage the OpenSpec CLI 1.5 coordination model, with health diagnostics and graceful support back to the 1.4 workspace model
@@ -39,7 +39,7 @@ flowchart LR
     P -. "no CLI installed" .-> BI["Built-in fallback<br/>validator · spec sync"]
     CLI --> FS[("openspec/<br/>specs · changes")]
     BI --> FS
-    P -- "hands off a prompt<br/>or /openspec-* skill" --> AI["Your AI tool<br/>Claude Code, Copilot, Cursor, …"]
+    P -- "hands off a prompt,<br/>an /openspec-* skill<br/>or the /openspec router" --> AI["Your AI tool<br/>Claude Code, Copilot, Cursor, …"]
     P -- "Direct API, your key" --> API["Anthropic · OpenAI · Google"]
     AI --> FS
 ```
@@ -50,12 +50,15 @@ Every change follows OpenSpec's lifecycle. The plugin puts each step one click a
 
 ```mermaid
 flowchart LR
+    ASK(["Ask the Agent<br/>/openspec router"]) -.-> PR
     E(["Explore"]) -.-> PR["Propose<br/>proposal · specs · design · tasks"]
+    PR -. "Continue<br/>next artifact" .-> PR
     PR --> V{"Validate"}
     V -- "issues" --> PR
     V -- "clean" --> AP["Apply<br/>implement the tasks"]
-    AP --> VE["Verify"]
-    VE --> AR["Archive<br/>deltas merged into the specs"]
+    AP --> VE["Verify<br/>report only"]
+    VE -. "Archive…" .-> AR["Archive<br/>deltas merged into the specs"]
+    AP --> AR
     AR --> S[("openspec/specs")]
 ```
 
@@ -113,7 +116,7 @@ brew install openspec                        # macOS and Linux
 
 | CLI | What the plugin does |
 |-----|----------------------|
-| **2.0.x – 2.2.x** | OpenSpec 2's skills-only layout: skills in `.agents/skills`, linked from each tool's folder, for the project or the whole machine. Update previews the 1.x → 2.x migration. Validation and archive follow each release. [2.x note](docs/cli-versions/2.x.md) |
+| **2.0.x – 2.2.x** | OpenSpec 2's skills-only layout: skills in `.agents/skills`, linked from each tool's folder, for the project or the whole machine. Update previews the 1.x → 2.x migration. Validation and archive follow each release. 2.2: Ask the Agent reaches the `/openspec` router. [2.x note](docs/cli-versions/2.x.md) |
 | **1.15.x – 1.17.x** | Update shows what it will change before applying it. The standalone binary (no Node.js) is detected. |
 | **1.5.x – 1.14.x** | Stores and worksets in the Coordination tab, with health and write actions. The built-in validator follows each release's rules. |
 | **1.4.x** | The legacy coordination model: workspaces, context stores and initiatives. |
