@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## v2.2.0
+
 ### Added
 
 - **Ask the Agent: reach OpenSpec 2.2's `/openspec` router from the IDE.** OpenSpec > Ask the Agent (OpenSpec Router)…, also on the tool window toolbar, takes a request in plain words, such as "where does add-auth stand?" or "verify add-auth, then archive it". It hands the request, as typed, to OpenSpec's router skill, which answers, or picks and runs the right OpenSpec skill (or several in order). It is spelled for your AI tool as OpenSpec spells it: `/openspec`, `$openspec` in Codex, `/skill:openspec` in Kimi Code. It needs OpenSpec CLI 2.2 and the router skill; if your tool doesn't have the skill, you're told to run `openspec update`.
