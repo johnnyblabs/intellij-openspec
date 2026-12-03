@@ -1,0 +1,32 @@
+{
+  "home": {},
+  "links": {
+    "project": {
+      ".qwen/skills/openspec": "../../.agents/skills/openspec",
+      ".qwen/skills/openspec-apply-change": "../../.agents/skills/openspec-apply-change",
+      ".qwen/skills/openspec-archive-change": "../../.agents/skills/openspec-archive-change",
+      ".qwen/skills/openspec-explore": "../../.agents/skills/openspec-explore",
+      ".qwen/skills/openspec-propose": "../../.agents/skills/openspec-propose",
+      ".qwen/skills/openspec-sync-specs": "../../.agents/skills/openspec-sync-specs",
+      ".qwen/skills/openspec-update-change": "../../.agents/skills/openspec-update-change"
+    }
+  },
+  "project": {
+    ".agents/skills/.openspec-target": "@131a9b9a2a2cceef",
+    ".agents/skills/openspec-apply-change/SKILL.md": "@02e0e203f76635d6",
+    ".agents/skills/openspec-archive-change/SKILL.md": "@53731ec8352481a6",
+    ".agents/skills/openspec-explore/SKILL.md": "@e373678f58490440",
+    ".agents/skills/openspec-propose/SKILL.md": "@87666f864531a9d4",
+    ".agents/skills/openspec-sync-specs/SKILL.md": "@e3dceca6227f6b9f",
+    ".agents/skills/openspec-update-change/SKILL.md": "@80c7e03c79c206eb",
+    ".agents/skills/openspec/SKILL.md": "@1a4ca74d23761032",
+    ".agents/skills/openspec/references/answers.md": "@174dda7f6d39aba3",
+    ".agents/skills/openspec/references/where-things-stand.md": "@7abd5d2b62a3818a",
+    ".qwen/commands/opsx-apply.toml": "@2d4b89c92560e615",
+    ".qwen/commands/opsx-archive.toml": "@1de04b39d1c693c5",
+    ".qwen/commands/opsx-explore.toml": "@2732611f65bc8924",
+    ".qwen/commands/opsx-propose.toml": "@acff9a8fb728947d",
+    ".qwen/commands/opsx-sync.toml": "@6f3425d3a45d653e",
+    ".qwen/commands/opsx-update.toml": "@707c4821b422eb2e"
+  }
+}

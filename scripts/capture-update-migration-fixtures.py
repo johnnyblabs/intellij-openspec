@@ -155,6 +155,14 @@ def shared_2x_edited_from_211(project, home, v):
     append(project, ".agents/skills/openspec-explore/SKILL.md")
 
 
+def shared_2x_edited_from_220(project, home, v):
+    """A shared skill 2.2.0 wrote, then edited: 2.3.0 writes new text, so the edited copy is overwritten."""
+    if v != "2.3.0":
+        raise Skip("2.3.0 updating 2.2.0's edited copy")
+    _init_2x(project, home, "2.2.0")
+    append(project, ".agents/skills/openspec-explore/SKILL.md")
+
+
 def shared_2x_unedited_from_200_custom(project, home, v):
     """2.0.0's texts for a profile without apply, unedited: a later release plans them (the 2.0.0 renderings negative)."""
     if key(v) < key("2.1.0"):
@@ -164,7 +172,7 @@ def shared_2x_unedited_from_200_custom(project, home, v):
 
 def shared_2x_unedited_from_210(project, home, v):
     """2.1.0's core texts, unedited: its archive-change differs from 2.1.1's, so a later release plans it."""
-    if v not in ("2.1.1", "2.2.0"):
+    if v not in ("2.1.1", "2.2.0", "2.3.0"):
         raise Skip("a later release updating 2.1.0's texts")
     _init_2x(project, home, "2.1.0")
 
@@ -256,21 +264,21 @@ def retired_tool_edited(project, home, v):
 
 def shared_own_skill(project, home, v):
     """A skill of the user's own at an OpenSpec name in .agents/skills: 2.0.0 keeps it as the user's; 2.1 drops that."""
-    if v not in ("2.0.0", "2.1.1", "2.2.0"):
-        raise Skip("captured on 2.0.0, and on 2.1.1 and 2.2.0 after the report went")
+    if v not in ("2.0.0", "2.1.1", "2.2.0", "2.3.0"):
+        raise Skip("captured on 2.0.0, and on 2.1.1, 2.2.0 and 2.3.0 after the report went")
     seed_init(project, home, ["claude"])
     own = project / ".agents" / "skills" / "openspec-explore" / "SKILL.md"
     own.parent.mkdir(parents=True)
     own.write_text("---\nname: openspec-explore\ndescription: My own explore skill\n---\n\nMine.\n")
 
 
-OLDER_RELEASES = ("2.0.0", "2.1.1", "2.2.0")  # offline releases; 2.1.1 has 2.1.0's rules and needs no network
+OLDER_RELEASES = ("2.0.0", "2.1.1", "2.2.0", "2.3.0")  # offline releases; 2.1.1 has 2.1.0's rules and needs no network
 
 
 def _older_command_project(project, home, v, tool, seed, edited):
     """A project last set up by an older 1.x release, whose command files only 1.x legacy cleanup removes."""
     if v not in OLDER_RELEASES:
-        raise Skip("captured on 2.0.0, 2.1.1 and 2.2.0")
+        raise Skip("captured on 2.0.0, 2.1.1, 2.2.0 and 2.3.0")
     seed_init(project, home, [tool], seed)
     if edited:
         append(project, edited)
@@ -298,7 +306,7 @@ def qwen_160_edited(project, home, v):
 
 def _former_root_links(project, home, v, edited):
     if v not in OLDER_RELEASES:
-        raise Skip("captured on 2.0.0, 2.1.1 and 2.2.0")
+        raise Skip("captured on 2.0.0, 2.1.1, 2.2.0 and 2.3.0")
     seed_init(project, home, ["codex", "kimi"])
     skills = project / ".kimi" / "skills"
     skills.mkdir(parents=True)
@@ -361,6 +369,7 @@ CASES = {
     "shared-2x-edited": shared_2x_edited,
     "shared-2x-edited-from-2.0.0": shared_2x_edited_from_200,
     "shared-2x-edited-from-2.1.1": shared_2x_edited_from_211,
+    "shared-2x-edited-from-2.2.0": shared_2x_edited_from_220,
     "shared-2x-unedited-from-2.0.0-custom": shared_2x_unedited_from_200_custom,
     "shared-2x-unedited-from-2.1.0": shared_2x_unedited_from_210,
     "profile-shrink": profile_shrink,

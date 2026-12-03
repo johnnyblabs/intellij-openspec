@@ -1,0 +1,10 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "unparseable_config",
+      "message": "Could not parse /fixture/demo-project/openspec/config.yaml (Map keys must be unique at line 8, column 5:).",
+      "fix": "Fix the YAML syntax in /fixture/demo-project/openspec/config.yaml."
+    }
+  ]
+}

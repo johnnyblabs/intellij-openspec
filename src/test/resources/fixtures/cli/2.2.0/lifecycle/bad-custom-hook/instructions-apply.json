@@ -1,0 +1,41 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/demo/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/demo/specs/cap-a/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/demo/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 1,
+    "complete": 1,
+    "remaining": 0
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "1.1 Do the second thing",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/demo/tasks.md",
+      "line": 3
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "all_done",
+  "missingPrerequisites": [
+    "design"
+  ],
+  "instruction": "All tracked tasks are complete.\nReview or verify the change as appropriate before archiving.",
+  "context": "Demo project context.\n",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

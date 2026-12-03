@@ -11,14 +11,14 @@
           "message": "Purpose section is too brief (less than 50 characters)"
         }
       ],
-      "durationMs": 4
+      "durationMs": 3
     },
     {
       "id": "demo",
       "type": "change",
       "valid": true,
       "issues": [],
-      "durationMs": 14
+      "durationMs": 12
     },
     {
       "id": "lifecycle",

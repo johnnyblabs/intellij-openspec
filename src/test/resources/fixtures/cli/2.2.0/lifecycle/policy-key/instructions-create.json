@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "Missing required option --change. Available changes:\n  demo"
+    }
+  ]
+}

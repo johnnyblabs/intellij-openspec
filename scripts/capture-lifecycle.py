@@ -19,7 +19,10 @@ Writes, under src/test/resources/fixtures/cli/<v>/lifecycle/<case>/:
 
 Paths are sanitized to /fixture/demo-project and /fixture/home. Packages come from the shared scratch cache, never npx.
 
-Usage: scripts/capture-lifecycle.py 2.3.0 [later releases ...]
+2.2.0 is captured too, as the baseline: it has no lifecycle actions, so its runs show how the release before them
+treats the same config files (an unknown top-level key, and the YAML errors 2.3.0 now confines to the block).
+
+Usage: scripts/capture-lifecycle.py 2.2.0 2.3.0 [later releases ...]
 """
 import shutil
 import sys
@@ -31,7 +34,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 from openspec_capture import cli, key, run, sanitize, write_fixture  # noqa: E402
 
 FIXTURES = REPO / "src/test/resources/fixtures/cli"
-FIRST = "2.3.0"
+FIRST = "2.2.0"  # the baseline; lifecycle actions arrived in 2.3.0
 
 BASE = "schema: spec-driven\ncontext: |\n  Demo project context.\n"
 
@@ -134,6 +137,10 @@ CASES = {
                           "    - on: change.apply.before\n      action: a\n      mode: suggest\n"),
     "duplicate-lifecycle-key": "lifecycle:\n  actions: {}\nlifecycle:\n  triggers: []\n",
     "not-a-mapping": "lifecycle: [a, b]\n",
+    # 2.3.0 parses the rest of config.yaml without the lifecycle: block (dist/core/project-config.js parseConfigYaml),
+    # so a YAML error inside the block no longer makes the whole file unparseable; one outside it still does.
+    "unresolved-alias": "lifecycle:\n  actions: *nope\n",
+    "duplicate-key-outside-block": "context: Again.\nlifecycle:\n  actions: {}\n",
     "many-problems": ("lifecycle:\n  actions:\n    Bad_Id:\n      instructions: ''\n      extra: 1\n"
                       "  triggers:\n    - on: change.nope\n      action: missing\n"),
 }
@@ -142,6 +149,7 @@ COMMANDS = [
     ("validate-all.json", ["validate", "--all", "--json"]),
     ("validate-all.txt", ["validate", "--all"]),
     ("validate-changes.json", ["validate", "--changes", "--json"]),
+    ("validate-specs.json", ["validate", "--specs", "--json"]),
     ("lifecycle-actions.json", ["lifecycle", "actions", "--json"]),
     ("lifecycle-actions.txt", ["lifecycle", "actions"]),
     ("lifecycle-actions-at-apply-before.json", ["lifecycle", "actions", "--at", "change.apply.before", "--json"]),
@@ -190,7 +198,7 @@ def main():
         sys.exit("name the releases, e.g. 2.3.0")
     for v in versions:
         if key(v) < key(FIRST):
-            sys.exit(f"{v}: lifecycle actions arrived in {FIRST}")
+            sys.exit(f"{v}: the captures start at the {FIRST} baseline")
         shutil.rmtree(FIXTURES / v / "lifecycle", ignore_errors=True)
         for name, lifecycle in CASES.items():
             capture(v, name, lifecycle)

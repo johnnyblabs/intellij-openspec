@@ -8,7 +8,7 @@ Plugin v2.2.0 targets CLI 2.2.0. CLI 2.3.0 was compared with 2.2.0 by running bo
   - validation verdicts, default and strict, on all four parity corpora;
   - the workflow set and the workflow invocations;
   - the tool registry, and every detection verdict (`configured.json`, `detected.json`) in `detect/`;
-  - store-root resolution;
+  - store-root resolution for every captured layout (none holds a `lifecycle:` block);
   - upstream's released-file set (`RELEASED_GENERATED_FINGERPRINTS`, 2867 fingerprints, same digest);
   - `engines.node >=22.20.0`.
 - **New: lifecycle actions.**
@@ -18,9 +18,12 @@ Plugin v2.2.0 targets CLI 2.2.0. CLI 2.3.0 was compared with 2.2.0 by running bo
   - `validate --all` adds a `{"id": "lifecycle", "type": "config"}` item, and a `config` entry in `summary.byType`, whenever a block exists. A broken block fails the run (exit 1) even when every spec and change is valid. `--specs`, `--changes` and single items never check it.
 - **Changed: skill texts.** Most workflow templates gain lifecycle checkpoints (`dist/core/templates/workflows/create-checkpoint.js` is a shared fragment, not a workflow). `dist/core/profiles.js` is unchanged.
 - **Changed: the router.** It drops `references/without-skills.md` and rewords `answers.md`. Updating a 2.2.0 project plans a `delete` for the dropped file, and deletes it even when the user edited it (`update-migration/router-dropped-reference-edited-from-2.2.0`, update exit 0).
+- **Changed: config parsing.** `dist/core/project-config.js` `parseConfigYaml` (2.3.0:190-236) parses the file without its top-level `lifecycle:` block. A YAML error that only surfaces inside the block, such as an unresolved alias, or a second top-level `lifecycle:` key, no longer makes the file unparseable: `validate --specs` passes, and only `validate --all` reports it, through the `config/lifecycle` item (`2.3.0/lifecycle/unresolved-alias`, `duplicate-lifecycle-key`; on 2.2.0 both are `unparseable_config`). A duplicate key outside the block still fails on both. The CLI got laxer here, so this is Branch B (D7).
+- **Changed: update's machine-wide skills.** `dist/core/update.js` (2.3.0:122-168): a project that keeps its own skills no longer refreshes the machine-wide ones, and says they are out of date instead (`machine-wide/*/update.out`). The plan the preview reads is unchanged.
+- **Smaller template and CLI changes:** `update-change` no longer hands off to `openspec archive "<name>"`; `archive-change` adds a Cancel choice (the plugin's sync question already has one); `new change` checks for an existing change after resolving the schema, so the order of its errors changes; `--store` reaches `lifecycle actions`.
 - **Help.** `openspec --help` lists `lifecycle`; `instructions --help` says "artifacts, create, apply, or archive"; `archive --help` adds that the CLI's deterministic spec merge is in maintenance mode.
 
-For validation this is neither Branch A nor Branch B: no validator rule moves.
+No validator rule moves. Config parsing is Branch B for one family of input (D7).
 
 ## Goals / Non-Goals
 
@@ -31,16 +34,16 @@ For validation this is neither Branch A nor Branch B: no validator rule moves.
 
 **Non-Goals:**
 - Handling the `config/lifecycle` validate item, the `lifecycle`/`lifecycleError` instruction fields, the direct-action gap, surfacing lifecycle actions, and the archive wording. Each is its own tracked change.
-- Porting the lifecycle reader into the built-in validator. Whether it should is decided with the validate item; the precedent (1.14's warnings) keeps CLI-only checks out of it.
+- Porting the lifecycle reader's own checks into the built-in validator. Whether it should is decided with the validate item; the precedent (1.14's warnings) keeps CLI-only checks out of it.
 - The two detection differences found while capturing (Antigravity beside an `agents` owner, and the built-in add dropping AiderDesk). Upstream's verdicts are the same on 2.2.0, so they predate this bump and are tracked separately.
 
 ## Decisions
 
 ### D1. Captures in the repository, from the cache
 
-Every capture script that captured 2.2.0 runs for 2.3.0 from `$OSP_CAPTURE_CACHE/2.3.0`, never a pinned `npx`. Scripts with a fixed release list gain 2.3.0. The set matches 2.2.0's: `errors/` keeps the `init-*` cases only, and detection cases pinned to boundary releases stay on those releases. `released-2x-skill-fingerprints.txt` is rebuilt from every 2.x release, 2.0.0 through 2.3.0, since the script writes the set from the releases it is given.
+Every capture script that captured 2.2.0 runs for 2.3.0 from `$OSP_CAPTURE_CACHE/2.3.0`, never a pinned `npx`. Scripts with a fixed release list gain 2.3.0. The set matches 2.2.0's: `errors/` keeps the `init-*` cases only, detection cases pinned to boundary releases stay on those releases, and the update-migration cases captured on every offline 2.x release gain 2.3.0. Each "from the previous release" case has its 2.3.0 counterpart from 2.2.0. `released-2x-skill-fingerprints.txt` is rebuilt from every 2.x release, 2.0.0 through 2.3.0, since the script writes the set from the releases it is given.
 
-`scripts/capture-lifecycle.py` is new. It captures 17 `lifecycle:` blocks, four valid and 13 each with one family of problem upstream reports, against `validate --all`, `validate --changes`, `lifecycle actions` and `instructions create|apply|archive`. Nothing in this change reads them; they are the evidence for the lifecycle changes.
+`scripts/capture-lifecycle.py` is new. It captures 19 config files, the `lifecycle:` block the only difference, against `validate --all`, `--changes` and `--specs`, `lifecycle actions` and `instructions create|apply|archive`, on 2.3.0 and on 2.2.0 as the baseline. This change reads them only to hold what Validate shows today (task 3.6); they are the evidence for the lifecycle changes and for D7.
 
 A difference from 2.2.0 beyond the items above is a signal to investigate, never a fixture to edit.
 
@@ -60,7 +63,7 @@ A difference from 2.2.0 beyond the items above is a signal to investigate, never
 - 2.3.0 joins `ValidatorVerdictVersionStabilityTest.FLOOR` and `CliVersionAtLeastTest`, with an anti-lexical pair (`2.3.0 > 2.2.10` style).
 - Contract tests that replay captured releases with a per-release count or set gain 2.3.0's: the tool registry and detection replays, workflow invocations, explore paths, skill-folder shapes, update plans and the bulk-archive template's release set. Each count comes from the capture, and each test must still fail when a 2.3.0 case goes missing.
 - **Effect without a CLI:** the built-in validator follows 2.3.0, whose rules equal 2.2.0's, so users without a CLI see no change.
-- **CHANGELOG:** says so in plain words, and says that 2.3.0's lifecycle actions are not yet handled by the plugin.
+- **CHANGELOG:** says so in plain words. It also says that the agent workflows follow 2.3.0's lifecycle actions through the skills, while the plugin's own New Change, Archive and Bulk Archive, like the CLI commands they run, don't run them.
 
 ### D5. This repository's own update
 
@@ -69,6 +72,14 @@ The installed CLI must equal the target (CLAUDE.md), so install 2.3.0 globally a
 ### D6. The 2.x layout journey
 
 The 2.x layout uiSmoke journey moves from CLI 2.2.0 to 2.3.0 from the capture cache. It fails rather than skips when the cache lacks 2.3.0, as now.
+
+### D7. Config parsing on 2.3 is a separate, release-blocking change
+
+Following 2.3.0's parse means finding where a SnakeYAML error sits, and whether it lies inside the top-level `lifecycle:` block, then parsing the rest of the file without it, for CLI 2.3 and later only. `ConfigService.load`, `BuiltInValidator`'s config check and `RootResolver.readPointer` all need it. That is a change with its own requirement and tests, tracked on its own and scheduled to land before this release ships. Until it lands, `docs/cli-parity.md` records it under Known gaps: on 2.3, the built-in validator and the store-pointer read are stricter than the CLI for a YAML error inside the block. Duplicate top-level keys already pass in the plugin, since SnakeYAML allows them.
+
+### D8. Parity rows
+
+The rows this change moves are updated in `docs/cli-parity.md`: the update-migration and store-root rows gain 2.3.0, and the deliberate-difference rows on edited shared skills and router references extend to 2.3.0 and to the reference 2.3.0 deletes, which upstream deletes with no note even when the user edited it. The full CLI parity sweep for the bump is the release gate.
 
 ## Risks / Trade-offs
 

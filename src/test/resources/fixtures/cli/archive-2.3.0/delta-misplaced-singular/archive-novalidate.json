@@ -1,0 +1,15 @@
+{
+  "archive": null,
+  "root": {
+    "path": "/fixture",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "archive_spec_update_failed",
+      "message": "demo validation failed - requirement \"Old\" (line 12) is under \"## Deprecated Requirement\", which is not a delta section, so it would not be applied. Move it under ADDED/MODIFIED/REMOVED/RENAMED Requirements.",
+      "fix": "Fix the change delta specs and rerun. No files were changed."
+    }
+  ]
+}

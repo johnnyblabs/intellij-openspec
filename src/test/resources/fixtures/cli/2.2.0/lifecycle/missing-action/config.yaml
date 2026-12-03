@@ -1,0 +1,11 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions:
+    a:
+      instructions: Do a.
+  triggers:
+    - on: change.apply.before
+      action: b
+      mode: auto
