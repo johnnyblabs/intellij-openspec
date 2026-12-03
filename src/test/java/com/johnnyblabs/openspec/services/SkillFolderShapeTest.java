@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class SkillFolderShapeTest {
 
-    static final Set<String> REQUIRED = Set.of("2.0.0", "2.1.1", "2.2.0");
+    static final Set<String> REQUIRED = Set.of("2.0.0", "2.1.1", "2.2.0", "2.3.0");
     static final String SPOT = ".claude/skills/openspec-explore";
     static final String SHARED = ".agents/skills/openspec-explore";
 

@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class SkillToolListReleaseContractTest {
 
-    static final Set<String> RELEASES = Set.of("1.8.0", "1.10.0", "1.11.0", "1.14.3", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0");
+    static final Set<String> RELEASES = Set.of("1.8.0", "1.10.0", "1.11.0", "1.14.3", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0");
     @TempDir
     Path tmp;
 

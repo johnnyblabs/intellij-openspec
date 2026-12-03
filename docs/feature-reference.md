@@ -629,7 +629,7 @@ With more than one copy, the plugin normally picks the one your terminal runs, b
 
 The **Update OpenSpec…** action runs `openspec update` (on CLI 1.15+, after showing you the [preview](#update-preview)). That refreshes your project's generated instruction files (skills and commands) to match the CLI you have; it doesn't upgrade the CLI itself.
 
-**Supported CLI versions.** The plugin supports OpenSpec CLI 1.3.0 through 2.2.x and targets 2.2.0; it also works with no CLI installed. Every command and option it runs is fitted to the CLI you have: when your CLI is too old for a feature, the plugin says which CLI version the feature needs instead of passing an option your CLI would reject. When you upgrade, downgrade, install or remove the CLI while the IDE is open, the enabled actions and the status-bar profile follow on the next detection.
+**Supported CLI versions.** The plugin supports OpenSpec CLI 1.3.0 through 2.3.x and targets 2.3.0; it also works with no CLI installed. Every command and option it runs is fitted to the CLI you have: when your CLI is too old for a feature, the plugin says which CLI version the feature needs instead of passing an option your CLI would reject. When you upgrade, downgrade, install or remove the CLI while the IDE is open, the enabled actions and the status-bar profile follow on the next detection.
 
 ### "Fast-Forward", "Continue", or other actions are grayed out
 

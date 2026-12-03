@@ -35,7 +35,7 @@ class CliArchiveMergeContractTest {
 
     static final List<String> RELEASES = List.of("1.3.0", "1.3.1", "1.4.0", "1.4.1", "1.5.0", "1.6.0", "1.7.0", "1.8.0",
             "1.9.0", "1.11.0", "1.12.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "1.14.2", "1.14.3", "1.16.0", "1.16.1",
-            "2.1.0", "2.1.1", "2.2.0");
+            "2.1.0", "2.1.1", "2.2.0", "2.3.0");
     /** Cases outside the merge: the archive folder's naming (the copy has no archive folder), and --skip-specs. */
     static final Set<String> NOT_MERGE = Set.of("already-dated-name", "existing-target-already-applied",
             "existing-target-local", "existing-target-no-delta", "existing-target-skip-specs", "existing-target-utc",

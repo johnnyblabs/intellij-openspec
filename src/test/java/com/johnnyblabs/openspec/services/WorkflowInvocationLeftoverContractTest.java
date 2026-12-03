@@ -41,7 +41,7 @@ class WorkflowInvocationLeftoverContractTest {
 
     @Test
     void twoXKeepsOnlyTheEditedCommandAndNamesTheSkill() throws IOException {
-        for (String v : List.of("2.0.0", "2.2.0")) {
+        for (String v : List.of("2.0.0", "2.2.0", "2.3.0")) {
             List<String> left = after(v, v + " update");
             assertEquals(List.of(".claude/commands/opsx/explore.md"),
                     left.stream().filter(f -> f.contains("/commands/") || f.contains("/prompts/")).toList(),
@@ -70,7 +70,7 @@ class WorkflowInvocationLeftoverContractTest {
     @Test
     void onTwoXTheSkillWinsOverTheLeftoverCommand() throws IOException {
         AiTool claude = AiToolRegistry.byId("claude");
-        for (String v : List.of("2.0.0", "2.2.0")) {
+        for (String v : List.of("2.0.0", "2.2.0", "2.3.0")) {
             Path project = projectAsLeft(v);
             WorkflowInvocation.Found found = WorkflowInvocation.find(project, v, List.of(claude),
                     WorkflowInvocation.EXPLORE, WorkflowInvocation.EXPLORE_SKILL);

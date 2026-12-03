@@ -31,7 +31,7 @@ class SkillToolListRouterInferenceContractTest {
     @TestFactory
     List<DynamicTest> theInferenceReadsTheReleasesSkillNames() {
         List<DynamicTest> tests = new ArrayList<>();
-        for (String v : List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0")) {
+        for (String v : List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
             for (String name : List.of("router-skills-lock", "router-released-shared-unlisted")) {
                 tests.add(DynamicTest.dynamicTest(v + "/" + name, () -> {
                     Path dir = FixtureVersions.CLI.resolve(v).resolve("detect").resolve(name);

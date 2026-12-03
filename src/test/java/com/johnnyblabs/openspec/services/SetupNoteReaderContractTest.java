@@ -25,7 +25,7 @@ class SetupNoteReaderContractTest {
     void theNoteIsTheOneInitPrinted() throws IOException {
         List<String> wrong = new ArrayList<>();
         int checked = 0, printed = 0;
-        for (String v : List.of("1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0")) {
+        for (String v : List.of("1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
             Path dir = FixtureVersions.CLI.resolve(v);
             var notes = JsonParser.parseString(Files.readString(dir.resolve("setup-notes.json"))).getAsJsonObject();
             for (var e : notes.entrySet()) {
@@ -45,7 +45,7 @@ class SetupNoteReaderContractTest {
     /** The case behind the fix: a plain init in a project that already has skills prints Hermes's note. */
     @Test
     void aPlainInitThatStaysInTheProjectPassesTheNoteOn() throws IOException {
-        for (String v : List.of("2.1.0", "2.1.1", "2.2.0")) {
+        for (String v : List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
             Path out = FixtureVersions.CLI.resolve(v).resolve("setup-notes");
             assertNotNull(AiToolRegistry.setupLineFrom(Files.readString(out.resolve("hermes-default-keep-existing.out"))), v);
             assertNotNull(AiToolRegistry.setupLineFrom(Files.readString(out.resolve("hermes-default-saved-project.out"))), v);

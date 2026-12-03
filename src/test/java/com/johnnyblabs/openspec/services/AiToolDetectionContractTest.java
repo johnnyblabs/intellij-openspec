@@ -42,7 +42,7 @@ class AiToolDetectionContractTest {
             Map.entry("1.6.0", 13), Map.entry("1.7.0", 20), Map.entry("1.8.0", 8), Map.entry("1.10.0", 3),
             Map.entry("1.11.0", 4), Map.entry("1.13.2", 3), Map.entry("1.14.0", 2), Map.entry("1.14.3", 31),
             Map.entry("1.16.1", 30), Map.entry("1.17.0", 43), Map.entry("2.0.0", 51), Map.entry("2.1.0", 64),
-            Map.entry("2.1.1", 65), Map.entry("2.2.0", 67));
+            Map.entry("2.1.1", 65), Map.entry("2.2.0", 67), Map.entry("2.3.0", 67));
 
     @TempDir
     Path tmp;

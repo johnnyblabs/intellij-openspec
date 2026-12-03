@@ -50,7 +50,7 @@ class WorkflowInvocationContractTest {
             Map.entry("1.13.2", 585), Map.entry("1.14.0", 735), Map.entry("1.14.1", 735), Map.entry("1.14.2", 735),
             Map.entry("1.14.3", 735), Map.entry("1.15.0", 735), Map.entry("1.16.0", 735), Map.entry("1.16.1", 735),
             Map.entry("1.17.0", 735), Map.entry("2.0.0", 240), Map.entry("2.1.0", 435), Map.entry("2.1.1", 435),
-            Map.entry("2.2.0", 522));
+            Map.entry("2.2.0", 522), Map.entry("2.3.0", 522));
 
     @TempDir Path root;
 
@@ -118,19 +118,23 @@ class WorkflowInvocationContractTest {
         return FixtureVersions.compare(version, "2.0.0") >= 0 ? List.of(Layout.values()) : List.of(Layout.COPY);
     }
 
-    /** The router as upstream spells it for each tool on 2.2.0, and the request handed to it unquoted. */
+    /** The router as upstream spells it for each tool on every release that has it, and the request handed to it unquoted. */
     @Test
     void theRoutersSpellingIsUpstreamsForEveryTool() throws IOException {
-        java.util.Map<String, Integer> spellings = new java.util.TreeMap<>();
-        java.util.Set<String> plainWords = new java.util.TreeSet<>();
-        for (JsonObject row : rows("2.2.0")) {
-            if (!"router".equals(row.get("workflow").getAsString())) continue;
-            String inv = row.get("invocation").getAsString();
-            spellings.merge(inv, 1, Integer::sum);
-            if (inv.equals("the openspec skill")) plainWords.add(row.get("tool").getAsString());
+        List<String> withRouter = FixtureVersions.atLeast(releases(), "2.2.0");
+        assertTrue(withRouter.containsAll(List.of("2.2.0", "2.3.0")), "sanity: the releases with a router: " + withRouter);
+        for (String v : withRouter) {
+            java.util.Map<String, Integer> spellings = new java.util.TreeMap<>();
+            java.util.Set<String> plainWords = new java.util.TreeSet<>();
+            for (JsonObject row : rows(v)) {
+                if (!"router".equals(row.get("workflow").getAsString())) continue;
+                String inv = row.get("invocation").getAsString();
+                spellings.merge(inv, 1, Integer::sum);
+                if (inv.equals("the openspec skill")) plainWords.add(row.get("tool").getAsString());
+            }
+            assertEquals(java.util.Map.of("/openspec", 82, "$openspec", 1, "/skill:openspec", 1, "the openspec skill", 3), spellings, v);
+            assertEquals(java.util.Set.of("gsd", "rovodev", "codeassistant"), plainWords, v);
         }
-        assertEquals(java.util.Map.of("/openspec", 82, "$openspec", 1, "/skill:openspec", 1, "the openspec skill", 3), spellings);
-        assertEquals(java.util.Set.of("gsd", "rovodev", "codeassistant"), plainWords);
         assertTrue(rows("2.1.1").stream().noneMatch(r -> "router".equals(r.get("workflow").getAsString())), "2.1.1 has no router");
         assertEquals("/openspec verify add-auth, then archive it",
                 WorkflowInvocation.handoff("/openspec", "openspec", "verify add-auth, then archive it"));

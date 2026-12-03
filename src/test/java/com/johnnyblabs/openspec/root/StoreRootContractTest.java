@@ -55,7 +55,7 @@ class StoreRootContractTest {
     @Test
     void everyReleaseTheResolverGatesOnIsCaptured() {
         List<String> captured = versions();
-        for (String required : List.of("1.5.0", "1.7.0", "1.13.0", "1.13.1", "2.1.1", "2.2.0")) {
+        for (String required : List.of("1.5.0", "1.7.0", "1.13.0", "1.13.1", "2.1.1", "2.2.0", "2.3.0")) {
             assertTrue(captured.contains(required), "missing store-root capture for " + required + ": " + captured);
         }
     }

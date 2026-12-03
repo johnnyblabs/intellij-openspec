@@ -310,7 +310,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
     /** 2.1 tags skill-folder deletes and the marker {@code openspec}; the update manages them, so none is offered. */
     public void testSkillFoldersAndTheMarkerAreNeverOfferedAsLegacyFiles() {
         int planned = 0;
-        for (String v : List.of("2.1.0", "2.1.1", "2.2.0")) {
+        for (String v : List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
             for (String name : List.of("notes-beside-skill", "profile-shrink", "profile-empty", "unedited")) {
                 java.nio.file.Path json = com.johnnyblabs.openspec.util.FixtureVersions.CLI
                         .resolve(v + "/update-migration/" + name + "/plan-force.json");
@@ -326,7 +326,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
 
     /** The captured legacy cleanups still offer exactly OpenSpec's own legacy deletes. */
     public void testLegacyCapturesOfferWhatTheyOfferedBefore() {
-        for (String v : List.of("1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0")) {
+        for (String v : List.of("1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
             for (String name : List.of("legacy-pending-force", "legacy-one-edited-force")) {
                 java.nio.file.Path json = com.johnnyblabs.openspec.util.FixtureVersions.CLI
                         .resolve(v + "/update-dry-run/" + name + ".json");
@@ -421,6 +421,25 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
                 m.atRisk().stream().map(UpdateMigration.AtRisk::path).toList());
         assertFalse("Apply waits for the backed-up confirmation", m.canApply(false));
         assertTrue(m.canApply(true));
+    }
+
+    /** 2.3.0 deletes the router reference it no longer generates: an edited copy is named, as a delete, and holds Apply. */
+    public void testAnEditedDroppedRouterReferenceIsNamedAndHoldsApply() throws IOException {
+        UpdatePreviewModel edited = previewOf("2.3.0", "router-dropped-reference-edited-from-2.2.0");
+        assertEquals(List.of(new UpdateMigration.AtRisk(".agents/skills/openspec/references/without-skills.md", "delete")),
+                edited.atRisk());
+        assertFalse("Apply waits for the backed-up confirmation", edited.canApply(false));
+        assertTrue(edited.canApply(true));
+        UpdatePreviewModel unedited = previewOf("2.3.0", "router-from-2.2.0");
+        assertEquals("the reference as 2.2.0 wrote it is OpenSpec's own", List.of(), unedited.atRisk());
+        assertTrue(unedited.canApply(false));
+    }
+
+    public void testAnEdited220SharedSkillIsNamedOn230() throws IOException {
+        UpdatePreviewModel m = previewOf("2.3.0", "shared-2x-edited-from-2.2.0");
+        assertEquals(List.of(".agents/skills/openspec-explore/SKILL.md"),
+                m.atRisk().stream().map(UpdateMigration.AtRisk::path).toList());
+        assertFalse(m.canApply(false));
     }
 
     public void testUnedited2xSharedSkillsAnUpdateRewritesRaiseNoWarning() throws IOException {

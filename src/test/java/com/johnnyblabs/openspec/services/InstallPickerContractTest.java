@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @CliFixtureSuite
 class InstallPickerContractTest {
 
-    static final List<String> RELEASES = List.of("2.1.0", "2.1.1", "2.2.0");
+    static final List<String> RELEASES = List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0");
     static final List<String> CASES = List.of("extend-alias-pair", "extend-commands-only", "extend-configured",
             "extend-listed-only", "extend-machine-wide", "extend-project-markers", "extend-router-lock", "first-time",
             "first-time-configured", "first-time-project-markers");

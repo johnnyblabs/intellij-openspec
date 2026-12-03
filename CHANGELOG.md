@@ -4,6 +4,14 @@
 
 ## Unreleased
 
+### Added
+
+- **The update preview names the router reference OpenSpec 2.3 removes, if you edited it.** Updating a project set up by OpenSpec 2.2 with 2.3 deletes the router skill's `references/without-skills.md`, which 2.3 no longer generates, even when you edited it. The preview now names it and keeps Apply disabled until you confirm you've backed it up. The file as 2.2 wrote it raises no warning.
+
+### Changed
+
+- **The plugin supports OpenSpec CLI 1.3.0 through 2.3.x and targets 2.3.0.** OpenSpec 2.3 adds lifecycle actions, instructions a project sets in `openspec/config.yaml` for its agent to follow before or after creating, implementing or archiving a change. Your agent's OpenSpec workflows follow them. The plugin's own New Change, Archive and Bulk Archive run OpenSpec's commands, which don't run them, as `openspec new change` and `openspec archive` don't. A problem in the `lifecycle:` block shows in Validate as an error at `config/lifecycle`.
+
 ## v2.2.0
 
 ### Added

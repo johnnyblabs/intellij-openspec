@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class RetirementContractTest {
 
-    static final Set<String> REQUIRED = Set.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0");
+    static final Set<String> REQUIRED = Set.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0", "2.3.0");
     /**
      * The one case whose refusal can't be matched word for word: the CLI's reason quotes its own schema validator on an
      * invalid project override, which the plugin doesn't port. It refuses the same way, leaving that reason out.

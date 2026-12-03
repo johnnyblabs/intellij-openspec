@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class RetireMarkerFixContractTest {
 
-    static final List<String> RELEASES = List.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0");
+    static final List<String> RELEASES = List.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0", "2.3.0");
     /** Where adding the marker is the whole fix, on every release that retires. */
     static final Set<String> OFFERED = Set.of("without-marker", "marker-not-boolean", "marker-number", "marker-null",
             "marker-yes", "marker-false", "two-capabilities-without-marker");
@@ -166,7 +166,7 @@ class RetireMarkerFixContractTest {
             assertFalse(byName.get("two-capabilities-without-marker").cliRefusal().contains("'zoo'"), v);
             assertEquals(List.of("foo", "zoo"), two.retirableWithMarker(), v);
         }
-        assertEquals(4 * OFFERED.size(), checked);
+        assertEquals(5 * OFFERED.size(), checked);
     }
 
     private static JsonObject json(Path p) throws IOException {

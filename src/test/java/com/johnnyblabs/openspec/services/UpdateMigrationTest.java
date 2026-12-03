@@ -32,7 +32,12 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class UpdateMigrationTest {
 
-    static final List<String> RELEASES_2X = List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0");
+    /**
+     * Every captured 2.x release with an update-migration set, read from the fixtures so a new release can't be
+     * skipped silently: {@link #theCapturedCasesAreExactlyTheMatrix} then fails until {@link #CASES} names its cases.
+     */
+    static final List<String> RELEASES_2X = FixtureVersions.atLeast(
+            FixtureVersions.versionsWith("update-migration", List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")), "2.0.0");
 
     /** The captured cases that move a 1.x layout to 2.x, and so show the banner on a 2.x CLI. */
     static final Set<String> MIGRATIONS = Set.of("unedited", "edited", "notes-beside-skill", "shared-folder",
@@ -44,7 +49,7 @@ class UpdateMigrationTest {
     private static final Set<String> COMMON = Set.of("command-left-in-place", "edited", "narrow-profile",
             "nested-commands", "notes-beside-skill", "profile-empty", "profile-shrink", "retired-tool-edited",
             "shared-folder", "unedited");
-    /** The cases on 2.0.0, 2.1.1 and 2.2.0, the offline releases: older 1.x setups and former-root links. */
+    /** The cases on 2.0.0, 2.1.1, 2.2.0 and 2.3.0, the offline releases: older 1.x setups and former-root links. */
     private static final Set<String> OFFLINE = Set.of("kilocode-1131", "kilocode-1131-edited", "qwen-160",
             "qwen-160-edited", "former-root-link", "former-root-link-edited", "shared-own-skill");
 
@@ -60,7 +65,11 @@ class UpdateMigrationTest {
                     "shared-2x-unedited-from-2.1.0")),
             "2.2.0", union(COMMON, OFFLINE, LATER_2X, Set.of("after-2.0.0-kept", "eve-edited", "router-copy-edited",
                     "router-from-2.1.1", "router-reference-edited", "router-unedited", "router-skill-edited",
-                    "shared-2x-edited-from-2.1.1", "shared-2x-unedited-from-2.1.0")));
+                    "shared-2x-edited-from-2.1.1", "shared-2x-unedited-from-2.1.0")),
+            "2.3.0", union(COMMON, OFFLINE, LATER_2X, Set.of("after-2.0.0-kept", "eve-edited", "router-copy-edited",
+                    "router-from-2.1.1", "router-reference-edited", "router-unedited", "router-skill-edited",
+                    "router-from-2.2.0", "router-dropped-reference-edited-from-2.2.0", "shared-2x-edited-from-2.2.0",
+                    "shared-2x-unedited-from-2.1.0")));
 
     @SafeVarargs
     private static Set<String> union(Set<String>... sets) {
@@ -76,7 +85,8 @@ class UpdateMigrationTest {
     static final Set<String> NOT_MIGRATIONS = Set.of("profile-shrink", "profile-empty", "eve-edited", "eve-from-2.1.0",
             "after-2.0.0-kept", "retired-tool-edited",
             "router-from-2.1.1", "router-unedited", "router-reference-edited", "router-copy-edited",
-            "router-skill-edited", "shared-2x-edited", "shared-2x-edited-from-2.0.0", "shared-2x-edited-from-2.1.1",
+            "router-skill-edited", "router-from-2.2.0", "router-dropped-reference-edited-from-2.2.0",
+            "shared-2x-edited", "shared-2x-edited-from-2.0.0", "shared-2x-edited-from-2.1.1", "shared-2x-edited-from-2.2.0",
             "shared-2x-unedited-from-2.0.0-custom", "shared-2x-unedited-from-2.1.0");
 
     static Plan plan(Path json, Path exit) throws IOException {
@@ -108,7 +118,7 @@ class UpdateMigrationTest {
                 assertEquals(CASES.get(v), found, v);
             }
         }
-        assertEquals(Set.copyOf(RELEASES_2X), CASES.keySet());
+        assertEquals(CASES.keySet(), Set.copyOf(RELEASES_2X), "every captured 2.x release has a row, and every row a capture");
     }
 
     /** The command files the seeding 1.x release lists for {@code tool}, for every workflow id. */
@@ -135,7 +145,7 @@ class UpdateMigrationTest {
         int deletes = 0;
         for (var s : seeds.entrySet()) {
             Set<String> commands = listedCommandFiles(s.getValue()[0], s.getValue()[1]);
-            for (String v : List.of("2.0.0", "2.1.1", "2.2.0")) {
+            for (String v : List.of("2.0.0", "2.1.1", "2.2.0", "2.3.0")) {
                 for (String name : List.of(s.getKey(), s.getKey() + "-edited")) {
                     Path dir = FixtureVersions.CLI.resolve(v).resolve("update-migration").resolve(name);
                     Plan plain = plan(dir.resolve("plan.json"), dir.resolve("plan.exit"));
@@ -163,7 +173,7 @@ class UpdateMigrationTest {
                 }
             }
         }
-        assertEquals(36, deletes, "sanity: 2 tools x 3 releases x 6 files");
+        assertEquals(48, deletes, "sanity: 2 tools x 4 releases x 6 files");
     }
 
     /** Every command file a captured 1.x release lists (1.3.0 to 1.17.0), renamed for each workflow, is a command path. */

@@ -34,7 +34,7 @@ class ArchiveRulesContractTest {
 
     /** Each side of 1.7 (naming) and 1.8 (order), the 1.5 --json floor, and the releases the merge test replays. */
     static final List<String> RELEASES = List.of("1.3.1", "1.4.1", "1.5.0", "1.6.0", "1.7.0", "1.8.0",
-            "1.14.3", "2.1.0", "2.1.1", "2.2.0");
+            "1.14.3", "2.1.0", "2.1.1", "2.2.0", "2.3.0");
 
     static final Set<String> TARGET_CASES = Set.of("existing-target-utc", "existing-target-local",
             "existing-target-skip-specs", "existing-target-no-delta", "existing-target-already-applied", "already-dated-name");

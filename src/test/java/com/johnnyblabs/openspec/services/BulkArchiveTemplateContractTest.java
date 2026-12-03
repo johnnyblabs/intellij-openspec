@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BulkArchiveTemplateContractTest {
 
     private static final Path ROOT = Path.of("src/test/resources/fixtures/cli/bulk-archive-template");
-    static final List<String> RELEASES = List.of("1.3.0", "1.7.0", "1.8.0", "1.13.0", "1.13.1", "1.13.2", "2.2.0");
+    static final List<String> RELEASES = List.of("1.3.0", "1.7.0", "1.8.0", "1.13.0", "1.13.1", "1.13.2", "2.2.0", "2.3.0");
     private static final String SHARED_TARGET = "another selected change resolves to the same target name";
 
     private static String lines(String release) throws IOException {

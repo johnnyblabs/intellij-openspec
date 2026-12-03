@@ -48,17 +48,39 @@ class UpdateMigrationAtRiskContractTest {
             Map.entry("router-skill-edited", Set.of(".agents/skills/openspec/SKILL.md")),
             Map.entry("shared-2x-edited", Set.of(".agents/skills/openspec-explore/SKILL.md")),
             Map.entry("shared-2x-edited-from-2.0.0", Set.of(".agents/skills/openspec-explore/SKILL.md")),
-            Map.entry("shared-2x-edited-from-2.1.1", Set.of(".agents/skills/openspec-explore/SKILL.md")));
+            Map.entry("shared-2x-edited-from-2.1.1", Set.of(".agents/skills/openspec-explore/SKILL.md")),
+            Map.entry("shared-2x-edited-from-2.2.0", Set.of(".agents/skills/openspec-explore/SKILL.md")),
+            Map.entry("router-dropped-reference-edited-from-2.2.0",
+                    Set.of(".agents/skills/openspec/references/without-skills.md")));
 
     /**
-     * The unedited 2.x cases and the shared skills each plan updates though nobody edited them: an older release's
-     * text the release under test renders differently. They are the negatives of the 2.x set, so they must plan
-     * something.
+     * The unedited 2.x cases, by release, and the shared skills each plan updates though nobody edited them: an older
+     * release's text the release under test renders differently. They are the negatives of the 2.x set, so they must
+     * plan something. 2.3.0 rewrites every skill, so every older release's text is planned there.
      */
-    static final Map<String, Set<String>> UNEDITED_2X_PLANNED = Map.of(
-            "shared-2x-unedited-from-2.0.0-custom", Set.of(".agents/skills/openspec-explore/SKILL.md",
-                    ".agents/skills/openspec-propose/SKILL.md"),
-            "shared-2x-unedited-from-2.1.0", Set.of(".agents/skills/openspec-archive-change/SKILL.md"));
+    static final Map<String, Set<String>> UNEDITED_2X_PLANNED;
+    static {
+        Set<String> custom = skills("openspec-explore", "openspec-propose");
+        Set<String> core = skills("openspec-apply-change", "openspec-archive-change", "openspec-explore",
+                "openspec-propose", "openspec-sync-specs", "openspec-update-change");
+        Set<String> coreAndRouter = new TreeSet<>(core);
+        coreAndRouter.add(".agents/skills/openspec/SKILL.md");
+        UNEDITED_2X_PLANNED = Map.ofEntries(
+                Map.entry("2.1.0/shared-2x-unedited-from-2.0.0-custom", custom),
+                Map.entry("2.1.1/shared-2x-unedited-from-2.0.0-custom", custom),
+                Map.entry("2.2.0/shared-2x-unedited-from-2.0.0-custom", custom),
+                Map.entry("2.3.0/shared-2x-unedited-from-2.0.0-custom", custom),
+                Map.entry("2.1.1/shared-2x-unedited-from-2.1.0", skills("openspec-archive-change")),
+                Map.entry("2.2.0/shared-2x-unedited-from-2.1.0", skills("openspec-archive-change")),
+                Map.entry("2.3.0/shared-2x-unedited-from-2.1.0", core),
+                Map.entry("2.3.0/router-from-2.2.0", coreAndRouter));
+    }
+
+    private static Set<String> skills(String... names) {
+        Set<String> out = new TreeSet<>();
+        for (String n : names) out.add(".agents/skills/" + n + "/SKILL.md");
+        return out;
+    }
 
     /**
      * The known false warning (design Risks): 1.17 writes a narrow profile's skills in text the released-file set
@@ -131,7 +153,7 @@ class UpdateMigrationAtRiskContractTest {
     void theUnedited2xCasesPlanTheOlderReleasesSkills() throws IOException {
         int checked = 0;
         for (Case c : cases()) {
-            Set<String> planned = UNEDITED_2X_PLANNED.get(c.name());
+            Set<String> planned = UNEDITED_2X_PLANNED.get(c.id());
             if (planned == null) continue;
             Plan plan = UpdateMigrationTest.plan(c.dir().resolve("plan.json"), c.dir().resolve("plan.exit"));
             Set<String> updated = plan.changes().stream().filter(ch -> ch.action().equals("update"))
@@ -142,7 +164,7 @@ class UpdateMigrationAtRiskContractTest {
             assertEquals(Set.of(), atRisk(c), c.id() + ": unedited, so nothing at risk");
             checked++;
         }
-        assertEquals(5, checked, "sanity: the 2.0.0 custom case on 2.1.0, 2.1.1, 2.2.0, the 2.1.0 case on 2.1.1, 2.2.0");
+        assertEquals(UNEDITED_2X_PLANNED.size(), checked, "every listed negative was captured and checked");
     }
 
     /** 2.0.0 keeps edited copies and leaves them out of its plan: nothing to warn about, though the files are edited. */
@@ -193,25 +215,57 @@ class UpdateMigrationAtRiskContractTest {
         }
     }
 
-    /** The router as 2.2.0 wrote it, or added to a 2.1.1 project, is never at risk. */
+    /** The router as a release wrote it, or added to an older project, is never at risk. */
     @Test
     void anUneditedOrNewRouterIsNotAtRisk() throws IOException {
-        for (String name : List.of("router-unedited", "router-from-2.1.1")) {
-            Case c = cases().stream().filter(x -> x.id().equals("2.2.0/" + name)).findFirst().orElseThrow();
+        for (String id : List.of("2.2.0/router-unedited", "2.2.0/router-from-2.1.1", "2.3.0/router-unedited",
+                "2.3.0/router-from-2.1.1", "2.3.0/router-from-2.2.0")) {
+            Case c = cases().stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
             assertEquals(Set.of(), atRisk(c), c.id());
         }
     }
 
     /**
-     * The shipped router-reference fingerprints hold every reference file 2.2.0 wrote, in the shared folder and in an
-     * Eve copy, and not an edited one. Without them an emptied profile, whose update deletes the router, would warn
+     * 2.3.0 no longer generates the router's {@code references/without-skills.md}, so updating a 2.2.0 project deletes
+     * it, edited or not, with no note. The file as 2.2.0 wrote it is not at risk; an edited one is, as a delete.
+     */
+    @Test
+    void theDroppedRouterReferenceIsAtRiskOnlyWhenEdited() throws IOException {
+        String dropped = ".agents/skills/openspec/references/without-skills.md";
+        for (String name : List.of("router-from-2.2.0", "router-dropped-reference-edited-from-2.2.0")) {
+            Case c = cases().stream().filter(x -> x.id().equals("2.3.0/" + name)).findFirst().orElseThrow();
+            Plan plan = UpdateMigrationTest.plan(c.dir().resolve("plan.json"), c.dir().resolve("plan.exit"));
+            assertTrue(plan.changes().stream().anyMatch(ch -> ch.path().equals(dropped) && ch.action().equals("delete")),
+                    "sanity: " + c.id() + " deletes the dropped reference");
+        }
+        Case unedited = cases().stream().filter(x -> x.id().equals("2.3.0/router-from-2.2.0")).findFirst().orElseThrow();
+        Case edited = cases().stream()
+                .filter(x -> x.id().equals("2.3.0/router-dropped-reference-edited-from-2.2.0")).findFirst().orElseThrow();
+        assertEquals(List.of(), riskOf(unedited), unedited.id());
+        assertEquals(List.of(new UpdateMigration.AtRisk(dropped, "delete")), riskOf(edited), edited.id());
+    }
+
+    private List<UpdateMigration.AtRisk> riskOf(Case c) throws IOException {
+        Path project = tmp.resolve("risk_" + c.id().replace('/', '_')).resolve("project");
+        Path home = project.resolveSibling("home");
+        FixtureLayout.materialize(json(c.dir().resolve("before.json")), project, home,
+                FixtureLayout.LinkMode.SYMLINK_OR_COPY, json(c.dir().getParent().resolve("texts.json")));
+        Plan plan = UpdateMigrationTest.plan(c.dir().resolve("plan.json"), c.dir().resolve("plan.exit"));
+        return UpdateMigration.atRiskFiles(project, plan);
+    }
+
+    /**
+     * The shipped router-reference fingerprints hold every reference file 2.2.0 and 2.3.0 wrote, in the shared folder
+     * and in an Eve copy, and not an edited one. Without them an emptied profile, whose update deletes the router, would warn
      * about its untouched references.
      */
     @Test
     void everyRouterReferenceAReleaseWroteIsKnownAndAnEditedOneIsNot() throws IOException {
         int checked = 0;
-        for (String name : List.of("router-unedited", "router-copy-edited")) {
-            Case c = cases().stream().filter(x -> x.id().equals("2.2.0/" + name)).findFirst().orElseThrow();
+        for (String id : List.of("2.2.0/router-unedited", "2.2.0/router-copy-edited", "2.3.0/router-unedited",
+                "2.3.0/router-copy-edited", "2.3.0/router-from-2.2.0", "2.3.0/router-dropped-reference-edited-from-2.2.0")) {
+            String name = id.substring(id.indexOf('/') + 1);
+            Case c = cases().stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
             JsonObject before = json(c.dir().resolve("before.json")).getAsJsonObject("project");
             JsonObject texts = json(c.dir().getParent().resolve("texts.json"));
             for (String path : before.keySet()) {
@@ -222,7 +276,7 @@ class UpdateMigrationAtRiskContractTest {
                 checked++;
             }
         }
-        assertTrue(checked >= 6, "sanity: router references checked " + checked);
+        assertTrue(checked >= 16, "sanity: router references checked " + checked);
     }
 
     @Test

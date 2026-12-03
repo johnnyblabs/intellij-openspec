@@ -51,7 +51,7 @@ public class ManageAiToolsScopeArgsTest extends HeavyPlatformTestCase {
      * on 2.1.0–2.2.0, on stderr, which the failure notification shows); the plugin doesn't route around it.
      */
     public void testTheHomeFolderGetsThePlainInitTheCliRefuses() throws Exception {
-        for (String v : List.of("2.1.0", "2.1.1", "2.2.0")) {
+        for (String v : List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
             Path mw = FixtureVersions.CLI.resolve(v).resolve("machine-wide");
             assertEquals(v, "1", Files.readString(mw.resolve("project-is-home/init.exit")).trim());
             String out = Files.readString(mw.resolve("project-is-home/init.out"));

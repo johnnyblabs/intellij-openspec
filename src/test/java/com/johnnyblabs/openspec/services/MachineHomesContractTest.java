@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 @CliFixtureSuite
 class MachineHomesContractTest {
 
-    static final List<String> RELEASES = List.of("2.1.0", "2.1.1", "2.2.0");
+    static final List<String> RELEASES = List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0");
     /** Every captured case, the same on each release: an exact guard. */
     static final Set<String> CASES = new TreeSet<>(List.of("default",
             "claude-config-dir-moved", "claude-config-dir-default-only", "autohand-home-moved", "autohand-home-default-only",
@@ -66,16 +66,29 @@ class MachineHomesContractTest {
         }
     }
 
-    /** One rule set: the files the rules live in are the same on every release that reads machine skills. */
+    /** The bundled skills package of each release; 2.3.0 moves to 1.9.0, whose agent table is 1.8.1's. */
+    static final Map<String, String> SKILLS_PACKAGE = Map.of("2.1.0", "1.8.1", "2.1.1", "1.8.1", "2.2.0", "1.8.1",
+            "2.3.0", "1.9.0");
+
+    /**
+     * One rule set: the files the rules live in are the same on every release that reads machine skills. The skills
+     * package's chunk ({@code remove.mjs}) is the same within one package version; 1.9.0 changes it for other reasons
+     * (a rename option, a lock-file timeout) and keeps the agent table, as the identical case verdicts show.
+     */
     @Test
     void theRulesAreTheSameFilesOnEveryRelease() throws IOException {
-        JsonObject newest = json(dir("2.2.0").resolve("package.json"));
+        assertEquals(SKILLS_PACKAGE.keySet(), new TreeSet<>(RELEASES), "every captured release has its package pinned");
+        Map<String, JsonObject> firstOfPackage = new HashMap<>();
+        JsonObject oldest = json(dir(RELEASES.get(0)).resolve("package.json"));
         for (String v : RELEASES) {
             JsonObject meta = json(dir(v).resolve("package.json"));
-            assertEquals("1.8.1", meta.get("skillsPackage").getAsString(), v);
-            for (String file : List.of("skills/dist/_chunks/remove.mjs", "skills/dist/_chunks/libs/xdg-basedir.mjs",
-                    "dist/core/global-config.js")) {
-                assertEquals(newest.getAsJsonObject("sha256").get(file), meta.getAsJsonObject("sha256").get(file), v + " " + file);
+            String pkg = meta.get("skillsPackage").getAsString();
+            assertEquals(SKILLS_PACKAGE.get(v), pkg, v);
+            JsonObject first = firstOfPackage.computeIfAbsent(pkg, k -> meta);
+            String chunk = "skills/dist/_chunks/remove.mjs";
+            assertEquals(first.getAsJsonObject("sha256").get(chunk), meta.getAsJsonObject("sha256").get(chunk), v + " " + chunk);
+            for (String file : List.of("skills/dist/_chunks/libs/xdg-basedir.mjs", "dist/core/global-config.js")) {
+                assertEquals(oldest.getAsJsonObject("sha256").get(file), meta.getAsJsonObject("sha256").get(file), v + " " + file);
             }
         }
     }

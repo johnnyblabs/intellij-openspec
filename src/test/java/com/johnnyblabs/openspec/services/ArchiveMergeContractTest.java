@@ -32,7 +32,7 @@ class ArchiveMergeContractTest {
      * Every other release's merge is the CLI's own, run on a copy (CliArchiveMerge), checked by
      * CliArchiveMergeContractTest on the real CLI of each.
      */
-    static final List<String> RELEASES = List.of("2.1.1", "2.2.0");
+    static final List<String> RELEASES = List.of("2.1.1", "2.2.0", "2.3.0");
 
     /** Cases each release must hold, so a partial re-capture can't quietly shrink the replay. */
     static final List<String> REQUIRED = List.of("new-cap", "new-cap-purpose", "new-cap-short-purpose",

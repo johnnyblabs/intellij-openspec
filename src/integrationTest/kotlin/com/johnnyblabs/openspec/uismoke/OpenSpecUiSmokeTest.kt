@@ -385,6 +385,13 @@ class OpenSpecUiSmokeTest {
         return bin
     }
 
+    /** The plugin's target CLI release, `openspecTargetVersion` in gradle.properties, so the journey follows each bump. */
+    private fun targetCliVersion(): String {
+        val props = Files.readString(Path.of("gradle.properties"))
+        return Regex("(?m)^openspecTargetVersion=(\\S+)$").find(props)?.groupValues?.get(1)
+            ?: error("gradle.properties has no openspecTargetVersion")
+    }
+
     /** Runs {@code cli} in {@code dir} with the throwaway {@code home}; fails with its output on a non-zero exit. */
     private fun runCli(cli: Path, dir: Path, home: Path, vararg args: String) {
         val p = ProcessBuilder(listOf(cli.toString()) + args).directory(dir.toFile()).redirectErrorStream(true)
@@ -425,14 +432,14 @@ class OpenSpecUiSmokeTest {
     }
 
     /**
-     * The CLI 2.x layout, on CLI 2.2.0 (the target) from the capture cache: a project set up with project-scoped skills shows them
+     * The CLI 2.x layout, on the target CLI release from the capture cache: a project set up with project-scoped skills shows them
      * in the project, and GitHub Copilot (which has no folder of its own) as set up through the shared `.agents`
      * skills; a project set up by CLI 1.17.0 gets the OpenSpec 2 migration banner in the update preview, which is
      * cancelled. Throwaway home and XDG folders, so the machine's own skills are never touched.
      */
     @Test
     fun cli2xLayoutShowsSharedSkillsAndTheMigration() {
-        val cli = cachedCli("2.2.0")
+        val cli = cachedCli(targetCliVersion())
         val home = Files.createTempDirectory("openspec-ui-smoke-2x-home-")
 
         val shared = projectUsing(cli, "openspec-ui-smoke-2x-")

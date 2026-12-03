@@ -1,0 +1,134 @@
+package com.johnnyblabs.openspec.util;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.johnnyblabs.openspec.CliFixtureSuite;
+import com.johnnyblabs.openspec.validation.ValidationIssue;
+import com.johnnyblabs.openspec.validation.ValidationResult;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * What the plugin's validate-output parser makes of CLI 2.3.0's lifecycle captures ({@code fixtures/cli/2.3.0/lifecycle/},
+ * with 2.2.0 as the baseline): {@code validate --all} adds a {@code config} item with id {@code lifecycle} when the
+ * config holds a {@code lifecycle:} block. Until the plugin gives that item a surface of its own, it reaches the user as
+ * an ordinary issue at {@code config/lifecycle}; this pins that, and the config parse 2.3.0 relaxed.
+ */
+@CliFixtureSuite
+class LifecycleValidateContractTest {
+
+    private static final Path DIR = FixtureVersions.CLI.resolve("2.3.0").resolve("lifecycle");
+
+    /** Every captured case: an exact guard, so a lost case can't shrink the replay. */
+    private static final Set<String> CASES = Set.of("unconfigured", "ok", "empty-block", "actions-without-triggers",
+            "unknown-key", "unknown-hook", "bad-custom-hook", "missing-action", "bad-mode", "policy-key",
+            "empty-instructions", "bad-action-id", "duplicate-action-id", "duplicate-trigger", "duplicate-lifecycle-key",
+            "not-a-mapping", "many-problems", "unresolved-alias", "duplicate-key-outside-block", "syntax-error-in-block",
+            "duplicate-key-in-block");
+    /** The valid blocks; every other case except the unparseable ones fails only through the config item. */
+    private static final Set<String> VALID = Set.of("unconfigured", "ok", "empty-block", "actions-without-triggers");
+    /** Still a broken config on 2.3.0: the YAML errors 2.3.0 doesn't confine to the block. */
+    private static final Set<String> UNPARSEABLE = Set.of("duplicate-key-outside-block", "syntax-error-in-block");
+    /** The errors 2.3.0 confines to the block, which make the whole file unparseable on 2.2.0. */
+    private static final Set<String> RELAXED = Set.of("unresolved-alias", "duplicate-lifecycle-key", "duplicate-key-in-block");
+
+    private static CliRunner.CliResult run(String version, String name, String command) {
+        String base = version + "/lifecycle/" + name + "/" + command;
+        return new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(base + ".exit").strip()),
+                CliFixtures.text(base + ".json"), "");
+    }
+
+    /** The CLI's own issues on the config item, read from the capture rather than retyped. */
+    private static List<String> configIssues(CliRunner.CliResult run) {
+        for (JsonElement e : JsonParser.parseString(run.stdout()).getAsJsonObject().getAsJsonArray("items")) {
+            JsonObject item = e.getAsJsonObject();
+            if (item.get("type").getAsString().equals("config")) {
+                JsonArray issues = item.getAsJsonArray("issues");
+                return issues.asList().stream().map(i -> i.getAsJsonObject().get("message").getAsString()).toList();
+            }
+        }
+        return null;
+    }
+
+    private static List<ValidationIssue> lifecycleIssues(ValidationResult result) {
+        return result.issues().stream().filter(i -> i.filePath().equals("config/lifecycle")).toList();
+    }
+
+    @Test
+    void theCapturedCasesAreExactlyTheSet() throws IOException {
+        try (Stream<Path> dirs = Files.list(DIR)) {
+            Set<String> found = new TreeSet<>(dirs.filter(Files::isDirectory).map(d -> d.getFileName().toString()).toList());
+            assertEquals(new TreeSet<>(CASES), found);
+        }
+    }
+
+    @Test
+    void aBrokenBlockFailsValidateAllWithOneConfigErrorPerProblem() {
+        int checked = 0;
+        for (String name : CASES) {
+            if (VALID.contains(name) || UNPARSEABLE.contains(name)) continue;
+            CliRunner.CliResult run = run("2.3.0", name, "validate-all");
+            assertEquals(1, run.exitCode(), "capture precondition: " + name + " exits 1");
+            List<String> cli = configIssues(run);
+            assertNotNull(cli, name + ": the capture has a config item");
+            ValidationResult result = CliOutputParser.parseJsonOutput(run);
+            assertFalse(result.passed(), name);
+            List<ValidationIssue> parsed = lifecycleIssues(result);
+            assertEquals(cli, parsed.stream().map(ValidationIssue::message).toList(), name);
+            assertTrue(parsed.stream().allMatch(i -> i.severity() == ValidationIssue.Severity.ERROR), name);
+            checked++;
+        }
+        assertEquals(CASES.size() - VALID.size() - UNPARSEABLE.size(), checked);
+    }
+
+    @Test
+    void aValidBlockPassesWithNoConfigIssue() {
+        for (String name : VALID) {
+            ValidationResult result = CliOutputParser.parseJsonOutput(run("2.3.0", name, "validate-all"));
+            assertTrue(result.passed(), name);
+            assertEquals(List.of(), lifecycleIssues(result), name);
+        }
+        assertNull(configIssues(run("2.3.0", "unconfigured", "validate-all")), "no block, no config item");
+        assertEquals(List.of(), configIssues(run("2.3.0", "ok", "validate-all")), "a valid block is a passing item");
+    }
+
+    @Test
+    void onlyValidateAllChecksTheBlock() {
+        for (String name : CASES) {
+            if (UNPARSEABLE.contains(name)) continue;
+            CliRunner.CliResult run = run("2.3.0", name, "validate-changes");
+            assertEquals(0, run.exitCode(), name);
+            assertNull(configIssues(run), name + ": --changes carries no config item");
+            assertTrue(CliOutputParser.parseJsonOutput(run).passed(), name);
+        }
+    }
+
+    @Test
+    void twoThreeConfinesSomeYamlErrorsToTheBlockWhereTwoTwoRefusedTheFile() {
+        for (String name : RELAXED) {
+            ValidationResult specs = CliOutputParser.parseJsonOutput(run("2.3.0", name, "validate-specs"));
+            assertTrue(specs.passed(), "2.3.0 " + name + ": the rest of the config still parses");
+            CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
+                    () -> CliOutputParser.parseJsonOutput(run("2.2.0", name, "validate-specs")), "2.2.0 " + name);
+            assertEquals("unparseable_config", e.code(), "2.2.0 " + name);
+        }
+        for (String name : UNPARSEABLE) {
+            for (String version : List.of("2.2.0", "2.3.0")) {
+                CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
+                        () -> CliOutputParser.parseJsonOutput(run(version, name, "validate-specs")), version + " " + name);
+                assertEquals("unparseable_config", e.code(), version + " " + name);
+            }
+        }
+    }
+}

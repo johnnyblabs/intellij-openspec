@@ -23,7 +23,7 @@ import java.util.stream.Stream;
  */
 public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
 
-    static final List<String> RELEASES = List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0");
+    static final List<String> RELEASES = List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0");
     /** The captured layouts whose project is the home folder itself. */
     static final Set<String> AT_HOME = Set.of("skills-scope/home-project", "machine-wide/project-is-home",
             "machine-wide/project-is-home-scoped");
@@ -113,7 +113,7 @@ public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
 
     /** The cases behind the fix, on every 2.1+ release: each reads as upstream decides. */
     public void testTheHomeFolderCopiesAndCommandsReadAsUpstreamDecides() throws Exception {
-        for (String release : List.of("2.1.0", "2.1.1", "2.2.0")) {
+        for (String release : List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
             Path mw = FixtureVersions.CLI.resolve(release).resolve("machine-wide");
             for (String c : List.of("project-is-home", "home-copies-only", "project-commands-only", "links-only")) {
                 assertNull(check(release, mw.resolve(c)));
@@ -129,7 +129,7 @@ public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
      * it installs for the machine. The refusal doesn't depend on the tool (upstream checks for the home folder first).
      */
     public void testInTheHomeFolderNoToolInstallsForTheMachine() throws Exception {
-        for (String release : List.of("2.1.0", "2.1.1", "2.2.0")) {
+        for (String release : List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
             Path mw = FixtureVersions.CLI.resolve(release).resolve("machine-wide");
             assertEquals(release, "1", Files.readString(mw.resolve("project-is-home/init.exit")).trim());
             assertNull(check(release, mw.resolve("project-is-home")));
@@ -213,7 +213,7 @@ public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
                     : "home\t" + h.relativize(p).toString().replace('\\', '/'));
         }
         java.util.Collections.sort(shipped);
-        for (String release : List.of("2.1.0", "2.1.1", "2.2.0")) {
+        for (String release : List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
             JsonObject captured = JsonParser.parseString(Files.readString(
                     FixtureVersions.CLI.resolve(release).resolve("machine-wide/global-directories.json"))).getAsJsonObject();
             List<String> cli = new ArrayList<>();
