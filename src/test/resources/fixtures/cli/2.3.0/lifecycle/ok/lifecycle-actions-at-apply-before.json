@@ -1,0 +1,22 @@
+{
+  "hook": "change.apply.before",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "actions": [
+    {
+      "id": "start-issue",
+      "mode": "auto",
+      "title": "start-issue",
+      "instructions": "Move the linked issue to In Progress."
+    },
+    {
+      "id": "overlap-check",
+      "mode": "suggest",
+      "title": "Check overlapping changes",
+      "description": "Look for active changes that touch the same capability.",
+      "instructions": "List active changes and report any that modify the same capability."
+    }
+  ]
+}

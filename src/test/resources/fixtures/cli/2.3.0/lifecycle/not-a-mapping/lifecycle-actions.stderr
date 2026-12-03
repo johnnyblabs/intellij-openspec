@@ -1,0 +1,2 @@
+Error: lifecycle must be a mapping with 'actions' and 'triggers'.
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

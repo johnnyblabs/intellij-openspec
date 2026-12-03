@@ -1,0 +1,14 @@
+{
+  "context": "Demo project context.\n",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/demo-project/openspec/config.yaml (1 problem). Lifecycle actions were not loaded.",
+    "issues": [
+      "lifecycle.triggers[0].action 'b' does not match any action in lifecycle.actions."
+    ],
+    "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

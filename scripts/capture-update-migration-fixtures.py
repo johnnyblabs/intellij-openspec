@@ -187,6 +187,23 @@ def router_from_211(project, home, v):
     run(cli("2.1.1") + ["init", "--tools", "claude", "--scope", "project", "."], project, home)
 
 
+def _from_220(v):
+    if key(v) < key("2.3.0"):
+        raise Skip("2.3.0 is the first release after 2.2.0's router")
+
+
+def router_from_220(project, home, v):
+    """A 2.2.0 project updated by a later release: 2.3.0 deletes the router's references/without-skills.md."""
+    _from_220(v)
+    run(cli("2.2.0") + ["init", "--tools", "claude", "--scope", "project", "."], project, home)
+
+
+def router_dropped_reference_edited_from_220(project, home, v):
+    """The reference 2.3.0 drops, edited first: the update deletes the user's edit (the at-risk case)."""
+    router_from_220(project, home, v)
+    append(project, ".agents/skills/openspec/references/without-skills.md")
+
+
 def router_unedited(project, home, v):
     """The router as the release wrote it: nothing of it is planned (the at-risk negative)."""
     _router_release(v)
@@ -338,6 +355,8 @@ CASES = {
     "router-unedited": router_unedited,
     "router-reference-edited": router_reference_edited,
     "router-copy-edited": router_copy_edited,
+    "router-from-2.2.0": router_from_220,
+    "router-dropped-reference-edited-from-2.2.0": router_dropped_reference_edited_from_220,
     "router-skill-edited": router_skill_edited,
     "shared-2x-edited": shared_2x_edited,
     "shared-2x-edited-from-2.0.0": shared_2x_edited_from_200,

@@ -1,0 +1,47 @@
+{
+  "hook": "change.apply.before",
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "Invalid action id 'Bad_Id': action ids must be kebab-case (for example requirements-review).",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    },
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "Unknown key(s) in lifecycle.actions.Bad_Id: extra. Supported keys: instructions, title, description.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    },
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "lifecycle.actions.Bad_Id.instructions is required and must be a non-empty string.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    },
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "lifecycle.triggers[0].on: Unknown hook 'change.nope'. Use a built-in hook (change.create.before, change.create.completed, change.apply.before, change.apply.completed, change.archive.before, change.archive.completed) or a custom hook starting with 'custom.'.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    },
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "lifecycle.triggers[0].action 'missing' does not match any action in lifecycle.actions.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    },
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "lifecycle.triggers[0].mode is required: use suggest or auto.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    }
+  ]
+}

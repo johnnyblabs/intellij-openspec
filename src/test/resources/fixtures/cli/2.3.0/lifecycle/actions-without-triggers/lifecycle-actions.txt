@@ -1,0 +1,2 @@
+No lifecycle actions are configured.
+Add actions and triggers under lifecycle: in openspec/config.yaml to attach agent instructions to workflow hooks.

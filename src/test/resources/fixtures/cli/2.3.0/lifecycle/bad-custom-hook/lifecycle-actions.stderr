@@ -1,0 +1,2 @@
+Error: lifecycle.triggers[0].on: Invalid custom hook 'custom.Bad_Name': each segment after 'custom.' must be kebab-case (for example custom.security-review.completed).
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

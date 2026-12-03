@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Capture how OpenSpec 2.3+ reads and reports lifecycle actions (`lifecycle:` in openspec/config.yaml).
+
+2.3.0 added lifecycle actions: named agent instructions attached to workflow hooks. The CLI only resolves and reports
+them (dist/core/lifecycle.js); it runs nothing. They reach the plugin through four outputs, each captured here for
+every case:
+
+    validate --all --json / text     a `config` item with id `lifecycle` when a block exists (only with --all)
+    validate --changes --json        the same project without --all: no config item
+    lifecycle actions --json / text  the configured actions by hook; also `--at change.apply.before`
+    instructions create|apply|archive --json   the `lifecycle` / `lifecycleError` fields an agent acts on
+
+Each case is one project in a fresh isolated HOME (scripts/lib/openspec_capture.py): a main spec, one complete change
+(`demo`) and a config.yaml with the case's lifecycle block, so only the lifecycle block differs between cases.
+Writes, under src/test/resources/fixtures/cli/<v>/lifecycle/<case>/:
+
+    config.yaml                         the input
+    <command>.json|.txt, <command>.exit the output and exit code; stderr, when any, in <command>.stderr
+
+Paths are sanitized to /fixture/demo-project and /fixture/home. Packages come from the shared scratch cache, never npx.
+
+Usage: scripts/capture-lifecycle.py 2.3.0 [later releases ...]
+"""
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
+from openspec_capture import cli, key, run, sanitize, write_fixture  # noqa: E402
+
+FIXTURES = REPO / "src/test/resources/fixtures/cli"
+FIRST = "2.3.0"
+
+BASE = "schema: spec-driven\ncontext: |\n  Demo project context.\n"
+
+SPEC = """# cap-a Specification
+
+## Purpose
+Demo capability for lifecycle captures.
+
+## Requirements
+### Requirement: Demo behaviour
+The system SHALL do the demo thing.
+
+#### Scenario: Demo works
+- **WHEN** the demo runs
+- **THEN** it succeeds
+"""
+
+PROPOSAL = """## Why
+The demo needs a second behaviour so lifecycle actions have a change to report on.
+
+## What Changes
+- Add a second demo behaviour.
+
+## Capabilities
+### Modified Capabilities
+- `cap-a`: adds a second behaviour.
+
+## Impact
+Demo only.
+"""
+
+DELTA = """## ADDED Requirements
+### Requirement: Second behaviour
+The system SHALL do the second demo thing.
+
+#### Scenario: Second works
+- **WHEN** the second demo runs
+- **THEN** it succeeds
+"""
+
+TASKS = "## 1. Work\n\n- [x] 1.1 Do the second thing\n"
+
+OK = """lifecycle:
+  actions:
+    overlap-check:
+      title: Check overlapping changes
+      description: Look for active changes that touch the same capability.
+      instructions: List active changes and report any that modify the same capability.
+    start-issue:
+      instructions: Move the linked issue to In Progress.
+    release-notes:
+      title: Draft release notes
+      instructions: Offer to draft release notes for the archived change.
+    security-review:
+      instructions: Review the change for security impact.
+  triggers:
+    - on: change.create.before
+      action: overlap-check
+      mode: auto
+    - on: change.create.completed
+      action: start-issue
+      mode: suggest
+    - on: change.apply.before
+      action: start-issue
+      mode: auto
+    - on: change.apply.before
+      action: overlap-check
+      mode: suggest
+    - on: change.archive.completed
+      action: release-notes
+      mode: suggest
+    - on: custom.security-review.completed
+      action: security-review
+      mode: auto
+"""
+
+# One case per family of problem upstream's strict reader reports, plus the edge shapes it treats as configured.
+CASES = {
+    "unconfigured": "",
+    "ok": OK,
+    "empty-block": "lifecycle:\n",
+    "actions-without-triggers": "lifecycle:\n  actions:\n    a:\n      instructions: Do a.\n",
+    "unknown-key": "lifecycle:\n  actions: {}\n  hooks: []\n",
+    "unknown-hook": ("lifecycle:\n  actions:\n    a:\n      instructions: Do a.\n"
+                     "  triggers:\n    - on: change.verify.before\n      action: a\n      mode: auto\n"),
+    "bad-custom-hook": ("lifecycle:\n  actions:\n    a:\n      instructions: Do a.\n"
+                        "  triggers:\n    - on: custom.Bad_Name\n      action: a\n      mode: auto\n"),
+    "missing-action": ("lifecycle:\n  actions:\n    a:\n      instructions: Do a.\n"
+                       "  triggers:\n    - on: change.apply.before\n      action: b\n      mode: auto\n"),
+    "bad-mode": ("lifecycle:\n  actions:\n    a:\n      instructions: Do a.\n"
+                 "  triggers:\n    - on: change.apply.before\n      action: a\n      mode: always\n"),
+    "policy-key": ("lifecycle:\n  actions:\n    a:\n      instructions: Do a.\n"
+                   "  triggers:\n    - on: change.apply.before\n      action: a\n      mode: auto\n      policy: x\n"),
+    "empty-instructions": "lifecycle:\n  actions:\n    a:\n      instructions: '  '\n",
+    "bad-action-id": "lifecycle:\n  actions:\n    Bad_Id:\n      instructions: Do it.\n",
+    "duplicate-action-id": ("lifecycle:\n  actions:\n    a:\n      instructions: One.\n"
+                            "    a:\n      instructions: Two.\n"),
+    "duplicate-trigger": ("lifecycle:\n  actions:\n    a:\n      instructions: Do a.\n"
+                          "  triggers:\n    - on: change.apply.before\n      action: a\n      mode: auto\n"
+                          "    - on: change.apply.before\n      action: a\n      mode: suggest\n"),
+    "duplicate-lifecycle-key": "lifecycle:\n  actions: {}\nlifecycle:\n  triggers: []\n",
+    "not-a-mapping": "lifecycle: [a, b]\n",
+    "many-problems": ("lifecycle:\n  actions:\n    Bad_Id:\n      instructions: ''\n      extra: 1\n"
+                      "  triggers:\n    - on: change.nope\n      action: missing\n"),
+}
+
+COMMANDS = [
+    ("validate-all.json", ["validate", "--all", "--json"]),
+    ("validate-all.txt", ["validate", "--all"]),
+    ("validate-changes.json", ["validate", "--changes", "--json"]),
+    ("lifecycle-actions.json", ["lifecycle", "actions", "--json"]),
+    ("lifecycle-actions.txt", ["lifecycle", "actions"]),
+    ("lifecycle-actions-at-apply-before.json", ["lifecycle", "actions", "--at", "change.apply.before", "--json"]),
+    ("instructions-create.json", ["instructions", "create", "--json"]),
+    ("instructions-apply.json", ["instructions", "apply", "--change", "demo", "--json"]),
+    ("instructions-archive.json", ["instructions", "archive", "--change", "demo", "--json"]),
+]
+
+
+def write(root, rel, text):
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+
+
+def capture(version, name, lifecycle):
+    argv = cli(version)
+    out_dir = FIXTURES / version / "lifecycle" / name
+    tmp = Path(tempfile.mkdtemp(prefix="osp-lifecycle-"))
+    try:
+        project, home = tmp / "demo-project", tmp / "home"
+        home.mkdir()
+        config = BASE + lifecycle
+        write(project, "openspec/config.yaml", config)
+        write(project, "openspec/specs/cap-a/spec.md", SPEC)
+        write(project, "openspec/changes/demo/.openspec.yaml", "schema: spec-driven\ncreated: 2026-12-02\n")
+        write(project, "openspec/changes/demo/proposal.md", PROPOSAL)
+        write(project, "openspec/changes/demo/specs/cap-a/spec.md", DELTA)
+        write(project, "openspec/changes/demo/tasks.md", TASKS)
+        write_fixture(out_dir / "config.yaml", config)
+        for fname, args in COMMANDS:
+            r = run(argv + args, project, home, check=False)
+            stem = fname.rsplit(".", 1)[0]
+            write_fixture(out_dir / fname, sanitize(r.stdout, project, home))
+            write_fixture(out_dir / f"{stem}.exit", f"{r.returncode}\n")
+            stderr = sanitize(r.stderr, project, home).strip()
+            if stderr:
+                write_fixture(out_dir / f"{stem}.stderr", stderr + "\n")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main():
+    versions = sys.argv[1:]
+    if not versions:
+        sys.exit("name the releases, e.g. 2.3.0")
+    for v in versions:
+        if key(v) < key(FIRST):
+            sys.exit(f"{v}: lifecycle actions arrived in {FIRST}")
+        shutil.rmtree(FIXTURES / v / "lifecycle", ignore_errors=True)
+        for name, lifecycle in CASES.items():
+            capture(v, name, lifecycle)
+        write_fixture(FIXTURES / v / "lifecycle" / "version.txt", v + "\n")
+        print(f"{v}: {len(CASES)} cases -> {(FIXTURES / v / 'lifecycle').relative_to(REPO)}")
+
+
+if __name__ == "__main__":
+    main()

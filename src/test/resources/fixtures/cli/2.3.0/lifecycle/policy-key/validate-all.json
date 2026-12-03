@@ -1,0 +1,66 @@
+{
+  "items": [
+    {
+      "id": "cap-a",
+      "type": "spec",
+      "valid": true,
+      "issues": [
+        {
+          "level": "WARNING",
+          "path": "overview",
+          "message": "Purpose section is too brief (less than 50 characters)"
+        }
+      ],
+      "durationMs": 3
+    },
+    {
+      "id": "demo",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 15
+    },
+    {
+      "id": "lifecycle",
+      "type": "config",
+      "valid": false,
+      "issues": [
+        {
+          "level": "ERROR",
+          "path": "lifecycle",
+          "message": "lifecycle.triggers[0] sets 'policy', which is not supported yet. Remove it: triggers support 'mode' (suggest or auto) only."
+        }
+      ],
+      "durationMs": 0
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 3,
+      "passed": 2,
+      "failed": 1
+    },
+    "byType": {
+      "change": {
+        "items": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "spec": {
+        "items": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "config": {
+        "items": 1,
+        "passed": 0,
+        "failed": 1
+      }
+    }
+  },
+  "version": "1.0",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

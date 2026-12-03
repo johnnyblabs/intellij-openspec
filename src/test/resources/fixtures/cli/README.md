@@ -1084,6 +1084,25 @@ Real CLI **2.2.0** captures (released 2026-11-24, `dist.integrity` `sha512-tSLMp
 - `router-listed-shared-only`, `router-own-beside-shared-skill`: Claude listed, with only the router in the shared folder, or a shared workflow skill beside a dangling router link as Claude's only entry. Claude is set up on every release; `ViaSharedFolderTest` reads the plugin's "set up through the shared folder" hint from them under each release's names.
 - `router-skill-only`, `router-skill-shared-only` and `router-skill-minimax-home` were added on 2.0.0 and 2.1.0. On 2.0.0, MiniMax Code's home folder holding only the router detects nothing, as 2.0.0 doesn't know the name; no later release has a home skills folder.
 
+## `2.3.0/` — lifecycle actions
+
+Real CLI **2.3.0** captures (released 2026-12-02, `dist.integrity` `sha512-WhV/S7DBDKW0ukNjfIXV8nNpmUCK6u/1xGvpudWBgztnBNbwMsBCjuwL56InmIwhXQI9iEC8IWo9wrfrcLs6VQ==`), captured 2026-12-02 with every script that captured 2.2.0, from the shared scratch cache (`scripts/lib`), never a pinned `npx`. `archive-2.3.0/` and `bulk-archive-template/2.3.0/` are new; the other releases' bulk-archive captures re-ran byte-identical. The validate parity corpora (default and strict, 1.x and 2x), `workflows.json` and `workflow-invocations.json` are 2.2.0's apart from version stamps and `durationMs`. Every family matches 2.2.0's apart from:
+
+- **Skill text.** Most workflow templates gain lifecycle checkpoints, so the skill texts in `explore/`, `skill-2x/`, `tool-list.json`, `update-migration/texts.json` and the fingerprints in layouts and update plans change. Upstream's released set is unchanged (2867 fingerprints, the same digest in `fingerprints/vectors.json`).
+- **The router drops `references/without-skills.md`.** It keeps `answers.md` and `where-things-stand.md`, and `answers.md` is reworded. Layouts in `skills-scope/`, `machine-wide/` and `update-migration/` lose the file. Two new `update-migration/` cases, on 2.3.0 only, show a 2.2.0 project updated: `router-from-2.2.0` plans a `delete` for the dropped reference, and `router-dropped-reference-edited-from-2.2.0` deletes it even when the user edited it (update exit 0).
+- **Help.** `help/openspec.txt` lists the new `lifecycle` command and "artifacts, create, apply, or archive" for `instructions`; `help/archive.txt` adds the note that the CLI's deterministic spec merge is in maintenance mode.
+- `machine-homes/package.json` and `machine-tool-markers.txt`: the bundled skills package is 1.9.0.
+- The version stamps, and the `dist.integrity` in `store-root/world.json`.
+
+`src/main/resources/openspec/released-skill-fingerprints.txt`, `machine-tool-markers.txt` and `machine-skills-folders.txt` changed only in their header line. `released-2x-skill-fingerprints.txt` gains 2.3.0's texts (320 fingerprints, from 2.0.0 through 2.3.0). `router-reference-fingerprints.txt` gains 2.3.0's reworded `answers.md`. `engines.json` is the package's `engines` (`node >=22.20.0`, as 2.2.0). `errors/` holds the `init-*` cases only, as 2.2.0.
+
+### `2.3.0/lifecycle/`: lifecycle actions in `openspec/config.yaml`
+
+`scripts/capture-lifecycle.py 2.3.0`: 17 cases, each a project with one main spec, one complete change (`demo`) and a config whose `lifecycle:` block is the only difference. For each case the folder holds the input `config.yaml` and, with `.exit` and any `.stderr`: `validate --all` (JSON and text), `validate --changes --json`, `lifecycle actions` (JSON, text, and `--at change.apply.before --json`), and `instructions create|apply|archive --json`.
+
+- `unconfigured`, `empty-block`, `actions-without-triggers` and `ok` are valid. A block, even an empty one, adds a `{"id": "lifecycle", "type": "config"}` item to `validate --all` and a `config` entry to `summary.byType`; `unconfigured` adds neither. `ok` covers both modes, every built-in checkpoint kind, two actions on one hook in trigger order, an untitled action (its title is its id) and a `custom.` hook.
+- The other 13 are each family of problem upstream's strict reader reports (`dist/core/lifecycle.js`). Each fails `validate --all` (exit 1) with one ERROR issue per problem at path `lifecycle`, even though every spec and change is valid. `validate --changes` ignores the block (exit 0). `lifecycle actions --json` answers with a `status` envelope (`invalid_lifecycle_config`, exit 1). The `instructions` commands still exit 0 and carry a `lifecycleError` (`message`, `issues`, `fix`) instead of `lifecycle`.
+
 ## `<version>/skill-lookup/` — which folders a release counts for a tool's skill, and which copy it reads
 
 From `scripts/capture-skill-lookup.py`, on 1.6.0, 1.7.0, 1.8.0, 1.10.0, 1.11.0, 1.14.0, 1.17.0, 2.0.0, 2.1.0, 2.1.1 and 2.2.0, the releases where the folders, the rules or the shared roots change. One node process per release runs every case through that release's own `dist/core/shared/tool-detection.js`, with HOME and USERPROFILE isolated.

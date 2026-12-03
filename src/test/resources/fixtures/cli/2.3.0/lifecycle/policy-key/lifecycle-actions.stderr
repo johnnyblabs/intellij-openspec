@@ -1,0 +1,2 @@
+Error: lifecycle.triggers[0] sets 'policy', which is not supported yet. Remove it: triggers support 'mode' (suggest or auto) only.
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

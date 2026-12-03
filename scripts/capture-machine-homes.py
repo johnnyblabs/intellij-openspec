@@ -46,7 +46,7 @@ Each entry's first column says where it starts, worked out from the cases above,
 
 A relative result resolves against the project, the CLI's working directory.
 
-Usage: scripts/capture-machine-homes.py              (2.1.0, 2.1.1 and 2.2.0; CAPTURE_VERSIONS=2.2.0 for one)
+Usage: scripts/capture-machine-homes.py              (2.1.0, 2.1.1, 2.2.0 and 2.3.0; CAPTURE_VERSIONS=2.3.0 for one)
 """
 import hashlib
 import json
@@ -62,7 +62,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 from openspec_capture import isolated_env, leaks, package, write_fixture  # noqa: E402
 
 FIXTURES = REPO / "src/test/resources/fixtures/cli"
-RELEASES = ["2.1.0", "2.1.1", "2.2.0"]
+RELEASES = ["2.1.0", "2.1.1", "2.2.0", "2.3.0"]
 
 # Every variable the rules read, besides HOME and the XDG folders: unset unless a case sets it.
 MOVERS = ("CLAUDE_CONFIG_DIR", "AUTOHAND_HOME", "GROK_HOME", "HERMES_HOME", "VIBE_HOME", "REASONIX_HOME", "CODEX_HOME",

@@ -1,0 +1,11 @@
+{
+  "project": {
+    ".agents/skills/.openspec-target": "claude own-files\n"
+  },
+  "home": {},
+  "links": {
+    "project": {
+      ".claude/skills/openspec": "../../.agents/skills/openspec"
+    }
+  }
+}

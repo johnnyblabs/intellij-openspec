@@ -1,5 +1,5 @@
 # Paths the OpenSpec CLI's skills installer checks to call a tool installed on this machine.
-# Written by scripts/capture-machine-homes.py from CLI 2.2.0 (skills 1.8.1); do not edit.
+# Written by scripts/capture-machine-homes.py from CLI 2.3.0 (skills 1.9.0); do not edit.
 # Each line's first column says where it starts (scripts/capture-machine-homes.py explains each form):
 # home, configHome, env:VAR=<default>, reasonixHome, firstExisting:a|b|c, envOnly:VAR, absolute,
 # and for the markers only project (the CLI's working directory) and projectDependency:<name> (the project,

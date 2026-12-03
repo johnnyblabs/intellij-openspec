@@ -1,5 +1,5 @@
 # The folders the OpenSpec CLI reads machine-wide OpenSpec skills from (2.1+ global-skills.js globalDirectories()).
-# Written by scripts/capture-machine-homes.py from CLI 2.2.0; do not edit.
+# Written by scripts/capture-machine-homes.py from CLI 2.3.0; do not edit.
 # Each line's first column says where it starts (scripts/capture-machine-homes.py explains each form):
 # home, configHome, env:VAR=<default>, reasonixHome, firstExisting:a|b|c, envOnly:VAR, absolute,
 # and for the markers only project (the CLI's working directory) and projectDependency:<name> (the project,

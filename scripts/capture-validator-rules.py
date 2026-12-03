@@ -35,7 +35,7 @@ from openspec_capture import cli, leaks, run, sanitize, write_fixture  # noqa: E
 
 FIXTURES = REPO / "src/test/resources/fixtures/cli"
 RELEASES = ["1.6.0", "1.7.0", "1.8.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "1.16.0",
-            "1.16.1", "2.1.1", "2.2.0"]
+            "1.16.1", "2.1.1", "2.2.0", "2.3.0"]
 
 REQ = "### Requirement: {name}\nThe system SHALL do {name}.\n\n#### Scenario: Works\n- **WHEN** it runs\n- **THEN** it works\n"
 PURPOSE_OK = "Demo capability that the validator rules are captured against, long enough to pass."

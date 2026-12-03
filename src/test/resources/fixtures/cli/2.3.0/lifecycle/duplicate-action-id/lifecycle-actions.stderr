@@ -1,0 +1,2 @@
+Error: Duplicate action id 'a' in lifecycle.actions.
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

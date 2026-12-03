@@ -31,7 +31,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 from openspec_capture import isolated_env, package, write_fixture  # noqa: E402
 
 FIXTURES = REPO / "src/test/resources/fixtures/cli"
-RELEASES = ["2.0.0", "2.1.0", "2.1.1", "2.2.0"]
+RELEASES = ["2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0"]
 # The layout's project is the home folder itself.
 AT_HOME = {"skills-scope/home-project", "machine-wide/project-is-home", "machine-wide/project-is-home-scoped"}
 

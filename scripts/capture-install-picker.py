@@ -20,7 +20,7 @@ first screen (after pressing Enter on the welcome screen), then cancels with Ctr
 
 The cases are in CASES below. Every one also has a `.cursor` folder in the project and Codex installed on the machine.
 
-Usage: scripts/capture-install-picker.py   (CAPTURE_VERSIONS=2.2.0 for one release; default 2.1.0, 2.1.1, 2.2.0)
+Usage: scripts/capture-install-picker.py   (CAPTURE_VERSIONS=2.3.0 for one release; default 2.1.0, 2.1.1, 2.2.0, 2.3.0)
 """
 import json
 import os
@@ -39,7 +39,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 from openspec_capture import cli, isolated_env, leaks, sanitize, snapshot, write_fixture  # noqa: E402
 
 FIXTURES = REPO / "src/test/resources/fixtures/cli"
-RELEASES = ["2.1.0", "2.1.1", "2.2.0"]
+RELEASES = ["2.1.0", "2.1.1", "2.2.0", "2.3.0"]
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[()][A-Za-z0-9]|\x1b[=>]")
 ROW = re.compile(r"^\s*[›\s]\s*\[(x| )\]\s+(.+?)(?:\s+\((selected|refresh|configured|detected)\))?\s*$")
 

@@ -1,0 +1,12 @@
+{
+  "hook": "change.apply.before",
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "Duplicate top-level 'lifecycle' key in /fixture/demo-project/openspec/config.yaml. Combine all actions and triggers under one 'lifecycle:' block.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    }
+  ]
+}

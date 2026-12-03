@@ -1,0 +1,2 @@
+Error: lifecycle.triggers[1] duplicates an earlier trigger for action 'a' on 'change.apply.before'.
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

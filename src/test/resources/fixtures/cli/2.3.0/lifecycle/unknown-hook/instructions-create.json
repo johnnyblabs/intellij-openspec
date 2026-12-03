@@ -1,0 +1,14 @@
+{
+  "context": "Demo project context.\n",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/demo-project/openspec/config.yaml (1 problem). Lifecycle actions were not loaded.",
+    "issues": [
+      "lifecycle.triggers[0].on: Unknown hook 'change.verify.before'. Use a built-in hook (change.create.before, change.create.completed, change.apply.before, change.apply.completed, change.archive.before, change.archive.completed) or a custom hook starting with 'custom.'."
+    ],
+    "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

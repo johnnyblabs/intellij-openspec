@@ -1,0 +1,2 @@
+Error: lifecycle.actions.a.instructions is required and must be a non-empty string.
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

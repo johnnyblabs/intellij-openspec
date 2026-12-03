@@ -1,0 +1,10 @@
+{
+  "cliVersion": "2.3.0",
+  "skillsPackage": "1.9.0",
+  "sha256": {
+    "skills/dist/_chunks/remove.mjs": "98a1260e7434c220cf226d4ed5668f8ce99013ce1060fb1995db1e49fac17c72",
+    "skills/dist/_chunks/libs/xdg-basedir.mjs": "e934c017b98700f3627c13315ed6daf5b4c31d8888439d7245f6cfb5e8c47720",
+    "dist/core/global-skills.js": "bfeedbc5eb5895d02b4f3deb5511259c8624e2b086cc2ef2b5c3697d1e137d58",
+    "dist/core/global-config.js": "83a1ce36c802e89636b9e851bf87c0379e659570517d7db5cb2d56b4ee727996"
+  }
+}

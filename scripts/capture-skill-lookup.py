@@ -42,7 +42,7 @@ sys.path.insert(0, str(REPO / "scripts" / "lib"))
 from openspec_capture import isolated_env, key, leaks, package, write_fixture  # noqa: E402
 
 FIXTURES = REPO / "src/test/resources/fixtures/cli"
-RELEASES = ["1.6.0", "1.7.0", "1.8.0", "1.10.0", "1.11.0", "1.14.0", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0"]
+RELEASES = ["1.6.0", "1.7.0", "1.8.0", "1.10.0", "1.11.0", "1.14.0", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0"]
 SKILL = "openspec-explore"
 
 PROBE = r"""

@@ -1,0 +1,18 @@
+{
+  "home": {},
+  "links": {
+    "project": {
+      ".claude/skills/openspec": "../../.agents/skills/openspec",
+      ".claude/skills/openspec-explore": "../../.agents/skills/openspec-explore",
+      ".claude/skills/openspec-propose": "../../.agents/skills/openspec-propose"
+    }
+  },
+  "project": {
+    ".agents/skills/.openspec-target": "@9eb39cc4d5fabe9a",
+    ".agents/skills/openspec-explore/SKILL.md": "@e373678f58490440",
+    ".agents/skills/openspec-propose/SKILL.md": "@87666f864531a9d4",
+    ".agents/skills/openspec/SKILL.md": "@1a4ca74d23761032",
+    ".agents/skills/openspec/references/answers.md": "@174dda7f6d39aba3",
+    ".agents/skills/openspec/references/where-things-stand.md": "@7abd5d2b62a3818a"
+  }
+}

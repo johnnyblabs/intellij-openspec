@@ -17,7 +17,7 @@ are committed under src/test/resources/fixtures/cli/bulk-archive-template/<versi
     version.txt     the release
 
 Releases: 1.3.0, the first with the workflow; each side of every boundary the plugin follows (1.7.0 keeps dated names;
-1.13.1 adds the early block for an existing or shared target; 1.13.2 shows task status in the selection); and 2.2.0.
+1.13.1 adds the early block for an existing or shared target; 1.13.2 shows task status in the selection); 2.2.0; and 2.3.0, whose template gains lifecycle checkpoints.
 
 Usage: scripts/capture-bulk-archive-template.py   (packages come from the shared scratch cache, never npx)
 """
@@ -30,7 +30,7 @@ from openspec_capture import package  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "src/test/resources/fixtures/cli/bulk-archive-template"
-RELEASES = ["1.3.0", "1.7.0", "1.8.0", "1.13.0", "1.13.1", "1.13.2", "2.2.0"]
+RELEASES = ["1.3.0", "1.7.0", "1.8.0", "1.13.0", "1.13.1", "1.13.2", "2.2.0", "2.3.0"]
 TEMPLATE = "dist/core/templates/workflows/bulk-archive-change.js"
 TARGET_LINE = re.compile(r"already exists|target name|target-name>|Archive target|archive target|YYYY-MM-DD-", re.I)
 ORDER_LINE = re.compile(r"1\+ works|chronological order|\(created |Will apply")

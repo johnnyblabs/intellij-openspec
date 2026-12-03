@@ -1,0 +1,20 @@
+{
+  "changeName": "demo",
+  "context": "Demo project context.\n",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/demo-project/openspec/config.yaml (6 problems). Lifecycle actions were not loaded.",
+    "issues": [
+      "Invalid action id 'Bad_Id': action ids must be kebab-case (for example requirements-review).",
+      "Unknown key(s) in lifecycle.actions.Bad_Id: extra. Supported keys: instructions, title, description.",
+      "lifecycle.actions.Bad_Id.instructions is required and must be a non-empty string.",
+      "lifecycle.triggers[0].on: Unknown hook 'change.nope'. Use a built-in hook (change.create.before, change.create.completed, change.apply.before, change.apply.completed, change.archive.before, change.archive.completed) or a custom hook starting with 'custom.'.",
+      "lifecycle.triggers[0].action 'missing' does not match any action in lifecycle.actions.",
+      "lifecycle.triggers[0].mode is required: use suggest or auto."
+    ],
+    "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

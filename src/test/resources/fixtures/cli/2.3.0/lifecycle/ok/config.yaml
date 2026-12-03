@@ -1,0 +1,35 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions:
+    overlap-check:
+      title: Check overlapping changes
+      description: Look for active changes that touch the same capability.
+      instructions: List active changes and report any that modify the same capability.
+    start-issue:
+      instructions: Move the linked issue to In Progress.
+    release-notes:
+      title: Draft release notes
+      instructions: Offer to draft release notes for the archived change.
+    security-review:
+      instructions: Review the change for security impact.
+  triggers:
+    - on: change.create.before
+      action: overlap-check
+      mode: auto
+    - on: change.create.completed
+      action: start-issue
+      mode: suggest
+    - on: change.apply.before
+      action: start-issue
+      mode: auto
+    - on: change.apply.before
+      action: overlap-check
+      mode: suggest
+    - on: change.archive.completed
+      action: release-notes
+      mode: suggest
+    - on: custom.security-review.completed
+      action: security-review
+      mode: auto
