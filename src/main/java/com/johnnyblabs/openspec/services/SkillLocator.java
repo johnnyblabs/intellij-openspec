@@ -30,8 +30,8 @@ import java.util.List;
 public final class SkillLocator {
 
     private static final String SHARED = ".agents/skills";
-    /** The newest line's rules, for a 2.x project with no CLI detected. */
-    private static final String NEWEST = "2.2.0";
+    /** The target release's rules, for a 2.x project with no CLI detected; held to the target by SkillLookupContractTest. */
+    static final String NEWEST = "2.3.0";
 
     private SkillLocator() {
     }
@@ -39,7 +39,8 @@ public final class SkillLocator {
     /**
      * The {@code SKILL.md} of {@code skill} for {@code tool}: the project's skill as the release counts it
      * ({@link Lookup#findInProject}), else on 2.1+ the tool's skill installed for the machine. Upstream accepts machine
-     * skills as a setup ({@code update} stops before "No configured tools" when {@code readGlobalSkills} finds any) and
+     * skills as a setup ({@code update} stops before "No configured tools" when {@code readGlobalSkills} finds any and,
+     * from 2.3.0, the project doesn't keep skills of its own) and
      * installs a tool's in the folder of {@code installerAgent(tool)}, else the shared one ({@code installGlobalSkills});
      * the tool reads them there. Looking there for one tool's file is the plugin's step: no upstream path reads a
      * machine skill for a handoff. For several tools, build one {@link Lookup}.

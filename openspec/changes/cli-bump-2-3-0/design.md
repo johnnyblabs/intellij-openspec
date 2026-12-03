@@ -77,10 +77,10 @@ The 2.x layout uiSmoke journey moves from CLI 2.2.0 to 2.3.0 from the capture ca
 
 2.3.0's `parseConfigYaml` (`dist/core/project-config.js` 2.3.0:190-236) rejects any YAML syntax error other than a duplicate key, wherever it is, then drops the top-level `lifecycle:` block before converting the rest. So, captured on 2.2.0 and 2.3.0 in `lifecycle/`:
 
-- **Tolerated from 2.3.0** (`validate --specs` passes; only `--all` reports it, through `config/lifecycle`): a duplicate key inside the block (`duplicate-key-in-block`), a second top-level `lifecycle:` key (`duplicate-lifecycle-key`), and an error that appears only on conversion, such as an unresolved alias (`unresolved-alias`).
+- **Tolerated from 2.3.0** (`validate --specs` passes; only `--all` reports it, through `config/lifecycle`): a duplicate key inside the block (`duplicate-key-in-block`, `duplicate-action-id`), a second top-level `lifecycle:` key (`duplicate-lifecycle-key`), and an error that appears only on conversion, such as an unresolved alias (`unresolved-alias`).
 - **Still unparseable on 2.3.0:** a syntax error inside the block (`syntax-error-in-block`), and a duplicate key outside it (`duplicate-key-outside-block`).
 
-Following it is a change of its own, for CLI 2.3 and later only: `ConfigService.load`, `BuiltInValidator`'s config check and `RootResolver.readPointer` must accept exactly the three tolerated cases and nothing more. It is tracked on its own and must land before this release ships. Until then `docs/cli-parity.md` records it under Known gaps.
+Following it is a change of its own, for CLI 2.3 and later only. SnakeYAML's default loader already accepts duplicate keys, so the plugin reads the duplicate-key cases as 2.3.0 does (`LifecycleBlockConfigParseContractTest`); what's left is the unresolved alias, which `ConfigService.load`, `BuiltInValidator`'s config check, the editor's `ConfigValidationInspection` and `RootResolver.readPointer` must accept, and nothing more. It is tracked on its own and must land before this release ships. Until then `docs/cli-parity.md` records it under Known gaps.
 
 A separate, older difference: SnakeYAML accepts duplicate keys, so the plugin reads a config with a duplicate key outside the block, which every CLI from 1.16 refuses. That is laxer than the CLI, recorded under Known gaps with its own entry, and not part of this release's blockers.
 

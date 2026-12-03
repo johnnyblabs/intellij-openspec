@@ -73,7 +73,9 @@ class MachineHomesContractTest {
     /**
      * One rule set: the files the rules live in are the same on every release that reads machine skills. The skills
      * package's chunk ({@code remove.mjs}) is the same within one package version; 1.9.0 changes it for other reasons
-     * (a rename option, a lock-file timeout) and keeps the agent table, as the identical case verdicts show.
+     * (a rename option, a lock-file timeout) and keeps the agent table, as the identical case verdicts show. With one
+     * release per new package, the chunk comparison only bites from that package's second release; until then the case
+     * replay ({@code everyMachineFolderIsTheClis}) and {@code MachineToolMarkersContractTest} hold the table.
      */
     @Test
     void theRulesAreTheSameFilesOnEveryRelease() throws IOException {

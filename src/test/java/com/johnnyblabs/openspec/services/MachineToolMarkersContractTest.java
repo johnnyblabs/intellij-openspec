@@ -27,7 +27,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class MachineToolMarkersContractTest {
 
-    static final String NEWEST = "2.2.0";
+    /** The release the shipped table is written from (its header names it): the newest machine-homes capture. */
+    static final String NEWEST = "2.3.0";
 
     @TempDir
     Path tmp;

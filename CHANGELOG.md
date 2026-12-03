@@ -10,7 +10,7 @@
 
 ### Changed
 
-- **The plugin supports OpenSpec CLI 1.3.0 through 2.3.x and targets 2.3.0.** OpenSpec 2.3 adds lifecycle actions, instructions a project sets in `openspec/config.yaml` for its agent to follow before or after creating, implementing or archiving a change. Your agent's OpenSpec workflows follow them. The plugin's own New Change, Archive and Bulk Archive run OpenSpec's commands, which don't run them, as `openspec new change` and `openspec archive` don't. A problem in the `lifecycle:` block shows in Validate as an error at `config/lifecycle`.
+- **The plugin supports OpenSpec CLI 1.3.0 through 2.3.x and targets 2.3.0.** OpenSpec 2.3 adds lifecycle actions: steps a project sets in `openspec/config.yaml` for its agent to offer or take before or after creating, implementing or archiving a change. Your agent's OpenSpec workflow skills handle them once they're refreshed (Update OpenSpec…). The plugin's own New Change, Archive and Bulk Archive run OpenSpec's commands, which don't run them, as `openspec new change` and `openspec archive` don't; they also archive when the block is broken, where the agent's archive workflow stops. With CLI 2.3, validating the whole project shows a problem in the `lifecycle:` block as an error at `config/lifecycle`.
 
 ## v2.2.0
 

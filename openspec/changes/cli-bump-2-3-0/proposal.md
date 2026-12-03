@@ -6,7 +6,7 @@ OpenSpec CLI 2.3.0 is the newest release. The plugin targets 2.2.0. Running the 
 
 ## What Changes
 
-- **The plugin targets CLI 2.3.0** and still supports every release from 1.3.0. With no CLI installed, the built-in validator follows 2.3.0's rules, which equal 2.2.0's.
+- **The plugin targets CLI 2.3.0** and still supports every release from 1.3.0. With no CLI installed, the built-in validator follows 2.3.0's rules for specs and changes, which equal 2.2.0's; it doesn't check the `lifecycle:` block, and its config parse catches up with 2.3.0's in a change of its own.
 - **2.3.0 is captured** like every supported release, and the version guards and the contract tests that replay each captured release include it. New captures record how 2.3.0 reads and reports a `lifecycle:` block in `openspec/config.yaml`, for later changes to build on.
 - **The update preview covers the router's dropped reference.** Updating a 2.2.0 project with 2.3.0 deletes `references/without-skills.md`. The preview SHALL name that file as at risk when the user edited it, and SHALL stay quiet when it is the file 2.2.0 wrote.
 - **This repository follows its own CLI.** `openspec update` with 2.3.0 refreshes the managed skills, which gain lifecycle checkpoints, and removes the router reference 2.3.0 drops.

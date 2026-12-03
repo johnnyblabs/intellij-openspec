@@ -181,15 +181,17 @@ class SkillLookupContractTest {
     }
 
     /**
-     * With no CLI, a project whose files read as 2.x follows the target release: every 2.2.0 case whose layout reads
-     * as 2.x ({@link DetectionRules#fromDisk}) gets 2.2.0's verdict through the no-CLI path. One test, every
+     * With no CLI, a project whose files read as 2.x follows the target release: every target case whose layout reads
+     * as 2.x ({@link DetectionRules#fromDisk}) gets the target's verdict through the no-CLI path. One test, every
      * difference listed.
      */
     @Test
     void withNoCliA2xLayoutGetsTheTargetReleasesVerdict() throws IOException {
+        String target = com.johnnyblabs.openspec.util.CliFixtures.targetVersion();
+        assertEquals(target, SkillLocator.NEWEST, "the no-CLI rules follow the target release");
         List<String> wrong = new ArrayList<>();
         int checked = 0;
-        for (Object[] c : cases().filter(c -> c[0].equals("2.2.0")).toList()) {
+        for (Object[] c : cases().filter(c -> c[0].equals(target)).toList()) {
             JsonObject o = (JsonObject) c[2];
             AiToolRegistry.AiTool tool = tool(o.get("tool").getAsString());
             if (tool == null) continue; // a tool the plugin doesn't list (bounded by almostEveryCapturedToolIsThePlugins)
@@ -206,7 +208,7 @@ class SkillLookupContractTest {
             checked++;
             if (counted != (found != null)) wrong.add(label(c) + ": expected " + (counted ? "found" : "none") + ", got " + found);
         }
-        assertTrue(checked > 0, "no 2.2.0 case reads as 2.x with no CLI");
+        assertTrue(checked > 0, "no " + target + " case reads as 2.x with no CLI");
         assertEquals(List.of(), wrong, wrong.size() + " of " + checked + " cases differ:\n" + String.join("\n", wrong));
     }
 

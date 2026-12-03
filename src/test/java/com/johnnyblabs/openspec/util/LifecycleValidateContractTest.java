@@ -41,7 +41,8 @@ class LifecycleValidateContractTest {
     /** Still a broken config on 2.3.0: the YAML errors 2.3.0 doesn't confine to the block. */
     private static final Set<String> UNPARSEABLE = Set.of("duplicate-key-outside-block", "syntax-error-in-block");
     /** The errors 2.3.0 confines to the block, which make the whole file unparseable on 2.2.0. */
-    private static final Set<String> RELAXED = Set.of("unresolved-alias", "duplicate-lifecycle-key", "duplicate-key-in-block");
+    private static final Set<String> RELAXED = Set.of("unresolved-alias", "duplicate-lifecycle-key", "duplicate-key-in-block",
+            "duplicate-action-id");
 
     private static CliRunner.CliResult run(String version, String name, String command) {
         String base = version + "/lifecycle/" + name + "/" + command;
@@ -112,6 +113,21 @@ class LifecycleValidateContractTest {
             assertNull(configIssues(run), name + ": --changes carries no config item");
             assertTrue(CliOutputParser.parseJsonOutput(run).passed(), name);
         }
+    }
+
+    /** 2.2.0 has no lifecycle actions: every other case validates clean there, with no config item. */
+    @Test
+    void twoTwoIgnoresTheBlockWhenItParses() {
+        int checked = 0;
+        for (String name : CASES) {
+            if (RELAXED.contains(name) || UNPARSEABLE.contains(name)) continue;
+            CliRunner.CliResult run = run("2.2.0", name, "validate-all");
+            assertEquals(0, run.exitCode(), "2.2.0 " + name);
+            assertNull(configIssues(run), "2.2.0 " + name + ": no config item");
+            assertTrue(CliOutputParser.parseJsonOutput(run).passed(), "2.2.0 " + name);
+            checked++;
+        }
+        assertEquals(CASES.size() - RELAXED.size() - UNPARSEABLE.size(), checked);
     }
 
     @Test

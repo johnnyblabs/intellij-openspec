@@ -144,7 +144,7 @@ class UpdateMigrationAtRiskContractTest {
             if (!actual.equals(expected)) wrong.add(c.id() + ": expected " + expected + ", got " + actual);
             if (!expected.isEmpty()) withRisk++;
         }
-        assertTrue(withRisk >= 10, "sanity: cases with files at risk " + withRisk);
+        assertEquals(49, withRisk, "sanity: cases with files at risk, an exact count so a lost case fails");
         assertEquals(List.of(), wrong, String.join("\n", wrong));
     }
 
@@ -276,7 +276,7 @@ class UpdateMigrationAtRiskContractTest {
                 checked++;
             }
         }
-        assertTrue(checked >= 16, "sanity: router references checked " + checked);
+        assertEquals(21, checked, "sanity: router references checked, an exact count so a lost case fails");
     }
 
     @Test

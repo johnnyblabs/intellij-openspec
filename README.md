@@ -116,12 +116,12 @@ brew install openspec                        # macOS and Linux
 
 | CLI | What the plugin does |
 |-----|----------------------|
-| **2.0.x – 2.3.x** | OpenSpec 2's skills-only layout: skills in `.agents/skills`, linked from each tool's folder, for the project or the whole machine. Update previews the 1.x → 2.x migration. Validation and archive follow each release. 2.2: Ask the Agent reaches the `/openspec` router. 2.3: your agent follows the project's lifecycle actions; the plugin's own New Change and Archive don't run them. [2.x note](docs/cli-versions/2.x.md) |
+| **2.0.x – 2.3.x** | OpenSpec 2's skills-only layout: skills in `.agents/skills`, linked from each tool's folder, for the project or the whole machine. Update previews the 1.x → 2.x migration. Validation and archive follow each release. 2.2: Ask the Agent reaches the `/openspec` router. 2.3: your agent's workflow skills handle the project's lifecycle actions (refresh them with Update); the plugin's own New Change and Archive don't run them. [2.x note](docs/cli-versions/2.x.md) |
 | **1.15.x – 1.17.x** | Update shows what it will change before applying it. The standalone binary (no Node.js) is detected. |
 | **1.5.x – 1.14.x** | Stores and worksets in the Coordination tab, with health and write actions. The built-in validator follows each release's rules. |
 | **1.4.x** | The legacy coordination model: workspaces, context stores and initiatives. |
 | **1.3.x** | The minimum: the change lifecycle and validation, without coordination. |
-| **No CLI** | Spec browsing, the lifecycle tool window, and the built-in validator and spec sync, following 2.3.0. |
+| **No CLI** | Spec browsing, the lifecycle tool window, and the built-in validator and spec sync, following 2.3.0 (the validator doesn't check a `lifecycle:` block). |
 | **Below 1.3.0** | A one-time upgrade notice; CLI features are off and the built-in paths take over. |
 | **Newer than 2.3.x** | Keeps working, with no warning, until the plugin release for that CLI line. |
 
