@@ -43,7 +43,7 @@ No validator rule moves. Config parsing is Branch B for one family of input (D7)
 
 Every capture script that captured 2.2.0 runs for 2.3.0 from `$OSP_CAPTURE_CACHE/2.3.0`, never a pinned `npx`. Scripts with a fixed release list gain 2.3.0. The set matches 2.2.0's: `errors/` keeps the `init-*` cases only, detection cases pinned to boundary releases stay on those releases, and the update-migration cases captured on every offline 2.x release gain 2.3.0. Each "from the previous release" case has its 2.3.0 counterpart from 2.2.0. `released-2x-skill-fingerprints.txt` is rebuilt from every 2.x release, 2.0.0 through 2.3.0, since the script writes the set from the releases it is given.
 
-`scripts/capture-lifecycle.py` is new. It captures 19 config files, the `lifecycle:` block the only difference, against `validate --all`, `--changes` and `--specs`, `lifecycle actions` and `instructions create|apply|archive`, on 2.3.0 and on 2.2.0 as the baseline. This change reads them only to hold what Validate shows today (task 3.6); they are the evidence for the lifecycle changes and for D7.
+`scripts/capture-lifecycle.py` is new. It captures 21 config files, the `lifecycle:` block the only difference, against `validate --all`, `--changes` and `--specs`, `lifecycle actions` and `instructions create|apply|archive`, on 2.3.0 and on 2.2.0 as the baseline. This change reads them only to hold what Validate shows today (task 3.6); they are the evidence for the lifecycle changes and for D7.
 
 A difference from 2.2.0 beyond the items above is a signal to investigate, never a fixture to edit.
 
@@ -75,7 +75,14 @@ The 2.x layout uiSmoke journey moves from CLI 2.2.0 to 2.3.0 from the capture ca
 
 ### D7. Config parsing on 2.3 is a separate, release-blocking change
 
-Following 2.3.0's parse means finding where a SnakeYAML error sits, and whether it lies inside the top-level `lifecycle:` block, then parsing the rest of the file without it, for CLI 2.3 and later only. `ConfigService.load`, `BuiltInValidator`'s config check and `RootResolver.readPointer` all need it. That is a change with its own requirement and tests, tracked on its own and scheduled to land before this release ships. Until it lands, `docs/cli-parity.md` records it under Known gaps: on 2.3, the built-in validator and the store-pointer read are stricter than the CLI for a YAML error inside the block. Duplicate top-level keys already pass in the plugin, since SnakeYAML allows them.
+2.3.0's `parseConfigYaml` (`dist/core/project-config.js` 2.3.0:190-236) rejects any YAML syntax error other than a duplicate key, wherever it is, then drops the top-level `lifecycle:` block before converting the rest. So, captured on 2.2.0 and 2.3.0 in `lifecycle/`:
+
+- **Tolerated from 2.3.0** (`validate --specs` passes; only `--all` reports it, through `config/lifecycle`): a duplicate key inside the block (`duplicate-key-in-block`), a second top-level `lifecycle:` key (`duplicate-lifecycle-key`), and an error that appears only on conversion, such as an unresolved alias (`unresolved-alias`).
+- **Still unparseable on 2.3.0:** a syntax error inside the block (`syntax-error-in-block`), and a duplicate key outside it (`duplicate-key-outside-block`).
+
+Following it is a change of its own, for CLI 2.3 and later only: `ConfigService.load`, `BuiltInValidator`'s config check and `RootResolver.readPointer` must accept exactly the three tolerated cases and nothing more. It is tracked on its own and must land before this release ships. Until then `docs/cli-parity.md` records it under Known gaps.
+
+A separate, older difference: SnakeYAML accepts duplicate keys, so the plugin reads a config with a duplicate key outside the block, which every CLI from 1.16 refuses. That is laxer than the CLI, recorded under Known gaps with its own entry, and not part of this release's blockers.
 
 ### D8. Parity rows
 

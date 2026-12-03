@@ -141,6 +141,8 @@ CASES = {
     # so a YAML error inside the block no longer makes the whole file unparseable; one outside it still does.
     "unresolved-alias": "lifecycle:\n  actions: *nope\n",
     "duplicate-key-outside-block": "context: Again.\nlifecycle:\n  actions: {}\n",
+    "syntax-error-in-block": "lifecycle:\n  actions: [unclosed\n",
+    "duplicate-key-in-block": "lifecycle:\n  actions: {}\n  actions: {}\n",
     "many-problems": ("lifecycle:\n  actions:\n    Bad_Id:\n      instructions: ''\n      extra: 1\n"
                       "  triggers:\n    - on: change.nope\n      action: missing\n"),
 }

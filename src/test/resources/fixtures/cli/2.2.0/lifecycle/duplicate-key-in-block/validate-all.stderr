@@ -1,0 +1,2 @@
+Error: Could not parse /fixture/demo-project/openspec/config.yaml (Map keys must be unique at line 6, column 3:).
+Fix: Fix the YAML syntax in /fixture/demo-project/openspec/config.yaml.

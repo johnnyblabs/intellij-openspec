@@ -4,7 +4,7 @@
 
 - [x] 1.1 Install 2.3.0 into the capture cache, then run every capture script that captured 2.2.0 for 2.3.0 into `src/test/resources/fixtures/cli/2.3.0/` (and `archive-2.3.0/`, `bulk-archive-template/2.3.0/`). Add 2.3.0 to the scripts with a fixed release list. Rebuild `released-2x-skill-fingerprints.txt` from 2.0.0 through 2.3.0 (D1).
 - [x] 1.2 Keep the 2.3.0 set to 2.2.0's: `errors/` with the `init-*` cases only, no detection cases pinned to other releases, the update-migration cases every offline 2.x release gets, and `engines.json` from the package (D1).
-- [x] 1.3 Add `scripts/capture-lifecycle.py` and capture its 19 cases on 2.3.0, and on 2.2.0 as the baseline (D1, D7).
+- [x] 1.3 Add `scripts/capture-lifecycle.py` and capture its 21 cases on 2.3.0, and on 2.2.0 as the baseline (D1, D7).
 - [x] 1.4 Add `router-from-2.2.0`, `router-dropped-reference-edited-from-2.2.0` and `shared-2x-edited-from-2.2.0` to `capture-update-migration-fixtures.py` and capture them on 2.3.0 (D2).
 - [x] 1.5 Diff each 2.3.0 capture with 2.2.0's, and investigate every difference beyond those the design lists. Record the run in the fixtures README.
 
@@ -24,7 +24,7 @@
   - `shared-2x-edited-from-2.2.0`: the edited explore skill is at risk;
   - every router reference 2.2.0 or 2.3.0 wrote is known (2.3.0's `answers.md` included), and an edited one is not.
 - [ ] 3.5 `UpdatePreviewServiceTest`: on 2.3.0, an edited dropped router reference is named and Apply waits for the backed-up confirmation; the unedited one leaves Apply enabled.
-- [ ] 3.6 `LifecycleValidateContractTest` (`@CliFixtureSuite`) on `2.3.0/lifecycle/`: a broken block makes the parsed result invalid with one `config/lifecycle` ERROR per issue the CLI reports; `ok` is valid with no `config/` issue; `validate --changes` carries no config item; the 19 case names are an exact set; `unresolved-alias` and `duplicate-lifecycle-key` pass `validate --specs` on 2.3.0 and are `unparseable_config` on 2.2.0. This holds the design's claim about what Validate shows today.
+- [ ] 3.6 `LifecycleValidateContractTest` (`@CliFixtureSuite`) on `2.3.0/lifecycle/`: a broken block makes the parsed result invalid with one `config/lifecycle` ERROR per issue the CLI reports; `ok` is valid with no `config/` issue; `validate --changes` carries no config item; the 21 case names are an exact set; `unresolved-alias`, `duplicate-lifecycle-key` and `duplicate-key-in-block` pass `validate --specs` on 2.3.0 and are `unparseable_config` on 2.2.0, while `syntax-error-in-block` and `duplicate-key-outside-block` are `unparseable_config` on both. This holds the design's claim about what Validate shows today.
 - [ ] 3.7 The uiSmoke 2.x layout journey runs on the target release from the cache, read from `gradle.properties` (D6).
 - [ ] 3.8 Mutations through `scripts/mutation-check.py`, each turning a test red: 2.2.0's `without-skills.md` fingerprint and 2.3.0's `answers.md` fingerprint removed from `router-reference-fingerprints.txt`; router files always at risk; router files never at risk; deletes never at risk; a 2.3.0 text removed from `released-2x-skill-fingerprints.txt`.
 
@@ -34,9 +34,9 @@
 
 ## 5. Docs and verification
 
-- [ ] 5.1 "OpenSpec CLI 1.3.0 through 2.3.x" on the README, `openspec-support.md`, the `cli-versions` notes, Marketplace page, feature reference and comparison matrix. A CHANGELOG entry says the plugin supports 2.3.0, that the built-in validator is unchanged, and that 2.3.0's lifecycle actions are not yet handled by the plugin.
+- [ ] 5.1 "OpenSpec CLI 1.3.0 through 2.3.x" on the README, `openspec-support.md`, the `cli-versions` notes, Marketplace page, feature reference and comparison matrix. A CHANGELOG entry says the plugin supports 2.3.0, that the built-in validator's rules are unchanged (written once D7's change has landed), and that 2.3.0's lifecycle actions are not yet handled by the plugin.
 - [ ] 5.2 Retake any screenshot the screenshot tour shows changed.
 - [ ] 5.3 `./gradlew build`, `./gradlew verifyPlugin`, the full `caffeinate -dimsu ./gradlew uiSmoke`, and `openspec validate --all --strict`.
 - [ ] 5.4 Workflow ↔ UI parity audit for the bump (openspec-guru and plugin-ui-specialist) over the 2.3.0 templates, with findings tracked.
-- [ ] 5.5 `docs/cli-parity.md`: the rows this change moves (update-migration, store-root, the edited-shared-skill and router-reference deliberate differences, extended to 2.3.0 and to the deleted reference), and a Known gaps row for the config parsing on 2.3, until its own change lands (D7, D8).
+- [ ] 5.5 `docs/cli-parity.md`: the rows this change moves (update-migration, store-root, the edited-shared-skill and router-reference deliberate differences, extended to 2.3.0 and to the deleted reference), and Known gaps rows for the config parsing 2.3 relaxed (until its own change lands) and for duplicate keys outside the block (D7, D8).
 - [ ] 5.6 Full CLI parity sweep for 2.3.0 (openspec-guru), every row's *Swept* release updated, each finding tracked.
