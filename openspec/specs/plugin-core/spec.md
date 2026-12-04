@@ -147,7 +147,7 @@ The plugin SHALL detect every AI tool in the detected CLI's tool registry, from 
 - **AND** GitHub Copilot SHALL be detected only from its registry detection paths, not from any `.github` directory
 
 #### Scenario: The plugin's tools equal the CLI's registry
-- **WHEN** the plugin's tool records accepted by a captured release, from 1.3.0 to 2.2.0, are compared with that release's captured registry
+- **WHEN** the plugin's tool records accepted by a captured release, from 1.3.0 to 2.3.0, are compared with that release's captured registry
 - **THEN** they SHALL be the same ids (a release before 1.7.0 names Devin Desktop `windsurf`), in the same order from 1.17.0, each with that release's skills directory, home-directory skills folder, detection paths and older directories, and from 1.17.0 its display name; no record SHALL name an id the release lacks
 
 #### Scenario: A tool newer than the detected CLI is not offered
@@ -168,7 +168,7 @@ The plugin SHALL detect every AI tool in the detected CLI's tool registry, from 
 - **THEN** detection SHALL report no tool on 1.7.0 and Codex on 1.8.0 and later, as each release does
 
 #### Scenario: Upstream 2.x detection rule
-- **WHEN** a tool is detected under 2.0 or 2.1 rules, which 2.2 also applies
+- **WHEN** a tool is detected under 2.0 or 2.1 rules, which 2.2 and 2.3 also apply
 - **THEN** nothing under `.agents` SHALL count as a path of the tool's own when its skills folder is `.agents`
 - **AND** a tool listed in `.agents/skills/.openspec-target` SHALL be detected when the listed tool is still present by upstream's rule: listed without `own-files`, or listed with `own-files` and still holding a command, a skill or a link of its own
 - **AND** a skills folder of the tool's own SHALL count, when the list names other tools but not it, only if it holds an OpenSpec skill
@@ -620,7 +620,7 @@ The plugin SHALL build every OpenSpec CLI invocation against the detected CLI ve
 - **THEN** the plugin SHALL NOT start the CLI and SHALL report that the command needs another release
 
 #### Scenario: Every flag passed today reaches every release that accepts it
-- **WHEN** the detected release is any supported release from 1.3.0 to 2.2.0
+- **WHEN** the detected release is any supported release from 1.3.0 to 2.3.0
 - **THEN** each invocation SHALL pass the same arguments it passed before this requirement, for every release where the plugin already offered it
 
 #### Scenario: An unknown version is treated as the target release

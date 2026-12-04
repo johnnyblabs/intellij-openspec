@@ -335,7 +335,7 @@ When the plan deletes or updates a file in an OpenSpec skill folder that OpenSpe
 - **THEN** the preview SHALL name that file in the warning, because the update overwrites it without saying so
 
 #### Scenario: An edited shared skill a 2.x release wrote
-- **WHEN** on CLI 2.0.0 or later the plan updates a shared `SKILL.md` in `.agents/skills/`, the router's `openspec/SKILL.md` included, that CLI 2.0.0, 2.1.0, 2.1.1 or 2.2.0 wrote and the user then edited, so it is in neither upstream's released set nor the captured 2.x set
+- **WHEN** on CLI 2.0.0 or later the plan updates a shared `SKILL.md` in `.agents/skills/`, the router's `openspec/SKILL.md` included, that CLI 2.0.0, 2.1.0, 2.1.1, 2.2.0 or 2.3.0 wrote and the user then edited, so it is in neither upstream's released set nor the captured 2.x set
 - **THEN** the preview SHALL name that file in the warning, because the update overwrites it and keeps no copy
 - **AND** on CLI 2.0.0, whose plan also notes the edited skill, the file SHALL be named in the warning as well as in that note
 
@@ -417,7 +417,7 @@ Every CLI command the plugin runs in the background SHALL be started non-interac
 
 ### Requirement: The update preview covers the CLI 2.2 router skill
 
-From CLI 2.2.0 the update plan also writes the `openspec` router skill and its `references/` files. The preview SHALL show a tool folder's router entry as a link where the CLI writes a link, and SHALL warn about an edited router file the update would overwrite, as it does for the workflow skills.
+From CLI 2.2.0 the update plan also writes the `openspec` router skill and its `references/` files. The preview SHALL show a tool folder's router entry as a link where the CLI writes a link, and SHALL warn about an edited router file the update would overwrite, as it does for the workflow skills. A router file the plan deletes, such as the reference 2.3.0 no longer generates, SHALL be at risk only when the user edited it.
 
 #### Scenario: Router link shown as a link
 - **WHEN** a 2.2.0 plan adds `.claude/skills/openspec` with no file extension
@@ -426,3 +426,11 @@ From CLI 2.2.0 the update plan also writes the `openspec` router skill and its `
 #### Scenario: Edited router reference at risk
 - **WHEN** a 2.2.0 plan overwrites a router file the user edited, such as `.agents/skills/openspec/references/answers.md`
 - **THEN** the preview SHALL list it among the edited files the update would replace
+
+#### Scenario: Dropped router reference as a release wrote it
+- **WHEN** a 2.3.0 plan for a project set up by 2.2.0 deletes `.agents/skills/openspec/references/without-skills.md` as 2.2.0 wrote it
+- **THEN** the preview SHALL NOT list it among the edited files
+
+#### Scenario: Edited dropped router reference at risk
+- **WHEN** a 2.3.0 plan deletes `.agents/skills/openspec/references/without-skills.md` after the user edited it
+- **THEN** the preview SHALL list it among the edited files the update would delete

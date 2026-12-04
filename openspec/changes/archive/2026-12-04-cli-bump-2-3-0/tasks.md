@@ -36,7 +36,7 @@
 
 - [x] 5.1 "OpenSpec CLI 1.3.0 through 2.3.x" on the README, `openspec-support.md`, the `cli-versions` notes, Marketplace page, feature reference and comparison matrix. A CHANGELOG entry says the plugin supports 2.3.0 and what it does and doesn't do with 2.3.0's lifecycle actions.
 - [x] 5.2 Retake any screenshot the screenshot tour shows changed. None needed: the discoverability review found no screenshot shows a surface this change alters.
-- [ ] 5.3 `./gradlew build`, `./gradlew verifyPlugin`, the full `caffeinate -dimsu ./gradlew uiSmoke`, and `openspec validate --all --strict`.
+- [x] 5.3 `./gradlew build`, `./gradlew verifyPlugin`, the full `caffeinate -dimsu ./gradlew uiSmoke`, and `openspec validate --all --strict`.
 - [x] 5.4 Workflow ↔ UI parity audit for the bump (openspec-guru and plugin-ui-specialist) over the 2.3.0 templates, with findings tracked.
 - [x] 5.5 `docs/cli-parity.md`: the rows this change moves (update-migration, store-root, the edited-shared-skill and router-reference deliberate differences, extended to 2.3.0 and to the deleted reference), and Known gaps rows for the config parsing 2.3 relaxed (until its own change lands) and for duplicate keys outside the block (D7, D8).
 - [x] 5.6 Full CLI parity sweep for 2.3.0 (openspec-guru), every row's *Swept* release updated, each finding tracked.
