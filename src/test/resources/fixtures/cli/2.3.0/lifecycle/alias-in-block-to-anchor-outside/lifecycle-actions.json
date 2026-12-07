@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "lifecycle.actions must be a mapping of action ids to actions.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    }
+  ]
+}

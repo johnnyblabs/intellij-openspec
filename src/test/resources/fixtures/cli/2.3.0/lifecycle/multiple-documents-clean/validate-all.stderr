@@ -1,0 +1,2 @@
+Error: Could not parse /fixture/demo-project/openspec/config.yaml (Source contains multiple documents; please use YAML.parseAllDocuments() at line 4, column 1:).
+Fix: Fix the YAML syntax in /fixture/demo-project/openspec/config.yaml.

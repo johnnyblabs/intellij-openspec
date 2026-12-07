@@ -1,0 +1,2 @@
+Error: Could not parse /fixture/demo-project/openspec/config.yaml (Unresolved alias (the anchor must be set before the alias): nope).
+Fix: Fix the YAML syntax in /fixture/demo-project/openspec/config.yaml.

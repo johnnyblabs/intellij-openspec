@@ -145,6 +145,43 @@ CASES = {
     "duplicate-key-in-block": "lifecycle:\n  actions: {}\n  actions: {}\n",
     "many-problems": ("lifecycle:\n  actions:\n    Bad_Id:\n      instructions: ''\n      extra: 1\n"
                       "  triggers:\n    - on: change.nope\n      action: missing\n"),
+    # Edge shapes of that rule: what 2.3.0 leaves out of the parse (only the root mapping's `lifecycle` pairs, before
+    # aliases resolve) and what it still refuses.
+    "alias-in-block-to-anchor-outside": "rules:\n  proposal: &r [Keep it short.]\nlifecycle:\n  actions: *r\n",
+    "anchor-in-block-alias-outside": "lifecycle: &a\n  actions: {}\nrules:\n  proposal: *a\n",
+    "merge-key-from-block": "lifecycle: &a\n  actions: {}\nrules:\n  <<: *a\n",
+    "alias-outside-block": "rules:\n  proposal: *nope\nlifecycle:\n  actions: {}\n",
+    "nested-lifecycle-key": "rules:\n  lifecycle: *nope\n",
+    "quoted-key": "\"lifecycle\": *nope\n",
+    "tagged-key": "!!str lifecycle: *nope\n",
+    "explicit-key": "? lifecycle\n: *nope\n",
+    "complex-key-before-block": "? [a, b]\n: 1\nlifecycle: *nope\n",
+    "unknown-tag-in-block": "lifecycle: !!int abc\n",
+    "two-blocks-one-broken": "lifecycle:\n  actions: {}\nlifecycle: *nope\n",
+    "tab-indent-in-block": "lifecycle:\n\tactions: {}\n",
+    "multiple-documents": "---\nlifecycle: *nope\n",
+    "multiple-documents-clean": "---\nschema: spec-driven\n",
+    "value-named-lifecycle": "notes: lifecycle\nlifecycle:\n  actions: *nope\n",
+    "anchored-key-used-outside": "? &k lifecycle\n: {}\nnotes: *k\n",
+    "alias-key": "notes: &k lifecycle\n*k : *nope\n",
+    "null-block": "lifecycle: ~\n",
+    "doc-end": "lifecycle: *nope\n...\n",
+    "alias-bomb-in-block": "lifecycle:\n  a: &a [x, x, x, x, x, x, x, x, x, x]\n  b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]\n  c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]\n  d: &d [*c, *c, *c, *c, *c, *c, *c, *c, *c, *c]\n  e: [*d, *d, *d, *d, *d, *d, *d, *d, *d, *d]\n",
+    # Outside the block, on every release: the CLI's parser warns about a tag it can't resolve and keeps the value,
+    # and keeps a scalar merge value; the plugin's YAML loader refuses both (a recorded difference).
+    "local-tag-outside": "notes: !foo Demo.\n",
+    "int-tag-outside": "notes: !!int abc\n",
+    "merge-scalar-outside": "rules:\n  <<: 5\n",
+}
+
+# Cases that need the whole file: their config.yaml is exactly this, with no BASE in front.
+WHOLE_FILE = {
+    "flow-root": "{schema: spec-driven, context: Demo project context., lifecycle: *nope}\n",
+    "anchored-root": "&root\nschema: spec-driven\ncontext: |\n  Demo project context.\nlifecycle:\n  actions: *nope\n",
+    "alias-block-first": "lifecycle: *nope\nschema: spec-driven\ncontext: |\n  Demo project context.\n",
+    "bom": "\ufeffschema: spec-driven\ncontext: |\n  Demo project context.\nlifecycle:\n  actions: *nope\n",
+    "sequence-root": "- lifecycle\n- *nope\n",
+    "lifecycle-first": "lifecycle:\n  actions: *nope\nschema: spec-driven\ncontext: |\n  Demo project context.\n",
 }
 
 COMMANDS = [
@@ -174,7 +211,7 @@ def capture(version, name, lifecycle):
     try:
         project, home = tmp / "demo-project", tmp / "home"
         home.mkdir()
-        config = BASE + lifecycle
+        config = WHOLE_FILE[name] if name in WHOLE_FILE else BASE + lifecycle
         write(project, "openspec/config.yaml", config)
         write(project, "openspec/specs/cap-a/spec.md", SPEC)
         write(project, "openspec/changes/demo/.openspec.yaml", "schema: spec-driven\ncreated: 2026-12-02\n")
@@ -202,10 +239,10 @@ def main():
         if key(v) < key(FIRST):
             sys.exit(f"{v}: the captures start at the {FIRST} baseline")
         shutil.rmtree(FIXTURES / v / "lifecycle", ignore_errors=True)
-        for name, lifecycle in CASES.items():
+        for name, lifecycle in {**CASES, **{n: None for n in WHOLE_FILE}}.items():
             capture(v, name, lifecycle)
         write_fixture(FIXTURES / v / "lifecycle" / "version.txt", v + "\n")
-        print(f"{v}: {len(CASES)} cases -> {(FIXTURES / v / 'lifecycle').relative_to(REPO)}")
+        print(f"{v}: {len(CASES) + len(WHOLE_FILE)} cases -> {(FIXTURES / v / 'lifecycle').relative_to(REPO)}")
 
 
 if __name__ == "__main__":

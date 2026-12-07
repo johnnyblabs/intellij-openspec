@@ -145,6 +145,10 @@ class World:
         self.write("emptykey/openspec/config.yaml", "store:\n")
         self.write("badyaml/openspec/config.yaml", "store: [demo\n")
         self.write("badid/openspec/config.yaml", "store: Demo_X\n")
+        # From 2.3.0 the config is parsed without its top-level `lifecycle:` block (project-config.js parseConfigYaml): a
+        # YAML problem only the block holds no longer makes the pointer unreadable; a syntax error anywhere still does.
+        self.write("lifealias/openspec/config.yaml", "store: demo\nlifecycle:\n  actions: *nope\n")
+        self.write("lifesyntax/openspec/config.yaml", "store: demo\nlifecycle:\n  actions: [unclosed\n")
 
         phase = "stores"
         self.snapshot_phase(phase)
@@ -161,6 +165,8 @@ class World:
         self.context("empty-store-key", "emptykey", phase)
         self.context("unparseable-config", "badyaml", phase)
         self.context("invalid-store-id", "badid", phase)
+        self.context("pointer-beside-lifecycle-alias", "lifealias", phase)
+        self.context("pointer-beside-lifecycle-syntax-error", "lifesyntax", phase)
 
         # Phase "marker": store metadata inside openspec/specs/ or openspec/changes/. From 1.13.1 such a folder is a
         # store kept at that path, not planning (project-config.js isPlanningDirectorySync); before, any folder counts.

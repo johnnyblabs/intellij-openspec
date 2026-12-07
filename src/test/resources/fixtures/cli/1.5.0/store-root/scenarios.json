@@ -273,6 +273,48 @@
     "exit": 1
   },
   {
+    "name": "pointer-beside-lifecycle-alias",
+    "cwd": "lifealias",
+    "phase": "stores",
+    "default_store": false,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/lifealias/openspec/config.yaml: the config file could not be read as YAML.",
+          "target": "store.pointer",
+          "fix": "Fix the YAML syntax in <W>/lifealias/openspec/config.yaml."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "pointer-beside-lifecycle-syntax-error",
+    "cwd": "lifesyntax",
+    "phase": "stores",
+    "default_store": false,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/lifesyntax/openspec/config.yaml: the config file could not be read as YAML.",
+          "target": "store.pointer",
+          "fix": "Fix the YAML syntax in <W>/lifesyntax/openspec/config.yaml."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
     "name": "store-marker-in-changes",
     "cwd": "markchanges",
     "phase": "marker",

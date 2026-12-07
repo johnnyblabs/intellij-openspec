@@ -1,0 +1,10 @@
+(node:8900) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !foo at line 4, column 8:
+
+notes: !foo Demo.
+       ^^^^
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8900) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !foo at line 4, column 8:
+
+notes: !foo Demo.
+       ^^^^

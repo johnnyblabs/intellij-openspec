@@ -1,0 +1,3 @@
+⚠ [WARNING] overview: Purpose section is too brief (less than 50 characters)
+✗ config/lifecycle
+  ✗ [ERROR] lifecycle: Could not load /fixture/demo-project/openspec/config.yaml (Unresolved alias (the anchor must be set before the alias): nope).

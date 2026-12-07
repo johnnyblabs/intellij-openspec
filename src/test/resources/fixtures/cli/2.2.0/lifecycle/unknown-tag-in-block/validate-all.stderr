@@ -1,0 +1,17 @@
+(node:8766) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: tag:yaml.org,2002:int at line 4, column 12:
+
+lifecycle: !!int abc
+           ^^^^^
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8766) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: tag:yaml.org,2002:int at line 4, column 12:
+
+lifecycle: !!int abc
+           ^^^^^
+
+(node:8766) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: tag:yaml.org,2002:int at line 4, column 12:
+
+lifecycle: !!int abc
+           ^^^^^
+
+  ⚠ [WARNING] overview: Purpose section is too brief (less than 50 characters)

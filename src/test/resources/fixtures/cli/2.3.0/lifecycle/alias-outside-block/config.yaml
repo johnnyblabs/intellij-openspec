@@ -1,0 +1,7 @@
+schema: spec-driven
+context: |
+  Demo project context.
+rules:
+  proposal: *nope
+lifecycle:
+  actions: {}
