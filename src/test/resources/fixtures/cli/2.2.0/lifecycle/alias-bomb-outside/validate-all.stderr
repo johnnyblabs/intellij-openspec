@@ -1,0 +1,2 @@
+Error: Could not parse /fixture/demo-project/openspec/config.yaml (Excessive alias count indicates a resource exhaustion attack).
+Fix: Fix the YAML syntax in /fixture/demo-project/openspec/config.yaml.

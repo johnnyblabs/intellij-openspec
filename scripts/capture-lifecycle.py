@@ -172,6 +172,11 @@ CASES = {
     "local-tag-outside": "notes: !foo Demo.\n",
     "int-tag-outside": "notes: !!int abc\n",
     "merge-scalar-outside": "rules:\n  <<: 5\n",
+    # The CLI's parser refuses many aliases in one file; SnakeYAML's limit is higher (a recorded difference).
+    "alias-bomb-outside": "notes:\n  a: &a [x, x, x, x, x, x, x, x, x, x]\n  b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]\n  c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]\n  d: &d [*c, *c, *c, *c, *c, *c, *c, *c, *c, *c]\n  e: [*d, *d, *d, *d, *d, *d, *d, *d, *d, *d]\n",
+    # A collection used as a root key: a lifecycle pair inside it is nested, and `lifecycle` as its value is a value.
+    "complex-key-holding-lifecycle": "? {lifecycle: *nope}\n: 1\n",
+    "complex-key-valued-lifecycle": "? {k: v}\n: lifecycle\nlifecycle: *nope\n",
 }
 
 # Cases that need the whole file: their config.yaml is exactly this, with no BASE in front.
