@@ -40,6 +40,11 @@ public final class ValidationRelease {
      * byte-order mark dropped, and the delta's front matter read past (left out of the merge, with a warning).
      */
     public static final String NEW_SPEC_LAYOUT = "2.1.1";
+    /**
+     * From here {@code config.yaml} is parsed without its top-level {@code lifecycle:} block, so a YAML problem only
+     * the block holds no longer makes the file unparseable ({@code project-config.js} {@code parseConfigYaml}).
+     */
+    public static final String LIFECYCLE_BLOCK_APART = "2.3.0";
 
     private ValidationRelease() {
     }
@@ -68,5 +73,13 @@ public final class ValidationRelease {
      */
     public static boolean from(@Nullable String release, String since) {
         return release == null || CliVersion.atLeast(release, since);
+    }
+
+    /**
+     * Whether {@code release} reads {@code config.yaml} without its {@code lifecycle:} block. The newer reading is the
+     * laxer one, so a missing release counts as the newest.
+     */
+    public static boolean readsLifecycleApart(@Nullable String release) {
+        return from(release, LIFECYCLE_BLOCK_APART);
     }
 }

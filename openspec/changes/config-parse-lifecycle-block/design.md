@@ -20,6 +20,8 @@ Running that function on 2.3.0 gave these results:
 | a second document | refused |
 | a root that isn't a mapping | parses as before |
 
+The captures add the 2.2.0 column for each case (`fixtures/cli/{2.2.0,2.3.0}/lifecycle/`); it is what shows the cases where 2.3.0 is the stricter release.
+
 Today every plugin reader calls `new Yaml().load(...)` on the whole file. SnakeYAML resolves aliases while it composes the node graph, so the alias error comes before any chance to drop the block. The release the plugin follows is `ValidationRelease.followed(project)`: the detected CLI's version, or the target when no CLI is detected. `RootResolver` gets the same release through `Inputs.followedRelease`.
 
 ## Goals / Non-Goals
@@ -51,7 +53,7 @@ Key and value positions in the root mapping are tracked by counting finished nod
 
 ### D2. Gate on `ValidationRelease.from(release, LIFECYCLE_BLOCK_APART = "2.3.0")`
 
-The newer behaviour is the laxer one. So an unreadable version counts as the newest, as for bullets and `skip_specs`, and the plugin is never stricter than its target.
+The plugin follows each release's reading. For almost every config the 2.3.0 reading is the laxer one, but not for all: an alias or merge key outside the block whose anchor is inside it is accepted by 2.2.0 and refused by 2.3.0 (captured as `anchor-in-block-alias-outside`, `merge-key-from-block` and `anchored-key-used-outside`). An unreadable version counts as the newest, as for bullets and `skip_specs`, so it reads as the target does. The residual: with an unreadable version string from a CLI older than 2.3.0, the plugin refuses that rare family where the CLI would accept it.
 
 How each reader learns the release:
 - `ConfigService.reload` takes the release from `ValidationRelease.followed(project)` and passes it to `load(Source, release)`. The existing `load(Source)` follows the target, so its current callers keep compiling.

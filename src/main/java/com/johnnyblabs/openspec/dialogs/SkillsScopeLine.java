@@ -110,14 +110,17 @@ public final class SkillsScopeLine {
                 version != null && !CliVersion.atLeast(version, SCOPE_SINCE)
                         ? home.holdsAny(".agents/skills", com.johnnyblabs.openspec.services.AiToolRegistry.skillNames(version))
                         : home.holdsAnyOnMachine(com.johnnyblabs.openspec.services.AiToolRegistry.skillNames(version)));
-        return new State(visible, scope, recordsProjectScope(base), canInstall(scope, version));
+        return new State(visible, scope, recordsProjectScope(base, version), canInstall(scope, version));
     }
 
-    /** Whether {@code openspec/config.yaml} records {@code skillsScope: project}; the only value upstream acts on. */
-    static boolean recordsProjectScope(Path base) {
+    /**
+     * Whether {@code openspec/config.yaml} records {@code skillsScope: project}; the only value upstream acts on. Read
+     * as {@code cliVersion} reads the file; with no CLI, as the newest release does.
+     */
+    static boolean recordsProjectScope(Path base, @Nullable String cliVersion) {
         Path config = base.resolve("openspec/config.yaml");
         if (!Files.isRegularFile(config)) return false;
-        OpenSpecConfig read = ConfigService.load(() -> Files.newInputStream(config)).config();
+        OpenSpecConfig read = ConfigService.load(() -> Files.newInputStream(config), cliVersion).config();
         return read.getSkillsScope() == OpenSpecConfig.SkillsScope.PROJECT;
     }
 

@@ -142,6 +142,91 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
         assertEquals(0, check("schema: spec-driven\n").length);
     }
 
+    /** Makes the project follow {@code version}, as a detected CLI of that release. */
+    private void follow(String version) {
+        com.johnnyblabs.openspec.services.CliDetectionService detection =
+                new com.johnnyblabs.openspec.services.CliDetectionService(getProject());
+        com.intellij.testFramework.ServiceContainerUtil.replaceService(getProject(),
+                com.johnnyblabs.openspec.services.CliDetectionService.class, detection, getTestRootDisposable());
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(detection, version);
+    }
+
+    private ProblemDescriptor[] inspect(PsiFile file) {
+        return new ConfigValidationInspection().checkFile(file, InspectionManager.getInstance(getProject()), false);
+    }
+
+    private static java.util.List<String> errors(ProblemDescriptor[] problems) {
+        return java.util.Arrays.stream(problems).filter(p -> p.getHighlightType() == ProblemHighlightType.ERROR)
+                .map(ProblemDescriptor::getDescriptionTemplate).toList();
+    }
+
+    /** 2.3.0 parses a config whose only YAML problem is an alias with no anchor inside the lifecycle: block. */
+    public void testAnAliasOnlyTheLifecycleBlockHoldsIsNoSyntaxErrorOn230() throws Exception {
+        follow("2.3.0");
+        PsiFile file = writeOpenspecConfig(fixture("2.3.0/lifecycle/unresolved-alias/config.yaml"));
+
+        assertEquals(java.util.List.of(), java.util.Arrays.stream(inspect(file))
+                .map(ProblemDescriptor::getDescriptionTemplate).toList());
+    }
+
+    /** 2.2.0 refuses the whole file, so the editor following 2.2.0 still marks it. */
+    public void testTheSameConfigIsASyntaxErrorOn220() throws Exception {
+        follow("2.2.0");
+        PsiFile file = writeOpenspecConfig(fixture("2.2.0/lifecycle/unresolved-alias/config.yaml"));
+
+        java.util.List<String> errors = errors(inspect(file));
+        assertEquals(errors.toString(), 1, errors.size());
+        assertTrue(errors.get(0), errors.get(0).startsWith("YAML syntax error: found undefined alias"));
+    }
+
+    /** A syntax error inside the block is still one on 2.3.0; the parser's end-of-file mark stays on the last line. */
+    public void testASyntaxErrorInsideTheBlockIsMarkedOnItsLineOn230() throws Exception {
+        follow("2.3.0");
+        String text = fixture("2.3.0/lifecycle/syntax-error-in-block/config.yaml");
+        PsiFile file = writeOpenspecConfig(text);
+
+        ProblemDescriptor[] problems = inspect(file);
+        assertEquals(errors(problems).toString(), 1, errors(problems).size());
+        int bracketLine = (int) text.substring(0, text.indexOf("[unclosed")).chars().filter(c -> c == '\n').count();
+        assertEquals("highlighted on the unclosed bracket's line, not the top of the file",
+                bracketLine, problems[0].getLineNumber());
+    }
+
+    /** The removal is config.yaml's only: a change's metadata with a lifecycle: key is parsed whole. */
+    public void testChangeMetadataIsParsedWholeOn230() {
+        follow("2.3.0");
+        PsiFile file = myFixture.configureByText(".openspec.yaml", "schema: spec-driven\nlifecycle: *nope\n");
+
+        java.util.List<String> errors = errors(inspect(file));
+        assertEquals(errors.toString(), 1, errors.size());
+    }
+
+    /** A store pointer beside a broken block hands planning to the store on 2.3.0: no missing-schema nudge. */
+    public void testAPointerBesideABrokenBlockIsNotNudgedOn230() throws Exception {
+        follow("2.3.0");
+        PsiFile file = writeOpenspecConfig("store: demo\nlifecycle:\n  actions: *nope\n");
+
+        assertEquals(0, inspect(file).length);
+    }
+
+    /** CLI 2.2.0 refuses the file, so the editor marks the syntax error and stops there. */
+    public void testAPointerBesideABrokenBlockIsASyntaxErrorOn220() throws Exception {
+        follow("2.2.0");
+        PsiFile file = writeOpenspecConfig("store: demo\nlifecycle:\n  actions: *nope\n");
+
+        ProblemDescriptor[] problems = inspect(file);
+        assertEquals(1, problems.length);
+        assertEquals(1, errors(problems).size());
+    }
+
+    /** {@code !!int abc} can't be constructed and SnakeYAML gives no mark; the CLI only warns, so no error here. */
+    public void testAnUnconstructableValueIsNoSyntaxErrorAndDoesNotThrow() throws Exception {
+        follow("2.2.0");
+        PsiFile file = writeOpenspecConfig(fixture("2.2.0/lifecycle/int-tag-outside/config.yaml"));
+
+        assertEquals(java.util.List.of(), errors(inspect(file)));
+    }
+
     private PsiFile writeOpenspecConfig(String content) throws Exception {
         VirtualFile vf = myFixture.findFileInTempDir("openspec/config.yaml");
         assertNotNull("openspec/config.yaml should exist in the test project", vf);

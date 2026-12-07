@@ -84,6 +84,17 @@ class StoreRootContractTest {
                 "a plain specs/ beside the marker qualifies on both sides");
     }
 
+    /** A pointer beside a {@code lifecycle:} block, captured on every release: the alias case changes at 2.3.0. */
+    @Test
+    void aPointerBesideALifecycleBlockResolvesFrom230() throws IOException {
+        for (String version : versions()) {
+            boolean apart = com.johnnyblabs.openspec.util.CliVersion.atLeast(version, "2.3.0");
+            assertEquals(apart ? "<W>/stores/demo declared" : "none", root(version, "pointer-beside-lifecycle-alias"), version);
+            assertEquals("none", root(version, "pointer-beside-lifecycle-syntax-error"), version);
+        }
+        assertTrue(versions().contains("2.2.0") && versions().contains("2.3.0"), "both sides of 2.3.0 are captured");
+    }
+
     static String root(String version, String name) throws IOException {
         for (JsonElement s : json(FixtureVersions.CLI.resolve(version).resolve("store-root/scenarios.json")).getAsJsonArray()) {
             JsonObject o = s.getAsJsonObject();

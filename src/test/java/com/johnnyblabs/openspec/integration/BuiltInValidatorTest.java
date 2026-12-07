@@ -274,6 +274,44 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
                 com.johnnyblabs.openspec.actions.OpenSpecValidateAction.applyStrictFallbackVerdict(result, true).passed());
     }
 
+    /** The captured config whose only YAML problem is an alias with no anchor inside the {@code lifecycle:} block. */
+    private static final String ALIAS_IN_BLOCK =
+            com.johnnyblabs.openspec.util.CliFixtures.text("2.3.0/lifecycle/unresolved-alias/config.yaml");
+
+    /** CLI 2.3.0 parses this config (its validate --specs passes); the validator following 2.3.0 reads it too. */
+    public void testAnAliasOnlyTheLifecycleBlockHoldsIsNoConfigWarningOn230() throws Exception {
+        overwriteFile("openspec/config.yaml", ALIAS_IN_BLOCK);
+
+        ValidationResult result = validator.following("2.3.0", validator::validateConfig);
+
+        assertTrue(result.passed());
+        assertTrue("2.3.0 parses the rest of the file: " + result.issues(),
+                result.issues().stream().noneMatch(i -> "config-unparseable".equals(i.rule())));
+        assertEquals("the config was read, not defaulted", "Demo project context.\n",
+                getProject().getService(com.johnnyblabs.openspec.services.ConfigService.class).getConfig().getContext());
+    }
+
+    /** CLI 2.2.0 refuses the same file (unparseable_config), so the validator following 2.2.0 still warns. */
+    public void testTheSameConfigStillWarnsWhenFollowing220() throws Exception {
+        overwriteFile("openspec/config.yaml", ALIAS_IN_BLOCK);
+
+        ValidationResult result = validator.following("2.2.0", validator::validateConfig);
+
+        assertEquals(result.issues().toString(), List.of("config-unparseable"),
+                result.issues().stream().map(ValidationIssue::rule).toList());
+        assertTrue(result.passed());
+    }
+
+    public void testASyntaxErrorInTheLifecycleBlockStillWarnsOn230() throws Exception {
+        overwriteFile("openspec/config.yaml",
+                com.johnnyblabs.openspec.util.CliFixtures.text("2.3.0/lifecycle/syntax-error-in-block/config.yaml"));
+
+        ValidationResult result = validator.following("2.3.0", validator::validateConfig);
+
+        assertEquals(result.issues().toString(), List.of("config-unparseable"),
+                result.issues().stream().map(ValidationIssue::rule).toList());
+    }
+
     public void testAFixedConfigClearsTheWarning() throws Exception {
         overwriteFile("openspec/config.yaml", "schema: spec-driven\ncontext: [unclosed\n");
         assertFalse(validator.validateConfig().issues().isEmpty());

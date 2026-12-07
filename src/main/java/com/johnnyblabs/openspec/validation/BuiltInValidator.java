@@ -541,8 +541,8 @@ public final class BuiltInValidator {
     public ValidationResult validateConfig() {
         List<ValidationIssue> issues = new ArrayList<>();
         ConfigService configService = project.getService(ConfigService.class);
-        // Force a fresh reload to pick up any VFS changes
-        configService.reload();
+        // Force a fresh reload to pick up any VFS changes, read as the release this run follows.
+        configService.reload(release());
         // One snapshot, so the config and its load problem come from the same load.
         ConfigService.LoadResult loaded = configService.current();
         OpenSpecConfig config = loaded != null ? loaded.config() : null;
@@ -555,7 +555,7 @@ public final class BuiltInValidator {
                     .refreshAndFindFileByPath(openspec + "/config.yaml");
             if (configFile != null && config == null) {
                 // Retry loading
-                configService.reload();
+                configService.reload(release());
                 loaded = configService.current();
                 config = loaded != null ? loaded.config() : null;
             }

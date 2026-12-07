@@ -11,6 +11,7 @@
 ### Changed
 
 - **The plugin supports OpenSpec CLI 1.3.0 through 2.3.x and targets 2.3.0.** OpenSpec 2.3 adds lifecycle actions: steps a project sets in `openspec/config.yaml` for its agent to offer or take before or after creating, implementing or archiving a change. Your agent's OpenSpec workflow skills handle them once they're refreshed (Update OpenSpec…). The plugin's own New Change, Archive and Bulk Archive run OpenSpec's commands, which don't run them, as `openspec new change` and `openspec archive` don't; they also archive when the block is broken, where the agent's archive workflow stops. With CLI 2.3, validating the whole project shows a problem in the `lifecycle:` block as an error at `config/lifecycle`.
+- **With no CLI installed, the built-in validator follows OpenSpec 2.3.0's rules for specs and changes, including how it reads `openspec/config.yaml`.** From OpenSpec 2.3, a YAML problem inside the `lifecycle:` block, such as an alias with no anchor, no longer makes the plugin treat the whole file as invalid. It reads your `schema`, `context` and `rules`, Validate no longer warns that the file isn't valid YAML, the editor no longer marks a syntax error there, and a `store:` setting beside the block points at its store. Problems inside the block itself are reported by `openspec validate --all`. A syntax error anywhere in the file still makes it invalid, as it does for OpenSpec.
 
 ## v2.2.0
 

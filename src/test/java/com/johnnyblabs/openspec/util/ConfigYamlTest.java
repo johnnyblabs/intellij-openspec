@@ -1,0 +1,80 @@
+package com.johnnyblabs.openspec.util;
+
+import org.junit.jupiter.api.Test;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.error.YAMLException;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * The shapes of {@link ConfigYaml}'s removal that the captured cases don't pin on their own: the release verdicts for
+ * every captured config are replayed by {@code LifecycleBlockConfigParseContractTest}.
+ */
+class ConfigYamlTest {
+
+    private static Object without(String text) {
+        return ConfigYaml.load(text, true);
+    }
+
+    @Test
+    void withoutRemovalItReadsAsYamlLoadDoes() {
+        for (String text : List.of("schema: s\nlifecycle:\n  actions: {}\n", "- a\n- b\n", "", "# only a comment\n",
+                "a: &x 1\nb: *x\n", "{a: 1, lifecycle: 2}\n")) {
+            assertEquals(new Yaml().load(text), ConfigYaml.load(text, false), text);
+        }
+        assertThrows(YAMLException.class, () -> ConfigYaml.load("lifecycle: *nope\n", false));
+    }
+
+    @Test
+    void theRootPairsAreLeftOutWhateverTheirValue() {
+        assertEquals(Map.of("schema", "s"), without("schema: s\nlifecycle: *nope\n"));
+        assertEquals(Map.of("schema", "s"), without("lifecycle: *nope\nschema: s\n"));
+        assertEquals(Map.of("schema", "s"), without("lifecycle:\n  a: [*nope, {b: *nope}]\nschema: s\n"));
+        assertEquals(Map.of("schema", "s"), without("lifecycle:\nschema: s\n"));
+        assertEquals(Map.of("schema", "s"), without("lifecycle: {}\nlifecycle: *nope\nschema: s\n"));
+        assertEquals(Map.of("schema", "s"), without("{lifecycle: [*nope], schema: s}\n"));
+    }
+
+    @Test
+    void onlyAScalarKeyInAKeyPositionMatches() {
+        assertEquals(Map.of("notes", "lifecycle", "schema", "s"),
+                without("notes: lifecycle\nschema: s\nlifecycle: *nope\n"), "a value named lifecycle stays");
+        assertEquals(Map.of("rules", Map.of("lifecycle", 1)), without("rules:\n  lifecycle: 1\n"), "a nested key stays");
+        assertThrows(YAMLException.class, () -> without("rules:\n  lifecycle: *nope\n"));
+        assertThrows(YAMLException.class, () -> without("? {lifecycle: *nope}\n: 1\nschema: s\n"),
+                "a lifecycle key inside a mapping used as a root key is nested too");
+        assertEquals(List.of("lifecycle"), without("- lifecycle\n"), "a sequence root has no keys");
+    }
+
+    @Test
+    void aCollectionKeyCountsAsOneNode() {
+        Object read = without("? [a, b]\n: {c: 1}\nlifecycle: *nope\nschema: s\n");
+        assertTrue(read instanceof Map<?, ?> m && m.size() == 2 && "s".equals(m.get("schema")), String.valueOf(read));
+        read = without("? {k: v}\n: lifecycle\nlifecycle: *nope\n");
+        assertTrue(read instanceof Map<?, ?> m && m.size() == 1 && m.containsValue("lifecycle"), String.valueOf(read));
+    }
+
+    @Test
+    void anAnchorInsideTheBlockIsGoneForTheRestOfTheFile() {
+        assertThrows(YAMLException.class, () -> without("lifecycle: &a {x: 1}\ncontext: *a\n"));
+        assertThrows(YAMLException.class, () -> without("lifecycle: &a {x: 1}\nrules:\n  <<: *a\n"));
+        assertEquals(Map.of("context", "hi"), without("context: &c hi\nlifecycle:\n  x: *c\n"));
+    }
+
+    @Test
+    void whatTheParserRefusesIsStillRefused() {
+        assertThrows(YAMLException.class, () -> without("schema: s\nlifecycle:\n  actions: [unclosed\n"));
+        assertThrows(YAMLException.class, () -> without("schema: s\nlifecycle:\n\tactions: {}\n"));
+        assertThrows(YAMLException.class, () -> without("schema: s\n---\nschema: t\n"));
+    }
+
+    @Test
+    void emptyAndCommentOnlyFilesReadAsNothing() {
+        assertNull(without(""));
+        assertNull(without("# nothing\n"));
+        assertEquals(Map.of(), without("{}\n"));
+    }
+}

@@ -10,7 +10,9 @@ import com.johnnyblabs.openspec.model.OpenSpecConfig;
 import com.johnnyblabs.openspec.util.OpenSpecFileUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.yaml.snakeyaml.Yaml;
+import com.johnnyblabs.openspec.util.ConfigYaml;
+import com.johnnyblabs.openspec.validation.ValidationRelease;
+import org.yaml.snakeyaml.reader.UnicodeReader;
 import org.yaml.snakeyaml.error.YAMLException;
 
 import java.io.IOException;
@@ -73,7 +75,13 @@ public final class ConfigService {
         return s;
     }
 
+    /** Reloads the config as the release the project follows reads it ({@link ValidationRelease#followed}). */
     public void reload() {
+        reload(ValidationRelease.followed(project));
+    }
+
+    /** Reloads the config as {@code release} reads it; {@code null} reads as the newest release. */
+    public void reload(@Nullable String release) {
         VirtualFile configFile = OpenSpecFileUtil.getConfigFile(project);
 
         // If VFS hasn't indexed yet, try direct filesystem access
@@ -93,10 +101,10 @@ public final class ConfigService {
         LoadResult result;
         if (ApplicationManager.getApplication() == null
                 || ApplicationManager.getApplication().isDispatchThread()) {
-            result = load(source);
+            result = load(source, release);
         } else {
             result = ApplicationManager.getApplication().runReadAction(
-                    (com.intellij.openapi.util.Computable<LoadResult>) () -> load(source));
+                    (com.intellij.openapi.util.Computable<LoadResult>) () -> load(source, release));
         }
         if (result.problem() != null) {
             LOG.debug("Failed to load config.yaml: " + cfgFile.getPath() + ": " + result.problem().detail());
@@ -108,11 +116,21 @@ public final class ConfigService {
      * Loads a config, falling back to defaults on any failure. Only the failures upstream reports are recorded,
      * matching its {@code readConfigParseError}: the file can't be read, or the YAML parser throws. YAML that parses
      * to a non-mapping (a scalar or a list) is not a parse failure upstream, so it records nothing here either.
+     * Reads as the newest release does; {@link #load(Source, String)} reads as a given release.
      */
     public static LoadResult load(Source source) {
+        return load(source, null);
+    }
+
+    /**
+     * {@link #load(Source)} as {@code release} reads the file: from 2.3.0 without its top-level {@code lifecycle:}
+     * block ({@link ValidationRelease#readsLifecycleApart}); a {@code null} release reads as the newest.
+     */
+    @SuppressWarnings("unchecked")
+    public static LoadResult load(Source source, @Nullable String release) {
         Map<String, Object> raw;
         try (InputStream is = source.open()) {
-            raw = new Yaml().load(is);
+            raw = (Map<String, Object>) ConfigYaml.load(new UnicodeReader(is), ValidationRelease.readsLifecycleApart(release));
         } catch (YAMLException e) {
             return new LoadResult(new OpenSpecConfig(), new LoadProblem(ProblemKind.UNPARSEABLE, firstLine(e)));
         } catch (IOException e) {

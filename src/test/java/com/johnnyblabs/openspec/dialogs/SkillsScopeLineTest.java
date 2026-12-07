@@ -62,6 +62,20 @@ public class SkillsScopeLineTest extends HeavyPlatformTestCase {
         return line;
     }
 
+    /**
+     * The recorded scope is read as the detected CLI reads the config: 2.3.0 reads past an alias with no anchor inside
+     * the {@code lifecycle:} block, 2.2.0 refuses the file and so records nothing.
+     */
+    public void testTheRecordedScopeIsReadAsTheDetectedReleaseReadsTheConfig() throws Exception {
+        Path config = base.resolve("openspec/config.yaml");
+        Files.createDirectories(config.getParent());
+        Files.writeString(config, "skillsScope: project\nlifecycle:\n  actions: *nope\n");
+
+        assertTrue(SkillsScopeLine.recordsProjectScope(base, "2.3.0"));
+        assertTrue("no CLI reads as the newest release", SkillsScopeLine.recordsProjectScope(base, null));
+        assertFalse(SkillsScopeLine.recordsProjectScope(base, "2.2.0"));
+    }
+
     /** A tool variable set in the CLI's environment moves the machine folder the line reads, through the cache. */
     public void testAMovedClaudeFolderIsReadWhereTheCliReadsIt() throws Exception {
         cliAt("2.1.1");

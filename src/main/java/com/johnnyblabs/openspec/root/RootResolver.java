@@ -7,6 +7,8 @@ import com.johnnyblabs.openspec.coordination.CoordinationPaths;
 import com.johnnyblabs.openspec.coordination.CoordinationService;
 import com.johnnyblabs.openspec.coordination.StoreEntry;
 import com.johnnyblabs.openspec.util.CliVersion;
+import com.johnnyblabs.openspec.util.ConfigYaml;
+import com.johnnyblabs.openspec.validation.ValidationRelease;
 import org.jetbrains.annotations.Nullable;
 import org.yaml.snakeyaml.Yaml;
 
@@ -123,7 +125,7 @@ public final class RootResolver {
     }
 
     private static RootResolution resolveNearest(Path nearest, Inputs inputs, boolean pointers) {
-        Pointer pointer = pointers ? readPointer(configFile(nearest)) : Pointer.NONE;
+        Pointer pointer = pointers ? readPointer(configFile(nearest), inputs.followedRelease()) : Pointer.NONE;
         if (hasPlanningShape(nearest.resolve(OPENSPEC_DIR), inputs.followedRelease())) {
             String warning = pointer.value() == null ? null
                     : "Warning: " + pointer.file() + " declares store '" + pointer.value()
@@ -305,16 +307,19 @@ public final class RootResolver {
 
     // ---- Pointer and global config --------------------------------------------------------------------------------
 
-    /** A project config's {@code store:} key, read as upstream's {@code readStorePointer} does. */
+    /**
+     * A project config's {@code store:} key, read as upstream's {@code readStorePointer} does: from 2.3.0 without the
+     * config's top-level {@code lifecycle:} block, so a YAML problem only the block holds leaves the pointer readable.
+     */
     record Pointer(@Nullable Path file, @Nullable String value, @Nullable String malformed) {
         static final Pointer NONE = new Pointer(null, null, null);
     }
 
-    static Pointer readPointer(@Nullable Path config) {
+    static Pointer readPointer(@Nullable Path config, @Nullable String release) {
         if (config == null) return Pointer.NONE;
         Object raw;
         try {
-            raw = new Yaml().load(Files.readString(config));
+            raw = ConfigYaml.load(Files.readString(config), ValidationRelease.readsLifecycleApart(release));
         } catch (Exception e) {
             return new Pointer(config, null, "unparseable");
         }

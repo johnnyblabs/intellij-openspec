@@ -35,14 +35,33 @@ class LifecycleValidateContractTest {
             "unknown-key", "unknown-hook", "bad-custom-hook", "missing-action", "bad-mode", "policy-key",
             "empty-instructions", "bad-action-id", "duplicate-action-id", "duplicate-trigger", "duplicate-lifecycle-key",
             "not-a-mapping", "many-problems", "unresolved-alias", "duplicate-key-outside-block", "syntax-error-in-block",
-            "duplicate-key-in-block");
-    /** The valid blocks; every other case except the unparseable ones fails only through the config item. */
-    private static final Set<String> VALID = Set.of("unconfigured", "ok", "empty-block", "actions-without-triggers");
-    /** Still a broken config on 2.3.0: the YAML errors 2.3.0 doesn't confine to the block. */
-    private static final Set<String> UNPARSEABLE = Set.of("duplicate-key-outside-block", "syntax-error-in-block");
+            "duplicate-key-in-block",
+            // The edge shapes of 2.3.0's config parse (LifecycleBlockConfigParseContractTest replays their parse).
+            "alias-in-block-to-anchor-outside", "anchor-in-block-alias-outside", "merge-key-from-block",
+            "alias-outside-block", "nested-lifecycle-key", "quoted-key", "tagged-key", "explicit-key",
+            "complex-key-before-block", "unknown-tag-in-block", "two-blocks-one-broken", "tab-indent-in-block",
+            "multiple-documents", "multiple-documents-clean", "value-named-lifecycle", "anchored-key-used-outside",
+            "alias-key", "null-block", "doc-end", "alias-bomb-in-block", "local-tag-outside", "int-tag-outside",
+            "merge-scalar-outside", "bom", "sequence-root", "flow-root", "anchored-root", "lifecycle-first",
+            "alias-block-first");
+    /**
+     * The configs that validate clean on 2.3.0: a valid block, a null one, or none. Every other case except the
+     * unparseable and newly refused ones fails only through the config item.
+     */
+    private static final Set<String> VALID = Set.of("unconfigured", "ok", "empty-block", "actions-without-triggers",
+            "null-block", "local-tag-outside", "int-tag-outside", "merge-scalar-outside");
+    /** Still a broken config on 2.3.0, as on 2.2.0: the YAML errors 2.3.0 doesn't confine to the block. */
+    private static final Set<String> UNPARSEABLE = Set.of("duplicate-key-outside-block", "syntax-error-in-block",
+            "alias-outside-block", "nested-lifecycle-key", "tab-indent-in-block", "multiple-documents",
+            "multiple-documents-clean", "alias-key", "sequence-root");
+    /** Configs 2.2.0 parses and 2.3.0 refuses: an alias outside the block whose anchor is inside it. */
+    private static final Set<String> NEWLY_REFUSED = Set.of("anchor-in-block-alias-outside", "merge-key-from-block",
+            "anchored-key-used-outside");
     /** The errors 2.3.0 confines to the block, which make the whole file unparseable on 2.2.0. */
     private static final Set<String> RELAXED = Set.of("unresolved-alias", "duplicate-lifecycle-key", "duplicate-key-in-block",
-            "duplicate-action-id");
+            "duplicate-action-id", "quoted-key", "tagged-key", "explicit-key", "complex-key-before-block",
+            "two-blocks-one-broken", "value-named-lifecycle", "doc-end", "alias-bomb-in-block", "bom", "flow-root",
+            "anchored-root", "lifecycle-first", "alias-block-first");
 
     private static CliRunner.CliResult run(String version, String name, String command) {
         String base = version + "/lifecycle/" + name + "/" + command;
@@ -78,7 +97,7 @@ class LifecycleValidateContractTest {
     void aBrokenBlockFailsValidateAllWithOneConfigErrorPerProblem() {
         int checked = 0;
         for (String name : CASES) {
-            if (VALID.contains(name) || UNPARSEABLE.contains(name)) continue;
+            if (VALID.contains(name) || UNPARSEABLE.contains(name) || NEWLY_REFUSED.contains(name)) continue;
             CliRunner.CliResult run = run("2.3.0", name, "validate-all");
             assertEquals(1, run.exitCode(), "capture precondition: " + name + " exits 1");
             List<String> cli = configIssues(run);
@@ -90,7 +109,7 @@ class LifecycleValidateContractTest {
             assertTrue(parsed.stream().allMatch(i -> i.severity() == ValidationIssue.Severity.ERROR), name);
             checked++;
         }
-        assertEquals(CASES.size() - VALID.size() - UNPARSEABLE.size(), checked);
+        assertEquals(CASES.size() - VALID.size() - UNPARSEABLE.size() - NEWLY_REFUSED.size(), checked);
     }
 
     @Test
@@ -107,7 +126,7 @@ class LifecycleValidateContractTest {
     @Test
     void onlyValidateAllChecksTheBlock() {
         for (String name : CASES) {
-            if (UNPARSEABLE.contains(name)) continue;
+            if (UNPARSEABLE.contains(name) || NEWLY_REFUSED.contains(name)) continue;
             CliRunner.CliResult run = run("2.3.0", name, "validate-changes");
             assertEquals(0, run.exitCode(), name);
             assertNull(configIssues(run), name + ": --changes carries no config item");
@@ -138,6 +157,12 @@ class LifecycleValidateContractTest {
             CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
                     () -> CliOutputParser.parseJsonOutput(run("2.2.0", name, "validate-specs")), "2.2.0 " + name);
             assertEquals("unparseable_config", e.code(), "2.2.0 " + name);
+        }
+        for (String name : NEWLY_REFUSED) {
+            assertTrue(CliOutputParser.parseJsonOutput(run("2.2.0", name, "validate-specs")).passed(), "2.2.0 " + name);
+            CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
+                    () -> CliOutputParser.parseJsonOutput(run("2.3.0", name, "validate-specs")), "2.3.0 " + name);
+            assertEquals("unparseable_config", e.code(), "2.3.0 " + name);
         }
         for (String name : UNPARSEABLE) {
             for (String version : List.of("2.2.0", "2.3.0")) {
