@@ -76,6 +76,19 @@ public class SkillsScopeLineTest extends HeavyPlatformTestCase {
         assertFalse(SkillsScopeLine.recordsProjectScope(base, "2.2.0"));
     }
 
+    /** The line reads the recorded scope as the detected CLI reads the config. */
+    public void testTheLineReadsTheRecordedScopeAsTheDetectedCli() throws Exception {
+        Path config = base.resolve("openspec/config.yaml");
+        Files.createDirectories(config.getParent());
+        Files.writeString(config, "skillsScope: project\nlifecycle:\n  actions: *nope\n");
+        HomeSkills skills = HomeSkills.scan(home, com.johnnyblabs.openspec.services.MachineEnvForTest.at(home));
+
+        cliAt("2.3.0");
+        assertTrue(SkillsScopeLine.read(getProject(), skills).recordedProject());
+        cliAt("2.2.0");
+        assertFalse(SkillsScopeLine.read(getProject(), skills).recordedProject());
+    }
+
     /** A tool variable set in the CLI's environment moves the machine folder the line reads, through the cache. */
     public void testAMovedClaudeFolderIsReadWhereTheCliReadsIt() throws Exception {
         cliAt("2.1.1");

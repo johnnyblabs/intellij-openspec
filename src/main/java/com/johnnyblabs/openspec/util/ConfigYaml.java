@@ -86,7 +86,7 @@ public final class ConfigYaml {
             } else if (event instanceof CollectionEndEvent) {
                 depth--;
                 if (depth == 1) rootNodes++;
-                if (depth == 0) rootNodes = 0;
+                if (depth == 0) rootNodes = 0; // defensive: a second document is refused when composing
             } else if (depth == 1 && (event instanceof ScalarEvent || event instanceof AliasEvent)) {
                 rootNodes++;
             }

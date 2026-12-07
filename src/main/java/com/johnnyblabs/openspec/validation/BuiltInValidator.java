@@ -541,10 +541,9 @@ public final class BuiltInValidator {
     public ValidationResult validateConfig() {
         List<ValidationIssue> issues = new ArrayList<>();
         ConfigService configService = project.getService(ConfigService.class);
-        // Force a fresh reload to pick up any VFS changes, read as the release this run follows.
-        configService.reload(release());
-        // One snapshot, so the config and its load problem come from the same load.
-        ConfigService.LoadResult loaded = configService.current();
+        // Force a fresh reload to pick up any VFS changes, read as the release this run follows. One snapshot, so the
+        // config and its load problem come from the same load.
+        ConfigService.LoadResult loaded = configService.reload(release());
         OpenSpecConfig config = loaded != null ? loaded.config() : null;
 
         VirtualFile configFile = OpenSpecFileUtil.getConfigFile(project);
@@ -555,8 +554,7 @@ public final class BuiltInValidator {
                     .refreshAndFindFileByPath(openspec + "/config.yaml");
             if (configFile != null && config == null) {
                 // Retry loading
-                configService.reload(release());
-                loaded = configService.current();
+                loaded = configService.reload(release());
                 config = loaded != null ? loaded.config() : null;
             }
         }
@@ -575,12 +573,19 @@ public final class BuiltInValidator {
         if (problem != null) {
             // CLI 1.16+ fails `validate` on a config.yaml it can't read or parse, but 1.3-1.15 validate it clean, so
             // the fallback reports it as a non-failing WARNING (never in the strict flip set) rather than an ERROR.
-            // The field checks are skipped: they would run against defaults and report a missing schema.
+            // The field checks are skipped: they would run against defaults and report a missing schema. A file only
+            // 2.3.0 refuses (an alias outside the lifecycle: block to an anchor inside it) says so: 2.2 parses it.
             boolean unreadable = problem.kind() == ConfigService.ProblemKind.UNREADABLE;
-            issues.add(new ValidationIssue(ValidationIssue.Severity.WARNING, path, 1,
-                    (unreadable ? "config.yaml could not be read (" : "config.yaml is not valid YAML (")
-                            + problem.detail() + "). OpenSpec 1.16 and later fail validate until "
-                            + (unreadable ? "the file is readable or removed." : "the YAML syntax is fixed."),
+            String message = unreadable
+                    ? "config.yaml could not be read (" + problem.detail()
+                            + "). OpenSpec 1.16 and later fail validate until the file is readable or removed."
+                    : problem.newIn23()
+                            ? "config.yaml can't be read without its lifecycle: block (" + problem.detail()
+                                    + "). OpenSpec 2.3 and later fail validate until nothing outside the block "
+                                    + "refers to an anchor inside it."
+                            : "config.yaml is not valid YAML (" + problem.detail()
+                                    + "). OpenSpec 1.16 and later fail validate until the YAML syntax is fixed.";
+            issues.add(new ValidationIssue(ValidationIssue.Severity.WARNING, path, 1, message,
                     unreadable ? "config-unreadable" : "config-unparseable"));
             return new ValidationResult(true, issues, "built-in");
         }

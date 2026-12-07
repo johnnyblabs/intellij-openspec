@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LifecycleBlockConfigParseContractTest {
 
     private static final List<String> RELEASES = List.of("2.2.0", "2.3.0");
-    private static final int MIN_CASES = 50;
+    private static final int MIN_CASES = 53;
 
     /**
      * The cases where the plugin's verdict differs from the release's, by release and case: {@code stricter} where
@@ -55,8 +55,10 @@ class LifecycleBlockConfigParseContractTest {
             Map.entry("2.2.0/duplicate-key-in-block", "laxer"),
             Map.entry("2.2.0/duplicate-action-id", "laxer"),
             Map.entry("2.2.0/duplicate-lifecycle-key", "laxer"),
-            // 2.2.0's parser refuses many aliases in one document; SnakeYAML's limit is higher.
-            Map.entry("2.2.0/alias-bomb-in-block", "laxer")));
+            // The CLI's parser refuses many aliases in one document; SnakeYAML's limit is higher.
+            Map.entry("2.2.0/alias-bomb-in-block", "laxer"),
+            Map.entry("2.2.0/alias-bomb-outside", "laxer"),
+            Map.entry("2.3.0/alias-bomb-outside", "laxer")));
 
     /** Configs whose only problem is a {@code !!int} on a non-number: SnakeYAML throws without a mark there. */
     private static final Set<String> UNMARKED = Set.of("2.2.0/int-tag-outside", "2.3.0/int-tag-outside",

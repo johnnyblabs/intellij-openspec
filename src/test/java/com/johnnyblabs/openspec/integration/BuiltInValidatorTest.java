@@ -302,6 +302,23 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         assertTrue(result.passed());
     }
 
+    /** 2.3.0 newly refuses an alias outside the block to an anchor inside it; 2.2.0 parses the file. */
+    public void testAnAnchorInsideTheBlockUsedOutsideItWarnsAsNewIn23() throws Exception {
+        overwriteFile("openspec/config.yaml",
+                com.johnnyblabs.openspec.util.CliFixtures.text("2.3.0/lifecycle/anchor-in-block-alias-outside/config.yaml"));
+
+        ValidationResult on23 = validator.following("2.3.0", validator::validateConfig);
+        assertEquals(on23.issues().toString(), List.of("config-unparseable"),
+                on23.issues().stream().map(ValidationIssue::rule).toList());
+        String message = on23.issues().get(0).message();
+        assertTrue(message, message.contains("OpenSpec 2.3 and later fail validate"));
+        assertFalse(message, message.contains("1.16"));
+
+        ValidationResult on22 = validator.following("2.2.0", validator::validateConfig);
+        assertTrue(on22.issues().toString(),
+                on22.issues().stream().noneMatch(i -> "config-unparseable".equals(i.rule())));
+    }
+
     public void testASyntaxErrorInTheLifecycleBlockStillWarnsOn230() throws Exception {
         overwriteFile("openspec/config.yaml",
                 com.johnnyblabs.openspec.util.CliFixtures.text("2.3.0/lifecycle/syntax-error-in-block/config.yaml"));
@@ -310,6 +327,7 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
 
         assertEquals(result.issues().toString(), List.of("config-unparseable"),
                 result.issues().stream().map(ValidationIssue::rule).toList());
+        assertTrue(result.issues().get(0).message(), result.issues().get(0).message().contains("OpenSpec 1.16 and later"));
     }
 
     public void testAFixedConfigClearsTheWarning() throws Exception {

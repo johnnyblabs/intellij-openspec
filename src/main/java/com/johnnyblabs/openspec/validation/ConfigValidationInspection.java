@@ -7,6 +7,7 @@ import com.intellij.psi.PsiFile;
 import org.jetbrains.annotations.NotNull;
 import com.johnnyblabs.openspec.util.ConfigYaml;
 import org.yaml.snakeyaml.error.MarkedYAMLException;
+import org.yaml.snakeyaml.error.YAMLException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,36 +45,28 @@ public class ConfigValidationInspection extends LocalInspectionTool {
                         + ", column " + (e.getProblemMark().getColumn() + 1) + ")";
             }
 
-            // Try to highlight near the error location
-            int offset = 0;
-            if (e.getProblemMark() != null) {
-                int markOffset = e.getProblemMark().getIndex();
-                // A mark at the end of the file (an unclosed bracket) is one past the last character: keep it there.
-                if (markOffset >= 0 && !text.isEmpty()) {
-                    offset = Math.min(markOffset, text.length() - 1);
-                }
-            }
-            PsiElement target = findNonEmptyElement(file, offset);
-            if (target != null) {
-                problems.add(manager.createProblemDescriptor(
-                        target,
-                        "YAML syntax error: " + problem + location,
-                        (LocalQuickFix) null,
-                        ProblemHighlightType.ERROR,
-                        isOnTheFly));
-            }
+            int offset = e.getProblemMark() != null ? markOffset(text, e.getProblemMark().getIndex()) : 0;
+            addSyntaxError(file, manager, isOnTheFly, problems, offset, problem + location);
             // Return early — no point checking fields if YAML is unparseable
             return problems.toArray(ProblemDescriptor.EMPTY_ARRAY);
+        } catch (YAMLException e) {
+            // A YAML error with no position, such as SnakeYAML's alias limit: still a file the parse refuses.
+            String message = e.getMessage() == null ? "invalid YAML" : e.getMessage().strip().lines().findFirst().orElse("");
+            addSyntaxError(file, manager, isOnTheFly, problems, 0, message);
+            return problems.toArray(ProblemDescriptor.EMPTY_ARRAY);
         } catch (RuntimeException e) {
-            // A value SnakeYAML can't construct (`!!int abc`, an unknown local tag) throws without a mark. The CLI's
-            // parser only warns about these, so it is no syntax error here either; the field checks need the values.
+            // `!!int` on a non-number: SnakeYAML's construction throws a NumberFormatException, with no position. The
+            // CLI's parser only warns about it and reads on, so it is no syntax error here either.
             return problems.toArray(ProblemDescriptor.EMPTY_ARRAY);
         }
 
         // Field-level validation — only for config.yaml
         if (isConfig) {
-            // A pointer-only config hands planning to a store, whose own config sets the schema.
-            if (!text.contains("schema:") && !declaresStore(text, withoutLifecycle)) {
+            // A pointer-only config hands planning to a store, whose own config sets the schema. Both keys are read
+            // from the parsed root, so a `schema:` inside the lifecycle: block or a value doesn't count.
+            boolean schemaOrStore = parsed instanceof java.util.Map<?, ?> root
+                    && (root.containsKey("schema") || root.containsKey("store"));
+            if (!schemaOrStore) {
                 PsiElement element = findNonEmptyElement(file, 0);
                 if (element != null) {
                     // INFORMATION, not WARNING: `openspec validate` is clean on a missing schema
@@ -127,13 +120,22 @@ public class ConfigValidationInspection extends LocalInspectionTool {
         return element;
     }
 
-    /** Whether the config has a top-level {@code store:} key, which hands planning to that store. */
-    static boolean declaresStore(String text, boolean withoutLifecycle) {
-        try {
-            Object loaded = ConfigYaml.load(text, withoutLifecycle);
-            return loaded instanceof java.util.Map<?, ?> map && map.containsKey("store");
-        } catch (RuntimeException e) {
-            return false;
+    private static void addSyntaxError(PsiFile file, InspectionManager manager, boolean isOnTheFly,
+                                       List<ProblemDescriptor> problems, int offset, String problem) {
+        PsiElement target = findNonEmptyElement(file, offset);
+        if (target != null) {
+            problems.add(manager.createProblemDescriptor(target, "YAML syntax error: " + problem,
+                    (LocalQuickFix) null, ProblemHighlightType.ERROR, isOnTheFly));
         }
+    }
+
+    /**
+     * The editor offset of a SnakeYAML mark. The mark counts code points, the editor UTF-16 units; a mark at the end
+     * of the file (an unclosed bracket) is one past the last character, so it is kept on the last one.
+     */
+    static int markOffset(String text, int markIndex) {
+        if (markIndex <= 0 || text.isEmpty()) return 0;
+        int offset = text.offsetByCodePoints(0, Math.min(markIndex, text.codePointCount(0, text.length())));
+        return Math.min(offset, text.length() - 1);
     }
 }

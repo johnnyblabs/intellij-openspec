@@ -227,6 +227,42 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
         assertEquals(java.util.List.of(), errors(inspect(file)));
     }
 
+    /** SnakeYAML's alias limit throws without a position: still a syntax error, as the config reader reports it. */
+    public void testAnUnmarkedYamlErrorIsASyntaxError() throws Exception {
+        follow("2.3.0");
+        StringBuilder text = new StringBuilder("schema: spec-driven\nnotes:\n  a: &a [x]\n  b: [");
+        for (int i = 0; i < 60; i++) text.append(i == 0 ? "" : ", ").append("*a");
+        PsiFile file = writeOpenspecConfig(text.append("]\n").toString());
+
+        java.util.List<String> errors = errors(inspect(file));
+        assertEquals(errors.toString(), 1, errors.size());
+        assertTrue(errors.get(0), errors.get(0).contains("aliases"));
+    }
+
+    /** Only the root's {@code schema} counts: one inside the lifecycle: block leaves the nudge in place. */
+    public void testASchemaKeyInsideTheBlockIsNotTheRootSchema() throws Exception {
+        follow("2.3.0");
+        PsiFile file = writeOpenspecConfig("context: x\nlifecycle:\n  actions:\n    a:\n      instructions: 'schema: y'\n");
+
+        ProblemDescriptor[] problems = inspect(file);
+        assertEquals(1, problems.length);
+        assertEquals(ProblemHighlightType.INFORMATION, problems[0].getHighlightType());
+    }
+
+    /** SnakeYAML's mark counts code points; a character outside the BMP before the error must not shift it. */
+    public void testAMarkAfterAWideCharacterStaysOnItsLine() throws Exception {
+        follow("2.3.0");
+        // 20 rockets: two UTF-16 units each, one code point each. The tab starts the next line, column 0, so a mark
+        // read as a UTF-16 index would land 20 characters early, on the rockets' line.
+        String text = "schema: spec-driven\ncontext: " + "\uD83D\uDE80".repeat(20) + "\n\tnotes: x\n";
+        PsiFile file = writeOpenspecConfig(text);
+
+        ProblemDescriptor[] problems = inspect(file);
+        assertEquals(1, errors(problems).size());
+        int markLine = Integer.parseInt(errors(problems).get(0).replaceAll(".*\\(line (\\d+),.*", "$1")) - 1;
+        assertEquals("the highlight is on the line the parser names", markLine, problems[0].getLineNumber());
+    }
+
     private PsiFile writeOpenspecConfig(String content) throws Exception {
         VirtualFile vf = myFixture.findFileInTempDir("openspec/config.yaml");
         assertNotNull("openspec/config.yaml should exist in the test project", vf);

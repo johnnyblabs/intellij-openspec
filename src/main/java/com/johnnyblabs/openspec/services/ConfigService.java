@@ -24,8 +24,15 @@ public final class ConfigService {
     private static final Logger LOG = Logger.getInstance(ConfigService.class);
 
     private final Project project;
-    /** The last load, published in one write so its config and problem always belong together; null when absent. */
-    private volatile LoadResult state;
+    /**
+     * The last load and whether it read the file without its {@code lifecycle:} block, published in one write so its
+     * config and problem always belong together; null when absent.
+     */
+    private volatile Loaded state;
+
+    /** A load and the reading it used ({@link ValidationRelease#readsLifecycleApart}). */
+    private record Loaded(LoadResult result, boolean withoutLifecycle) {
+    }
 
     /**
      * Why {@code config.yaml} could not be loaded. The plugin still runs on defaults, but CLI 1.16+ fails
@@ -33,8 +40,15 @@ public final class ConfigService {
      */
     public enum ProblemKind { UNREADABLE, UNPARSEABLE }
 
-    /** A load failure: its kind and the first line of the underlying message. */
-    public record LoadProblem(@NotNull ProblemKind kind, @NotNull String detail) {
+    /**
+     * A load failure: its kind and the first line of the underlying message. {@code newIn23} marks a file only 2.3.0
+     * and later refuse: it parses whole, and fails only once its {@code lifecycle:} block is left out, because something
+     * outside the block refers to an anchor inside it.
+     */
+    public record LoadProblem(@NotNull ProblemKind kind, @NotNull String detail, boolean newIn23) {
+        public LoadProblem(@NotNull ProblemKind kind, @NotNull String detail) {
+            this(kind, detail, false);
+        }
     }
 
     /** The outcome of one load: the config to use (defaults on failure) and the problem, if any. */
@@ -59,20 +73,23 @@ public final class ConfigService {
     /**
      * The last load's config and problem as one snapshot, loading first when nothing is loaded; null when
      * {@code config.yaml} is absent. Read the config and its problem from one snapshot: a concurrent reload could
-     * otherwise pair one load's config with another load's problem.
+     * otherwise pair one load's config with another load's problem. A load read for another release than the one the
+     * project now follows (detection finished, the CLI changed, or a validation run followed another release) is
+     * read again when the two read the file differently.
      */
     public @Nullable LoadResult current() {
-        LoadResult s = state;
-        if (s == null) {
+        boolean withoutLifecycle = ValidationRelease.readsLifecycleApart(ValidationRelease.followed(project));
+        Loaded s = state;
+        if (s == null || s.withoutLifecycle() != withoutLifecycle) {
             synchronized (this) {
                 s = state;
-                if (s == null) {
+                if (s == null || s.withoutLifecycle() != withoutLifecycle) {
                     reload();
                     s = state;
                 }
             }
         }
-        return s;
+        return s == null ? null : s.result();
     }
 
     /** Reloads the config as the release the project follows reads it ({@link ValidationRelease#followed}). */
@@ -80,8 +97,12 @@ public final class ConfigService {
         reload(ValidationRelease.followed(project));
     }
 
-    /** Reloads the config as {@code release} reads it; {@code null} reads as the newest release. */
-    public void reload(@Nullable String release) {
+    /**
+     * Reloads the config as {@code release} reads it, {@code null} reading as the newest release, and returns that
+     * load; null when {@code config.yaml} is absent. A caller following a release of its own reads the result from
+     * here, not from {@link #current}, which reads as the release the project follows.
+     */
+    public @Nullable LoadResult reload(@Nullable String release) {
         VirtualFile configFile = OpenSpecFileUtil.getConfigFile(project);
 
         // If VFS hasn't indexed yet, try direct filesystem access
@@ -94,7 +115,7 @@ public final class ConfigService {
         if (configFile == null || !configFile.exists()) {
             LOG.warn("OpenSpec config.yaml not found");
             state = null;
-            return;
+            return null;
         }
         VirtualFile cfgFile = configFile;
         Source source = cfgFile::getInputStream;
@@ -109,7 +130,8 @@ public final class ConfigService {
         if (result.problem() != null) {
             LOG.debug("Failed to load config.yaml: " + cfgFile.getPath() + ": " + result.problem().detail());
         }
-        state = result;
+        state = new Loaded(result, ValidationRelease.readsLifecycleApart(release));
+        return result;
     }
 
     /**
@@ -129,10 +151,12 @@ public final class ConfigService {
     @SuppressWarnings("unchecked")
     public static LoadResult load(Source source, @Nullable String release) {
         Map<String, Object> raw;
+        boolean withoutLifecycle = ValidationRelease.readsLifecycleApart(release);
         try (InputStream is = source.open()) {
-            raw = (Map<String, Object>) ConfigYaml.load(new UnicodeReader(is), ValidationRelease.readsLifecycleApart(release));
+            raw = (Map<String, Object>) ConfigYaml.load(new UnicodeReader(is), withoutLifecycle);
         } catch (YAMLException e) {
-            return new LoadResult(new OpenSpecConfig(), new LoadProblem(ProblemKind.UNPARSEABLE, firstLine(e)));
+            return new LoadResult(new OpenSpecConfig(), new LoadProblem(ProblemKind.UNPARSEABLE, firstLine(e),
+                    withoutLifecycle && parsesWhole(source)));
         } catch (IOException e) {
             return new LoadResult(new OpenSpecConfig(), new LoadProblem(ProblemKind.UNREADABLE, firstLine(e)));
         } catch (ClassCastException e) {
@@ -149,6 +173,16 @@ public final class ConfigService {
         } catch (RuntimeException e) {
             LOG.debug("Failed to map config.yaml; using defaults", e);
             return new LoadResult(new OpenSpecConfig(), null);
+        }
+    }
+
+    /** Whether the file parses when read whole, as releases before 2.3.0 read it. */
+    private static boolean parsesWhole(Source source) {
+        try (InputStream is = source.open()) {
+            ConfigYaml.load(new UnicodeReader(is), false);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
         }
     }
 

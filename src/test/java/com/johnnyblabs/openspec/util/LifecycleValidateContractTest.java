@@ -43,7 +43,7 @@ class LifecycleValidateContractTest {
             "multiple-documents", "multiple-documents-clean", "value-named-lifecycle", "anchored-key-used-outside",
             "alias-key", "null-block", "doc-end", "alias-bomb-in-block", "local-tag-outside", "int-tag-outside",
             "merge-scalar-outside", "bom", "sequence-root", "flow-root", "anchored-root", "lifecycle-first",
-            "alias-block-first");
+            "alias-block-first", "alias-bomb-outside", "complex-key-holding-lifecycle", "complex-key-valued-lifecycle");
     /**
      * The configs that validate clean on 2.3.0: a valid block, a null one, or none. Every other case except the
      * unparseable and newly refused ones fails only through the config item.
@@ -53,7 +53,7 @@ class LifecycleValidateContractTest {
     /** Still a broken config on 2.3.0, as on 2.2.0: the YAML errors 2.3.0 doesn't confine to the block. */
     private static final Set<String> UNPARSEABLE = Set.of("duplicate-key-outside-block", "syntax-error-in-block",
             "alias-outside-block", "nested-lifecycle-key", "tab-indent-in-block", "multiple-documents",
-            "multiple-documents-clean", "alias-key", "sequence-root");
+            "multiple-documents-clean", "alias-key", "sequence-root", "alias-bomb-outside", "complex-key-holding-lifecycle");
     /** Configs 2.2.0 parses and 2.3.0 refuses: an alias outside the block whose anchor is inside it. */
     private static final Set<String> NEWLY_REFUSED = Set.of("anchor-in-block-alias-outside", "merge-key-from-block",
             "anchored-key-used-outside");
@@ -61,7 +61,7 @@ class LifecycleValidateContractTest {
     private static final Set<String> RELAXED = Set.of("unresolved-alias", "duplicate-lifecycle-key", "duplicate-key-in-block",
             "duplicate-action-id", "quoted-key", "tagged-key", "explicit-key", "complex-key-before-block",
             "two-blocks-one-broken", "value-named-lifecycle", "doc-end", "alias-bomb-in-block", "bom", "flow-root",
-            "anchored-root", "lifecycle-first", "alias-block-first");
+            "anchored-root", "lifecycle-first", "alias-block-first", "complex-key-valued-lifecycle");
 
     private static CliRunner.CliResult run(String version, String name, String command) {
         String base = version + "/lifecycle/" + name + "/" + command;

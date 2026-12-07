@@ -76,8 +76,9 @@ public final class ValidationRelease {
     }
 
     /**
-     * Whether {@code release} reads {@code config.yaml} without its {@code lifecycle:} block. The newer reading is the
-     * laxer one, so a missing release counts as the newest.
+     * Whether {@code release} reads {@code config.yaml} without its {@code lifecycle:} block. A missing release counts as
+     * the newest, so it reads as the target does (2.3.0 is laxer for most files, stricter for an alias outside the block
+     * to an anchor inside it).
      */
     public static boolean readsLifecycleApart(@Nullable String release) {
         return from(release, LIFECYCLE_BLOCK_APART);

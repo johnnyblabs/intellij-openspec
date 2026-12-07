@@ -12,7 +12,7 @@ OpenSpec CLI 2.3.0 parses `openspec/config.yaml` without its top-level `lifecycl
 - **New captures** record 2.2.0 and 2.3.0 on the edge cases that decide the rule, and a store pointer beside a broken block, and contract tests replay them on both releases.
 - **The parity inventory** moves the config-parse row from Known gaps to a port. The CHANGELOG says that with no CLI the built-in validator follows 2.3.0's rules, including its config parse.
 
-Not in this change, each tracked separately: checking the `lifecycle:` block itself with no CLI installed, which only `validate --all` does on 2.3; duplicate keys outside the block, which the plugin accepts on every release while the CLI refuses them; and tags the CLI's parser only warns about (an unknown local tag, `!!int` on a non-number, a scalar merge value), which the plugin refuses on every release. The captures record that last difference, and the editor inspection no longer fails on it.
+Not in this change, each tracked separately: checking the `lifecycle:` block itself with no CLI installed, which only `validate --all` does on 2.3; duplicate keys outside the block, which the plugin accepts on every release while the CLI refuses them; and tags the CLI's parser only warns about (an unknown local tag, `!!int` on a non-number, a scalar merge value), which the plugin refuses on every release. The captures record that last difference. Of those, only `!!int` on a non-number throws with no position, and the editor inspection no longer fails on it.
 
 ## Capabilities
 

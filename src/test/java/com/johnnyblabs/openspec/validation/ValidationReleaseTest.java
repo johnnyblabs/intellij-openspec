@@ -39,7 +39,6 @@ public class ValidationReleaseTest extends BasePlatformTestCase {
 
     /** The newer config parse is the laxer one, so it applies from 2.3.0 and to a version that can't be read. */
     public void testTheLifecycleBlockIsReadApartFrom230() {
-        assertEquals("2.3.0", ValidationRelease.LIFECYCLE_BLOCK_APART);
         assertTrue(ValidationRelease.readsLifecycleApart("2.3.0"));
         assertTrue(ValidationRelease.readsLifecycleApart("2.10.0"));
         assertTrue(ValidationRelease.readsLifecycleApart(null));

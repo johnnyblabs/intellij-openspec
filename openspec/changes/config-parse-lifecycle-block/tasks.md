@@ -52,4 +52,11 @@
 
 ## 6. Verification
 
-- [ ] 6.1 Run `./gradlew build`, `./gradlew verifyPlugin` and `openspec validate --all --strict` on the branch.
+- From the PR reviews (folded in before the PR):
+  - `ConfigService` keeps which reading its cached load used, and reads the file again when the release the project follows reads it differently (detection finishing, a changed CLI, or a validation run that followed another release). `reload(release)` returns its load, and the validator uses that rather than the shared cache.
+  - Validate names OpenSpec 2.3 in the warning for a file only 2.3 refuses (an alias outside the block to an anchor inside it), instead of "1.16 and later".
+  - The editor inspection marks an unmarked YAML error (SnakeYAML's alias limit) as a syntax error at the top of the file; only the `!!int` construction failure stays lenient. The missing-schema nudge reads `schema` and `store` from the parsed root, and a mark is converted from code points to editor offsets.
+  - Captures `alias-bomb-outside`, `complex-key-holding-lifecycle` and `complex-key-valued-lifecycle`; the alias-count difference is a Known gap with its own tracker entry, and the YAML 1.2 row says `!!int` reads as defaults.
+  - A second mutation round (11) covers the cache, the off-UI-thread reload, the scope line's call site and the inspection changes.
+
+- [x] 6.1 Run `./gradlew build`, `./gradlew verifyPlugin` and `openspec validate --all --strict` on the branch.
