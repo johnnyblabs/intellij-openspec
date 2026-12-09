@@ -41,7 +41,7 @@
 ## 5. Integration
 
 - [x] 5.1 Run `./gradlew test cliFixtureTest` and `openspec validate --all --strict` on the branch; both pass.
-- [ ] 5.2 Try it in the sandbox IDE (`lifecycle-testdrive`) with CLI 2.3.0 and a block with an unknown hook: Validate's console shows the error under `config.yaml`, and the link opens the file at the `lifecycle:` line.
+- [x] 5.2 Try it in the sandbox IDE (`lifecycle-testdrive`) with CLI 2.3.0 and a block with an unknown hook: Validate's console shows the error under `config.yaml`, and the link opens the file at the `lifecycle:` line.
 
 ## Review before the PR
 
