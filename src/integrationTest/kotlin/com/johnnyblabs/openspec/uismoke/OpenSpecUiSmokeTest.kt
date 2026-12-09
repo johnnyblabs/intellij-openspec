@@ -231,7 +231,7 @@ class OpenSpecUiSmokeTest {
             waitForIndicators(5.minutes)
             withContext(OnDispatcher.EDT) { getToolWindow("OpenSpec").show() }
             ideFrame {
-                waitUntil("the tree shows the lifecycle actions node", timeout = 2.minutes) { hasText("Lifecycle actions \u00b7 ") }
+                waitUntil("the tree shows the lifecycle actions node", timeout = 2.minutes) { hasSubtext("Lifecycle actions \u00b7 ") } // hasText matches a whole fragment
                 val browseTree = tree("//div[@class='Tree']")
                 check(browseTree.collectExpandedPaths().none { it.path.size >= 2 && it.path[1].startsWith("Lifecycle actions") }) {
                     "the node starts collapsed"
@@ -247,7 +247,7 @@ class OpenSpecUiSmokeTest {
             ideFrame {
                 waitUntil("with no block left the node disappears", timeout = 2.minutes) {
                     utility(SaveAndSyncHandlerRef::class).getInstance().scheduleRefresh()
-                    !hasText("Lifecycle actions")
+                    !hasSubtext("Lifecycle actions")
                 }
             }
         }
@@ -257,7 +257,7 @@ class OpenSpecUiSmokeTest {
             withContext(OnDispatcher.EDT) { getToolWindow("OpenSpec").show() }
             ideFrame {
                 waitUntil("the invalid row shows, the node opened on load", timeout = 2.minutes) {
-                    hasText("Lifecycle configuration is invalid. Double-click to open config.yaml")
+                    hasSubtext("Lifecycle configuration is invalid. Double-click to open config.yaml")
                 }
                 tree("//div[@class='Tree']").doubleClickPath("OpenSpec", "Lifecycle actions", "Lifecycle configuration is invalid",
                     fullMatch = false)
