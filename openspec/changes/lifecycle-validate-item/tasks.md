@@ -43,6 +43,18 @@
 - [x] 5.1 Run `./gradlew test cliFixtureTest` and `openspec validate --all --strict` on the branch; both pass.
 - [ ] 5.2 Try it in the sandbox IDE (`lifecycle-testdrive`) with CLI 2.3.0 and a block with an unknown hook: Validate's console shows the error under `config.yaml`, and the link opens the file at the `lifecycle:` line.
 
+## Review before the PR
+
+The PR gates (CLI-fidelity audit of the code, test-engineer audit, code review, IntelliJ platform review) found no blocker. Fixed from their findings:
+- the pointer check keys on the root's `store_id`, as upstream's `isStoreSelectedRoot` does, not on `source`;
+- the walk follows 2.3.0's planning rule, the first release that emits the item, rather than the release the plugin follows (which is unknown when the CLI's version can't be read);
+- tests feed captured JSON with forward-slash paths, and the locator names a file outside the openspec directory with forward slashes, for the Windows leg; a test that needs a symbolic link is skipped where the platform won't make one;
+- the openspec path is read inside a read action (`Application.runReadAction`), and a config nested too deep for SnakeYAML gives no line instead of an error;
+- new tests for a kept severity and rule, `config.yml` named through the openspec path, a walk from a linked base path, a root with no `source`, and the fallback's full built-in result;
+- wording in the spec, CHANGELOG and `docs/cli-parity.md` (the YAML 1.2 note is marked as inferred).
+
+Mutations from this review: eight of nine killed. `backslashes kept` (the locator's `replace('\\', '/')`) survives on macOS and Linux, where a path has no backslash: it is equivalent there, and `aFileOutsideTheOpenspecDirectoryIsNamedWithForwardSlashes` kills it only on Windows.
+
 ## Workflow follow-up
 
 - `change-review pr` before the PR.
