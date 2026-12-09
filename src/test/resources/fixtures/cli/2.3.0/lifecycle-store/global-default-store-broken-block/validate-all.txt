@@ -1,0 +1,4 @@
+✓ spec/cap-a
+✓ change/demo
+Totals: 2 passed, 1 failed (3 items)
+Details: openspec lifecycle actions --store demo

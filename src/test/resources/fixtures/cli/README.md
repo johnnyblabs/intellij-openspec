@@ -1113,6 +1113,15 @@ Real CLI **2.3.0** captures (released 2026-12-02, `dist.integrity` `sha512-WhV/S
   - **Parsed on both.** `alias-in-block-to-anchor-outside`, `null-block` (`lifecycle: ~` is a valid empty block on 2.3.0), `unknown-tag-in-block` (`!!int abc`; a config item on 2.3.0), and `local-tag-outside`, `int-tag-outside` and `merge-scalar-outside`. The CLI's YAML 1.2 parser only warns about the tags, and the plugin's loader refuses these three (a recorded difference, `LifecycleBlockConfigParseContractTest`).
 - On 2.2.0 every command runs on the same files: `lifecycle` and `instructions create` are unknown there, and the block is an unknown top-level key `validate` ignores.
 
+### `<version>/lifecycle-store/`: which config `validate --all` reads the block from when the root is a store (2.3.0, with 2.2.0 as the baseline)
+
+Also from `scripts/capture-lifecycle.py`: nine cases, each a project beside a healthy registered store `demo` (at `/fixture/home/stores/demo`, with one spec and one complete change), run from the project directory. Each folder holds `validate --all` (JSON and text, with `.exit` and any `.stderr`) and `layout.json`, which records the directory the CLI ran in and every directory and file of the project and the store, so a replay can rebuild the tree. Where two files carry a block, the pointer's has an unknown hook and the store's a bad mode, so the message shows which file was read.
+
+- **The pointer config is checked first** (`dist/core/root-selection.js` `findDeclaringProjectRoot`, `dist/core/lifecycle.js` `readLifecycleConfigForRoot`). `store-pointer-with-block`, `store-pointer-and-store-blocks`, `store-pointer-null-block` (`lifecycle:` with no value), `store-pointer-yml` and `store-pointer-local-tag-with-block` (a local tag outside the block, which the plugin's YAML loader refuses) report `root.source: declared` and one ERROR naming the pointer's file (`<file> only points at store 'demo', so its lifecycle: block would be ignored. ...`). The store's own block isn't read.
+- **Otherwise the root's config is read.** `store-with-broken-block` (`declared`, no block beside the pointer) and `global-default-store-broken-block` (`global_default`, no project root) report the store block's bad mode. `planning-root-beside-pointer` (a `specs/` folder beside the pointer) is `nearest`: the project is the root, and its own block's unknown hook is reported.
+- **`pointer-syntax-error-with-block`** is an `invalid_store_pointer` status envelope, with no items.
+- On 2.2.0 every case but the envelope passes with no config item.
+
 ## `<version>/skill-lookup/` — which folders a release counts for a tool's skill, and which copy it reads
 
 From `scripts/capture-skill-lookup.py`, on 1.6.0, 1.7.0, 1.8.0, 1.10.0, 1.11.0, 1.14.0, 1.17.0, 2.0.0, 2.1.0, 2.1.1, 2.2.0 and 2.3.0, the releases where the folders, the rules or the shared roots change. One node process per release runs every case through that release's own `dist/core/shared/tool-detection.js`, with HOME and USERPROFILE isolated.

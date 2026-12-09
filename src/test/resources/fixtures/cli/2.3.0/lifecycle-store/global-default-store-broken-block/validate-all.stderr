@@ -1,0 +1,4 @@
+Using OpenSpec root: demo (/fixture/home/stores/demo)
+  ⚠ [WARNING] overview: Purpose section is too brief (less than 50 characters)
+✗ config/lifecycle
+  ✗ [ERROR] lifecycle: lifecycle.triggers[0].mode 'always' is not supported: use suggest or auto.

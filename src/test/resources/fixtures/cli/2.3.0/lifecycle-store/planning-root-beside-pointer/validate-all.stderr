@@ -1,0 +1,4 @@
+Warning: /fixture/demo-project/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.
+  ⚠ [WARNING] overview: Purpose section is too brief (less than 50 characters)
+✗ config/lifecycle
+  ✗ [ERROR] lifecycle: lifecycle.triggers[0].on: Unknown hook 'change.verify.before'. Use a built-in hook (change.create.before, change.create.completed, change.apply.before, change.apply.completed, change.archive.before, change.archive.completed) or a custom hook starting with 'custom.'.

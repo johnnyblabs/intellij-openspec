@@ -1,0 +1,28 @@
+{
+  "cwd": "/fixture/demo-project",
+  "dirs": [
+    "/fixture/demo-project/openspec",
+    "/fixture/home/stores/demo",
+    "/fixture/home/stores/demo/.openspec-store",
+    "/fixture/home/stores/demo/openspec",
+    "/fixture/home/stores/demo/openspec/changes",
+    "/fixture/home/stores/demo/openspec/changes/archive",
+    "/fixture/home/stores/demo/openspec/changes/demo",
+    "/fixture/home/stores/demo/openspec/changes/demo/specs",
+    "/fixture/home/stores/demo/openspec/changes/demo/specs/cap-a",
+    "/fixture/home/stores/demo/openspec/specs",
+    "/fixture/home/stores/demo/openspec/specs/cap-a"
+  ],
+  "files": {
+    "/fixture/demo-project/openspec/config.yaml": "store: demo\nlifecycle:\n  actions:\n    a:\n      instructions: Do a.\n  triggers:\n    - on: change.verify.before\n      action: a\n      mode: auto\n",
+    "/fixture/home/stores/demo/.openspec-store/store.yaml": "version: 1\nid: demo\n",
+    "/fixture/home/stores/demo/openspec/changes/archive/.gitkeep": "",
+    "/fixture/home/stores/demo/openspec/changes/demo/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-02\n",
+    "/fixture/home/stores/demo/openspec/changes/demo/proposal.md": "## Why\nThe demo needs a second behaviour so lifecycle actions have a change to report on.\n\n## What Changes\n- Add a second demo behaviour.\n\n## Capabilities\n### Modified Capabilities\n- `cap-a`: adds a second behaviour.\n\n## Impact\nDemo only.\n",
+    "/fixture/home/stores/demo/openspec/changes/demo/specs/cap-a/spec.md": "## ADDED Requirements\n### Requirement: Second behaviour\nThe system SHALL do the second demo thing.\n\n#### Scenario: Second works\n- **WHEN** the second demo runs\n- **THEN** it succeeds\n",
+    "/fixture/home/stores/demo/openspec/changes/demo/tasks.md": "## 1. Work\n\n- [x] 1.1 Do the second thing\n",
+    "/fixture/home/stores/demo/openspec/config.yaml": "schema: spec-driven\n",
+    "/fixture/home/stores/demo/openspec/specs/.gitkeep": "",
+    "/fixture/home/stores/demo/openspec/specs/cap-a/spec.md": "# cap-a Specification\n\n## Purpose\nDemo capability for lifecycle captures.\n\n## Requirements\n### Requirement: Demo behaviour\nThe system SHALL do the demo thing.\n\n#### Scenario: Demo works\n- **WHEN** the demo runs\n- **THEN** it succeeds\n"
+  }
+}

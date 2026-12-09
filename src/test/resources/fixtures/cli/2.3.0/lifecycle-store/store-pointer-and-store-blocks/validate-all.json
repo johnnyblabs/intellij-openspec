@@ -1,0 +1,67 @@
+{
+  "items": [
+    {
+      "id": "cap-a",
+      "type": "spec",
+      "valid": true,
+      "issues": [
+        {
+          "level": "WARNING",
+          "path": "overview",
+          "message": "Purpose section is too brief (less than 50 characters)"
+        }
+      ],
+      "durationMs": 2
+    },
+    {
+      "id": "demo",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 11
+    },
+    {
+      "id": "lifecycle",
+      "type": "config",
+      "valid": false,
+      "issues": [
+        {
+          "level": "ERROR",
+          "path": "lifecycle",
+          "message": "/fixture/demo-project/openspec/config.yaml only points at store 'demo', so its lifecycle: block would be ignored. Move lifecycle: into the store's openspec/config.yaml (/fixture/home/stores/demo)."
+        }
+      ],
+      "durationMs": 0
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 3,
+      "passed": 2,
+      "failed": 1
+    },
+    "byType": {
+      "change": {
+        "items": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "spec": {
+        "items": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "config": {
+        "items": 1,
+        "passed": 0,
+        "failed": 1
+      }
+    }
+  },
+  "version": "1.0",
+  "root": {
+    "path": "/fixture/home/stores/demo",
+    "source": "declared",
+    "store_id": "demo"
+  }
+}

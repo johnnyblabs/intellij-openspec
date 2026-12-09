@@ -22,8 +22,16 @@ Paths are sanitized to /fixture/demo-project and /fixture/home. Packages come fr
 2.2.0 is captured too, as the baseline: it has no lifecycle actions, so its runs show how the release before them
 treats the same config files (an unknown top-level key, and the YAML errors 2.3.0 now confines to the block).
 
+Store cases, under <v>/lifecycle-store/<case>/: which config file `validate --all` reads the block from when the root is a
+store. Each case registers a healthy store `demo` (kept at /fixture/home/stores/demo) in its isolated HOME and runs from
+the project directory. Where two files carry a block, each carries a different broken one (an unknown hook beside the
+pointer, a bad mode in the store), so the captured message shows which file the CLI read. Each folder holds
+`validate-all.json|.txt` with `.exit` (and any `.stderr`), and `layout.json`: the directory the CLI ran in, and every
+directory and file of the project and the store, so a replay can rebuild the tree.
+
 Usage: scripts/capture-lifecycle.py 2.2.0 2.3.0 [later releases ...]
 """
+import json
 import shutil
 import sys
 import tempfile
@@ -31,7 +39,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts" / "lib"))
-from openspec_capture import cli, key, run, sanitize, write_fixture  # noqa: E402
+from openspec_capture import assert_sanitized, cli, key, run, sanitize, write_fixture  # noqa: E402
 
 FIXTURES = REPO / "src/test/resources/fixtures/cli"
 FIRST = "2.2.0"  # the baseline; lifecycle actions arrived in 2.3.0
@@ -236,6 +244,89 @@ def capture(version, name, lifecycle):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# Store cases: which file `validate --all` reads the block from when the root is a store
+# (dist/core/lifecycle.js readLifecycleConfigForRoot, dist/core/root-selection.js findDeclaringProjectRoot).
+UNKNOWN_HOOK = CASES["unknown-hook"]
+BAD_MODE = CASES["bad-mode"]
+POINTER = "store: demo\n"
+STORE_BASE = "schema: spec-driven\n"
+
+# name -> (pointer file name or None, pointer text, store config text, a planning tree beside the pointer, defaultStore)
+STORE_CASES = {
+    "store-pointer-with-block": ("config.yaml", POINTER + UNKNOWN_HOOK, STORE_BASE, False, False),
+    "store-with-broken-block": ("config.yaml", POINTER, STORE_BASE + BAD_MODE, False, False),
+    "store-pointer-and-store-blocks": ("config.yaml", POINTER + UNKNOWN_HOOK, STORE_BASE + BAD_MODE, False, False),
+    "store-pointer-null-block": ("config.yaml", POINTER + "lifecycle:\n", STORE_BASE + BAD_MODE, False, False),
+    "store-pointer-yml": ("config.yml", POINTER + UNKNOWN_HOOK, STORE_BASE, False, False),
+    "global-default-store-broken-block": (None, "", STORE_BASE + BAD_MODE, False, True),
+    "planning-root-beside-pointer": ("config.yaml", POINTER + UNKNOWN_HOOK, STORE_BASE + BAD_MODE, True, False),
+    "pointer-syntax-error-with-block": ("config.yaml", POINTER + "lifecycle:\n  actions: [unclosed\n", STORE_BASE, False,
+                                        False),
+    # A local tag outside the block: the CLI's parser keeps it, SnakeYAML refuses it.
+    "store-pointer-local-tag-with-block": ("config.yaml", POINTER + "notes: !foo Demo.\n" + UNKNOWN_HOOK, STORE_BASE,
+                                           False, False),
+}
+
+STORE_COMMANDS = [("validate-all.json", ["validate", "--all", "--json"]), ("validate-all.txt", ["validate", "--all"])]
+
+
+def write_planning(root):
+    write(root, "openspec/specs/cap-a/spec.md", SPEC)
+    write(root, "openspec/changes/demo/.openspec.yaml", "schema: spec-driven\ncreated: 2026-12-02\n")
+    write(root, "openspec/changes/demo/proposal.md", PROPOSAL)
+    write(root, "openspec/changes/demo/specs/cap-a/spec.md", DELTA)
+    write(root, "openspec/changes/demo/tasks.md", TASKS)
+
+
+def layout(cwd, roots, project, home):
+    """The directory the CLI ran in, and every directory and file under `roots`, sanitized."""
+    dirs, files = [], {}
+    for root in roots:
+        for p in sorted(root.rglob("*")):
+            if ".git" in p.parts:
+                continue
+            name = sanitize(str(p), project, home)
+            if p.is_dir():
+                dirs.append(name)
+            else:
+                files[name] = sanitize(p.read_text(), project, home)
+    return {"cwd": sanitize(str(cwd), project, home), "dirs": sorted(dirs), "files": dict(sorted(files.items()))}
+
+
+def capture_store(version, name, case):
+    pointer_file, pointer, store_config, planning, default_store = case
+    argv = cli(version)
+    out_dir = FIXTURES / version / "lifecycle-store" / name
+    tmp = Path(tempfile.mkdtemp(prefix="osp-lifecycle-store-"))
+    try:
+        project, home = tmp / "demo-project", tmp / "home"
+        home.mkdir()
+        project.mkdir()
+        store = home / "stores" / "demo"
+        run(argv + ["store", "setup", "demo", "--path", str(store), "--no-init-git", "--json"], tmp, home)
+        write(store, "openspec/config.yaml", store_config)
+        write_planning(store)
+        if pointer_file:
+            write(project, f"openspec/{pointer_file}", pointer)
+        if planning:
+            write(project, "openspec/specs/cap-a/spec.md", SPEC)
+        if default_store:
+            run(argv + ["config", "set", "defaultStore", "demo"], tmp, home)
+        for fname, args in STORE_COMMANDS:
+            r = run(argv + args, project, home, check=False)
+            stem = fname.rsplit(".", 1)[0]
+            write_fixture(out_dir / fname, sanitize(r.stdout, project, home))
+            write_fixture(out_dir / f"{stem}.exit", f"{r.returncode}\n")
+            stderr = sanitize(r.stderr, project, home).strip()
+            if stderr:
+                write_fixture(out_dir / f"{stem}.stderr", stderr + "\n")
+        text = json.dumps(layout(project, [project, home / "stores"], project, home), indent=2) + "\n"
+        assert_sanitized(out_dir / "layout.json", text)
+        write_fixture(out_dir / "layout.json", text)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     versions = sys.argv[1:]
     if not versions:
@@ -248,6 +339,11 @@ def main():
             capture(v, name, lifecycle)
         write_fixture(FIXTURES / v / "lifecycle" / "version.txt", v + "\n")
         print(f"{v}: {len(CASES) + len(WHOLE_FILE)} cases -> {(FIXTURES / v / 'lifecycle').relative_to(REPO)}")
+        shutil.rmtree(FIXTURES / v / "lifecycle-store", ignore_errors=True)
+        for name, case in STORE_CASES.items():
+            capture_store(v, name, case)
+        write_fixture(FIXTURES / v / "lifecycle-store" / "version.txt", v + "\n")
+        print(f"{v}: {len(STORE_CASES)} store cases -> {(FIXTURES / v / 'lifecycle-store').relative_to(REPO)}")
 
 
 if __name__ == "__main__":
