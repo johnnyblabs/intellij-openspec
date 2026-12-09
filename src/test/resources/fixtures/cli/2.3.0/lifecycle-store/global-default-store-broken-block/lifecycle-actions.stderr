@@ -1,0 +1,3 @@
+Using OpenSpec root: demo (/fixture/home/stores/demo)
+Error: lifecycle.triggers[0].mode 'always' is not supported: use suggest or auto.
+Fix: Fix lifecycle: in /fixture/home/stores/demo/openspec/config.yaml, then check it with openspec lifecycle actions --store demo.

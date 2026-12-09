@@ -1,0 +1,1 @@
+Warning: /fixture/demo-project/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.

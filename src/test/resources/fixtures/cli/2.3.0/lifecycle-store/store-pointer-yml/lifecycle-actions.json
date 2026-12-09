@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "/fixture/demo-project/openspec/config.yml only points at store 'demo', so its lifecycle: block would be ignored. Move lifecycle: into the store's openspec/config.yaml (/fixture/home/stores/demo).",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yml, then check it with openspec lifecycle actions --store demo."
+    }
+  ]
+}

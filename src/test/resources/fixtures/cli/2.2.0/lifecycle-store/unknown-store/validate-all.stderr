@@ -1,0 +1,2 @@
+✖ Error: Declared in /fixture/demo-project/openspec/config.yaml: Unknown store 'ghost'. Registered stores: demo.
+Fix: Register the store (openspec store register <path> --id ghost) or edit /fixture/demo-project/openspec/config.yaml to name a registered store.

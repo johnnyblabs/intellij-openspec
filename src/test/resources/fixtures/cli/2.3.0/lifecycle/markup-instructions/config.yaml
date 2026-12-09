@@ -1,0 +1,15 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions:
+    markup:
+      title: Check <b>bold</b> & co
+      description: Uses **markdown** and [a link](https://example.com).
+      instructions: |
+        Line one with <i>tags</i> & ampersands.
+        Line two: `code` and **bold**.
+  triggers:
+    - on: change.apply.before
+      action: markup
+      mode: suggest

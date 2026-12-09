@@ -33,7 +33,7 @@ FIXTURES = REPO / "src/test/resources/fixtures/cli"
 # Every command the plugin runs (CliRunner callers), plus the top-level help.
 COMMANDS = ["openspec", "init", "update", "validate", "status", "instructions", "archive", "schema", "store",
             "workset", "list", "show", "new", "config", "context", "schemas", "templates", "doctor",
-            "workspace", "context-store", "initiative"]
+            "workspace", "context-store", "initiative", "lifecycle"]
 
 
 def sweep_versions():

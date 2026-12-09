@@ -136,6 +136,10 @@
     "initiative": {
       "exit": 0,
       "file": null
+    },
+    "lifecycle": {
+      "exit": 0,
+      "file": null
     }
   }
 }

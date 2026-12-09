@@ -204,6 +204,10 @@
     "initiative list": {
       "exit": 0,
       "file": "initiative-list.txt"
+    },
+    "lifecycle": {
+      "exit": 0,
+      "file": null
     }
   }
 }

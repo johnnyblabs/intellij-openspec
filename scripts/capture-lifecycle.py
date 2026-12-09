@@ -185,6 +185,12 @@ CASES = {
     # A collection used as a root key: a lifecycle pair inside it is nested, and `lifecycle` as its value is a value.
     "complex-key-holding-lifecycle": "? {lifecycle: *nope}\n: 1\n",
     "complex-key-valued-lifecycle": "? {k: v}\n: lifecycle\nlifecycle: *nope\n",
+    # A valid block whose instructions carry markup and markdown, which a reader must show verbatim.
+    "markup-instructions": ("lifecycle:\n  actions:\n    markup:\n      title: Check <b>bold</b> & co\n"
+                            "      description: Uses **markdown** and [a link](https://example.com).\n"
+                            "      instructions: |\n        Line one with <i>tags</i> & ampersands.\n"
+                            "        Line two: `code` and **bold**.\n"
+                            "  triggers:\n    - on: change.apply.before\n      action: markup\n      mode: suggest\n"),
 }
 
 # Cases that need the whole file: their config.yaml is exactly this, with no BASE in front.
@@ -265,9 +271,17 @@ STORE_CASES = {
     # A local tag outside the block: the CLI's parser keeps it, SnakeYAML refuses it.
     "store-pointer-local-tag-with-block": ("config.yaml", POINTER + "notes: !foo Demo.\n" + UNKNOWN_HOOK, STORE_BASE,
                                            False, False),
+    # A valid block the CLI lists, in a declared store and in the global default store.
+    "store-with-valid-block": ("config.yaml", POINTER, STORE_BASE + OK, False, False),
+    "global-default-store-with-valid-block": (None, "", STORE_BASE + OK, False, True),
+    # A pointer to a store that isn't registered: a root error, not a lifecycle one.
+    "unknown-store": ("config.yaml", "store: ghost\n", STORE_BASE + OK, False, False),
 }
 
-STORE_COMMANDS = [("validate-all.json", ["validate", "--all", "--json"]), ("validate-all.txt", ["validate", "--all"])]
+STORE_COMMANDS = [("validate-all.json", ["validate", "--all", "--json"]), ("validate-all.txt", ["validate", "--all"]),
+                  ("lifecycle-actions.json", ["lifecycle", "actions", "--json"]),
+                  ("lifecycle-actions.txt", ["lifecycle", "actions"]),
+                  ("instructions-apply.json", ["instructions", "apply", "--change", "demo", "--json"])]
 
 
 def write_planning(root):
@@ -309,7 +323,8 @@ def capture_store(version, name, case):
         if pointer_file:
             write(project, f"openspec/{pointer_file}", pointer)
         if planning:
-            write(project, "openspec/specs/cap-a/spec.md", SPEC)
+            # A full planning tree, change included, so `instructions apply --change demo` answers from this root.
+            write_planning(project)
         if default_store:
             run(argv + ["config", "set", "defaultStore", "demo"], tmp, home)
         for fname, args in STORE_COMMANDS:

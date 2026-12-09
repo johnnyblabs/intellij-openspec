@@ -176,6 +176,14 @@
     "initiative": {
       "exit": 0,
       "file": null
+    },
+    "lifecycle": {
+      "exit": 0,
+      "file": "lifecycle.txt"
+    },
+    "lifecycle actions": {
+      "exit": 0,
+      "file": "lifecycle-actions.txt"
     }
   }
 }
