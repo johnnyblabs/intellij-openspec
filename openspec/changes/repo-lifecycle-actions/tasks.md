@@ -21,6 +21,14 @@
 - [x] 3.1 Open this repo in the IDE with CLI 2.3.0: the OpenSpec tool window shows `Lifecycle actions · 4` with the four hooks. Dogfooding, not a gate: the uiSmoke journey already covers the view.
 - [x] 3.2 Post a note on the linked tracker entry reversing the earlier "doesn't use lifecycle actions in its tracked config" line, with the reason.
 
+## Review before the PR
+
+`change-review pr`: the CLI-fidelity audit of the final block and the test-engineer audit both passed. No code, so no code review, platform review or mutations. Fixed from the audit:
+- `strict-validate` says what a bulk archive does with a failing change: record it as Failed and continue;
+- CLAUDE.md and the proposal say `change.apply.completed` fires when apply finds or leaves every task ticked (it also fires when apply starts on an all-done change).
+
+Noted for a separate change: the CI `openspec validate` job runs without `--strict`.
+
 ## Workflow follow-up
 
 - `change-review plan` before the first edit (test-engineer PLAN and the CLI-fidelity audit apply; no platform or UI review: no plugin code), and `change-review pr` before the PR.

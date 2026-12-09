@@ -64,7 +64,8 @@ lifecycle:
       description: Run openspec validate --all --strict before the change is archived.
       instructions: >-
         Run openspec validate --all --strict on the branch. If it fails, do not sync specs or move this change; report
-        each failure, and say when it belongs to another change or a main spec rather than this one.
+        each failure, and say when it belongs to another change or a main spec rather than this one. In a bulk archive,
+        record this change as Failed and continue with the others.
     revalidate-after-archive:
       title: Validate strictly after archiving
       description: Run openspec validate --all --strict again once the change is archived.

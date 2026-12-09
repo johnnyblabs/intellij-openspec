@@ -105,7 +105,7 @@ Project subagents live in `.claude/agents/`. Their descriptions state when to in
 
 **These rules are also lifecycle actions.** `openspec/config.yaml` attaches four of them to OpenSpec 2.3's workflow hooks: `review-plan` (`change.apply.before`), `review-pr` (`change.apply.completed`), `strict-validate` (`change.archive.before`) and `revalidate-after-archive` (`change.archive.completed`). An agent whose OpenSpec skills come from 2.3 or later reaches them in its apply and archive workflows; `openspec lifecycle actions` lists them. The prose rules here stay the gate:
 - the plugin's own New Change, Archive and Bulk Archive skip lifecycle actions, and so do agents with older skills;
-- `change.apply.completed` fires only when apply ends with every task ticked, so a PR opened with a task still open never reaches `review-pr`;
+- `change.apply.completed` fires only when apply finds or leaves every task ticked, so a PR opened with a task still open never reaches `review-pr`;
 - the CLI doesn't stop an archive on a failing action: `strict-validate` stops it only because its instructions say to.
 
 Keep the block vendor-neutral: `openspec/config.yaml` is published.
