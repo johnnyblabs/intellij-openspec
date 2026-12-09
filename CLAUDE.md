@@ -103,6 +103,13 @@ Project subagents live in `.claude/agents/`. Their descriptions state when to in
 
 **Run the gates through the `change-review` skill** (`.claude/skills/change-review/`): `change-review plan` once the proposal validates and before the first code edit, and `change-review pr` before opening the PR. It runs every gate below that applies, in parallel and read-only, and says why any gate doesn't apply; size is never the reason. Mutation checks run through `scripts/mutation-check.py`, which works in a temporary worktree, never by editing the main tree. The list below stays the reference for what each gate checks.
 
+**These rules are also lifecycle actions.** `openspec/config.yaml` attaches four of them to OpenSpec 2.3's workflow hooks: `review-plan` (`change.apply.before`), `review-pr` (`change.apply.completed`), `strict-validate` (`change.archive.before`) and `revalidate-after-archive` (`change.archive.completed`). An agent whose OpenSpec skills come from 2.3 or later reaches them in its apply and archive workflows; `openspec lifecycle actions` lists them. The prose rules here stay the gate:
+- the plugin's own New Change, Archive and Bulk Archive skip lifecycle actions, and so do agents with older skills;
+- `change.apply.completed` fires only when apply ends with every task ticked, so a PR opened with a task still open never reaches `review-pr`;
+- the CLI doesn't stop an archive on a failing action: `strict-validate` stops it only because its instructions say to.
+
+Keep the block vendor-neutral: `openspec/config.yaml` is published.
+
 Standing trigger points:
 
 - **test-engineer** — PLAN mode at the *start* of implementing every OpenSpec change (fixture strategy, what only verifyPlugin/uiSmoke can catch); AUDIT mode alongside code review whenever a diff touches parsers of external output or adds tests with inline expected-shape literals.

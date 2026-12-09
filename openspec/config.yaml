@@ -38,3 +38,49 @@ rules:
   specs:
     - "Specs SHALL use RFC 2119 keywords (SHALL, SHOULD, MAY)"
     - "Scenarios SHALL follow WHEN/THEN structure"
+
+# Lifecycle actions (OpenSpec 2.3+): this repo's own process rules, attached to the workflow hooks so an agent whose
+# OpenSpec skills come from 2.3 or later reaches them in its apply and archive workflows. The CLI only reports them;
+# the agent handles them. The plugin's own New Change, Archive and Bulk Archive skip them, so CLAUDE.md's prose
+# rules stay the gate. This file is public: no tracker, host or service names here.
+lifecycle:
+  actions:
+    review-plan:
+      title: Run the plan review
+      description: Run change-review plan before the first code edit, if it hasn't run.
+      instructions: >-
+        Only at the start of implementation: if the apply output's progress shows no task complete yet
+        (progress.complete is 0), ask the user whether the change-review plan gates have run for this change, and if
+        not, run them (the change-review skill, plan mode) and fold their findings into the change's artifacts before
+        editing code. If any task is already complete, do nothing.
+    review-pr:
+      title: Run the PR review
+      description: Run change-review pr before opening the pull request.
+      instructions: >-
+        Before opening a pull request for this change, run the change-review skill in pr mode, run the mutations it
+        returns with scripts/mutation-check.py, and fix or record every finding in the change's tasks.md.
+    strict-validate:
+      title: Validate strictly before archiving
+      description: Run openspec validate --all --strict before the change is archived.
+      instructions: >-
+        Run openspec validate --all --strict on the branch. If it fails, do not sync specs or move this change; report
+        each failure, and say when it belongs to another change or a main spec rather than this one.
+    revalidate-after-archive:
+      title: Validate strictly after archiving
+      description: Run openspec validate --all --strict again once the change is archived.
+      instructions: >-
+        Run openspec validate --all --strict again and report any failure, to fix before merging. Only report: in a
+        bulk archive the tree is part-archived until the batch ends, so never stop the batch for it.
+  triggers:
+    - on: change.apply.before
+      action: review-plan
+      mode: auto
+    - on: change.apply.completed
+      action: review-pr
+      mode: suggest
+    - on: change.archive.before
+      action: strict-validate
+      mode: auto
+    - on: change.archive.completed
+      action: revalidate-after-archive
+      mode: auto
