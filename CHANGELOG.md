@@ -7,6 +7,7 @@
 ### Added
 
 - **The update preview names the router reference OpenSpec 2.3 removes, if you edited it.** Updating a project set up by OpenSpec 2.2 with 2.3 deletes the router skill's `references/without-skills.md`, which 2.3 no longer generates, even when you edited it. The preview now names it and keeps Apply disabled until you confirm you've backed it up. The file as 2.2 wrote it raises no warning.
+- **Validate opens the config file at a problem in its `lifecycle:` block.** With OpenSpec 2.3, a whole-project Validate that the CLI fails over the `lifecycle:` block in `openspec/config.yaml` (or `config.yml`) lists the problem under that config file, with a link to the `lifecycle:` line, instead of under a `config/lifecycle` heading you couldn't open. For a project that points at a store, the problem is shown at whichever config the CLI read: the project's own, when it holds a `lifecycle:` block the store would ignore, or the store's. Without the CLI, the built-in validator still doesn't check the block.
 
 ### Changed
 

@@ -257,4 +257,17 @@ class ValidationConsoleFormatterTest {
             return new String(is.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
+
+    /** A file whose line can't be found: its heading still opens the file, and its rows have no line link. */
+    @Test
+    void aFileIssueWithNoLineHasAHeaderLinkAndNoLineLink() {
+        ValidationResult result = new ValidationResult(false, List.of(
+                new ValidationIssue(Severity.ERROR, "/p/openspec/config.yaml", 0, "bad hook", "cli")), "cli");
+        List<ValidationConsoleFormatter.RenderOp> ops =
+                ValidationConsoleFormatter.toRenderOps(ValidationConsoleFormatter.format(result, "whole project"));
+        assertTrue(ops.stream().anyMatch(o -> o.hyperlink() && o.path().equals("/p/openspec/config.yaml")
+                && o.text().equals("openspec/config.yaml")), ops.toString());
+        assertTrue(ops.stream().noneMatch(o -> o.hyperlink() && o.text().startsWith("L")), ops.toString());
+        assertTrue(ops.stream().anyMatch(o -> !o.hyperlink() && o.text().contains("bad hook")), ops.toString());
+    }
 }

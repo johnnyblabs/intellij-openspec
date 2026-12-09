@@ -102,6 +102,34 @@ public final class CliOutputParser {
         return new ValidationResult(allValid, issues, "cli");
     }
 
+    /**
+     * The root a {@code validate --json} run reports ({@code root: {path, source, store_id?}}, CLI 2.x), read from the
+     * same output {@link #parseJsonOutput} reads. {@code source} is the CLI's own word ({@code nearest},
+     * {@code declared}, {@code global_default}, ...); {@code storeId} is present for a store.
+     */
+    public record ValidateRoot(String path, String source, @org.jetbrains.annotations.Nullable String storeId) {
+    }
+
+    /** The run's {@link ValidateRoot}, or {@code null} when the output isn't a verdict or carries no usable root. */
+    public static @org.jetbrains.annotations.Nullable ValidateRoot readRoot(CliRunner.CliResult result) {
+        JsonObject report = switch (CliJson.readReport(result)) {
+            case CliJson.Failed failed when hasItems(failed.payload()) -> failed.payload();
+            case CliJson.Failed failed -> null;
+            case CliJson.Ok ok -> ok.object();
+        };
+        if (!hasItems(report) || !report.has("root") || !report.get("root").isJsonObject()) return null;
+        JsonObject root = report.getAsJsonObject("root");
+        String path = string(root, "path");
+        String source = string(root, "source");
+        if (path == null || source == null) return null;
+        return new ValidateRoot(path, source, string(root, "store_id"));
+    }
+
+    private static @org.jetbrains.annotations.Nullable String string(JsonObject object, String key) {
+        JsonElement value = object.get(key);
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? value.getAsString() : null;
+    }
+
     private static boolean hasItems(JsonObject root) {
         return root != null && root.has("items") && root.get("items").isJsonArray();
     }

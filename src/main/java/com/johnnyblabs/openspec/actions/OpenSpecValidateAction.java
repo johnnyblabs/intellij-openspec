@@ -18,6 +18,7 @@ import com.johnnyblabs.openspec.validation.ValidationRelease;
 import com.johnnyblabs.openspec.validation.ValidationIssue;
 import com.johnnyblabs.openspec.validation.ValidationResult;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -107,10 +108,15 @@ public class OpenSpecValidateAction extends OpenSpecBaseAction {
         try {
             // Every run passes --json, so the output is read as JSON whatever comes before it; output that is not a
             // verdict (an error envelope, malformed or truncated JSON, no items) throws and falls back below.
-            ValidationResult cliValidation = CliOutputParser.parseJsonOutput(cli.call());
+            CliRunner.CliResult run = cli.call();
+            ValidationResult cliValidation = CliOutputParser.parseJsonOutput(run);
             // The CLI verdict is already strict-aware (cliArgs passed --strict when the
             // run is strict); config stays non-failing, so no fallback flip is needed here.
-            return combineWithCli(validator, target, cliValidation);
+            String base = project.getBasePath();
+            return combineWithCli(validator, target, cliValidation, CliOutputParser.readRoot(run),
+                    base == null ? null : java.nio.file.Path.of(base),
+                    ApplicationManager.getApplication().runReadAction((com.intellij.openapi.util.Computable<String>)
+                            () -> com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project)));
         } catch (CliOutputParser.CliConfigErrorException configError) {
             // The CLI checked config.yaml before anything else and stopped, for every target and in strict mode
             // alike. It validated nothing else, so no built-in result is merged in.
@@ -228,8 +234,9 @@ public class OpenSpecValidateAction extends OpenSpecBaseAction {
      * <p>The CLI is authoritative for the artifacts it validates (specs, change deltas) — the built-in
      * validator must not red a clean CLI. For a whole-project run the built-in validator still owns
      * {@code config.yaml} content (the CLI's {@code validate} only checks, from 1.16, that the file can be read and
-     * parsed, and reports no content issues), so the verdict combines the CLI result with the built-in config-only
-     * result. For a single spec/change target there is no config
+     * parsed, and from 2.3 checks its {@code lifecycle:} block, whose issues are moved to the config file by
+     * {@link com.johnnyblabs.openspec.root.LifecycleConfigLocator}), so the verdict combines the CLI result with the
+     * built-in config-only result. For a single spec/change target there is no config
      * component, so the CLI verdict stands alone.
      *
      * <p>Exposed (static, no side effects beyond reading config) so a test can inject a
@@ -237,10 +244,16 @@ public class OpenSpecValidateAction extends OpenSpecBaseAction {
      * to the real CLI.
      */
     public static ValidationResult combineWithCli(BuiltInValidator validator, ValidateTarget target,
-                                                  ValidationResult cliValidation) {
+                                                  ValidationResult cliValidation,
+                                                  CliOutputParser.@Nullable ValidateRoot root,
+                                                  java.nio.file.@Nullable Path basePath, @Nullable String openspecPath) {
         if (target.isWholeProject()) {
+            // Only validate --all carries the lifecycle config item (CLI 2.3+): point its issues at the config file
+            // the CLI read, so they group with the built-in config check's when it is the same file.
+            ValidationResult located = com.johnnyblabs.openspec.root.LifecycleConfigLocator.locate(cliValidation, root,
+                    basePath, openspecPath);
             ValidationResult configResult = validator.validateConfig();
-            return ValidationResult.mergeCliAuthoritative(cliValidation, configResult);
+            return ValidationResult.mergeCliAuthoritative(located, configResult);
         }
         return cliValidation;
     }

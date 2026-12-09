@@ -1,0 +1,116 @@
+package com.johnnyblabs.openspec.root;
+
+import com.johnnyblabs.openspec.util.CliOutputParser;
+import com.johnnyblabs.openspec.util.ConfigYaml;
+import com.johnnyblabs.openspec.validation.ValidationIssue;
+import com.johnnyblabs.openspec.validation.ValidationResult;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.List;
+
+/**
+ * Moves the issues of {@code validate --all}'s {@code lifecycle} config item (CLI 2.3+) from the pseudo-path
+ * {@code config/lifecycle} to the config file the CLI read for it, at the line of its top-level {@code lifecycle} key.
+ *
+ * <p>The file is chosen as upstream's {@code readLifecycleConfigForRoot} chooses it ({@code dist/core/lifecycle.js}),
+ * from the root the same run reports: for a store-selected root (one with a {@code store_id}, as upstream's
+ * {@code isStoreSelectedRoot} tests), the nearest qualifying root from the working
+ * directory ({@code findDeclaringProjectRoot}, {@code root-selection.js}) when it has no planning shape and its config
+ * has a top-level {@code lifecycle} key; otherwise the reported root's {@code config.yaml}, else {@code config.yml}
+ * ({@code project-config.js} {@code resolveConfigFilePath}). The pointer's value isn't re-read: a store-selected
+ * root found from the working directory already means the nearest root's pointer names the store. When no file is
+ * found the issues stay as they are.
+ *
+ * <p>The walk follows 2.3.0's planning rule whatever release the plugin follows: only 2.3.0 and later emit the item,
+ * and they exclude store folders from planning ({@code RootResolver.STORE_FOLDERS_EXCLUDED}).
+ *
+ * <p>Plain {@code java.nio.file}, no VFS: runs in Validate's background task.
+ */
+public final class LifecycleConfigLocator {
+
+    /** Where {@link CliOutputParser#parseJsonOutput} puts the item's issues: {@code type/id}. */
+    public static final String PSEUDO_PATH = "config/lifecycle";
+
+    /** The first release that emits the item, whose root walk the locator follows. */
+    static final String ITEM_RELEASE = com.johnnyblabs.openspec.validation.ValidationRelease.LIFECYCLE_BLOCK_APART;
+
+    private LifecycleConfigLocator() {
+    }
+
+    /**
+     * {@code cli} with its {@code config/lifecycle} issues moved to the located file and line, every other issue
+     * unchanged; {@code cli} itself when there are none or nothing is located.
+     *
+     * @param basePath     the directory the CLI ran in (the project's base path)
+     * @param openspecPath the plugin's {@code openspec/} path for the project, whose config the built-in check reports
+     *                     at; a located file in that directory is reported with this path string, so both group together
+     */
+    public static ValidationResult locate(ValidationResult cli, @Nullable CliOutputParser.ValidateRoot root,
+                                          @Nullable Path basePath, @Nullable String openspecPath) {
+        if (root == null || basePath == null || cli.issues().stream().noneMatch(LifecycleConfigLocator::isLifecycle)) {
+            return cli;
+        }
+        Path file = configFile(root, basePath);
+        if (file == null) return cli;
+        int line = ConfigYaml.lifecycleKeyLine(read(file));
+        String path = pathString(file, openspecPath);
+        List<ValidationIssue> issues = cli.issues().stream()
+                .map(i -> isLifecycle(i) ? new ValidationIssue(i.severity(), path, line, i.message(), i.rule()) : i)
+                .toList();
+        return new ValidationResult(cli.passed(), issues, cli.source());
+    }
+
+    /** The config file the CLI read the block from, or {@code null} when it can't be found on disk. */
+    static @Nullable Path configFile(CliOutputParser.ValidateRoot root, Path basePath) {
+        if (root.storeId() != null) {
+            Path nearest = RootResolver.findQualifying(RootResolver.canonical(basePath), ITEM_RELEASE);
+            if (nearest != null && !RootResolver.hasPlanningShape(nearest.resolve(RootResolver.OPENSPEC_DIR), ITEM_RELEASE)) {
+                Path pointerConfig = RootResolver.configFile(nearest);
+                if (pointerConfig != null && ConfigYaml.lifecycleKeyLine(read(pointerConfig)) > 0) {
+                    return pointerConfig;
+                }
+            }
+        }
+        try {
+            return RootResolver.configFile(Path.of(root.path()));
+        } catch (InvalidPathException e) {
+            return null;
+        }
+    }
+
+    private static boolean isLifecycle(ValidationIssue issue) {
+        return PSEUDO_PATH.equals(issue.filePath());
+    }
+
+    /**
+     * {@code file} as the built-in config check names it when it is in {@code openspecPath}; else its own path, with
+     * forward slashes as the plugin's other paths are.
+     */
+    private static String pathString(Path file, @Nullable String openspecPath) {
+        if (openspecPath != null) {
+            try {
+                Path dir = file.getParent();
+                if (dir != null && Files.isSameFile(dir, Path.of(openspecPath))) {
+                    return openspecPath + "/" + file.getFileName();
+                }
+            } catch (IOException | InvalidPathException | SecurityException e) {
+                // not the same directory as far as we can tell: keep the file's own path
+            }
+        }
+        return file.toString().replace('\\', '/');
+    }
+
+    /** The file's text, or empty when it can't be read (no key, no line). */
+    private static String read(Path file) {
+        try {
+            return Files.readString(file, StandardCharsets.UTF_8);
+        } catch (IOException | RuntimeException e) {
+            return "";
+        }
+    }
+}

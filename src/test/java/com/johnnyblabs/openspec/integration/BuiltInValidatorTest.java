@@ -291,6 +291,25 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
                 getProject().getService(com.johnnyblabs.openspec.services.ConfigService.class).getConfig().getContext());
     }
 
+    /**
+     * A well-formed file with a broken {@code lifecycle:} block (an unknown hook): only the CLI's {@code validate --all}
+     * checks the block, so the no-CLI validator reports nothing for it (a deliberate difference).
+     */
+    public void testTheBuiltInValidatorDoesntCheckTheLifecycleBlock() throws Exception {
+        overwriteFile("openspec/config.yaml",
+                com.johnnyblabs.openspec.util.CliFixtures.text("2.3.0/lifecycle/unconfigured/config.yaml"));
+        ValidationResult without = validator.following("2.3.0", validator::validateAll);
+        overwriteFile("openspec/config.yaml",
+                com.johnnyblabs.openspec.util.CliFixtures.text("2.3.0/lifecycle/unknown-hook/config.yaml"));
+
+        ValidationResult result = validator.following("2.3.0", validator::validateAll);
+
+        assertEquals("the block adds no issue", without.issues(), result.issues());
+        assertEquals(without.passed(), result.passed());
+        assertTrue(result.issues().toString(), result.issues().stream()
+                .noneMatch(i -> i.message().toLowerCase(java.util.Locale.ROOT).contains("lifecycle")));
+    }
+
     /** CLI 2.2.0 refuses the same file (unparseable_config), so the validator following 2.2.0 still warns. */
     public void testTheSameConfigStillWarnsWhenFollowing220() throws Exception {
         overwriteFile("openspec/config.yaml", ALIAS_IN_BLOCK);
@@ -875,7 +894,8 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         refreshVfs();
 
         ValidationResult result = com.johnnyblabs.openspec.actions.OpenSpecValidateAction
-                .combineWithCli(validator, com.johnnyblabs.openspec.actions.ValidateTarget.wholeProject(), cleanCli());
+                .combineWithCli(validator, com.johnnyblabs.openspec.actions.ValidateTarget.wholeProject(), cleanCli(),
+                        null, null, null);
 
         assertTrue("clean CLI + clean config must pass despite a built-in spec ERROR", result.passed());
         assertTrue("the built-in's spec-requirement-required must NOT enter the verdict",
@@ -890,7 +910,8 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         refreshVfs();
 
         ValidationResult result = com.johnnyblabs.openspec.actions.OpenSpecValidateAction
-                .combineWithCli(validator, com.johnnyblabs.openspec.actions.ValidateTarget.wholeProject(), cleanCli());
+                .combineWithCli(validator, com.johnnyblabs.openspec.actions.ValidateTarget.wholeProject(), cleanCli(),
+                        null, null, null);
 
         assertTrue("a config advisory must NOT fail a clean-CLI verdict", result.passed());
         assertTrue("the config-schema-required INFO advisory is still surfaced for display",
@@ -906,7 +927,8 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         refreshVfs();
 
         ValidationResult result = com.johnnyblabs.openspec.actions.OpenSpecValidateAction
-                .combineWithCli(validator, com.johnnyblabs.openspec.actions.ValidateTarget.spec("anything"), cleanCli());
+                .combineWithCli(validator, com.johnnyblabs.openspec.actions.ValidateTarget.spec("anything"), cleanCli(),
+                        null, null, null);
 
         assertTrue("single-item target defers to the CLI; broken config is not merged in", result.passed());
         assertTrue("no config issue is merged for a single-item target",
@@ -919,7 +941,8 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         ValidationResult cli = new ValidationResult(false, List.of(new ValidationIssue(
                 ValidationIssue.Severity.ERROR, "change/x", 0, "boom", "cli")), "cli");
         ValidationResult result = com.johnnyblabs.openspec.actions.OpenSpecValidateAction
-                .combineWithCli(validator, com.johnnyblabs.openspec.actions.ValidateTarget.change("x"), cli);
+                .combineWithCli(validator, com.johnnyblabs.openspec.actions.ValidateTarget.change("x"), cli,
+                        null, null, null);
         assertSame(cli, result);
     }
 

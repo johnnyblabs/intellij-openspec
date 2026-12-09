@@ -77,4 +77,15 @@ class ConfigYamlTest {
         assertNull(without("# nothing\n"));
         assertEquals(Map.of(), without("{}\n"));
     }
+
+    @Test
+    void theLifecycleKeyLineIsZeroWhenThereIsNoRootKeyOrNoEvents() {
+        assertEquals(2, ConfigYaml.lifecycleKeyLine("schema: s\nlifecycle:\n  actions: *nope\n"));
+        assertEquals(1, ConfigYaml.lifecycleKeyLine("lifecycle: !!int abc\n"), "a value that can't be composed");
+        assertEquals(0, ConfigYaml.lifecycleKeyLine("rules:\n  lifecycle: 1\n"), "nested");
+        assertEquals(0, ConfigYaml.lifecycleKeyLine("- lifecycle\n"), "a sequence root");
+        assertEquals(0, ConfigYaml.lifecycleKeyLine(""), "empty");
+        assertEquals(0, ConfigYaml.lifecycleKeyLine("lifecycle: [unclosed\n"), "a syntax error: no events");
+        assertEquals(0, ConfigYaml.lifecycleKeyLine("lifecycle:\n\tactions: {}\n"), "a tab the scanner refuses");
+    }
 }

@@ -49,13 +49,7 @@ public final class ConfigYaml {
      */
     public static Object load(Reader reader, boolean withoutLifecycle) {
         LoaderOptions options = new LoaderOptions();
-        List<Event> events = new ArrayList<>();
-        Parser parser = new ParserImpl(new StreamReader(reader), options);
-        while (parser.peekEvent() != null) {
-            Event event = parser.getEvent();
-            events.add(event);
-            if (event.is(Event.ID.StreamEnd)) break;
-        }
+        List<Event> events = events(reader);
         List<Event> kept = withoutLifecycle ? withoutLifecycle(events) : events;
         Constructor constructor = new Constructor(options);
         constructor.setComposer(new Composer(new ListParser(kept), new Resolver(), options));
@@ -63,11 +57,41 @@ public final class ConfigYaml {
     }
 
     /**
-     * {@code events} without the root mapping's {@code lifecycle} pairs. Inside a root mapping, nodes alternate key and
-     * value; a scalar or alias is one node, and so is a whole collection, so a collection key doesn't shift the count.
+     * The 1-based line of the first root-mapping key that {@link #withoutLifecycle} leaves out, or 0 when the root
+     * mapping has none or the text's events can't be read. Reads events only, so a value that can't be composed (an
+     * unresolved alias, an unknown tag) doesn't hide the key. Upstream reports no line for the {@code lifecycle} config
+     * item; this is where the plugin points the user. Reads the text, not a file: callers do their own I/O.
      */
+    public static int lifecycleKeyLine(String text) {
+        List<Event> events;
+        try {
+            events = events(new StringReader(text));
+        } catch (RuntimeException | StackOverflowError e) { // SnakeYAML's errors, or nesting too deep: no line
+            return 0;
+        }
+        List<int[]> pairs = lifecyclePairs(events);
+        return pairs.isEmpty() ? 0 : events.get(pairs.get(0)[0]).getStartMark().getLine() + 1;
+    }
+
+    /** {@code events} without the root mapping's {@code lifecycle} pairs ({@link #lifecyclePairs}). */
     static List<Event> withoutLifecycle(List<Event> events) {
         List<Event> kept = new ArrayList<>(events.size());
+        int next = 0;
+        for (int[] pair : lifecyclePairs(events)) {
+            kept.addAll(events.subList(next, pair[0]));
+            next = pair[1] + 1;
+        }
+        kept.addAll(events.subList(next, events.size()));
+        return kept;
+    }
+
+    /**
+     * The root mapping's {@code lifecycle} pairs, each as the index of its key's event and of its value's last event.
+     * Inside a root mapping, nodes alternate key and value; a scalar or alias is one node, and so is a whole
+     * collection, so a collection key doesn't shift the count. An alias key isn't the scalar {@code lifecycle}.
+     */
+    private static List<int[]> lifecyclePairs(List<Event> events) {
+        List<int[]> pairs = new ArrayList<>();
         int depth = 0;
         boolean rootIsMapping = false;
         int rootNodes = 0;
@@ -75,11 +99,12 @@ public final class ConfigYaml {
             Event event = events.get(i);
             if (depth == 1 && rootIsMapping && rootNodes % 2 == 0 && event instanceof ScalarEvent scalar
                     && LIFECYCLE.equals(scalar.getValue())) {
-                i = endOfNode(events, i + 1);
+                int end = endOfNode(events, i + 1);
+                pairs.add(new int[]{i, end});
+                i = end;
                 rootNodes += 2;
                 continue;
             }
-            kept.add(event);
             if (event instanceof CollectionStartEvent) {
                 if (depth == 0) rootIsMapping = event instanceof MappingStartEvent;
                 depth++;
@@ -91,7 +116,19 @@ public final class ConfigYaml {
                 rootNodes++;
             }
         }
-        return kept;
+        return pairs;
+    }
+
+    /** Every event of the stream in {@code reader}, through {@code StreamEnd}; throws SnakeYAML's scanner and parser errors. */
+    private static List<Event> events(Reader reader) {
+        List<Event> events = new ArrayList<>();
+        Parser parser = new ParserImpl(new StreamReader(reader), new LoaderOptions());
+        while (parser.peekEvent() != null) {
+            Event event = parser.getEvent();
+            events.add(event);
+            if (event.is(Event.ID.StreamEnd)) break;
+        }
+        return events;
     }
 
     /** The index of the last event of the node that starts at {@code start}. */
