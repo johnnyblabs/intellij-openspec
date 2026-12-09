@@ -1,13 +1,14 @@
 name: OpenSpec validate
 
 # Runs on changes to OpenSpec content, which the build workflow ignores. Validates every change and spec with the CLI
-# version the project targets. Strict mode is enabled once the long-requirement batches have landed (see CLAUDE.md).
+# version the project targets, in strict mode, as CLAUDE.md requires: a warning fails the run, as it does locally.
 on:
   pull_request:
     branches: [main]
     paths:
       - 'openspec/**'
       - 'CLAUDE.md'
+      - '.forgejo/workflows/openspec.yaml'
   workflow_dispatch:
 
 concurrency:
@@ -37,5 +38,5 @@ jobs:
       - name: Verify the installed CLI matches the target
         run: test "$(openspec --version)" = "$TARGET"
 
-      - name: Validate every change and spec
-        run: openspec validate --all
+      - name: Validate every change and spec, strictly
+        run: openspec validate --all --strict
