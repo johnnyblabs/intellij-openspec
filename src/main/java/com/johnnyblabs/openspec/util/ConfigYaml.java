@@ -73,6 +73,18 @@ public final class ConfigYaml {
         return pairs.isEmpty() ? 0 : events.get(pairs.get(0)[0]).getStartMark().getLine() + 1;
     }
 
+    /**
+     * Whether the root mapping has a {@code lifecycle} key: {@code TRUE} or {@code FALSE}, or {@code null} when the
+     * text's events can't be read (the CLI may still read it, so a caller can't conclude there is no block).
+     */
+    public static Boolean hasLifecycleKey(String text) {
+        try {
+            return !lifecyclePairs(events(new StringReader(text))).isEmpty();
+        } catch (RuntimeException | StackOverflowError e) {
+            return null;
+        }
+    }
+
     /** {@code events} without the root mapping's {@code lifecycle} pairs ({@link #lifecyclePairs}). */
     static List<Event> withoutLifecycle(List<Event> events) {
         List<Event> kept = new ArrayList<>(events.size());

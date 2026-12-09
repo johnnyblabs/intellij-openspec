@@ -77,6 +77,8 @@ public final class CliFlags {
         command("workset create", "1.5.0").value("--member").flag("--json");
         command("workset remove", "1.5.0").flag("--yes").flag("--json");
         command("doctor", "1.5.0").value("--store").flag("--json");
+
+        command("lifecycle actions", "2.3.0").flag("--json");
     }
 
     private CliFlags() {

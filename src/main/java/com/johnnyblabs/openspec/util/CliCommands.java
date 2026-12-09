@@ -294,4 +294,10 @@ public final class CliCommands {
     public static CliArgs doctorStore(String id) {
         return CliArgs.command("doctor").flag("--store", id).flag("--json");
     }
+
+    /** The configured lifecycle actions by hook (read-only; runs nothing), for the tool window's view. */
+    @OfferedOn(since = LifecycleActions.CLI_FLOOR)
+    public static CliArgs lifecycleActions() {
+        return CliArgs.command("lifecycle", "actions").flag("--json");
+    }
 }

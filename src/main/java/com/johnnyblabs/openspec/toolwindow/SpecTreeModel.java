@@ -25,6 +25,8 @@ public class SpecTreeModel {
     private static final Logger LOG = Logger.getInstance(SpecTreeModel.class);
 
     private final Project project;
+    private final CliAccess cli;
+    private final java.util.function.BiPredicate<com.johnnyblabs.openspec.root.RootResolution, Path> lifecycleBlockPossible;
 
     /**
      * What a hint directly under the root is about, kept in the hint's otherwise unused artifact-id slot. Only the
@@ -47,7 +49,47 @@ public class SpecTreeModel {
     }
 
     public SpecTreeModel(Project project) {
+        this(project, new CliAccess() {
+            @Override
+            public boolean available() {
+                CliDetectionService detection = project.getService(CliDetectionService.class);
+                return detection != null && detection.isAvailable();
+            }
+
+            @Override
+            public @org.jetbrains.annotations.Nullable String version() {
+                CliDetectionService detection = project.getService(CliDetectionService.class);
+                return detection == null ? null : detection.getDetectedVersion();
+            }
+
+            @Override
+            public com.johnnyblabs.openspec.util.CliRunner.CliResult run(com.johnnyblabs.openspec.util.CliArgs args)
+                    throws Exception {
+                return com.johnnyblabs.openspec.util.CliRunner.run(project, args);
+            }
+        });
+    }
+
+    /** With the CLI reached through {@code cli}, so tests can drive the lifecycle read with captured runs. */
+    SpecTreeModel(Project project, CliAccess cli) {
+        this(project, cli, SpecTreeModel::mayHaveLifecycleBlock);
+    }
+
+    /** With the on-disk "may there be a block" check replaced too (a light fixture's files aren't on disk). */
+    SpecTreeModel(Project project, CliAccess cli,
+                  java.util.function.BiPredicate<com.johnnyblabs.openspec.root.RootResolution, Path> lifecycleBlockPossible) {
         this.project = project;
+        this.cli = cli;
+        this.lifecycleBlockPossible = lifecycleBlockPossible;
+    }
+
+    /** How the tree reaches the CLI for the reads it makes itself (today, only {@code lifecycle actions}). */
+    interface CliAccess {
+        boolean available();
+
+        @org.jetbrains.annotations.Nullable String version();
+
+        com.johnnyblabs.openspec.util.CliRunner.CliResult run(com.johnnyblabs.openspec.util.CliArgs args) throws Exception;
     }
 
     public DefaultTreeModel buildModel() {
@@ -88,7 +130,134 @@ public class SpecTreeModel {
         // spec content-search is re-homed to the Search Everywhere contributor — so there is no
         // second file-navigation tree here and no always-on tree filter.
         root.add(buildChangesNode());
+        DefaultMutableTreeNode lifecycle = buildLifecycleNode(resolution);
+        if (lifecycle != null) root.add(lifecycle);
         return new DefaultTreeModel(root);
+    }
+
+    /**
+     * The {@code Lifecycle actions} node, read with {@code lifecycle actions --json} where the installed CLI has it,
+     * or {@code null}: no CLI, an older one, a failed or unreadable run, or no action attached to a hook. Never throws.
+     */
+    private DefaultMutableTreeNode buildLifecycleNode(com.johnnyblabs.openspec.root.RootResolution resolution) {
+        if (!cli.available() || !com.johnnyblabs.openspec.util.CliVersion.atLeast(cli.version(),
+                com.johnnyblabs.openspec.util.LifecycleActions.CLI_FLOOR)) {
+            return null;
+        }
+        Path base = project.getBasePath() == null ? null : Path.of(project.getBasePath());
+        if (!lifecycleBlockPossible.test(resolution, base)) return null;
+        com.johnnyblabs.openspec.util.LifecycleActions.Result result;
+        try {
+            result = com.johnnyblabs.openspec.util.LifecycleActions.read(
+                    cli.run(com.johnnyblabs.openspec.util.CliCommands.lifecycleActions()));
+        } catch (Exception e) {
+            LOG.debug("lifecycle actions failed", e);
+            return null;
+        }
+        Path configFile = null;
+        int line = 0;
+        if (result instanceof com.johnnyblabs.openspec.util.LifecycleActions.Invalid) {
+            // The CLI's error names no root: the file comes from the plugin's own resolution (a recorded difference).
+            configFile = invalidConfigFile(resolution, base);
+            line = configFile == null ? 0 : com.johnnyblabs.openspec.util.ConfigYaml.lifecycleKeyLine(read(configFile));
+        }
+        return lifecycleNode(result, configFile, line);
+    }
+
+    /**
+     * The config file the invalid-block row opens: {@code LifecycleConfigLocator}'s choice for the root the plugin
+     * resolved, since the CLI's error names no root. Null when there is no root, no base path or no file.
+     */
+    public static Path invalidConfigFile(com.johnnyblabs.openspec.root.RootResolution resolution, Path base) {
+        if (resolution.root() == null || base == null) return null;
+        String source = resolution.source() == null ? "nearest" : resolution.source().cliName();
+        return com.johnnyblabs.openspec.root.LifecycleConfigLocator.configFile(
+                new com.johnnyblabs.openspec.util.CliOutputParser.ValidateRoot(resolution.root().toString(), source,
+                        resolution.storeId()), base);
+    }
+
+    /**
+     * Whether either config the CLI could read the block from (the resolved root's, the project's own) may hold a
+     * {@code lifecycle} key: false only when every such file reads cleanly and has none, so the CLI would list no
+     * hooks and the run can be skipped. A file whose YAML events can't be read counts as "may": the CLI may read it.
+     */
+    static boolean mayHaveLifecycleBlock(com.johnnyblabs.openspec.root.RootResolution resolution, Path base) {
+        List<Path> configs = new ArrayList<>();
+        if (resolution.root() != null) configs.add(com.johnnyblabs.openspec.root.RootResolver.configFileOf(resolution.root()));
+        if (base != null) configs.add(com.johnnyblabs.openspec.root.RootResolver.configFileOf(base));
+        for (Path config : configs) {
+            if (config == null) continue;
+            String text = read(config);
+            Boolean key = com.johnnyblabs.openspec.util.ConfigYaml.hasLifecycleKey(text);
+            if (key == null || key) return true;
+        }
+        return false;
+    }
+
+    private static String read(Path file) {
+        try {
+            return java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException | RuntimeException e) {
+            return "";
+        }
+    }
+
+    /**
+     * The group node's label. Its count follows a middle dot, not parentheses: the CLI's own text output puts the
+     * root's path in parentheses after "Lifecycle actions".
+     */
+    static final String LIFECYCLE_LABEL = "Lifecycle actions";
+
+    /** The label of an action row: the CLI's own text-output form ({@code dist/commands/lifecycle.js} printAction). */
+    static String actionLabel(com.johnnyblabs.openspec.util.LifecycleActions.Action action) {
+        return action.id() + " (" + action.mode() + "): " + action.title();
+    }
+
+    /**
+     * The {@code Lifecycle actions} subtree for {@code result}, or {@code null} when there is nothing to show. Pure.
+     * For an invalid block, {@code configFile} and {@code line} say where the row opens, when a file was found.
+     */
+    static DefaultMutableTreeNode lifecycleNode(com.johnnyblabs.openspec.util.LifecycleActions.Result result,
+                                                Path configFile, int line) {
+        switch (result) {
+            case com.johnnyblabs.openspec.util.LifecycleActions.Listed listed -> {
+                if (listed.hooks().isEmpty()) return null;
+                int rows = listed.hooks().stream().mapToInt(h -> h.actions().size()).sum();
+                DefaultMutableTreeNode group = new DefaultMutableTreeNode(new TreeNodeData(LIFECYCLE_LABEL + " \u00b7 " + rows,
+                        TreeNodeType.LIFECYCLE, null, null, null, "Lifecycle actions configured for " + listed.root().path(),
+                        null, null, new LifecycleDetail.Group(listed.root())));
+                for (com.johnnyblabs.openspec.util.LifecycleActions.Hook hook : listed.hooks()) {
+                    DefaultMutableTreeNode hookNode = new DefaultMutableTreeNode(new TreeNodeData(hook.hook(),
+                            TreeNodeType.LIFECYCLE_HOOK, null, null, null, hook.hook(), null, null,
+                            new LifecycleDetail.HookDetail(hook.hook(), hook.actions().size())));
+                    for (com.johnnyblabs.openspec.util.LifecycleActions.Action action : hook.actions()) {
+                        hookNode.add(new DefaultMutableTreeNode(new TreeNodeData(actionLabel(action),
+                                TreeNodeType.LIFECYCLE_ACTION, null, null, null, action.title(), null, null,
+                                new LifecycleDetail.ActionDetail(hook.hook(), action))));
+                    }
+                    group.add(hookNode);
+                }
+                return group;
+            }
+            case com.johnnyblabs.openspec.util.LifecycleActions.Invalid invalid -> {
+                DefaultMutableTreeNode group = new DefaultMutableTreeNode(new TreeNodeData(LIFECYCLE_LABEL,
+                        TreeNodeType.LIFECYCLE, null, null, null, "The lifecycle configuration is invalid", null, null,
+                        new LifecycleDetail.Group(null)));
+                String label = configFile != null
+                        ? "Lifecycle configuration is invalid. Double-click to open " + configFile.getFileName()
+                        : "Lifecycle configuration is invalid. Run Validate for details.";
+                List<String> messages = invalid.messages();
+                String tooltip = messages.isEmpty() ? label
+                        : messages.get(0) + (messages.size() > 1 ? " and " + (messages.size() - 1) + " more" : "");
+                group.add(new DefaultMutableTreeNode(new TreeNodeData(label, TreeNodeType.LIFECYCLE_INVALID, null, null,
+                        null, tooltip, null, null, new LifecycleDetail.InvalidDetail(messages, invalid.fix(),
+                        configFile == null ? null : configFile.toString().replace('\\', '/'), line))));
+                return group;
+            }
+            case com.johnnyblabs.openspec.util.LifecycleActions.Unavailable unavailable -> {
+                return null;
+            }
+        }
     }
 
     private DefaultMutableTreeNode buildChangesNode() {
@@ -360,7 +529,14 @@ public class SpecTreeModel {
         ROOT,
         CHANGES, CHANGE, CHANGE_DONE, CHANGE_ARCHIVE_READY, ARTIFACT, MISSING_ARTIFACT,
         ARTIFACT_DONE, ARTIFACT_READY, ARTIFACT_BLOCKED,
-        DELTA_SPEC, HINT;
+        DELTA_SPEC, HINT,
+        /** The configured lifecycle actions (CLI 2.3+), a hook under them, an action under a hook, an invalid block. */
+        LIFECYCLE, LIFECYCLE_HOOK, LIFECYCLE_ACTION, LIFECYCLE_INVALID;
+
+        /** A node of the {@code Lifecycle actions} subtree. */
+        public boolean isLifecycle() {
+            return this == LIFECYCLE || this == LIFECYCLE_HOOK || this == LIFECYCLE_ACTION || this == LIFECYCLE_INVALID;
+        }
 
         /** A change node in any rollup state (plain, apply-ready, archive-ready). */
         public boolean isChange() {
@@ -368,9 +544,32 @@ public class SpecTreeModel {
         }
     }
 
+    /** What a lifecycle node shows in the preview pane. */
+    public sealed interface LifecycleDetail {
+        /** The group node; {@code root} is the CLI's, null when the block was refused. */
+        record Group(com.johnnyblabs.openspec.util.CliOutputParser.ValidateRoot root) implements LifecycleDetail {
+        }
+
+        record HookDetail(String hook, int actions) implements LifecycleDetail {
+        }
+
+        record ActionDetail(String hook, com.johnnyblabs.openspec.util.LifecycleActions.Action action)
+                implements LifecycleDetail {
+        }
+
+        /** {@code fix} is the CLI's own; {@code configFile} is where the row opens, at {@code line}, null when none was found. */
+        record InvalidDetail(List<String> messages, String fix, String configFile, int line) implements LifecycleDetail {
+        }
+    }
+
     public record TreeNodeData(String label, TreeNodeType type, String filePath, String changeName, String artifactId,
-                               String tooltip, String searchText, ChangeLabelParts changeParts)
+                               String tooltip, String searchText, ChangeLabelParts changeParts, LifecycleDetail lifecycle)
             implements PathElementIdProvider {
+        public TreeNodeData(String label, TreeNodeType type, String filePath, String changeName, String artifactId,
+                            String tooltip, String searchText, ChangeLabelParts changeParts) {
+            this(label, type, filePath, changeName, artifactId, tooltip, searchText, changeParts, null);
+        }
+
         public TreeNodeData(String label, TreeNodeType type, String filePath, String changeName, String artifactId, String tooltip, String searchText) {
             this(label, type, filePath, changeName, artifactId, tooltip, searchText, null);
         }
@@ -403,7 +602,14 @@ public class SpecTreeModel {
             if (type == TreeNodeType.ROOT) return "root";
             if (type == TreeNodeType.CHANGES) return "changes";
             if (type.isChange()) return "change:" + changeName;
+            // A lifecycle node's id never carries its count, mode or title, which a rebuild can change.
+            if (lifecycle instanceof LifecycleDetail.HookDetail hook) return "lifecycle-hook:" + hook.hook();
+            if (lifecycle instanceof LifecycleDetail.ActionDetail action) {
+                return "lifecycle-action:" + action.hook() + "/" + action.action().id();
+            }
             return switch (type) {
+                case LIFECYCLE -> "lifecycle";
+                case LIFECYCLE_INVALID -> "lifecycle-invalid";
                 case DELTA_SPEC -> "delta:" + label;
                 case HINT -> "hint";
                 // CLI-built artifact nodes carry their artifact id; the CLI-absent fallback nodes have only the

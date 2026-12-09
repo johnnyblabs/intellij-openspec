@@ -89,6 +89,7 @@ class CliCommandsTest {
                 "workset", "create", "w", "--member", "a=/x", "--member", "b=/y", "--json");
         expect("worksetRemove", CliCommands.worksetRemove("w"), "workset", "remove", "w", "--yes", "--json");
         expect("doctorStore", CliCommands.doctorStore("s"), "doctor", "--store", "s", "--json");
+        expect("lifecycleActions", CliCommands.lifecycleActions(), "lifecycle", "actions", "--json");
 
         Set<String> builders = new TreeSet<>();
         for (Method m : CliCommands.class.getDeclaredMethods()) {

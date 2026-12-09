@@ -117,6 +117,11 @@ public final class RootResolver {
         return has(release, STORE_FOLDERS_EXCLUDED);
     }
 
+    /** {@code projectRoot}'s {@code openspec/config.yaml}, else {@code config.yml}, or null: {@link #configFile}, for callers outside the package. */
+    public static @Nullable Path configFileOf(Path projectRoot) {
+        return configFile(projectRoot);
+    }
+
     static @Nullable Path configFile(Path projectRoot) {
         Path yaml = projectRoot.resolve(OPENSPEC_DIR).resolve("config.yaml");
         if (Files.exists(yaml)) return yaml;

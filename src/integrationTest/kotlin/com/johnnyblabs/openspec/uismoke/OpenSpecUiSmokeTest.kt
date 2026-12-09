@@ -98,13 +98,16 @@ class OpenSpecUiSmokeTest {
     }
 
     @Remote("com.intellij.openapi.vfs.VirtualFile")
-    interface VirtualFileRef
+    interface VirtualFileRef {
+        fun getName(): String
+    }
 
     @Remote("com.intellij.openapi.fileEditor.FileEditorManager")
     interface FileEditorManagerRef {
         fun getInstance(project: Project): FileEditorManagerRef
         fun openFile(file: VirtualFileRef, focusEditor: Boolean): Array<FileEditorRef>
         fun closeFile(file: VirtualFileRef)
+        fun getSelectedFiles(): Array<VirtualFileRef>
     }
 
     @Remote("com.intellij.openapi.fileEditor.FileEditor")
@@ -199,6 +202,73 @@ class OpenSpecUiSmokeTest {
                 }
             }
         }
+    }
+
+    /**
+     * Lifecycle actions (CLI 2.3): on the target CLI from the capture cache, a project whose config attaches actions to
+     * hooks shows a collapsed `Lifecycle actions` node; selecting an action renders its preview; a refused block (the
+     * captured `bad-mode` config) opens the node on load, and double-clicking its row opens `config.yaml`; removing the
+     * block removes the node (a positive transition, not a timed absence). Its own projects, so the shared demo isn't
+     * touched. Tree rows are driven with the driver's path clicks, as the other tree journeys are.
+     */
+    @Test
+    fun lifecycleActionsShowReadOnlyInTheTree() {
+        val cli = cachedCli(targetCliVersion())
+        val captures = Path.of("src/test/resources/fixtures/cli/2.3.0/lifecycle")
+        fun projectWith(config: String?): Path {
+            val project = projectUsing(cli, "openspec-ui-smoke-lifecycle-")
+            Files.createDirectories(project.resolve("openspec/specs/cap-a"))
+            Files.writeString(project.resolve("openspec/specs/cap-a/spec.md"),
+                "# cap-a Specification\n\n## Purpose\nDemo.\n\n## Requirements\n### Requirement: Demo\n" +
+                    "The system SHALL demo.\n\n#### Scenario: Demo\n- **WHEN** it runs\n- **THEN** it works\n")
+            Files.writeString(project.resolve("openspec/config.yaml"),
+                config?.let { Files.readString(captures.resolve("$it/config.yaml")) } ?: "schema: spec-driven\n")
+            return project
+        }
+
+        val projectPath = projectWith("ok")
+        newContext(projectPath).runIdeWithDriver().useDriverAndCloseIde {
+            waitForIndicators(5.minutes)
+            withContext(OnDispatcher.EDT) { getToolWindow("OpenSpec").show() }
+            ideFrame {
+                waitUntil("the tree shows the lifecycle actions node", timeout = 2.minutes) { hasText("Lifecycle actions \u00b7 ") }
+                val browseTree = tree("//div[@class='Tree']")
+                check(browseTree.collectExpandedPaths().none { it.path.size >= 2 && it.path[1].startsWith("Lifecycle actions") }) {
+                    "the node starts collapsed"
+                }
+                browseTree.expandPath("OpenSpec", "Lifecycle actions", "change.apply.before", fullMatch = false)
+                browseTree.clickPath("OpenSpec", "Lifecycle actions", "change.apply.before", "start-issue (auto)", fullMatch = false)
+                waitUntil("selecting an action renders its preview") {
+                    x { byAccessibleName("OpenSpec preview lifecycle action") }.present()
+                }
+            }
+            // The block removed (and saved, as an outside write the IDE syncs on return): the node goes.
+            Files.writeString(projectPath.resolve("openspec/config.yaml"), "schema: spec-driven\n")
+            ideFrame {
+                waitUntil("with no block left the node disappears", timeout = 2.minutes) {
+                    utility(SaveAndSyncHandlerRef::class).getInstance().scheduleRefresh()
+                    !hasText("Lifecycle actions")
+                }
+            }
+        }
+
+        newContext(projectWith("bad-mode")).runIdeWithDriver().useDriverAndCloseIde {
+            waitForIndicators(5.minutes)
+            withContext(OnDispatcher.EDT) { getToolWindow("OpenSpec").show() }
+            ideFrame {
+                waitUntil("the invalid row shows, the node opened on load", timeout = 2.minutes) {
+                    hasText("Lifecycle configuration is invalid. Double-click to open config.yaml")
+                }
+                tree("//div[@class='Tree']").doubleClickPath("OpenSpec", "Lifecycle actions", "Lifecycle configuration is invalid",
+                    fullMatch = false)
+            }
+            waitUntil("double-click opens config.yaml") {
+                withContext(OnDispatcher.EDT) {
+                    utility(FileEditorManagerRef::class).getInstance(singleProject()).getSelectedFiles().any { it.getName() == "config.yaml" }
+                }
+            }
+        }
+
     }
 
     /** Journey 2 — Update cleanup: the legacy-seeded project raises the review notice. */

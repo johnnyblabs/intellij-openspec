@@ -93,6 +93,10 @@ OpenSpec
 
 > Specs, archived changes, and `openspec/config.yaml` are browsed in the standard Project View (which lists `openspec/**`) and open in the editor — the tool-window tree is dedicated to Changes.
 
+**Lifecycle actions (OpenSpec 2.3).** When the project's `lifecycle:` block attaches actions to hooks, the tree shows `Lifecycle actions · N` after Changes, collapsed. It holds one node per hook and one row per action, in the order and with the labels `openspec lifecycle actions` prints (`id (mode): title`). N counts the rows, so an action attached to two hooks counts twice. Selecting a row shows the action's hook, mode for that hook, title, description and instructions. Selecting the node shows which root the actions are configured for, and says who handles them: OpenSpec's workflows in your AI agent, at their built-in hooks, once its OpenSpec skills come from OpenSpec 2.3 or later (`openspec update` refreshes them); an action on a custom hook only when something invokes that hook. The plugin never runs them, and its New Change, Archive and Bulk Archive skip them. Nothing here runs or edits an action.
+
+If the CLI refuses the block, the node opens on its own and holds one warning row. Double-click opens the config file at its `lifecycle:` line when it can be found, and the preview lists each problem with the CLI's own fix and says that the agent's workflows stop until it's fixed. Validate lists the same problems at the file. The node doesn't appear without a CLI of 2.3 or later (or when its version can't be read), when no action is attached to a hook, or when the CLI can't answer (for example, a store it can't resolve).
+
 **Artifact status badges.** A change artifact's status is shown as a small badge overlaid on the
 node's icon — **done**, **ready**, **blocked**, or **not-created** — rather than as a glyph glued to
 the label (labels are now the plain artifact id, keeping a subtle foreground tint as reinforcement).

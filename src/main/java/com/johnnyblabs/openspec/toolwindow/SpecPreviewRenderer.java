@@ -105,6 +105,8 @@ public final class SpecPreviewRenderer {
          * ({@link #renderChangeDeltas}).
          */
         CHANGE_DELTAS,
+        /** A node of the {@code Lifecycle actions} subtree: render what it says ({@link #renderLifecycle}). */
+        LIFECYCLE,
         /** Nothing previewable — render the empty state. */
         NONE
     }
@@ -125,6 +127,9 @@ public final class SpecPreviewRenderer {
         // A change node backs a directory, not a .md file. Every change rollup state previews identically.
         if (type.isChange()) {
             return filePath != null ? PreviewKind.CHANGE_DELTAS : PreviewKind.NONE;
+        }
+        if (type.isLifecycle()) {
+            return PreviewKind.LIFECYCLE;
         }
         if (isArtifact(type)) {
             return changeDir != null ? PreviewKind.CHANGE_DELTAS : PreviewKind.NONE;
@@ -494,6 +499,81 @@ public final class SpecPreviewRenderer {
             }
         }
         return rel;
+    }
+
+    /** The sentence on who handles lifecycle actions: the plugin never runs them, and neither do its direct actions. */
+    static final String LIFECYCLE_WHO = "OpenSpec's workflows in your AI agent handle them at their built-in hooks when it"
+            + " creates, applies or archives a change, once the agent's OpenSpec skills come from OpenSpec 2.3 or later"
+            + " (openspec update refreshes them). An action on a custom hook is handled only when something invokes that"
+            + " hook. This plugin never runs them. Its New Change, Archive and Bulk Archive skip them too.";
+    static final String LIFECYCLE_INVALID_CONSEQUENCE = "Until this is fixed, your agent's OpenSpec workflows stop before"
+            + " creating, applying or archiving a change, once its OpenSpec skills come from OpenSpec 2.3 or later. This"
+            + " plugin's New Change, Archive and Bulk Archive don't check the block.";
+
+    /** What a mode means, in upstream's words ({@code dist/core/lifecycle.js} handling), or null for a mode it lacks. */
+    static String modeMeaning(String mode) {
+        return switch (mode) {
+            case "auto" -> "the agent follows its instructions without asking first; its normal tool permissions still apply";
+            case "suggest" -> "the agent offers it by its title and description and waits for your answer, then follows it"
+                    + " only if you accept";
+            default -> null;
+        };
+    }
+
+    /** Where the actions come from, in words; any value the plugin doesn't know is shown as given. */
+    static String sourceWords(String source) {
+        return switch (source) {
+            case "nearest" -> "the project's own openspec/";
+            case "declared" -> "a store the project declares";
+            case "global_default" -> "the global default store";
+            case "store" -> "a store named on the command line";
+            case "implicit" -> "no OpenSpec root found, the working directory";
+            default -> source;
+        };
+    }
+
+    /** The preview of a lifecycle node: an HTML fragment, every CLI value escaped and shown verbatim. */
+    public static String renderLifecycle(SpecTreeModel.LifecycleDetail detail) {
+        StringBuilder html = new StringBuilder("<div class=\"lifecycle\">");
+        switch (detail) {
+            case SpecTreeModel.LifecycleDetail.Group group -> {
+                html.append("<h2>Lifecycle actions</h2>");
+                if (group.root() != null) {
+                    html.append("<p>These are the lifecycle actions configured for <code>").append(escape(group.root().path()))
+                            .append("</code> (").append(escape(sourceWords(group.root().source()))).append(").</p>");
+                }
+                html.append("<p>").append(escape(LIFECYCLE_WHO)).append("</p>");
+            }
+            case SpecTreeModel.LifecycleDetail.HookDetail hook -> {
+                html.append("<h2>").append(escape(hook.hook())).append("</h2><p>").append(hook.actions())
+                        .append(hook.actions() == 1 ? " action" : " actions").append(".");
+                if (hook.hook().startsWith("custom.")) html.append(" A custom hook: handled only when something invokes it.");
+                html.append("</p>");
+            }
+            case SpecTreeModel.LifecycleDetail.ActionDetail a -> {
+                com.johnnyblabs.openspec.util.LifecycleActions.Action action = a.action();
+                html.append("<h2>").append(escape(action.title())).append("</h2><table>");
+                row(html, "Hook", escape(a.hook()));
+                row(html, "Id", escape(action.id()));
+                String meaning = modeMeaning(action.mode());
+                row(html, "Mode for this hook", "<code>" + escape(action.mode()) + "</code>"
+                        + (meaning == null ? "" : ": " + escape(meaning)));
+                if (action.description() != null) row(html, "Description", escape(action.description()));
+                html.append("</table><h3>Instructions</h3><pre>").append(escape(action.instructions())).append("</pre>");
+            }
+            case SpecTreeModel.LifecycleDetail.InvalidDetail invalid -> {
+                html.append("<h2>Lifecycle configuration is invalid</h2><ul>");
+                for (String message : invalid.messages()) html.append("<li>").append(escape(message)).append("</li>");
+                html.append("</ul>");
+                if (invalid.fix() != null) html.append("<p><b>The CLI says:</b> ").append(escape(invalid.fix())).append("</p>");
+                html.append("<p>").append(escape(LIFECYCLE_INVALID_CONSEQUENCE)).append("</p>");
+            }
+        }
+        return html.append("</div>").toString();
+    }
+
+    private static void row(StringBuilder html, String name, String valueHtml) {
+        html.append("<tr><td><b>").append(name).append("</b></td><td>").append(valueHtml).append("</td></tr>");
     }
 
     private static String escape(String s) {

@@ -183,4 +183,17 @@ class SpecTreeCellRendererTest {
         assertNotSame(ready.getIcon(1), blocked.getIcon(1), "ready and blocked badges must differ");
         assertNotSame(blocked.getIcon(1), missing.getIcon(1), "blocked and missing badges must differ");
     }
+
+    /** Lifecycle nodes get plain icons, distinct per kind; only the invalid row carries the warning icon. */
+    @Test
+    void lifecycleNodesGetPlainDistinctIcons() {
+        List<TreeNodeType> types = List.of(TreeNodeType.LIFECYCLE, TreeNodeType.LIFECYCLE_HOOK, TreeNodeType.LIFECYCLE_ACTION,
+                TreeNodeType.LIFECYCLE_INVALID);
+        for (TreeNodeType type : types) {
+            assertNotNull(SpecTreeCellRenderer.iconForType(type), type.name());
+            assertFalse(SpecTreeCellRenderer.iconForType(type) instanceof LayeredIcon, type.name());
+        }
+        assertEquals(types.size(), types.stream().map(SpecTreeCellRenderer::iconForType).distinct().count());
+        assertSame(AllIcons.General.Warning, SpecTreeCellRenderer.iconForType(TreeNodeType.LIFECYCLE_INVALID));
+    }
 }

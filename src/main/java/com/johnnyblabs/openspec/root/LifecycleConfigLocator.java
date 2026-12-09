@@ -66,7 +66,7 @@ public final class LifecycleConfigLocator {
     }
 
     /** The config file the CLI read the block from, or {@code null} when it can't be found on disk. */
-    static @Nullable Path configFile(CliOutputParser.ValidateRoot root, Path basePath) {
+    public static @Nullable Path configFile(CliOutputParser.ValidateRoot root, Path basePath) {
         if (root.storeId() != null) {
             Path nearest = RootResolver.findQualifying(RootResolver.canonical(basePath), ITEM_RELEASE);
             if (nearest != null && !RootResolver.hasPlanningShape(nearest.resolve(RootResolver.OPENSPEC_DIR), ITEM_RELEASE)) {
@@ -81,6 +81,22 @@ public final class LifecycleConfigLocator {
         } catch (InvalidPathException e) {
             return null;
         }
+    }
+
+    /**
+     * Whether {@code path} is the project's own {@code openspec/config.yaml} (or {@code .yml}) under {@code basePath}.
+     * For a store root, that is the pointer config, outside the resolved {@code openspec/}; the CLI still reads a
+     * {@code lifecycle:} block there (as a refused one), so the tool window rebuilds on an edit to it.
+     */
+    public static boolean isProjectConfig(@Nullable String path, @Nullable String basePath) {
+        if (path == null || basePath == null) return false;
+        String dir = basePath.replace('\\', '/') + "/" + RootResolver.OPENSPEC_DIR + "/";
+        String p = path.replace('\\', '/');
+        // Windows paths compare without case (a drive letter's case can differ between the two sources).
+        if (java.io.File.separatorChar == '\\') {
+            return p.equalsIgnoreCase(dir + "config.yaml") || p.equalsIgnoreCase(dir + "config.yml");
+        }
+        return p.equals(dir + "config.yaml") || p.equals(dir + "config.yml");
     }
 
     private static boolean isLifecycle(ValidationIssue issue) {

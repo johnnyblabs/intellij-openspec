@@ -161,6 +161,12 @@ public class SpecTreeCellRenderer extends ColoredTreeCellRenderer {
             case MISSING_ARTIFACT -> MISSING_ARTIFACT_BADGED_ICON;
             case DELTA_SPEC -> DELTA_SPEC_ICON;
             case HINT, ROOT -> null;
+            case LIFECYCLE -> AllIcons.Nodes.ConfigFolder;
+            // A hook is a fixed point actions attach to; an action is a written instruction the agent follows (not a
+            // run icon: the plugin never runs it, and the toolbar's bulbs already mean Explore and Ask the Agent).
+            case LIFECYCLE_HOOK -> AllIcons.General.Pin;
+            case LIFECYCLE_ACTION -> AllIcons.General.Note;
+            case LIFECYCLE_INVALID -> AllIcons.General.Warning;
         };
     }
 }

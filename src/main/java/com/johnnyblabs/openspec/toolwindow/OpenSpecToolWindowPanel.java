@@ -65,7 +65,13 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
 
     /** What the preview render path needs, snapshotted on the EDT at selection time. */
     record PreviewSelection(String filePath, SpecPreviewRenderer.PreviewKind kind,
-                            String requirementName, String changeName, String openFilePath) {}
+                            String requirementName, String changeName, String openFilePath,
+                            SpecTreeModel.LifecycleDetail lifecycle) {
+        PreviewSelection(String filePath, SpecPreviewRenderer.PreviewKind kind, String requirementName, String changeName,
+                         String openFilePath) {
+            this(filePath, kind, requirementName, changeName, openFilePath, null);
+        }
+    }
 
     // Per-change rendered-deltas cache, keyed on change name. Avoids re-spawning the CLI on
     // re-selection of the same change; cleared by the VFS listener when OpenSpec files change.
@@ -265,6 +271,18 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
     // The CLI-unavailable placeholder, distinct from the empty state so the two can be told apart.
     static final String PREVIEW_CLI_UNAVAILABLE_NAME = "OpenSpec preview needs CLI";
     static final String PREVIEW_CLI_REJECTED_NAME = "OpenSpec preview: CLI could not read the change";
+    // A lifecycle node's preview, by kind, so the UI-driver journey can tell which one rendered.
+    static final String PREVIEW_LIFECYCLE_NAME = "OpenSpec preview lifecycle actions";
+    static final String PREVIEW_LIFECYCLE_ACTION_NAME = "OpenSpec preview lifecycle action";
+    static final String PREVIEW_LIFECYCLE_INVALID_NAME = "OpenSpec preview lifecycle invalid";
+
+    static String lifecyclePreviewName(SpecTreeModel.LifecycleDetail detail) {
+        return switch (detail) {
+            case SpecTreeModel.LifecycleDetail.ActionDetail a -> PREVIEW_LIFECYCLE_ACTION_NAME;
+            case SpecTreeModel.LifecycleDetail.InvalidDetail i -> PREVIEW_LIFECYCLE_INVALID_NAME;
+            default -> PREVIEW_LIFECYCLE_NAME;
+        };
+    }
 
     // Bumped on the EDT for every selection; a completed off-EDT render only applies if its
     // token is still current, so a slow render of an earlier selection can't overwrite a newer one.
@@ -299,6 +317,9 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
         // The tree no longer holds requirement nodes (plain specs open in the editor), so there is no
         // requirement anchor to resolve here.
         String requirementName = null;
+        if (kind == SpecPreviewRenderer.PreviewKind.LIFECYCLE) {
+            return new PreviewSelection(null, kind, null, null, null, data.lifecycle());
+        }
         if (kind != SpecPreviewRenderer.PreviewKind.CHANGE_DELTAS) {
             return new PreviewSelection(data.filePath(), kind, requirementName, null, null);
         }
@@ -333,6 +354,20 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
         }
         if (selection.kind() == SpecPreviewRenderer.PreviewKind.CHANGE_DELTAS) {
             renderChangeDeltasPreview(selection, generation);
+            return;
+        }
+        if (selection.kind() == SpecPreviewRenderer.PreviewKind.LIFECYCLE) {
+            if (selection.lifecycle() == null) {
+                applyIfCurrent(generation, this::showPreviewEmptyState);
+                return;
+            }
+            String lifecycle = SpecPreviewRenderer.renderLifecycle(selection.lifecycle());
+            applyIfCurrent(generation, () -> {
+                String css = MarkdownHtmlRenderer.buildThemeStylesheet() + SpecPreviewRenderer.paneCss();
+                previewPane.setText(MarkdownHtmlRenderer.wrapInHtml(css, lifecycle));
+                previewPane.setCaretPosition(0);
+                previewPane.getAccessibleContext().setAccessibleName(lifecyclePreviewName(selection.lifecycle()));
+            });
             return;
         }
         String fragment;
@@ -551,6 +586,22 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
         return null;
     }
 
+    /** The {@code Lifecycle actions} node when it holds the invalid-block row, else null. */
+    static TreePath invalidLifecyclePath(DefaultTreeModel model) {
+        if (!(model.getRoot() instanceof DefaultMutableTreeNode root)) return null;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            if (root.getChildAt(i) instanceof DefaultMutableTreeNode node
+                    && node.getUserObject() instanceof SpecTreeModel.TreeNodeData data
+                    && data.type() == SpecTreeModel.TreeNodeType.LIFECYCLE && node.getChildCount() == 1
+                    && node.getChildAt(0) instanceof DefaultMutableTreeNode child
+                    && child.getUserObject() instanceof SpecTreeModel.TreeNodeData childData
+                    && childData.type() == SpecTreeModel.TreeNodeType.LIFECYCLE_INVALID) {
+                return new TreePath(node.getPath());
+            }
+        }
+        return null;
+    }
+
     private static TreePath changesPath(DefaultTreeModel model) {
         DefaultMutableTreeNode changes = changesNode(model);
         return changes == null ? null : new TreePath(changes.getPath());
@@ -575,6 +626,7 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
         if (disposed || generation != treeGeneration) return; // disposed, or a newer refresh started since this one
         // Captured now, not when the refresh started, so anything the user did during the build is kept.
         String selectedId = nodeId(tree.getSelectionPath());
+        boolean hadInvalidLifecycle = tree.getModel() instanceof DefaultTreeModel old && invalidLifecyclePath(old) != null;
         TreeState state = TreeState.createOn(tree, new TreePath(tree.getModel().getRoot()));
         state.setScrollToSelection(false);
         restoringTree = true;
@@ -587,6 +639,11 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
             if (!treeLoaded && modelHasChanges) {
                 tree.expandPath(changesPath(model));
             }
+            // A refused lifecycle block is a problem to see, so its node opens when the refusal first shows (on the
+            // first load, after CLI detection, or when the block breaks mid-session); a valid list stays collapsed.
+            // While the refusal stays, later loads keep whatever the user chose.
+            TreePath invalid = invalidLifecyclePath(model);
+            if (invalid != null && !hadInvalidLifecycle) tree.expandPath(invalid);
             // TreeState falls back to a sibling or the parent when the selected node is gone; the user didn't
             // choose that node, so clear instead.
             TreePath restored = tree.getSelectionPath();
@@ -663,6 +720,10 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
         Object userObject = node.getUserObject();
 
         if (userObject instanceof SpecTreeModel.TreeNodeData data) {
+            if (data.type().isLifecycle()) {
+                openLifecycleConfig(data);
+                return;
+            }
             if (data.type() == SpecTreeModel.TreeNodeType.HINT) {
                 handleHintAction(node);
                 return;
@@ -675,6 +736,27 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
                 }
             }
         }
+    }
+
+    /**
+     * The invalid-block row opens the config file at its {@code lifecycle:} line, when a file was found. Every other
+     * lifecycle node opens nothing: the plugin never runs or edits an action.
+     */
+    void openLifecycleConfig(SpecTreeModel.TreeNodeData data) {
+        if (!(data.lifecycle() instanceof SpecTreeModel.LifecycleDetail.InvalidDetail invalid)
+                || invalid.configFile() == null) {
+            return;
+        }
+        int line = Math.max(0, invalid.line() - 1);
+        String path = invalid.configFile();
+        // Resolved off the EDT: a config written outside the IDE (a store's) may not be in the VFS yet, and a refresh
+        // must not run on the EDT. The navigation expires with the project.
+        ApplicationManager.getApplication().executeOnPooledThread(() -> {
+            VirtualFile file = LocalFileSystem.getInstance().refreshAndFindFileByPath(path);
+            if (file == null || file.isDirectory()) return;
+            ApplicationManager.getApplication().invokeLater(
+                    () -> new OpenFileDescriptor(project, file, line, 0).navigate(true), project.getDisposed());
+        });
     }
 
     private void handleHintAction(DefaultMutableTreeNode hintNode) {
@@ -989,7 +1071,8 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
             public void after(List<? extends VFileEvent> events) {
                 for (VFileEvent event : events) {
                     VirtualFile file = event.getFile();
-                    if (file != null && OpenSpecFileUtil.isUnderOpenSpec(file, project)) {
+                    if (file != null && affectsTree(OpenSpecFileUtil.isUnderOpenSpec(file, project), event.getPath(),
+                            project.getBasePath())) {
                         // Invalidate cached delta renders — a change's specs/** may have changed.
                         // Bump the epoch first so an in-flight render can't repopulate after this clear.
                         cacheEpoch++;
@@ -1022,7 +1105,57 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
         // could be mid-startup-detection, until a manual refresh.
         project.getMessageBus().connect(this).subscribe(CliDetectionService.TOPIC,
                 (CliDetectionService.Listener) (available, version) -> ApplicationManager.getApplication()
-                        .invokeLater(this::updateCliStatus, project.getDisposed()));
+                        .invokeLater(() -> onDetection(available, version), project.getDisposed()));
+    }
+
+    /**
+     * A completed CLI detection, on the EDT: redraws the CLI status, and rebuilds the tree when the answer changed. The
+     * tree reads the CLI for some nodes (lifecycle actions from 2.3), so a CLI that appears, goes or changes release
+     * rebuilds it; a re-check with the same answer doesn't.
+     */
+    void onDetection(boolean available, String version) {
+        updateCliStatus();
+        if (detectionChangesTree(lastDetection, available, version)) debouncedRefresh();
+        lastDetection = available + "@" + version;
+    }
+
+    /** The last detection result the tree was built against ({@code available@version}), or null before the first. */
+    private String lastDetection;
+
+    /**
+     * Whether a detection result can change the tree: only the lifecycle node reads the CLI's release (from 2.3), so a
+     * result rebuilds when it moves to or from a CLI that has {@code lifecycle actions}, or from one such release to
+     * another. The first result after the panel opens counts when it has the command: the first build may have run
+     * before detection finished.
+     */
+    static boolean detectionChangesTree(String last, boolean available, String version) {
+        String now = lifecycleCapable(available, version);
+        return last == null ? now != null : !java.util.Objects.equals(lifecycleCapableOf(last), now);
+    }
+
+    /** The release when the CLI has {@code lifecycle actions}, else null. */
+    private static String lifecycleCapable(boolean available, String version) {
+        return available && com.johnnyblabs.openspec.util.CliVersion.atLeast(version,
+                com.johnnyblabs.openspec.util.LifecycleActions.CLI_FLOOR) ? version : null;
+    }
+
+    private static String lifecycleCapableOf(String last) {
+        int at = last.indexOf('@');
+        String version = at < 0 ? null : last.substring(at + 1);
+        return lifecycleCapable(last.startsWith("true@"), "null".equals(version) ? null : version);
+    }
+
+    /**
+     * Whether a file change rebuilds the tree: anything under the resolved {@code openspec/}, and the project's own
+     * config, which for a store is the pointer's, outside the resolved root.
+     */
+    static boolean affectsTree(boolean underResolvedOpenspec, String path, String basePath) {
+        return underResolvedOpenspec || isProjectConfig(path, basePath);
+    }
+
+    /** Whether {@code path} is the project's own config ({@link com.johnnyblabs.openspec.root.LifecycleConfigLocator#isProjectConfig}). */
+    static boolean isProjectConfig(String path, String basePath) {
+        return com.johnnyblabs.openspec.root.LifecycleConfigLocator.isProjectConfig(path, basePath);
     }
 
     private void debouncedRefresh() {
