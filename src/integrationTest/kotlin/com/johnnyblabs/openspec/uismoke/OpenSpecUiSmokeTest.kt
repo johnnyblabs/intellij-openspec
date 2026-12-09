@@ -233,7 +233,8 @@ class OpenSpecUiSmokeTest {
             ideFrame {
                 waitUntil("the tree shows the lifecycle actions node", timeout = 2.minutes) { hasSubtext("Lifecycle actions \u00b7 ") } // hasText matches a whole fragment
                 val browseTree = tree("//div[@class='Tree']")
-                check(browseTree.collectExpandedPaths().none { it.path.size >= 2 && it.path[1].startsWith("Lifecycle actions") }) {
+                // collectExpandedPaths lists every visible row: collapsed means no row shows under the node.
+                check(browseTree.collectExpandedPaths().none { it.path.size >= 3 && it.path[1].startsWith("Lifecycle actions") }) {
                     "the node starts collapsed"
                 }
                 browseTree.expandPath("OpenSpec", "Lifecycle actions", "change.apply.before", fullMatch = false)
