@@ -29,6 +29,11 @@ concurrency:
 env:
   PATH: /opt/gradle-9.0.0/bin:/opt/apache-maven-3.9.9/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   GRADLE_OPTS: -Dorg.gradle.daemon=false
+  # The runner mounts a persistent /ci-cache into every job container. Gradle's home lives there, so
+  # dependencies and the Plugin Verifier's IDEs are downloaded and unpacked once per version, not once
+  # per run, and no job restores or saves an actions/cache archive. The parallel jobs share it safely:
+  # Gradle locks its caches across processes.
+  GRADLE_USER_HOME: /ci-cache/intellij-openspec/gradle
 
 # Artifacts: use Forgejo's patched upload-artifact fork
 # (https://code.forgejo.org/forgejo/upload-artifact@v4), NOT the GitHub
@@ -76,16 +81,6 @@ jobs:
           done <<< "$files"
           echo "Source-relevant change: $source"
           echo "source=$source" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Gradle dependencies
-        if: steps.gate.outputs.source == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-build-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-build-
 
       - name: Verify environment
         if: steps.gate.outputs.source == 'true'
@@ -180,16 +175,6 @@ jobs:
           echo "Source-relevant change: $source"
           echo "source=$source" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle dependencies
-        if: steps.gate.outputs.source == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-build-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-build-
-
       - name: CLI-fixture tests
         if: steps.gate.outputs.source == 'true'
         run: gradle cliFixtureTest -x jacocoTestReport
@@ -245,16 +230,6 @@ jobs:
           echo "Source-relevant change: $source"
           echo "source=$source" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Gradle dependencies
-        if: steps.gate.outputs.source == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-build-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-build-
-
       - name: Download coverage data
         if: steps.gate.outputs.source == 'true'
         uses: https://code.forgejo.org/forgejo/download-artifact@v4
@@ -309,13 +284,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # DELIBERATELY NO actions/cache ON THIS JOB — do not re-add it (third time's the charm).
-      # The verify job's ~/.gradle/caches includes the Plugin Verifier's downloaded IDE
-      # distributions: ~19.5 GB restored AND re-saved per run, all on the runner host's
-      # single NVMe pool shared with other services. Measured twice (2026-07-04 #280,
-      # 2026-07-16 #319): verify runs FASTER with no cache (6.7-10 min) than the cache
-      # restore alone took (~12 min), and the write storm stalls the host's shared
-      # database. The build job's small dependency-only cache above is fine; IDE
-      # archives must never enter actions/cache.
+      # DELIBERATELY NO actions/cache ON THIS JOB — do not re-add it. The Plugin Verifier's IDE
+      # distributions (~19.5 GB) made a restored-and-resaved archive slower than downloading them
+      # fresh (measured 2026-07-04 and 2026-07-16), and every run rewrote them to the host's disk.
+      # They now stay in GRADLE_USER_HOME on the persistent /ci-cache mount (see `env:` above), so
+      # each IDE version is downloaded and unpacked once. The verifier's own home (plugins it
+      # downloads, ~4 GB) is outside Gradle's, so it is linked onto the same mount here.
+      - name: Keep the Plugin Verifier's home on the persistent cache
+        run: |
+          mkdir -p /ci-cache/intellij-openspec/plugin-verifier
+          rm -rf "$HOME/.pluginVerifier"
+          ln -s /ci-cache/intellij-openspec/plugin-verifier "$HOME/.pluginVerifier"
+
       - name: Run Plugin Verifier
         run: gradle verifyPlugin

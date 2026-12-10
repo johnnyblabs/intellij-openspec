@@ -14,21 +14,14 @@ on:
 env:
   PATH: /opt/gradle-9.0.0/bin:/opt/apache-maven-3.9.9/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   GRADLE_OPTS: -Dorg.gradle.daemon=false
+  # Gradle's home on the runner's persistent /ci-cache mount, shared with Build & Verify (see build.yaml).
+  GRADLE_USER_HOME: /ci-cache/intellij-openspec/gradle
 
 jobs:
   ui-smoke:
     runs-on: java-21
     steps:
       - uses: actions/checkout@v4
-
-      - name: Cache Gradle dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-uismoke-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: gradle-uismoke-
 
       - name: Verify display + CLI prerequisites
         run: |
