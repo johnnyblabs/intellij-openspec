@@ -6,11 +6,12 @@ When the AI tool lacks a workflow's skill, Apply (clipboard and editor tab) and 
 
 ## What Changes
 
-- **Apply stops when the selected tool has no apply workflow and the project's router skill comes from 2.3 or later.** In clipboard and editor-tab delivery it shows a notice naming the missing apply workflow and how to add it, instead of copying or opening the plugin-built prompt. The remedy follows the cause: another tool has it (set the selected tool up with Manage AI Tools…, or pick that tool), or no tool has it (add it to the OpenSpec profile, then Update OpenSpec…). Direct API's existing stop uses the same wording.
+- **Apply stops when the selected tool has no apply workflow and the project's router skill comes from 2.3 or later.** In clipboard and editor-tab delivery it shows a notice naming the missing apply workflow and how to add it, instead of copying or opening the plugin-built prompt. The remedy follows the cause: another tool has it (set the selected tool up with Manage AI Tools…, or pick that tool), no profile is saved (choose the workflows first, since Update alone would save a profile without it), the saved profile leaves it out (add it, then Update OpenSpec…), or the saved profile has it but OpenSpec hasn't generated it (Update OpenSpec…). Direct API's existing stop, and menu Apply's notice for a schema that keeps its tasks outside `tasks.md`, use the same wording.
 - **Explore stops when no tool has the explore workflow and the router skill comes from 2.3 or later.** Agent delivery (clipboard and editor tab) shows the same kind of notice instead of the built-in default prompt. When some tool has the skill, Explore keeps handing off to it, as today.
 - **Older routers, or none, keep the plugin's prompt.** 2.2's router carried on without the skill (through `openspec instructions apply`), and earlier releases had no runtime rule. The plugin's prompt is not 2.2's path, which is recorded as a deliberate difference. Gating on the skills, not the CLI, follows the router the agent actually has, so a 2.3 CLI with skills still from 2.2 doesn't stop, and a machine-skills cache that hasn't loaded can't cause a false stop.
 - **Direct API Explore keeps its built-in default.** It's the plugin's own in-IDE conversation, not a handoff to an agent workflow.
-- **The full apply prompt's lifecycle line goes.** On 2.3+ the full prompt is no longer sent, and below 2.3 there are no lifecycle actions, so the guidance line that named them can't appear.
+- **The full apply prompt's lifecycle line stays.** A 2.3 CLI with skills still from 2.2 keeps the full prompt while the project's apply actions apply, so the line that names them is still needed.
+- **Explore's built-in-default note names the profile step.** It said Update OpenSpec… generates the explore instructions, which adds nothing when the profile leaves explore out.
 
 ## Capabilities
 
@@ -20,12 +21,12 @@ None.
 
 ### Modified Capabilities
 
-- `workflow`: the Apply action requirement. The full prompt is used only below 2.3. On 2.3+ a missing apply workflow stops with a notice, and the full-prompt lifecycle scenario becomes "no lifecycle actions are left out silently".
-- `explore-context`: the short-handoff requirement. With no generated explore file, agent delivery stops with a notice on 2.3+ and keeps the expanded prompt below.
+- `workflow`: the Apply action requirement. With a router from 2.3 or later, a missing apply workflow stops with a notice whose remedy follows the cause; otherwise the full prompt is kept.
+- `explore-context`: the short-handoff requirement. With no generated explore file, agent delivery stops with a notice under a 2.3 router and keeps the expanded prompt otherwise.
 
 ## Impact
 
-- **Code:** `toolwindow/WorkflowActionPanel` (`onApplyTasks`), `services/ExplorePromptService` and its callers in the Explore panel and `ExploreContextAction`, `dialogs/LifecycleNotice` (the apply guidance line is removed), and a small shared helper for the "add this workflow" notice and the release rule.
+- **Code:** `toolwindow/WorkflowActionPanel` (`onApplyTasks`), `services/ExplorePromptService` and its callers in the Explore panel and `ExploreContextAction`, `actions/ApplyGate` (its needs-workflow notice), `toolwindow/ExplorePanel` (its built-in-default note), and a small shared helper for the missing-workflow notice and the router rule.
 - **UI-bound:** touches `toolwindow/` and notifications, so the maintainer's uiSmoke run gates the merge.
 - **Docs:** `docs/feature-reference.md` (Apply and Explore), `docs/cli-parity.md`, `CHANGELOG.md`.
 - **Compatibility:** no change below CLI 2.3. IntelliJ 2024.2+ unaffected.

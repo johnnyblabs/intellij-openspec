@@ -6,7 +6,9 @@ Upstream, by release (read from each release's `dist/`):
 - **2.3.0:** the router skill rules that when the skill for a step is unavailable, the agent stops at that step, tells the user which skill to add (`openspec config profile`, then `openspec update`), and doesn't substitute another workflow unless the user asks for one (`router.js:97`, and `:101` for multi-step requests). No other template says it, and the router covers the explore and apply rows.
 - **2.2.0:** the router's `references/without-skills.md` told the agent to carry on without the skill: apply through `openspec instructions apply`, explore as a conversation.
 - **1.13.1–2.0.0:** the fallback was fixed when the skills were generated (`optional-workflow.js`), not decided at runtime.
-- **Earlier releases:** nothing.
+- **2.1.x and earlier releases:** nothing (2.1 has neither `optional-workflow.js` nor a router).
+
+Upgrading keeps no stale reference: 2.3's `update` reinstalls the router folder clean, so a project or machine moved from 2.2 to 2.3 loses `without-skills.md` (checked for both install scopes).
 
 Reachability on 2.3: every configured tool shares one skill set (`shared-skill-install.js`), so the selected tool lacks apply while another has it only when OpenSpec never set the selected tool up. A custom profile without apply or explore removes them for every tool. On 1.x a tool set up under an older profile can keep skills another tool lacks until the next `openspec update` (reproduced on 1.17.0). The plugin offers any tool in its selector, so both cases reach Apply.
 
@@ -31,16 +33,26 @@ Plugin today:
 **1. Gate on the router skill the agent has, not the CLI.** The agent obeys the router on disk. 2.2.0's router ships `references/without-skills.md` and 2.3.0's doesn't (both captured in `fixtures/cli/<v>/detect/*/layout.json`). `SKILL.md` carries no release stamp. `MissingWorkflow.stops(project)` finds the project's `openspec` router skill (project first, then the machine's, through `SkillLocator`, as handoffs find skills) and stops only when one is found without that reference.
 - No router found (before 2.2, a 1.x project, or a machine cache not loaded yet) keeps today's prompt. So a cache miss can never cause a false stop.
 - Gating on the detected CLI was rejected: a 2.3 CLI with skills still from 2.2 would stop where the agent continues.
+- A router the user wrote, or one seeded by hand without the reference, reads as 2.3. Only routers OpenSpec wrote are a release signal; the risk is below.
 
-**2. A notification, not a modal, with the remedy for the cause.** Nothing here needs an answer, and the existing Direct API stop is a warning notification. `MissingWorkflow.message` builds one text for Apply (every delivery mode, Direct API included) and Explore:
-- **Another tool has the workflow** (`WorkflowInvocation.find`): on 2.3, tools share one skill set, so the selected tool was never set up. The notice says to set it up (Manage AI Tools…) or pick that tool, and doesn't send a custom-profile user to an update that adds nothing.
-- **No tool has it:** the profile lacks it. The notice says to add it to the OpenSpec profile (`openspec config profile`), then Update OpenSpec…. With no CLI it says the CLI is needed and offers no Update action.
+**2. A warning notification, not a modal, with the remedy for the cause.** Nothing here needs an answer, and every other missing-workflow stop (Continue, Verify, Revise, Propose) is a warning notification with an Update OpenSpec… button. `MissingWorkflow.message` builds one text and at most one button for Apply (every delivery mode, Direct API included) and Explore:
+- **Another tool has the workflow** (clipboard and editor tab only: they hand off to the selected tool, while Direct API and Explore look in any tool): on 2.3, tools share one skill set, so the selected tool was never set up. Say to set it up or pick a tool that has it; the button is Manage AI Tools….
+- **No profile is saved** (the global `config.json` has no `profile`, read as upstream's `computeProfileMigration` reads it, 2.3.0 `migration.js:489`): Update would not add the workflow. With no saved profile, 2.2 and 2.3 `update` save a custom profile of the workflows already installed and remove the rest, so the gap becomes the profile. Say to choose the workflows first (Settings → Tools → OpenSpec → Config Profile → Customize workflows…, which runs `openspec config profile`), then Update OpenSpec…; no button, since Update alone locks the gap in. `config list` can't tell this case apart: it fills in `profile: core` when none is saved.
+- **The saved profile leaves it out** (`WorkflowProfileService.isWorkflowEnabled`): say to add it with Customize workflows… (the same Settings path), then Update OpenSpec…; the button is Update OpenSpec….
+- **The saved profile has it but no tool has it:** OpenSpec hasn't generated it yet. Say Update OpenSpec… adds it; the button is Update OpenSpec….
+- **No CLI:** say the OpenSpec CLI is needed to add the workflow; no button.
 
-**3. Explore reports a stop instead of a prompt.** `ExplorePromptService.build` returns a `Prompt` with a `stopped` flag when the delivery is AGENT, no tool has the explore workflow, and `MissingWorkflow.stops` holds. Its callers (the Explore panel's copy and editor-tab sends, `ExploreContextAction`) show the notice and deliver nothing. Direct API delivery is unchanged.
+The two existing notices that send users to Update OpenSpec… whatever the cause use the same text: `ApplyGate.needsWorkflowMessage` (menu Apply, a schema that tracks its tasks outside `tasks.md`) and the Direct API Apply stop. `ExplorePanel.BUILT_IN_DEFAULT_NOTE`, shown when Explore still uses the built-in default, names the profile step too.
 
-**4. The full-prompt lifecycle line is removed.** It could fire only on 2.3+ with the full prompt, which no longer happens. `LifecycleNotice.applyGuidanceLine`/`fullApplyPromptLine`, the panel's `withLine`, and their tests go. The spec scenario keeps its title, as archive requires, and now says lifecycle actions are never left out silently.
+**3. Explore reports a stop instead of a prompt.** `ExplorePromptService.build` returns a `Prompt` with a `stopped` flag when the delivery is AGENT, no tool has the explore workflow, and `MissingWorkflow.stops` holds. Its callers show the notice and deliver nothing: the Explore panel's copy and editor-tab sends, `ExploreContextAction`, and that action's Direct API path with no provider configured, which copies an agent prompt. Direct API delivery is unchanged.
+
+**4. The full-prompt lifecycle line stays.** Lifecycle actions come from the CLI (2.3.0+) and the stop from the router skill, so they disagree when a 2.3 CLI runs with skills still from 2.2: the full prompt is still sent and the project's apply actions still exist. `LifecycleNotice.applyGuidanceLine` already keys on the CLI's lifecycle answer, so it is kept unchanged.
+
+**5. No "send the prompt anyway".** The router allows a substitute when the user explicitly asks for one; the notice offers none, which is stricter. It is recorded in `docs/cli-parity.md`: the remedy is one step, and a substitute would skip the context files, the blocked state and the lifecycle actions the workflow handles.
 
 ## Risks / Trade-offs
 
 - **[A 2.3 user who relied on the full prompt with an unconfigured tool]** → The notice says exactly what to do. Upstream's own router stops in the same place.
-- **[A router edited by the user to drop the reference]** → It reads as 2.3 and stops. Upstream's update overwrites the router, and the plugin already names an edited router file in the update preview.
+- **[A router edited by the user, or seeded by hand, without the reference]** → It reads as 2.3 and stops. Upstream's update overwrites the router, and the plugin already names an edited router file in the update preview.
+- **[A later release drops or renames the reference]** → `docs/cli-parity.md` records the signal, and the full parity sweep re-checks `router.js`'s references at every CLI bump.
+- **[Tests reading the real home folder]** → a developer machine with a 2.3 router installed globally would flip results; every new test pins a temporary home.

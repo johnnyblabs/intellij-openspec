@@ -13,8 +13,8 @@ The plugin SHALL deliver the change to the selected tool's apply workflow. A too
 - **THEN** the plugin SHALL deliver nothing and say that the apply workflow is missing
 
 #### Scenario: Why the workflow is missing
-- **WHEN** Apply stops because the selected tool has no apply workflow, in any delivery mode
-- **THEN** when another tool has it, the notice SHALL say to set the selected tool up (Manage AI Tools…) or pick that tool; otherwise it SHALL say to add the workflow to the OpenSpec profile, then Update OpenSpec…, which needs the CLI
+- **WHEN** Apply stops because no apply workflow is available to it, in any delivery mode
+- **THEN** the notice SHALL give the remedy for the cause: set the selected tool up (Manage AI Tools…) or pick a tool that has it, when another tool has it in clipboard or editor-tab delivery; choose the workflows first, when no OpenSpec profile is saved, because Update alone would save one without it; add it to the profile, then Update OpenSpec…, when the saved profile leaves it out; Update OpenSpec… otherwise; and with no CLI, that the OpenSpec CLI is needed
 
 #### Scenario: Handoff to the apply workflow
 - **WHEN** Apply is triggered and the selected tool has the apply workflow, outside Direct API
@@ -41,5 +41,5 @@ The plugin SHALL deliver the change to the selected tool's apply workflow. A too
 - **THEN** the plugin SHALL read `tasks.md` as it does with no CLI
 
 #### Scenario: The full prompt leaves out apply actions
-- **WHEN** the project sets lifecycle actions on applying, which exist only from CLI 2.3
-- **THEN** the plugin SHALL NOT deliver its own full prompt, which doesn't carry them: Apply hands off to the apply workflow or stops and names it
+- **WHEN** the plugin delivers its own full prompt and the CLI (2.3.0+) lists actions on `change.apply.before` or `change.apply.completed`, or reports an invalid lifecycle config
+- **THEN** the plugin SHALL say that the prompt doesn't carry those actions and that the agent's apply workflow does, naming each action by title, or say that the agent's apply workflow stops until the config is fixed
