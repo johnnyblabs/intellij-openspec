@@ -1643,6 +1643,12 @@ public class WorkflowActionPanel extends JPanel {
             String shortHandoff = mode == DeliveryMode.DIRECT_API ? null
                     : applyHandoff(project, toolName, changeName);
             String prompt = shortHandoff != null ? shortHandoff : ApplyPromptBuilder.build(changeName, changeDir);
+            // The plugin's own prompt carries no lifecycle actions; the agent's apply workflow does. Say so when the
+            // project configures apply actions (or its lifecycle config is invalid).
+            String lifecycleLine = com.johnnyblabs.openspec.dialogs.LifecycleNotice.applyGuidanceLine(
+                    shortHandoff == null && mode != DeliveryMode.DIRECT_API,
+                    () -> com.johnnyblabs.openspec.services.LifecycleGate.notice(project,
+                            com.johnnyblabs.openspec.util.LifecycleBypass.APPLY));
 
             lastPrompt = prompt;
 
@@ -1659,9 +1665,9 @@ public class WorkflowActionPanel extends JPanel {
                         String toolLabel = toolName.isBlank() ? null : toolName;
                         AiToolDetectionService.ToolGuidance guidance =
                                 AiToolDetectionService.getToolGuidance(toolLabel != null ? toolLabel : "your AI tool");
-                        String detail = guidance.canAutoSave()
+                        String detail = withLine(guidance.canAutoSave()
                                 ? guidance.pasteAction() + " \u2014 watching tasks.md for progress..."
-                                : guidance.pasteAction() + ". Save tasks.md when done.";
+                                : guidance.pasteAction() + ". Save tasks.md when done.", lifecycleLine);
                         showGuidancePopover(archiveIconButton,
                                 "\u2713 Implementation prompt copied", detail,
                                 () -> {
@@ -1680,7 +1686,7 @@ public class WorkflowActionPanel extends JPanel {
                     new OpenFileDescriptor(project, scratch).navigate(true);
                     showGuidancePopover(archiveIconButton,
                             "\u2713 Opened in editor tab",
-                            "Copy the prompt to your AI tool, then save tasks.md when done.",
+                            withLine("Copy the prompt to your AI tool, then save tasks.md when done.", lifecycleLine),
                             null);
                     startTaskWatcher(changeName, changeDir);
                 });
@@ -1734,6 +1740,11 @@ public class WorkflowActionPanel extends JPanel {
         WorkflowInvocation.Found found = WorkflowInvocation.find(Path.of(basePath), cliVersion, List.of(tool),
                 WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL, home, tool, projectHasOwnSkills); // the panel's tool is the user's pick
         return found == null ? null : WorkflowInvocation.handoff(found.invocation(), WorkflowInvocation.APPLY_SKILL, changeName);
+    }
+
+    /** The guidance detail with {@code line} after it, escaped: the popover renders HTML, and titles are the user's. */
+    private static String withLine(String detail, @Nullable String line) {
+        return line == null ? detail : detail + "<br><br>" + com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(line);
     }
 
     /** Apply's Direct API note: the agent does the work, so the handoff was copied for the user to paste. */

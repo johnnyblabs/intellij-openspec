@@ -91,6 +91,29 @@ public final class LifecycleNotice {
                 .append(" here goes ahead, as the openspec command does.").toString();
     }
 
+    /**
+     * The guidance line for an apply delivery: only the plugin's own full prompt (no handoff, not Direct API) leaves
+     * the actions out, so only it reads the notice and may add a line. Off the EDT when {@code notice} runs the CLI.
+     */
+    public static @Nullable String applyGuidanceLine(boolean fullPrompt, java.util.function.Supplier<LifecycleBypass.Notice> notice) {
+        return fullPrompt ? fullApplyPromptLine(notice.get()) : null;
+    }
+
+    /**
+     * The line the panel's full apply prompt adds to its guidance when the project configures apply lifecycle actions,
+     * or reports an invalid lifecycle config: the plugin's prompt doesn't carry them, the agent's apply workflow does.
+     * Plain text; null when there is nothing to say.
+     */
+    public static @Nullable String fullApplyPromptLine(LifecycleBypass.Notice notice) {
+        return switch (notice) {
+            case LifecycleBypass.Skipped skipped -> "This prompt doesn't carry the project's lifecycle actions for applying ("
+                    + titles(skipped.titles()) + "). Your AI tool's apply workflow does: add it with Update OpenSpec…";
+            case LifecycleBypass.InvalidConfig invalid ->
+                    "OpenSpec reports an invalid lifecycle config: your AI tool's apply workflow stops until it's fixed.";
+            case LifecycleBypass.None none -> null;
+        };
+    }
+
     /** Up to three titles, then how many more. */
     @VisibleForTesting
     static String titles(List<String> titles) {

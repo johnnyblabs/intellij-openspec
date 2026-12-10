@@ -167,6 +167,20 @@ public final class LifecycleGate {
         return new Prepared(flow, notice, finder.find(project, flow), mode);
     }
 
+    /**
+     * The notice for the hooks starting with {@code prefix}, for a flow that only tells the user (the panel's full
+     * apply prompt): None without a CLI that has {@code lifecycle actions}. Runs the CLI: call off the EDT.
+     */
+    public static LifecycleBypass.Notice notice(@NotNull Project project, @NotNull String prefix) {
+        if (!hasLifecycleActions(project)) return new LifecycleBypass.None();
+        try {
+            return LifecycleBypass.select(reader.read(project), prefix);
+        } catch (RuntimeException e) {
+            LOG.debug("lifecycle actions read failed", e);
+            return new LifecycleBypass.None();
+        }
+    }
+
     /** {@link #prepare} from the EDT, under a modal progress, as the panel reads what a sync would retire. */
     public static Prepared prepareWithProgress(@NotNull Project project, @NotNull Flow flow) {
         if (!ApplicationManager.getApplication().isDispatchThread() || !hasLifecycleActions(project)) {

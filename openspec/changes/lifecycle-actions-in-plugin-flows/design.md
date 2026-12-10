@@ -62,8 +62,8 @@ The notice says the agent reads its own instructions. It never implies the agent
 - `all_done` only with at least one task, every task ticked, and no unreadable file;
 - `ready` without a task file only when the schema has no `tracks`.
 
-`OpenSpecApplyAction` mirrors this:
-- `dag.isApplyReady()` for `requires`, then the files the schema's `tracks` matches (resolved through the schema, not the literal `tasks.md`) for the blocked and all-done checks.
+`OpenSpecApplyAction` takes that state from the CLI itself, `instructions apply --change X --json`, which every release from 1.3.0 reports. The plugin has no `apply.tracks` reader, and porting the lookup (schema resolution, globs, the unreadable-file rule) would be a second implementation to keep in step. With no CLI, it reads `tasks.md` as spec-driven does, the only schema it scaffolds without one; a contract test holds that fallback to the CLI's answer on the captured spec-driven layouts.
+- `dag.isApplyReady()` still stops early for `requires`, as before.
 - At `all_done`, it hands off when the apply workflow is found. Outside Direct API that's for the panel's tool; under Direct API it's for any tool, the same `find` the panel's Direct API branch already guards with. Otherwise the "Consider archiving" notice stays, so a user without the skill never gets a dead invocation.
 
 **6. Full-prompt fallback notice.** The panel already decides between the short handoff and the full prompt. When it builds the full prompt and the selector finds apply actions, or an invalid config, the guidance popover gets one more line. It names the actions and says the agent's apply workflow carries them, or says the apply workflow stops until the config is fixed. No prompt text changes. Injecting the action instructions into the prompt would make the plugin a partial agent with upstream's handling rules (skip `before` at all-done, ignore on reruns) re-implemented. The CLI doesn't apply those rules itself either: it returns `before` even at `all_done`.

@@ -72,4 +72,25 @@ class LifecycleNoticeTest {
         assertEquals("Invalid Lifecycle Config", LifecycleNotice.title(prepared));
         assertEquals(List.of("Continue", "Cancel"), LifecycleNotice.options(prepared));
     }
+
+    @Test
+    void theFullApplyPromptSaysWhatItLeavesOut() {
+        assertEquals("This prompt doesn't carry the project's lifecycle actions for applying (Run the PR review). "
+                + "Your AI tool's apply workflow does: add it with Update OpenSpec…",
+                LifecycleNotice.fullApplyPromptLine(skipped("Run the PR review")));
+        assertTrue(LifecycleNotice.fullApplyPromptLine(new LifecycleBypass.InvalidConfig(List.of("x"), null))
+                .contains("invalid lifecycle config: your AI tool's apply workflow stops until it's fixed"));
+        assertNull(LifecycleNotice.fullApplyPromptLine(new LifecycleBypass.None()));
+    }
+
+    @Test
+    void onlyTheFullPromptReadsTheActionsAndAddsALine() {
+        java.util.concurrent.atomic.AtomicInteger reads = new java.util.concurrent.atomic.AtomicInteger();
+        assertNull(LifecycleNotice.applyGuidanceLine(false, () -> {
+            reads.incrementAndGet();
+            return skipped("A");
+        }));
+        assertEquals(0, reads.get(), "a handoff or Direct API never runs the CLI for this");
+        assertTrue(LifecycleNotice.applyGuidanceLine(true, () -> skipped("A")).contains("(A)"));
+    }
 }
