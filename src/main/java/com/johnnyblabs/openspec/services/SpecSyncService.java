@@ -97,7 +97,6 @@ public final class SpecSyncService {
 
     /** {@link #computeSync(String)} with {@code marker} in place of the change's own, when not {@code null}. */
     public List<SpecSyncResult> computeSync(String changeName, @org.jetbrains.annotations.Nullable SpecMerge.RetirementMarker override) {
-        List<SpecSyncResult> results = new ArrayList<>();
         // The release whose archive the merge follows: the detected CLI, or the plugin's target with none.
         String release = com.johnnyblabs.openspec.validation.ValidationRelease.followed(project);
         Map<String, String> deltas = readDeltaSpecs(changeName);
@@ -106,23 +105,42 @@ public final class SpecSyncService {
                 : deltas.isEmpty() ? SpecMerge.RetirementMarker.NONE : retirementMarker(changeName);
         CliArchiveMerge.Outcome cli = deltas.isEmpty() ? null : cliMerge(changeName, deltas.keySet(),
                 override != null && override.declared());
+        return results(changeName, deltas, this::readMainSpec, this::getMainSpecPath, release, marker, cli);
+    }
+
+    /**
+     * Each capability's result for {@code deltas} (capability to delta text): the CLI's merge {@code cli} when it ran,
+     * else the plugin's for {@code release}. Pure apart from {@code mainSpec}, so contract tests replay it.
+     */
+    static List<SpecSyncResult> results(String changeName, Map<String, String> deltas,
+                                        java.util.function.Function<String, @org.jetbrains.annotations.Nullable String> mainSpec,
+                                        java.util.function.Function<String, String> path, @org.jetbrains.annotations.Nullable String release,
+                                        SpecMerge.RetirementMarker marker,
+                                        CliArchiveMerge.@org.jetbrains.annotations.Nullable Outcome cli) {
+        List<SpecSyncResult> results = new ArrayList<>();
         String refusalOwner = cli == null || !cli.refused() ? null : refusalOwner(cli.refusal(), deltas.keySet());
         for (Map.Entry<String, String> entry : deltas.entrySet()) {
             String capability = entry.getKey();
-            String original = readMainSpec(capability);
+            String original = mainSpec.apply(capability);
             // The plugin's own merge: the operations shown, and the whole result when no CLI computes it.
             SpecMerge.Result merged = SpecMerge.merge(capability, changeName, entry.getValue(), original,
-                    getMainSpecPath(capability), release, marker);
+                    path.apply(capability), release, marker);
             if (cli != null) {
-                results.add(fromCli(capability, getMainSpecPath(capability), original, merged, cli,
+                results.add(fromCli(capability, path.apply(capability), original, merged, cli,
                         capability.equals(refusalOwner)));
                 continue;
             }
-            results.add(new SpecSyncResult(capability, getMainSpecPath(capability), original,
-                    merged.refused() ? original : merged.projected(), merged.operations(), merged.warnings(),
-                    merged.refused() ? List.of(merged.refusal()) : List.of(), merged.retired()));
+            results.add(fromPlugin(capability, path.apply(capability), original, merged));
         }
         return results;
+    }
+
+    /** One capability's result from the plugin's own merge, used when no CLI computes it. */
+    static SpecSyncResult fromPlugin(String capability, String path, @org.jetbrains.annotations.Nullable String original,
+                                     SpecMerge.Result merged) {
+        return new SpecSyncResult(capability, path, original,
+                merged.refused() ? original : merged.projected(), merged.operations(), merged.warnings(),
+                merged.refused() ? List.of(merged.refusal()) : List.of(), merged.retired());
     }
 
     /**
@@ -150,8 +168,13 @@ public final class SpecSyncService {
                 }
             }
         }
-        return new SpecSyncResult(capability, path, original, after == null ? "" : after, operations,
-                List.copyOf(warnings), errors, !cli.refused() && errors.isEmpty() && after == null);
+        // Retired only when a main spec existed: a capability that never had one (a REMOVED-only delta whose change
+        // retires it) is already gone, and nothing is deleted.
+        // A capability with no main spec that the run left without one has nothing to write, as the plugin's merge
+        // reports it (projected null), so Sync Specs writes no empty file for it.
+        String projected = after != null ? after : original == null ? null : "";
+        return new SpecSyncResult(capability, path, original, projected, operations,
+                List.copyOf(warnings), errors, original != null && !cli.refused() && errors.isEmpty() && after == null);
     }
 
     /** Shown when the CLI refused the change in validation, so the merge shown is its {@code --no-validate} one. */
@@ -291,10 +314,14 @@ public final class SpecSyncService {
                 + " If it was committed, restore it with: git checkout HEAD -- \":(top)" + path + "\"";
     }
 
-    /** The capabilities a sync of {@code changeName} would retire (delete the spec of). Reads the disk: off the EDT. */
-    public List<String> retiringCapabilities(String changeName) {
-        return computeSync(changeName).stream().filter(SpecSyncResult::retired).map(SpecSyncResult::capabilityName).toList();
+    /**
+     * Where the change's delta specs stand before archiving (needs sync, blocked, already synced), with the
+     * capabilities a sync would retire, from one sync preview. Reads the disk, perhaps runs the CLI: off the EDT.
+     */
+    public SyncAssessment assess(String changeName) {
+        return SyncAssessment.of(computeSync(changeName), com.johnnyblabs.openspec.validation.ValidationRelease.followed(project));
     }
+
 
     /** The specs folder a retirement prunes up to, never past: {@code <root>/specs}. */
     private Path specsRoot() {

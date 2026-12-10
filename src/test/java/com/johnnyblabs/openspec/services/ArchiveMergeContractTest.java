@@ -80,6 +80,10 @@ class ArchiveMergeContractTest {
     private static Merged merge(String release, String name, boolean crlf) throws IOException {
         Path dir = root(release).resolve(name);
         String change = Files.readString(dir.resolve("change.txt")).strip();
+        // The change's own metadata when the case sets more than the default (retire_capabilities).
+        Path meta = dir.resolve("change-meta.yaml");
+        SpecMerge.RetirementMarker marker = Files.exists(meta) ? RetirementMarkers.parse(Files.readString(meta),
+                n -> RetirementMarkers.SchemaVerdict.LOADS, RetirementMarkers.KEY, release) : SpecMerge.RetirementMarker.NONE;
         Map<String, SpecMerge.Result> byCap = new TreeMap<>();
         Map<String, String> expected = new TreeMap<>();
         try (Stream<Path> caps = Files.list(dir)) {
@@ -88,7 +92,8 @@ class ArchiveMergeContractTest {
                 Path before = cap.resolve("main-before.md");
                 String main = Files.exists(before) ? read(before, crlf) : null;
                 String capName = cap.getFileName().toString();
-                byCap.put(capName, SpecMerge.merge(capName, change, delta, main, "/fixture/openspec/specs/" + capName + "/spec.md", release));
+                byCap.put(capName, SpecMerge.merge(capName, change, delta, main, "/fixture/openspec/specs/" + capName + "/spec.md",
+                        release, marker));
                 Path after = cap.resolve("main-after.md");
                 if (Files.exists(after)) expected.put(capName, lf(Files.readString(after)));
             }
@@ -123,13 +128,17 @@ class ArchiveMergeContractTest {
     void mergesOrRefusesLikeTheCli(String release, String name) throws IOException {
         JsonObject json = archiveJson(release, name);
         Optional<JsonObject> status = status(json);
-        boolean mergeRefused = status.isPresent() && "archive_spec_update_failed".equals(status.get().get("code").getAsString());
+        String code = status.map(st -> st.get("code").getAsString()).orElse("");
+        // The merge's own refusal, or the rebuilt spec's validation (a new spec left with no requirement), whose
+        // message and fix the plugin reports as one.
+        boolean mergeRefused = "archive_spec_update_failed".equals(code) || "archive_spec_validation_failed".equals(code);
 
         for (boolean crlf : new boolean[]{false, true}) {
             Merged merged = merge(release, name, crlf);
             String mode = crlf ? " (CRLF input)" : "";
             if (mergeRefused) {
-                String captured = status.get().get("message").getAsString();
+                String captured = status.get().get("message").getAsString()
+                        + ("archive_spec_validation_failed".equals(code) ? " " + status.get().get("fix").getAsString() : "");
                 // Exactly OpenSpec's one refusal: a stray refusal on another capability is a divergence too.
                 assertEquals(List.of(captured), merged.refusals(), name + mode);
                 continue;

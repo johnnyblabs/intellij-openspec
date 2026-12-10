@@ -7,6 +7,8 @@ import com.johnnyblabs.openspec.services.AiToolRegistry;
 import com.johnnyblabs.openspec.services.ArchiveDispatch;
 import com.johnnyblabs.openspec.services.ChangeService;
 import com.johnnyblabs.openspec.services.LifecycleGate;
+import com.johnnyblabs.openspec.services.SyncAssessment;
+import com.johnnyblabs.openspec.dialogs.ArchiveSyncPromptTestSupport;
 import com.johnnyblabs.openspec.services.WorkflowInvocation;
 import com.johnnyblabs.openspec.util.LifecycleActions;
 import com.johnnyblabs.openspec.util.LifecycleBypass;
@@ -36,6 +38,7 @@ public class ArchiveButtonsLifecycleTest extends OpenSpecIntegrationTestBase {
             ArchiveDispatch.setStarterForTest(null);
             LifecycleGate.setChooserForTest(null);
             LifecycleGate.setHandoffForTest(null);
+            ArchiveSyncPromptTestSupport.answer(null, null);
         } finally {
             super.tearDown();
         }
@@ -82,13 +85,58 @@ public class ArchiveButtonsLifecycleTest extends OpenSpecIntegrationTestBase {
     public void testTheArchiveAction() {
         ChangeService changes = getProject().getService(ChangeService.class);
         eachAnswer((target, lifecycle) ->
-                new OpenSpecArchiveAction().archiveChange(getProject(), changes, target, false, List.of(), lifecycle));
+                new OpenSpecArchiveAction().archiveChange(getProject(), changes, target, false, SyncAssessment.NONE, lifecycle));
     }
 
     public void testVerifysArchive() {
         ChangeService changes = getProject().getService(ChangeService.class);
         eachAnswer((target, lifecycle) ->
-                new OpenSpecVerifyAction().archiveChange(getProject(), changes, target, false, List.of(), lifecycle));
+                new OpenSpecVerifyAction().archiveChange(getProject(), changes, target, false, SyncAssessment.NONE, lifecycle));
+    }
+
+    private interface SyncedButton {
+        void archive(Change target, SyncAssessment state);
+    }
+
+    /**
+     * Each button asks the question its sync state calls for and archives as the chosen button says: a blocked change
+     * offers no sync, and an already-synced change's Archive Now archives without one.
+     */
+    private void eachSyncState(SyncedButton button) {
+        Change target = new Change("demo", "/nowhere/openspec/changes/demo");
+        List<ArchiveSyncPromptTestSupport.Asked> asked = new ArrayList<>();
+        SyncAssessment blocked = new SyncAssessment(SyncAssessment.State.BLOCKED,
+                List.of(new SyncAssessment.Blocked("newcap", "only ADDED requirements can create a new main spec")), List.of());
+        ArchiveSyncPromptTestSupport.answer(asked, a -> a.buttons().indexOf("Archive Without Syncing"));
+        button.archive(target, blocked);
+        assertEquals(List.of("Archive Without Syncing", "Cancel"), asked.getFirst().buttons());
+        assertEquals("demo sync=false", started.getLast());
+
+        asked.clear();
+        started.clear();
+        ArchiveSyncPromptTestSupport.answer(asked, a -> a.buttons().indexOf("Archive Now"));
+        button.archive(target, new SyncAssessment(SyncAssessment.State.ALREADY_SYNCED, List.of(), List.of()));
+        assertEquals(List.of("Archive Now", "Sync Anyway", "Cancel"), asked.getFirst().buttons());
+        assertEquals(List.of("demo sync=false"), started);
+
+        started.clear();
+        ArchiveSyncPromptTestSupport.answer(asked, a -> a.buttons().indexOf("Sync Anyway"));
+        button.archive(target, new SyncAssessment(SyncAssessment.State.ALREADY_SYNCED, List.of(), List.of()));
+        assertEquals(List.of("demo sync=true"), started);
+    }
+
+    public void testTheArchiveActionFollowsTheSyncState() {
+        answers(LifecycleGate.Choice.CONTINUE);
+        ChangeService changes = getProject().getService(ChangeService.class);
+        eachSyncState((target, state) -> new OpenSpecArchiveAction().archiveChange(getProject(), changes, target, true,
+                state, configured()));
+    }
+
+    public void testVerifysArchiveFollowsTheSyncState() {
+        answers(LifecycleGate.Choice.CONTINUE);
+        ChangeService changes = getProject().getService(ChangeService.class);
+        eachSyncState((target, state) -> new OpenSpecVerifyAction().archiveChange(getProject(), changes, target, true,
+                state, configured()));
     }
 
     /**

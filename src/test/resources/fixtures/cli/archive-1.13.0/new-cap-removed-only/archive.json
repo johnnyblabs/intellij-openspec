@@ -1,0 +1,15 @@
+{
+  "archive": null,
+  "root": {
+    "path": "/fixture",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "archive_spec_validation_failed",
+      "message": "Rebuilt spec for 'newcap' failed validation. No files were changed.",
+      "fix": "Run openspec validate newcap after fixing the change deltas."
+    }
+  ]
+}

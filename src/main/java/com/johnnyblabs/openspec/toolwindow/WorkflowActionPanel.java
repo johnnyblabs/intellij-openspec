@@ -2398,12 +2398,15 @@ public class WorkflowActionPanel extends JPanel {
                         com.johnnyblabs.openspec.services.LifecycleGate.Flow.ARCHIVE);
         if (!com.johnnyblabs.openspec.services.LifecycleGate.proceed(project, lifecycle, changeName, this)) return;
 
-        // What a sync would delete, read for this change now (it reads the disk, perhaps the CLI): never a stale value.
-        List<String> retiring = !hasDeltaSpecs ? List.of()
+        // Where the deltas stand (needs sync, blocked, already synced) and what a sync would delete, read for this
+        // change now (it reads the disk, perhaps the CLI): never a stale value.
+        com.johnnyblabs.openspec.services.SyncAssessment syncState = !hasDeltaSpecs
+                ? com.johnnyblabs.openspec.services.SyncAssessment.NONE
                 : com.intellij.openapi.progress.ProgressManager.getInstance().runProcessWithProgressSynchronously(
-                        () -> project.getService(com.johnnyblabs.openspec.services.SpecSyncService.class).retiringCapabilities(changeName),
+                        () -> project.getService(com.johnnyblabs.openspec.services.SpecSyncService.class).assess(changeName),
                         "Checking Delta Specs", true, project);
-        Boolean sync = ArchiveSyncPrompt.choose(project, changeName, hasDeltaSpecs, retiring);
+        if (syncState == null) return; // the check was cancelled: archive nothing
+        Boolean sync = ArchiveSyncPrompt.choose(project, changeName, hasDeltaSpecs, syncState);
         if (sync == null) {
             return;
         }

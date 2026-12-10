@@ -15,6 +15,7 @@ src/test/resources/fixtures/cli/archive-<version>/<case>/:
     validate.json           `openspec validate c1 --json` output
     archive-novalidate.json `--yes --no-validate --json` output, only when validation refused the change
                             (the wording the merge itself would use)
+    change-meta.yaml        the change's .openspec.yaml, only when the case sets more than the default
 
 Runs use an isolated HOME and XDG directories, so the real global OpenSpec state is untouched.
 Machine paths are replaced with /fixture. Runs use TZ=Pacific/Kiritimati (UTC+14), so the local and UTC dates differ;
@@ -104,7 +105,8 @@ The system SHALL not exist.
 ```
 """
 
-# case name -> {"main": {cap: content}, "delta": {cap: content}, "change": optional change dir name}
+# case name -> {"main": {cap: content}, "delta": {cap: content}, "change": optional change dir name,
+#               "meta": optional extra .openspec.yaml lines}
 CASES = {
     # The main spec's structural check (upstream's spec-structure.js): a delta header, a duplicate requirement.
     "main-delta-header": {"main": {"demo": DEMO + "\n## ADDED Requirements\n\n" + req("Stray")},
@@ -120,6 +122,11 @@ CASES = {
     "modified-ok": {"main": {"demo": DEMO}, "delta": {"demo":
         "## MODIFIED Requirements\n\n" + req("Works", "The system SHALL work reliably.", ("It works",))}},
     "added-ok": {"main": {"demo": DEMO}, "delta": {"demo": "## ADDED Requirements\n\n" + req("New")}},
+    # A MODIFIED delta the main spec already holds word for word (synced earlier with Sync Specs): from 1.7 the
+    # archive reports it already in sync; earlier releases re-apply it.
+    "modified-already-applied": {"main": {"demo": DEMO}, "delta": {"demo":
+        "## MODIFIED Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n"
+        "- **WHEN** used\n- **THEN** it works\n"}},
     "fenced-delta": {"main": {"demo": DEMO}, "delta": {"demo":
         "## ADDED Requirements\n\n### Requirement: Documented\nThe system SHALL document deltas.\n\n"
         + FENCE_EXAMPLE + "\n#### Scenario: Documents\n- **WHEN** used\n- **THEN** it documents\n"}},
@@ -226,6 +233,11 @@ CASES = {
         "## RENAMED Requirements\n\n- FROM: `### Requirement: A`\n- TO: `### Requirement: B`\n"}},
     "new-cap-removed": {"main": {}, "delta": {"newcap": "## ADDED Requirements\n\n" + req("Fresh")
         + "\n## REMOVED Requirements\n\n- `### Requirement: Gone`\n"}},
+    # A REMOVED-only delta for a capability with no main spec: nothing to sync. The archive workflow calls it
+    # sync-blocked unless the change declares retire_capabilities (then it is already retired).
+    "new-cap-removed-only": {"main": {}, "delta": {"newcap": "## REMOVED Requirements\n\n- `### Requirement: Gone`\n"}},
+    "new-cap-removed-only-retiring": {"main": {}, "meta": "retire_capabilities: true\n",
+        "delta": {"newcap": "## REMOVED Requirements\n\n- `### Requirement: Gone`\n"}},
     "delta-purpose-existing": {"main": {"demo": DEMO}, "delta": {"demo":
         "## Purpose\nA different purpose written in the delta for the demo capability here.\n\n"
         "## ADDED Requirements\n\n" + req("New")}},
@@ -295,7 +307,8 @@ def build(project, case):
     os_dir = project / "openspec"
     (os_dir / "changes" / change).mkdir(parents=True)
     (os_dir / "config.yaml").write_text("schema: spec-driven\n")
-    (os_dir / "changes" / change / ".openspec.yaml").write_text("schema: spec-driven\ncreated: 2026-10-17\n")
+    (os_dir / "changes" / change / ".openspec.yaml").write_text("schema: spec-driven\ncreated: 2026-10-17\n"
+                                                              + case.get("meta", ""))
     (os_dir / "changes" / change / "proposal.md").write_text(PROPOSAL)
     (os_dir / "changes" / change / "tasks.md").write_text("## 1. Work\n\n- [x] 1.1 Done\n")
     for cap, content in case["main"].items():
@@ -359,6 +372,9 @@ def capture(name, case, out_root, work, human):
         (out / "archive.json").write_text(sanitize(stdout_j, roots_j))
     (out / "exit.txt").write_text(f"{code_j}\n")
     (out / "change.txt").write_text(case.get("change", "c1") + "\n")
+    if case.get("meta"):
+        # The change's metadata, when the case sets more than the default (e.g. retire_capabilities).
+        (out / "change-meta.yaml").write_text("schema: spec-driven\ncreated: 2026-10-17\n" + case["meta"])
     if case.get("args"):
         (out / "args.txt").write_text(" ".join(case["args"]) + "\n")
     (out / "validate.json").write_text(sanitize(stdout_v, roots_v))

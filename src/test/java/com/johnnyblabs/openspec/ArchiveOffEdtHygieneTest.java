@@ -63,7 +63,7 @@ class ArchiveOffEdtHygieneTest {
                 "actions/OpenSpecVerifyAction.java")) {
             String code = stripComments(Files.readString(ModalityCallScanner.mainSource(file)));
             int gate = code.indexOf("LifecycleGate.proceed(project, lifecycle, changeName,");
-            int prompt = code.indexOf("ArchiveSyncPrompt.choose(project, changeName, hasDeltaSpecs, retiring)");
+            int prompt = code.indexOf("ArchiveSyncPrompt.choose(project, changeName, hasDeltaSpecs, syncState)");
             assertTrue(gate >= 0, file + " must ask the lifecycle gate");
             assertTrue(prompt > gate, file + " must ask the lifecycle gate before the sync question");
             assertTrue(code.contains("LifecycleGate.Flow.ARCHIVE"), file + " must read the archive hooks");
