@@ -7,6 +7,8 @@ import com.intellij.openapi.ui.popup.JBPopupFactory;
 import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowManager;
 import com.intellij.ui.content.Content;
+import com.johnnyblabs.openspec.services.MissingWorkflow;
+import com.johnnyblabs.openspec.services.WorkflowInvocation;
 import com.johnnyblabs.openspec.model.Change;
 import com.johnnyblabs.openspec.model.ChangeArtifactDag;
 import com.johnnyblabs.openspec.services.ArtifactOrchestrationService;
@@ -96,7 +98,12 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
                 case BLOCKED -> OpenSpecNotifier.warn(project, "Apply", ApplyGate.blockedMessage(changeName, state));
                 case ALL_DONE_NOTICE -> OpenSpecNotifier.info(project, "Apply",
                         "All tasks complete for \"" + changeName + "\". Consider archiving.");
-                case NEEDS_WORKFLOW -> OpenSpecNotifier.warn(project, "Apply", ApplyGate.needsWorkflowMessage(changeName));
+                case NEEDS_WORKFLOW -> {
+                    // Any tool's workflow would do here, so the selected tool's setup is never the cause.
+                    MissingWorkflow.Notice remedy = MissingWorkflow.message("Apply", WorkflowInvocation.APPLY,
+                            MissingWorkflow.cause(project, WorkflowInvocation.APPLY, false), null);
+                    MissingWorkflow.show(project, "Apply", ApplyGate.needsWorkflowMessage(changeName, remedy));
+                }
                 case HANDOFF -> ApplicationManager.getApplication().invokeLater(
                         () -> handoff.deliver(project, changeName, found), project.getDisposed());
                 case DELIVER -> delivery.deliver(project, changeName);

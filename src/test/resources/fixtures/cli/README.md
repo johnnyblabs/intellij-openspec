@@ -840,6 +840,17 @@ For a core profile, the human output's `workflows: … (from core profile)` line
 
 Consumed by `ProfileWorkflowsContractTest`, which replays every case through `WorkflowProfileService` with the captured release detected.
 
+## `<version>/profile-migration/` — what `update` does for a missing workflow, with and without a saved profile
+
+Captured by `scripts/capture-profile-migration.py` for 1.17.0, 2.0.0, 2.1.1, 2.2.0 and 2.3.0 (2026-12-10). Each case is a fresh `init --tools claude .` (`--scope project` from 2.1) in a throwaway home with no global config, then the apply skill deleted, then `openspec update .`. Files: `config-before.json` and `config-after.json` (the raw global `config.json`, or `absent`), `update.stdout`, and `skills-after.txt` (the OpenSpec skill folders left).
+
+| Case | Before update | 1.17.0 | 2.0.0 to 2.3.0 |
+|---|---|---|---|
+| `unsaved` | no `config.json` | "Migrated: custom profile with 6 workflows": the leftover `/opsx:apply` command still counts as installed, so apply is kept and regenerated | "Migrated: custom profile with 5 workflows": a custom profile without apply is saved, and apply is not restored |
+| `saved-core` | `openspec config profile core` | apply is regenerated | apply is regenerated |
+
+The migration runs on every captured release; only what counts as installed differs. Consumed by `MissingWorkflowContractTest`: the plugin reads "a profile is saved" from the raw file, as upstream's `computeProfileMigration` does, because `config list --json` fills in `profile: core` when none is saved.
+
 ## `<version>/workflows.json`: upstream's workflow set (every release from 1.3.1)
 
 Upstream's exported `CORE_WORKFLOWS` and `ALL_WORKFLOWS`, in upstream's order, as `{cliVersion, core, all}`, on every cached release from 1.3.1 to 2.2.0. Captured by `scripts/capture-workflow-ids.py` (`CAPTURE_VERSION=<v>` uses the shared scratch cache). The CLI has no command that prints them (`config set workflows` accepts any value without validating, and `config profile` is interactive), so the script loads the installed package's own `dist/core/profiles.js` with `node`. It fails rather than writing a guess if the exports move, and the standalone binary can't be used, since it has no JS to load. `CoreWorkflowsContractTest` checks the plugin's core set and full set against every captured release, `WorkflowParityContractTest` checks the plugin's workflow-gated actions against each release's `all`, and both fail when a release in their floor is missing. Capture the new release on every CLI bump.

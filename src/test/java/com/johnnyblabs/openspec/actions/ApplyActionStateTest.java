@@ -11,6 +11,7 @@ import com.johnnyblabs.openspec.services.ArtifactOrchestrationService;
 import com.johnnyblabs.openspec.services.CliDetectionService;
 import com.johnnyblabs.openspec.services.CliDetectionTestSupport;
 import com.johnnyblabs.openspec.services.LifecycleGate;
+import com.johnnyblabs.openspec.services.MissingWorkflow;
 import com.johnnyblabs.openspec.services.WorkflowInvocation;
 import com.johnnyblabs.openspec.util.CliFixtures;
 import com.johnnyblabs.openspec.util.CliRunner;
@@ -54,7 +55,10 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
             }
         });
         lifecycle("unconfigured");
+        MissingWorkflow.setProfileSavedForTest(() -> profileSaved); // never the machine's real config
     }
+
+    private boolean profileSaved = true;
 
     @Override
     protected void tearDown() throws Exception {
@@ -62,6 +66,7 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
             OpenSpecApplyAction.setForTest(null, null, null);
             OpenSpecApplyAction.setHandoffForTest(null);
             LifecycleGate.setReaderForTest(null);
+            MissingWorkflow.setProfileSavedForTest(null);
         } finally {
             super.tearDown();
         }
@@ -142,6 +147,16 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
         apply("no-tracks", false);
         assertTrue(delivered.isEmpty());
         assertTrue(notices.toString(), notices.getFirst().contains("keeps its tasks outside tasks.md"));
+        // The remedy for the cause follows: with the core profile saved, Update OpenSpec… adds apply.
+        assertTrue(notices.toString(), notices.getFirst().endsWith("which this project doesn't have yet. "
+                + "Update OpenSpec\u2026 adds it; then retry."));
+    }
+
+    public void testWithNoProfileSavedTheNeedsWorkflowNoticeSaysToChooseWorkflowsFirst() throws Exception {
+        profileSaved = false;
+        apply("no-tracks", false);
+        assertTrue(delivered.isEmpty());
+        assertTrue(notices.toString(), notices.getFirst().contains("No OpenSpec profile is saved"));
     }
 
     public void testBlockedStatesUseTheClisTerms() throws Exception {

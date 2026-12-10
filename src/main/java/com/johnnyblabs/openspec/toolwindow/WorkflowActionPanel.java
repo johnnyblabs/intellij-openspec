@@ -39,6 +39,7 @@ import com.johnnyblabs.openspec.model.ArtifactStatus;
 import com.johnnyblabs.openspec.model.Change;
 import com.johnnyblabs.openspec.model.ChangeArtifactDag;
 import com.johnnyblabs.openspec.actions.WorkflowHandoffDelivery;
+import com.johnnyblabs.openspec.services.MissingWorkflow;
 import com.johnnyblabs.openspec.services.WorkflowInvocation;
 import com.johnnyblabs.openspec.services.AiToolDetectionService;
 import com.johnnyblabs.openspec.services.AiToolRegistry;
@@ -504,6 +505,10 @@ public class WorkflowActionPanel extends JPanel {
 
     /** Whether no background work this panel started is still running; for tests. */
     @org.jetbrains.annotations.TestOnly
+    void applyForTest() {
+        onApplyTasks();
+    }
+
     boolean idleForTest() {
         return pooledInFlight.get() == 0;
     }
@@ -752,7 +757,15 @@ public class WorkflowActionPanel extends JPanel {
         return parseToolSelection(selected).mode;
     }
 
+    /** Overrides the selected tool in tests, whose selector lists only the tools detected in the test project. */
+    private @Nullable String toolNameForTest;
+
+    void setToolNameForTest(@Nullable String toolName) {
+        this.toolNameForTest = toolName;
+    }
+
     private String getSelectedToolName() {
+        if (toolNameForTest != null) return toolNameForTest;
         String selected = (String) toolSelector.getSelectedItem();
         return parseToolSelection(selected).toolName;
     }
@@ -1642,6 +1655,15 @@ public class WorkflowActionPanel extends JPanel {
             // as Explore does; otherwise the full prompt.
             String shortHandoff = mode == DeliveryMode.DIRECT_API ? null
                     : applyHandoff(project, toolName, changeName);
+            // From 2.3 the agent's router forbids substituting another workflow for a missing one, so the plugin's own
+            // prompt isn't sent either: say what's missing and how to add it.
+            if (shortHandoff == null && mode != DeliveryMode.DIRECT_API && MissingWorkflow.stops(project)) {
+                boolean otherTool = WorkflowInvocation.find(project,
+                        WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL) != null;
+                MissingWorkflow.show(project, "Apply", MissingWorkflow.message("Apply", WorkflowInvocation.APPLY,
+                        MissingWorkflow.cause(project, WorkflowInvocation.APPLY, otherTool), toolName));
+                return;
+            }
             String prompt = shortHandoff != null ? shortHandoff : ApplyPromptBuilder.build(changeName, changeDir);
             // The plugin's own prompt carries no lifecycle actions; the agent's apply workflow does. Say so when the
             // project configures apply actions (or its lifecycle config is invalid).
@@ -1695,8 +1717,9 @@ public class WorkflowActionPanel extends JPanel {
                     WorkflowInvocation.Found found = WorkflowInvocation.find(project,
                             WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL);
                     if (found == null) {
-                        OpenSpecNotifier.warn(project, "Apply",
-                                "Apply needs your AI tool's apply workflow, which this project doesn't have. Run Update OpenSpec\u2026, then retry.");
+                        // Any tool's workflow would do here, so the selected tool's setup is never the cause.
+                        MissingWorkflow.show(project, "Apply", MissingWorkflow.message("Apply", WorkflowInvocation.APPLY,
+                                MissingWorkflow.cause(project, WorkflowInvocation.APPLY, false), toolName));
                         return;
                     }
                     String handoff = WorkflowInvocation.handoff(found.invocation(), WorkflowInvocation.APPLY_SKILL, changeName);

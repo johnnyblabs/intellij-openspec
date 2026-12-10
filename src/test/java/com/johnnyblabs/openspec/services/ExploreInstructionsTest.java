@@ -34,6 +34,7 @@ class ExploreInstructionsTest {
             .resolve("explore");
 
     @TempDir Path project;
+    @TempDir Path home;
     private ExplorePromptService service;
 
     @BeforeEach
@@ -315,5 +316,66 @@ class ExploreInstructionsTest {
         assertTrue(preamble.contains("write anything"));
         assertTrue(preamble.contains("never claim to have run or changed anything"));
         assertTrue(preamble.contains("**Propose** action"));
+    }
+    // --- No explore workflow: the router the agent has decides whether the default may be handed over ---
+
+    /** The project as {@code version}'s init left it for Claude Code, without the explore skill. */
+    private void initWithoutExplore(String version) throws IOException {
+        com.johnnyblabs.openspec.util.FixtureLayout.materialize(com.google.gson.JsonParser.parseString(Files.readString(
+                        AiToolRegistryContractTest.FIXTURES.resolve(version).resolve("detect/claude/layout.json")))
+                        .getAsJsonObject(), project, home,
+                com.johnnyblabs.openspec.util.FixtureLayout.LinkMode.SYMLINK_OR_COPY);
+        Path explore = project.resolve(".agents/skills/openspec-explore");
+        assertTrue(Files.isRegularFile(explore.resolve("SKILL.md")), "capture precondition: init installed explore");
+        try (var paths = Files.walk(explore)) {
+            for (Path p : paths.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(p);
+        }
+        service.setCliVersionForTest(() -> version);
+        service.setCandidateToolsForTest(() -> List.of(tool("claude")));
+    }
+
+    @Test
+    void underA2_3RouterAnAgentGetsNothingAndANoticeNamingTheExploreWorkflow() throws IOException {
+        initWithoutExplore("2.3.0");
+
+        ExplorePromptService.Prompt prompt = service.build("why caching", Delivery.AGENT);
+
+        assertTrue(prompt.stopped());
+        assertEquals("", prompt.text());
+        // The mocked project has no CLI service, so the cause is the missing CLI.
+        assertEquals("Explore needs your AI tool's explore workflow, which this project doesn't have. Adding it needs "
+                + "the OpenSpec CLI.", prompt.stop().text());
+    }
+
+    @Test
+    void underA2_2RouterTheBuiltInDefaultIsKept() throws IOException {
+        initWithoutExplore("2.2.0");
+
+        ExplorePromptService.Prompt prompt = service.build("why caching", Delivery.AGENT);
+
+        assertFalse(prompt.stopped());
+        assertTrue(prompt.instructions().isBuiltInDefault());
+        assertTrue(prompt.text().startsWith(ExplorePromptService.DEFAULT_EXPLORE_PROMPT.strip().lines().findFirst().orElseThrow()));
+    }
+
+    @Test
+    void directApiKeepsTheBuiltInDefaultUnderA2_3Router() throws IOException {
+        initWithoutExplore("2.3.0");
+
+        ExplorePromptService.Prompt prompt = service.build("why caching", Delivery.DIRECT_API);
+
+        assertFalse(prompt.stopped(), "Direct API is the plugin's own conversation, not a handoff");
+        assertTrue(prompt.text().startsWith(ExplorePromptService.DIRECT_API_PREAMBLE));
+    }
+
+    @Test
+    void withNoRouterTheBuiltInDefaultIsKept() {
+        service.setCliVersionForTest(() -> "2.3.0");
+        service.setCandidateToolsForTest(() -> List.of(tool("claude")));
+
+        ExplorePromptService.Prompt prompt = service.build("why caching", Delivery.AGENT);
+
+        assertFalse(prompt.stopped());
+        assertTrue(prompt.instructions().isBuiltInDefault());
     }
 }

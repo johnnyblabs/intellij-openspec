@@ -129,6 +129,9 @@ class ExplorePromptServiceTest {
             when(project.getService(ExploreContextService.class)).thenReturn(contextService);
             // The skill lookup asks for the machine-wide skills cache and the preferred tool; neither exists here.
             org.mockito.Mockito.lenient().when(project.getService(GlobalSkillsCache.class)).thenReturn(null);
+            // With the built-in default, the cause of the missing explore workflow is read: no CLI here.
+            org.mockito.Mockito.lenient().when(project.getService(CliDetectionService.class)).thenReturn(null);
+            org.mockito.Mockito.lenient().when(project.getService(WorkflowProfileService.class)).thenReturn(null);
             org.mockito.Mockito.lenient().when(project.getService(com.johnnyblabs.openspec.settings.OpenSpecSettings.class))
                     .thenReturn(null);
             when(contextService.assembleContext()).thenReturn("# Project Context\n\nSome context.");
@@ -152,6 +155,9 @@ class ExplorePromptServiceTest {
             when(project.getService(ExploreContextService.class)).thenReturn(contextService);
             // The skill lookup asks for the machine-wide skills cache and the preferred tool; neither exists here.
             org.mockito.Mockito.lenient().when(project.getService(GlobalSkillsCache.class)).thenReturn(null);
+            // With the built-in default, the cause of the missing explore workflow is read: no CLI here.
+            org.mockito.Mockito.lenient().when(project.getService(CliDetectionService.class)).thenReturn(null);
+            org.mockito.Mockito.lenient().when(project.getService(WorkflowProfileService.class)).thenReturn(null);
             org.mockito.Mockito.lenient().when(project.getService(com.johnnyblabs.openspec.settings.OpenSpecSettings.class))
                     .thenReturn(null);
             when(contextService.assembleContext()).thenReturn("context");
@@ -167,6 +173,9 @@ class ExplorePromptServiceTest {
             when(project.getService(ExploreContextService.class)).thenReturn(contextService);
             // The skill lookup asks for the machine-wide skills cache and the preferred tool; neither exists here.
             org.mockito.Mockito.lenient().when(project.getService(GlobalSkillsCache.class)).thenReturn(null);
+            // With the built-in default, the cause of the missing explore workflow is read: no CLI here.
+            org.mockito.Mockito.lenient().when(project.getService(CliDetectionService.class)).thenReturn(null);
+            org.mockito.Mockito.lenient().when(project.getService(WorkflowProfileService.class)).thenReturn(null);
             org.mockito.Mockito.lenient().when(project.getService(com.johnnyblabs.openspec.settings.OpenSpecSettings.class))
                     .thenReturn(null);
             when(contextService.assembleContext()).thenReturn("context");
@@ -182,6 +191,9 @@ class ExplorePromptServiceTest {
             when(project.getService(ExploreContextService.class)).thenReturn(contextService);
             // The skill lookup asks for the machine-wide skills cache and the preferred tool; neither exists here.
             org.mockito.Mockito.lenient().when(project.getService(GlobalSkillsCache.class)).thenReturn(null);
+            // With the built-in default, the cause of the missing explore workflow is read: no CLI here.
+            org.mockito.Mockito.lenient().when(project.getService(CliDetectionService.class)).thenReturn(null);
+            org.mockito.Mockito.lenient().when(project.getService(WorkflowProfileService.class)).thenReturn(null);
             org.mockito.Mockito.lenient().when(project.getService(com.johnnyblabs.openspec.settings.OpenSpecSettings.class))
                     .thenReturn(null);
             when(contextService.assembleContext()).thenReturn("context");

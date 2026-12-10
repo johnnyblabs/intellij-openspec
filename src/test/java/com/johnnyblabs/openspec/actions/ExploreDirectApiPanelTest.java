@@ -63,6 +63,9 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
         super.setUp();
         // The tool list is read by the detected CLI's release; pin "no CLI" so another test's detection doesn't leak in.
         getProject().getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class).setCliVersionForTest(() -> null);
+        // No CLI either, whatever this machine has, so the built-in default's note doesn't depend on the machine.
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class));
         raised.clear();
         getProject().getMessageBus().connect(getTestRootDisposable())
                 .subscribe(Notifications.TOPIC, new Notifications() {
@@ -217,7 +220,8 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
 
         String source = panel.sourceTextForTest();
         assertTrue(source, source.contains("built-in default"));
-        assertTrue(source, source.contains("Update OpenSpec"));
+        // How to get the generated ones follows the cause: this test has no CLI.
+        assertTrue(source, source.contains("Generating them needs the OpenSpec CLI."));
     }
 
     public void testTheBuiltInDefaultIsNamedOnTheNoProviderNoticeToo() {

@@ -35,11 +35,18 @@ public final class ExplorePromptService {
      * The explore instructions and the project-relative file they came from, or {@code null} for the default. For a
      * generated file, also the tool it belongs to and which of that tool's explore files exist: upstream's invocation
      * depends on both (with {@code delivery: both} the skill is found first, but the command form is what's advertised).
+     * For the built-in default, {@code missingCause} says why no tool has the explore workflow, read off the EDT so
+     * the notices can name the remedy ({@link MissingWorkflow#cause}).
      */
     public record Instructions(String text, @Nullable String sourcePath, @Nullable AiTool tool,
-                               boolean hasCommand, boolean hasSkill) {
+                               boolean hasCommand, boolean hasSkill, MissingWorkflow.@Nullable Cause missingCause) {
+        public Instructions(String text, @Nullable String sourcePath, @Nullable AiTool tool,
+                            boolean hasCommand, boolean hasSkill) {
+            this(text, sourcePath, tool, hasCommand, hasSkill, null);
+        }
+
         public Instructions(String text, @Nullable String sourcePath) {
-            this(text, sourcePath, null, false, false);
+            this(text, sourcePath, null, false, false, null);
         }
 
         public boolean isBuiltInDefault() {
@@ -50,11 +57,21 @@ public final class ExplorePromptService {
     /**
      * The assembled prompt and the source of its instructions. {@code handoff} is set when the prompt is the short form,
      * what the user types to run their tool's own explore (e.g. {@code /opsx:explore why caching}), so notices can
-     * quote it.
+     * quote it. {@code stop} is set, and the text empty, when nothing may be delivered: no tool has the explore
+     * workflow and the agent's router forbids a substitute ({@link MissingWorkflow#stops}).
      */
-    public record Prompt(String text, Instructions instructions, @Nullable String handoff) {
+    public record Prompt(String text, Instructions instructions, @Nullable String handoff,
+                         MissingWorkflow.@Nullable Notice stop) {
+        public Prompt(String text, Instructions instructions, @Nullable String handoff) {
+            this(text, instructions, handoff, null);
+        }
+
         public Prompt(String text, Instructions instructions) {
-            this(text, instructions, null);
+            this(text, instructions, null, null);
+        }
+
+        public boolean stopped() {
+            return stop != null;
         }
     }
 
@@ -165,9 +182,28 @@ public final class ExplorePromptService {
                 return new Prompt(handoff, instructions, handoff);
             }
         }
+        if (delivery == Delivery.AGENT && instructions.isBuiltInDefault() && routerStops()) {
+            // From 2.3 the agent's router forbids substituting another workflow, so the default isn't handed over.
+            MissingWorkflow.Cause cause = instructions.missingCause() != null ? instructions.missingCause()
+                    : MissingWorkflow.cause(project, WorkflowInvocation.EXPLORE, false);
+            return new Prompt("", instructions, null,
+                    MissingWorkflow.message("Explore", WorkflowInvocation.EXPLORE, cause, null));
+        }
         String body = instructions.text() + "\n\n---\n\n" + assembleContext() + "\n\n---\n\n" + buildTopicSection(topic);
         String text = delivery == Delivery.DIRECT_API ? DIRECT_API_PREAMBLE + "\n\n---\n\n" + body : body;
         return new Prompt(text, instructions);
+    }
+
+    /** {@link MissingWorkflow#stops} for this project, under the release the instructions were looked up by. */
+    private boolean routerStops() {
+        String basePath = project.getBasePath();
+        if (basePath == null) return false;
+        GlobalSkillsCache cache = GlobalSkillsCache.getInstance(project);
+        return MissingWorkflow.stops(Path.of(basePath), cache != null ? cache.snapshot() : HomeSkills.NONE, cliVersion(),
+                () -> {
+                    AiToolDetectionService tools = project.getService(AiToolDetectionService.class);
+                    return tools != null && tools.projectHasOwnSkills();
+                });
     }
 
     /** The explore instructions' text, from the generated file or the built-in default. */
@@ -216,7 +252,8 @@ public final class ExplorePromptService {
             }
         }
         LOG.info("No generated explore instructions found, using the built-in default");
-        return new Instructions(DEFAULT_EXPLORE_PROMPT, null);
+        return new Instructions(DEFAULT_EXPLORE_PROMPT, null, null, false, false,
+                MissingWorkflow.cause(project, WorkflowInvocation.EXPLORE, false));
     }
 
     /** {@code file} as shown to the user: project-relative inside the project, else its full path (a home skill). */

@@ -44,9 +44,14 @@ public final class ApplyGate {
         return "No tasks found for \"" + changeName + "\". Add tasks to its tracked task file first.";
     }
 
-    /** The notice when the change's tasks live outside {@code tasks.md} and no tool has the apply workflow. */
-    public static String needsWorkflowMessage(String changeName) {
-        return "\"" + changeName + "\" uses a schema that keeps its tasks outside tasks.md, so it's applied through "
-                + "your AI tool's apply workflow, which this project doesn't have. Run Update OpenSpec\u2026, then retry.";
+    /**
+     * The notice when the change's tasks live outside {@code tasks.md} and no tool has the apply workflow: why the
+     * workflow is needed, then {@code remedy}, the missing-workflow notice for its cause, whose button it keeps.
+     */
+    public static com.johnnyblabs.openspec.services.MissingWorkflow.Notice needsWorkflowMessage(
+            String changeName, com.johnnyblabs.openspec.services.MissingWorkflow.Notice remedy) {
+        return new com.johnnyblabs.openspec.services.MissingWorkflow.Notice("\"" + changeName + "\" uses a schema "
+                + "that keeps its tasks outside tasks.md, so only your AI tool's apply workflow can apply it. "
+                + remedy.text(), remedy.actionText(), remedy.actionId());
     }
 }

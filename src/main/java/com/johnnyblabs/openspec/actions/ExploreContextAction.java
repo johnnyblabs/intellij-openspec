@@ -16,6 +16,7 @@ import com.johnnyblabs.openspec.ai.AiApiException;
 import com.johnnyblabs.openspec.ai.DeliveryMode;
 import com.johnnyblabs.openspec.ai.DirectApiService;
 import com.johnnyblabs.openspec.dialogs.ExploreTopicDialog;
+import com.johnnyblabs.openspec.services.MissingWorkflow;
 import com.johnnyblabs.openspec.services.DeliveryMethodResolver;
 import com.johnnyblabs.openspec.services.ExplorePromptService;
 import com.johnnyblabs.openspec.services.ExplorePromptService.Delivery;
@@ -239,7 +240,7 @@ public class ExploreContextAction extends OpenSpecBaseAction implements com.inte
     /** Appended to a delivery's message: which file the instructions came from, or that the default was used. */
     static String sourceNote(Instructions instructions) {
         return instructions.isBuiltInDefault()
-                ? " " + ExplorePanel.BUILT_IN_DEFAULT_NOTE
+                ? " " + ExplorePanel.builtInDefaultNote(instructions)
                 : " Instructions: " + instructions.sourcePath() + ".";
     }
 
@@ -287,7 +288,7 @@ public class ExploreContextAction extends OpenSpecBaseAction implements com.inte
         ApplicationManager.getApplication().invokeLater(() -> {
             new OpenFileDescriptor(project, file).navigate(true);
             if (prompt.instructions().isBuiltInDefault()) {
-                OpenSpecNotifier.info(project, "Explore", ExplorePanel.BUILT_IN_DEFAULT_NOTE);
+                OpenSpecNotifier.info(project, "Explore", ExplorePanel.builtInDefaultNote(prompt.instructions()));
             }
         }, ModalityState.nonModal(), project.getDisposed());
     }
@@ -349,6 +350,14 @@ public class ExploreContextAction extends OpenSpecBaseAction implements com.inte
 
             @Override
             public void onSuccess() {
+                if (built.stopped()) {
+                    // No tool has the explore workflow and the agent's router forbids a substitute: deliver nothing.
+                    MissingWorkflow.Notice stop = built.stop();
+                    ExplorePanel p = panelService != null ? panelService.getExplorePanel() : null;
+                    if (p != null) p.showNotice(topic, stop.text());
+                    MissingWorkflow.show(project, "Explore", stop);
+                    return;
+                }
                 onBuilt.accept(built);
             }
 

@@ -34,9 +34,30 @@ import java.awt.event.KeyEvent;
  */
 public class ExplorePanel extends JPanel implements Disposable {
 
-    /** Said wherever Explore had to use the plugin's own instructions instead of the project's generated ones. */
-    public static final String BUILT_IN_DEFAULT_NOTE = "No generated explore instructions were found, so the plugin's "
-            + "built-in default was used. Update OpenSpec\u2026 generates them for your AI tool.";
+    private static final String BUILT_IN_DEFAULT_USED = "No generated explore instructions were found, so the plugin's "
+            + "built-in default was used. ";
+
+    /** Said wherever Explore had to use the plugin's own instructions, when no other cause is known. */
+    public static final String BUILT_IN_DEFAULT_NOTE = BUILT_IN_DEFAULT_USED
+            + "Update OpenSpec\u2026 generates them for your AI tool.";
+
+    /**
+     * Said wherever Explore had to use the plugin's own instructions instead of the project's generated ones: how to get
+     * the generated ones, for the cause the instructions carry. With no profile saved, Update alone would save one
+     * without explore (upstream's migration), so the profile comes first.
+     */
+    public static String builtInDefaultNote(Instructions instructions) {
+        com.johnnyblabs.openspec.services.MissingWorkflow.Cause cause = instructions.missingCause();
+        if (cause == null) return BUILT_IN_DEFAULT_NOTE;
+        String settings = "Settings \u2192 Tools \u2192 OpenSpec \u2192 Config Profile";
+        return switch (cause) {
+            case NO_CLI -> BUILT_IN_DEFAULT_USED + "Generating them needs the OpenSpec CLI.";
+            case NO_PROFILE -> BUILT_IN_DEFAULT_USED + "No OpenSpec profile is saved, so choose your workflows first in "
+                    + settings + ", then update.";
+            case PROFILE_LACKS -> BUILT_IN_DEFAULT_USED + "To generate them, add explore in " + settings + ", then update.";
+            case OTHER_TOOL, NOT_GENERATED -> BUILT_IN_DEFAULT_NOTE;
+        };
+    }
     static final String EXPLORE_DISABLED_NOTICE = "Explore isn't in your workflow profile. Change it in Settings "
             + "\u2192 Tools \u2192 OpenSpec \u2192 Config Profile.";
 
@@ -260,7 +281,7 @@ public class ExplorePanel extends JPanel implements Disposable {
      */
     public void setInstructionsSource(Instructions instructions) {
         String text = instructions.isBuiltInDefault()
-                ? "Instructions: built-in default. " + BUILT_IN_DEFAULT_NOTE
+                ? "Instructions: built-in default. " + builtInDefaultNote(instructions)
                 : "Instructions: " + instructions.sourcePath();
         SwingUtilities.invokeLater(() -> {
             sourceLabel.setText(text);

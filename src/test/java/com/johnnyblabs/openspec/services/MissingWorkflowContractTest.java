@@ -1,0 +1,182 @@
+package com.johnnyblabs.openspec.services;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.johnnyblabs.openspec.CliFixtureSuite;
+import com.johnnyblabs.openspec.util.FixtureLayout;
+import com.johnnyblabs.openspec.util.FixtureVersions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * {@link MissingWorkflow#stops} and {@link MissingWorkflow#profileSaved} against what the CLI wrote: the detection
+ * layouts of 2.2.0 and 2.3.0 ({@code detect/}), the 2.2 to 2.3 update ({@code update-migration/router-from-2.2.0}),
+ * machine-wide installs ({@code skills-scope/machine-only}), and the global config before and after {@code update}
+ * ({@code profile-migration/}). Every case gets its own temporary project and home, never the real one.
+ */
+@CliFixtureSuite
+class MissingWorkflowContractTest {
+
+    @TempDir
+    Path tmp;
+
+    /** The {@code detect/} cases whose router was seeded by hand without its references, not written by {@code init}. */
+    private static final Set<String> HAND_BUILT = Set.of("router-listed-shared-only", "router-own-files-file",
+            "router-own-files-link", "router-skill-minimax-home", "router-skill-only", "router-skill-shared-only",
+            "router-skills-lock", "router-unlisted-own-skills");
+
+    private int run;
+
+    private boolean stops(String version, JsonObject layout, JsonObject texts) throws IOException {
+        return verdict(version, layout, texts) == Verdict.STOP;
+    }
+
+    /** What the plugin reads from a layout: a stop, a router that carries on, or no router the release counts. */
+    enum Verdict { STOP, CARRY_ON, NO_ROUTER }
+
+    private Verdict verdict(String version, JsonObject layout, JsonObject texts) throws IOException {
+        Path root = tmp.resolve("case-" + run++);
+        Path project = root.resolve("demo-project");
+        Path home = root.resolve("home");
+        FixtureLayout.materialize(layout, project, home, FixtureLayout.LinkMode.SYMLINK_OR_COPY, texts);
+        HomeSkills skills = HomeSkills.scan(home, MachineEnvForTest.at(home));
+        if (MissingWorkflow.routers(project, skills, version, () -> false).isEmpty()) return Verdict.NO_ROUTER;
+        return MissingWorkflow.stops(project, skills, version, () -> false) ? Verdict.STOP : Verdict.CARRY_ON;
+    }
+
+    private static JsonObject json(Path file) throws IOException {
+        return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+    }
+
+    /** Each {@code detect/} case of {@code version} holding a router file, by verdict. */
+    private java.util.Map<Verdict, Set<String>> detectVerdicts(String version) throws IOException {
+        java.util.Map<Verdict, Set<String>> out = new java.util.EnumMap<>(Verdict.class);
+        for (Verdict v : Verdict.values()) out.put(v, new TreeSet<>());
+        try (Stream<Path> cases = Files.list(FixtureVersions.CLI.resolve(version).resolve("detect"))) {
+            for (Path dir : cases.sorted().toList()) {
+                Path file = dir.resolve("layout.json");
+                if (!Files.isRegularFile(file)) continue;
+                if (!Files.readString(file).contains("skills/openspec/SKILL.md")) continue; // no router file at all
+                out.get(verdict(version, json(file), null)).add(dir.getFileName().toString());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Router files no tool of the release counts: an unclaimed shared {@code .agents} folder, or tool links the list
+     * no longer names. The agent has no OpenSpec setup there to obey, and the plugin finds no handoff either.
+     */
+    private static final Set<String> UNCOUNTED = Set.of("agents-unmarked-codex-syntax", "agents-unmarked-generic",
+            "codex-legacy-beside-unmarked-agents", "own-files-links-removed", "router-released-shared-unlisted",
+            "router-skill-shared-only");
+
+    @Test
+    void everyRouterThatInitWroteStopsOn2_3AndCarriesOnOn2_2() throws IOException {
+        var v23 = detectVerdicts("2.3.0");
+        var v22 = detectVerdicts("2.2.0");
+
+        Set<String> written23 = new TreeSet<>(v23.get(Verdict.STOP));
+        written23.removeAll(HAND_BUILT);
+        assertTrue(written23.size() >= 30, "2.3.0 init-written layouts that stop: " + written23);
+        assertEquals(Set.of(), v23.get(Verdict.CARRY_ON), "every router 2.3.0 counts is its own");
+        assertEquals(UNCOUNTED, v23.get(Verdict.NO_ROUTER), "2.3.0 router files no tool counts");
+
+        // The same init-written cases under 2.2.0 carry on; only the hand-seeded routers, which lack every reference,
+        // read as 2.3 there (the documented risk of a router edited or seeded without its references).
+        Set<String> seeded = new TreeSet<>(HAND_BUILT);
+        seeded.removeAll(UNCOUNTED);
+        assertEquals(seeded, v22.get(Verdict.STOP), "2.2.0 layouts that stop");
+        assertTrue(v22.get(Verdict.CARRY_ON).containsAll(written23), "every 2.3.0 init-written case carries on under 2.2.0");
+        assertEquals(UNCOUNTED, v22.get(Verdict.NO_ROUTER), "2.2.0 router files no tool counts");
+    }
+
+    @Test
+    void updatingFrom2_2To2_3TurnsCarryingOnIntoAStop() throws IOException {
+        Path dir = FixtureVersions.CLI.resolve("2.3.0/update-migration");
+        JsonObject texts = json(dir.resolve("texts.json"));
+        Path migration = dir.resolve("router-from-2.2.0");
+        JsonObject before = json(migration.resolve("before.json"));
+        JsonObject after = json(migration.resolve("after.json"));
+        assertTrue(before.toString().contains("without-skills.md"), "capture precondition: 2.2's router");
+        assertFalse(after.toString().contains("without-skills.md"), "capture precondition: 2.3 dropped the reference");
+
+        assertFalse(stops("2.3.0", before, texts), "2.2's router, before the update");
+        assertTrue(stops("2.3.0", after, texts), "2.3's router, after it");
+    }
+
+    @Test
+    void aMachineWideRouterDecidesWhenTheProjectHasNone() throws IOException {
+        for (String version : new String[] {"2.2.0", "2.3.0"}) {
+            Path file = FixtureVersions.CLI.resolve(version).resolve("skills-scope/machine-only/layout.json");
+            JsonObject layout = json(file);
+            assertFalse(layout.getAsJsonObject("home").keySet().isEmpty(), "capture precondition: a machine install");
+            assertEquals(version.equals("2.3.0"), stops(version, layout, null), version);
+        }
+    }
+
+    @Test
+    void machineSkillsNotReadYetNeverCauseAStop() throws IOException {
+        Path project = tmp.resolve("unread");
+        Path home = tmp.resolve("unread-home");
+        FixtureLayout.materialize(json(FixtureVersions.CLI.resolve("2.3.0/skills-scope/machine-only/layout.json")),
+                project, home, FixtureLayout.LinkMode.SYMLINK_OR_COPY);
+        // The cache hasn't loaded: no machine skills are known, so no router is found and the prompt is kept.
+        assertFalse(MissingWorkflow.stops(project, HomeSkills.NONE, "2.3.0", () -> false));
+    }
+
+    @Test
+    void aProjectWithoutARouterCarriesOn() throws IOException {
+        // 2.1.1 installs no router.
+        assertFalse(stops("2.1.1", json(FixtureVersions.CLI.resolve("2.1.1/detect/claude/layout.json")), null));
+        Path empty = Files.createDirectories(tmp.resolve("empty"));
+        assertFalse(MissingWorkflow.stops(empty, HomeSkills.NONE, null, () -> false));
+    }
+
+    // --- The saved profile ---
+
+    private Path config(String version, String testCase, String which) throws IOException {
+        String text = Files.readString(FixtureVersions.CLI.resolve(version)
+                .resolve("profile-migration").resolve(testCase).resolve("config-" + which + ".json"));
+        Path file = tmp.resolve(version + "-" + testCase + "-" + which + ".json");
+        if (!text.strip().equals("absent")) Files.writeString(file, text);
+        return file;
+    }
+
+    @Test
+    void aProfileIsSavedOnlyWhenTheConfigFileNamesOne() throws IOException {
+        for (String version : new String[] {"2.0.0", "2.1.1", "2.2.0", "2.3.0"}) {
+            // The case the notice exists for: no profile saved, and update then saved one without apply.
+            assertFalse(MissingWorkflow.profileSaved(config(version, "unsaved", "before")), version);
+            String update = Files.readString(FixtureVersions.CLI.resolve(version)
+                    .resolve("profile-migration/unsaved/update.stdout"));
+            assertTrue(update.contains("Migrated: custom profile"), version + ": capture precondition");
+            assertFalse(Files.readString(FixtureVersions.CLI.resolve(version)
+                    .resolve("profile-migration/unsaved/skills-after.txt")).contains("openspec-apply-change"), version);
+            assertTrue(MissingWorkflow.profileSaved(config(version, "unsaved", "after")), version);
+
+            // Saved first: update restores the workflow.
+            assertTrue(MissingWorkflow.profileSaved(config(version, "saved-core", "before")), version);
+            assertTrue(Files.readString(FixtureVersions.CLI.resolve(version)
+                    .resolve("profile-migration/saved-core/skills-after.txt")).contains("openspec-apply-change"), version);
+        }
+    }
+
+    @Test
+    void aConfigFileTheMigrationCantReadCountsAsSaved() throws IOException {
+        // computeProfileMigration skips the migration on a file it can't parse; one without a profile key migrates.
+        Path broken = Files.writeString(tmp.resolve("broken.json"), "{ not json");
+        assertTrue(MissingWorkflow.profileSaved(broken));
+        Path noProfile = Files.writeString(tmp.resolve("flags.json"), "{\"featureFlags\":{}}");
+        assertFalse(MissingWorkflow.profileSaved(noProfile));
+    }
+}

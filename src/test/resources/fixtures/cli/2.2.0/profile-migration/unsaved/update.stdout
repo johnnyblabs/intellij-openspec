@@ -1,0 +1,11 @@
+Migrated: custom profile with 5 workflows
+New in this version: /openspec-propose. Try 'openspec config profile core' for the streamlined experience.
+Updating 1 tool(s): claude (config sync)
+
+
+✓ Updated: Claude Code (v2.2.0)
+Removed: 1 skill directories (deselected workflows)
+Note: Your custom profile is missing 1 core workflow: apply
+Run `openspec config profile` to add it, or `openspec config profile core` to use the core set.
+Tools: Claude Code
+

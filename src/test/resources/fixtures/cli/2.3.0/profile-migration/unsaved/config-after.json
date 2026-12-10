@@ -1,0 +1,11 @@
+{
+  "featureFlags": {},
+  "profile": "custom",
+  "workflows": [
+    "propose",
+    "explore",
+    "update",
+    "sync",
+    "archive"
+  ]
+}
