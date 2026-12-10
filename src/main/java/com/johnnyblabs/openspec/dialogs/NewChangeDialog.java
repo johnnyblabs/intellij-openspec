@@ -7,6 +7,7 @@ import com.intellij.ui.components.JBLabel;
 import com.intellij.ui.components.JBTextField;
 import com.intellij.util.ui.FormBuilder;
 import com.intellij.util.ui.JBUI;
+import com.johnnyblabs.openspec.services.LifecycleGate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,11 +22,13 @@ public class NewChangeDialog extends DialogWrapper {
     static final String HINT = "Creates the change without any artifact. Then create its artifacts one at a time, "
             + "starting with the first, from the workflow panel or with Continue.";
 
+    private final Project project;
     private final JBTextField nameField;
     private final SchemaChoice schema;
 
     public NewChangeDialog(@NotNull Project project) {
         super(project, false);
+        this.project = project;
         setTitle("New Change");
         nameField = new JBTextField();
         nameField.getEmptyText().setText("e.g., add-user-auth");
@@ -49,6 +52,27 @@ public class NewChangeDialog extends DialogWrapper {
     protected @Nullable ValidationInfo doValidate() {
         if (nameField.getText().isBlank()) return new ValidationInfo("Change name is required", nameField);
         return null;
+    }
+
+    /**
+     * Before the change is created: creating it here runs OpenSpec directly, which runs no lifecycle actions, so with
+     * create actions configured (or an invalid config) the notice asks first, over this dialog. Cancel keeps the dialog
+     * open with what was typed; a handoff closes it without creating anything.
+     */
+    @Override
+    protected void doOKAction() {
+        if (!getOKAction().isEnabled()) return;
+        LifecycleGate.Prepared lifecycle = LifecycleGate.prepareWithProgress(project, LifecycleGate.Flow.NEW_CHANGE);
+        switch (LifecycleGate.ask(project, lifecycle, getChangeName(), getContentPanel())) {
+            case CONTINUE -> super.doOKAction();
+            case HANDOFF -> close(CANCEL_EXIT_CODE);
+            case CANCEL -> { }
+        }
+    }
+
+    /** Presses OK as a user would, for tests that can't show the dialog. */
+    public void clickOkForTest() {
+        doOKAction();
     }
 
     public String getChangeName() {

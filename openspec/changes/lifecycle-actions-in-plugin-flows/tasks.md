@@ -16,9 +16,9 @@
 
 ## 3. New Change, and Propose and Fast-Forward with Direct API
 
-- [ ] 3.1 Show the notice from `NewChangeDialog`'s OK, over the still-open dialog, for `change.create.*` actions or an invalid config, with a handoff to the new-change workflow; verify with tests (via `setCliForTest` and the gate's seams) that Continue runs exactly one `new change`, the handoff runs none, and Cancel keeps the dialog open; keep `NewChangeActionTest` green
-- [ ] 3.2 Do the same at the top of `proposeAndGenerate` for Propose and the Fast-Forward form with Direct API, each handing off to its own workflow (propose, ff-change); verify with tests (via `setNewChangeCliForTest`) that each offers its own skill, Continue creates exactly as before, and the handoff creates nothing; keep `ProposeRunPanelTest` green
-- [ ] 3.3 Update the tree's `Lifecycle actions` preview text (`SpecPreviewRenderer`: who handles them, and the invalid-config consequence) to say the plugin's flows tell you before they skip actions, with its tests; document the create notice in `docs/feature-reference.md` and `CHANGELOG.md`; verify `DocumentationHygieneTest` passes
+- [x] 3.1 Show the notice from `NewChangeDialog`'s OK, over the still-open dialog, for `change.create.*` actions or an invalid config, with a handoff to the new-change workflow; verified in `CreateLifecycleNoticeTest` (Continue closes with OK so the action creates as before, Cancel keeps the dialog open with the typed name, the handoff closes it with Cancel so nothing is created, archive-only actions don't ask); `NewChangeActionTest` stays green
+- [x] 3.2 Do the same for Propose with Direct API (in `ProposeChangeDialog`'s OK, only in Direct API mode) and the Fast-Forward form's Go, each handing off to its own workflow with the description; verified in `CreateLifecycleNoticeTest` (Propose: handoff, Continue, Cancel keeps the description, a handoff-mode dialog never asks) and `ProposeRunPanelTest` (Fast-Forward: Cancel leaves the form, the handoff names `openspec-ff-change`, Continue runs `new change`); the gate sits in the callers, not `proposeAndGenerate`, whose error callback would report a stop as a failure
+- [x] 3.3 Update the tree's `Lifecycle actions` preview text (`SpecPreviewRenderer`: who handles them, and the invalid-config consequence) to say the plugin's flows tell you before they skip actions, with its tests; document the create notice in `docs/feature-reference.md` and `CHANGELOG.md`; verify `DocumentationHygieneTest` passes
 
 ## 4. Apply
 

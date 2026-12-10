@@ -111,6 +111,10 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
     protected void tearDown() throws Exception {
         try {
             WorkflowActionPanel.setNewChangeCliForTest(null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setChooserForTest(null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setHandoffForTest(null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest(null);
             if (workflowPanel != null) workflowPanel.disposeForTest();
             if (workflowPanel != null) PanelStatusTestSupport.awaitIdle(workflowPanel);
             if (changeDir != null) {
@@ -120,6 +124,47 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
         } finally {
             super.tearDown();
         }
+    }
+
+    /** The Fast-Forward form with create actions configured (the 2.3.0 create-only capture), answering {@code choice}. */
+    private List<String> ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice choice) {
+        List<String> events = new java.util.concurrent.CopyOnWriteArrayList<>();
+        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), "2.3.0");
+        String base = "2.3.0/lifecycle/create-only/lifecycle-actions";
+        com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(p -> com.johnnyblabs.openspec.util.LifecycleActions.read(
+                new CliRunner.CliResult(0, com.johnnyblabs.openspec.util.CliFixtures.text(base + ".json"), "")));
+        com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest((p, flow) ->
+                new com.johnnyblabs.openspec.services.WorkflowInvocation.Found(
+                        com.johnnyblabs.openspec.services.AiToolRegistry.byName("Claude Code"), "/" + flow.skill()));
+        com.johnnyblabs.openspec.services.LifecycleGate.setChooserForTest((p, parent, prepared) -> {
+            events.add("notice " + prepared.flow());
+            return choice;
+        });
+        com.johnnyblabs.openspec.services.LifecycleGate.setHandoffForTest((p, prepared, args) ->
+                events.add("handoff " + prepared.flow().skill() + " " + args));
+        WorkflowActionPanel.setNewChangeCliForTest((p, args) -> {
+            events.add("new change");
+            return new CliRunner.CliResult(1, "", "stop here");
+        });
+        workflowPanel.ffGoForTest(REQUEST);
+        dispatch();
+        return events;
+    }
+
+    public void testFastForwardAsksBeforeCreatingAndCancelLeavesTheForm() throws Exception {
+        assertEquals(List.of("notice FAST_FORWARD"), ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL));
+        assertTrue("the form still takes input", workflowPanel.ffFormEnabledForTest());
+    }
+
+    public void testFastForwardHandsOffToTheFfWorkflowWithTheDescription() throws Exception {
+        assertEquals(List.of("notice FAST_FORWARD", "handoff openspec-ff-change " + REQUEST),
+                ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice.HANDOFF));
+    }
+
+    public void testFastForwardContinueCreatesTheChangeAsBefore() throws Exception {
+        List<String> events = ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE);
+        waitFor(() -> events.contains("new change"));
+        assertEquals(List.of("notice FAST_FORWARD", "new change"), events);
     }
 
     public void testTheRunStopsOnceTheChangeIsReadyToApplyAndSaysSo() throws Exception {

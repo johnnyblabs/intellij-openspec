@@ -100,6 +100,34 @@ public class ProposeChangeDialog extends DialogWrapper {
         return null;
     }
 
+    /**
+     * With Direct API the plugin creates the change itself, which runs OpenSpec directly and so no lifecycle actions:
+     * with create actions configured (or an invalid config) the notice asks first, over this dialog. Cancel keeps the
+     * dialog open with what was typed; a handoff to the propose workflow closes it without creating anything. A
+     * handoff-mode dialog creates nothing, so it never asks.
+     */
+    @Override
+    protected void doOKAction() {
+        if (!getOKAction().isEnabled()) return;
+        if (!directApi) {
+            super.doOKAction();
+            return;
+        }
+        com.johnnyblabs.openspec.services.LifecycleGate.Prepared lifecycle =
+                com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
+                        com.johnnyblabs.openspec.services.LifecycleGate.Flow.PROPOSE);
+        switch (com.johnnyblabs.openspec.services.LifecycleGate.ask(project, lifecycle, getDescription(), getContentPanel())) {
+            case CONTINUE -> super.doOKAction();
+            case HANDOFF -> close(CANCEL_EXIT_CODE);
+            case CANCEL -> { }
+        }
+    }
+
+    /** Presses OK as a user would, for tests that can't show the dialog. */
+    public void clickOkForTest() {
+        doOKAction();
+    }
+
     public String getDescription() {
         return descriptionField.getText().trim();
     }

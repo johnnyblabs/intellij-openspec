@@ -161,7 +161,8 @@ class LifecycleTreeContractTest {
                     c[1] + ": " + html);
             assertTrue(html.contains(SpecPreviewRenderer.LIFECYCLE_WHO), c[1]);
             assertTrue(html.contains("once the agent's OpenSpec skills come from OpenSpec 2.3 or later"), c[1]);
-            assertTrue(html.contains("This plugin never runs them. Its New Change, Archive and Bulk Archive skip them too."));
+            assertTrue(html.contains("This plugin never runs them. Its New Change, Archive and Bulk Archive, and Propose and"
+                    + " Fast-Forward with Direct API, skip them, and say so before they run"));
             assertFalse(html.contains("<a "), "nothing to click: " + html);
         }
         // Sources no capture produces: input derived from a capture with the source replaced.

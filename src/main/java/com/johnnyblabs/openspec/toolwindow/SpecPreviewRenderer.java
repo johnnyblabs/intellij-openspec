@@ -501,14 +501,16 @@ public final class SpecPreviewRenderer {
         return rel;
     }
 
-    /** The sentence on who handles lifecycle actions: the plugin never runs them, and neither do its direct actions. */
+    /** Who handles lifecycle actions: the plugin never runs them; its direct flows skip them and say so first. */
     static final String LIFECYCLE_WHO = "OpenSpec's workflows in your AI agent handle them at their built-in hooks when it"
             + " creates, applies or archives a change, once the agent's OpenSpec skills come from OpenSpec 2.3 or later"
             + " (openspec update refreshes them). An action on a custom hook is handled only when something invokes that"
-            + " hook. This plugin never runs them. Its New Change, Archive and Bulk Archive skip them too.";
+            + " hook. This plugin never runs them. Its New Change, Archive and Bulk Archive, and Propose and Fast-Forward"
+            + " with Direct API, skip them, and say so before they run, offering your agent's workflow instead.";
     static final String LIFECYCLE_INVALID_CONSEQUENCE = "Until this is fixed, your agent's OpenSpec workflows stop before"
             + " creating, applying or archiving a change, once its OpenSpec skills come from OpenSpec 2.3 or later. This"
-            + " plugin's New Change, Archive and Bulk Archive don't check the block.";
+            + " plugin's New Change, Archive and Bulk Archive, and Propose and Fast-Forward with Direct API, say so before"
+            + " they run, and go ahead if you continue, as the openspec commands do.";
 
     /** What a mode means, in upstream's words ({@code dist/core/lifecycle.js} handling), or null for a mode it lacks. */
     static String modeMeaning(String mode) {

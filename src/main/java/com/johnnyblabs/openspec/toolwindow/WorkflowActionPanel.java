@@ -2099,12 +2099,38 @@ public class WorkflowActionPanel extends JPanel {
         ffGoButton.setEnabled(!ffDescriptionField.getText().isBlank());
     }
 
+    /** Fills the Fast-Forward form's description and presses Go, as a user would. */
+    @org.jetbrains.annotations.TestOnly
+    void ffGoForTest(String description) {
+        ffDescriptionField.setText(description);
+        onFfGo();
+    }
+
+    /** Whether the Fast-Forward form still takes input (Cancel leaves it so). */
+    @org.jetbrains.annotations.TestOnly
+    boolean ffFormEnabledForTest() {
+        return ffDescriptionField.isEnabled();
+    }
+
     private void onFfGo() {
-        ffInputActive = false;
         String description = ffDescriptionField.getText().trim();
         String changeName = ffNameOverrideField.getText().isBlank()
                 ? deriveKebabName(description)
                 : ffNameOverrideField.getText().trim();
+        // The form creates the change itself (Direct API), which runs OpenSpec directly and so no lifecycle actions:
+        // with create actions configured the notice asks first. Cancel leaves the form as it is; a handoff to the
+        // fast-forward workflow closes it without creating anything.
+        com.johnnyblabs.openspec.services.LifecycleGate.Prepared lifecycle =
+                com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
+                        com.johnnyblabs.openspec.services.LifecycleGate.Flow.FAST_FORWARD);
+        com.johnnyblabs.openspec.services.LifecycleGate.Choice gate =
+                com.johnnyblabs.openspec.services.LifecycleGate.ask(project, lifecycle, description, this);
+        if (gate == com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL) return;
+        if (gate == com.johnnyblabs.openspec.services.LifecycleGate.Choice.HANDOFF) {
+            onFfCancel();
+            return;
+        }
+        ffInputActive = false;
 
         // Disable form
         ffGoButton.setEnabled(false);
