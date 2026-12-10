@@ -9,9 +9,9 @@ Two cases captured on CLI 2.3.0 failed when replayed, and the linked tracker ent
 
 ## What Changes
 
-- **Capture both cases on 2.2.0 and 2.3.0** (`scripts/capture-ai-tools-fixtures.py`), so the 2.x verdicts are held by real runs; the cases were captured only on 1.x before.
+- **Capture both cases on 2.2.0 and 2.3.0, and the Antigravity case on 2.0.0, 2.1.0 and 2.1.1** (`scripts/capture-ai-tools-fixtures.py`), so the 2.x verdicts are held by real runs; the cases were captured only on 1.x before.
 - **`OpenSpecTargetListContractTest`:** a set-up tool the list doesn't name is accepted only when one of its own older folders holds an OpenSpec skill, as upstream's `skillDirsForTool` counts it; every other set-up tool must be listed, as before.
-- **`BuiltInAddContractTest`:** "the add loses a tool that was set up" compares against upstream's captured set-up verdict (`configured.json`) for captured layouts; derived layouts with no capture keep the detected list.
+- **`BuiltInAddContractTest`:** a tool lost after the add is excused only when upstream drops it the same way: it isn't set up in the capture (`configured.json`), the add created the tool list, and the list doesn't name it. Every other loss still fails.
 - **`AiToolDetectionContractTest`:** its per-release case count grows by the two new captures.
 - No plugin code changes: detection and the built-in add already follow upstream.
 

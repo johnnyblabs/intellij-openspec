@@ -79,7 +79,18 @@ class OpenSpecTargetListContractTest {
                                 && !name.equals("own-files-links-removed")) {
                             // Upstream's set-up verdict: Trae CN's folder also makes Trae available, but only the listed
                             // one is set up.
-                            assertEquals(configured(c, detected), ids.stream().sorted().toList(), "the listed tools are upstream's verdict");
+                            List<String> configured = configured(c, detected);
+                            List<String> listed = ids.stream().sorted().toList();
+                            assertTrue(configured.containsAll(listed), "every listed tool is set up: " + listed + " vs " + configured);
+                            // Upstream also sets up a tool the list leaves out through its own folders (skillDirsForTool,
+                            // 2.3.0 tool-detection.js:90-101). Only the older-folder route is accepted here, deliberately
+                            // narrowly: a case set up another way fails until it is looked at.
+                            for (String t : configured) {
+                                if (listed.contains(t)) continue;
+                                assertTrue(setUpThroughAnOlderFolder(layout, t, v),
+                                        t + " is set up but not listed, and none of its older folders holds a " + v + " skill");
+                                exemptedUnlisted.add(v + "/" + name + ":" + t);
+                            }
                         }
                         // own-files marks a tool OpenSpec gave files of its own: on 2.x, its links (no commands). The
                         // ROUTER_HAND_LISTS name a linked tool without the mark init would write.
@@ -106,6 +117,15 @@ class OpenSpecTargetListContractTest {
             }
         }
         assertTrue(lists2x >= 40, "sanity: the 2.x captures hold lists");
+        // Runs last: the older-folder exception holds exactly the captured Antigravity case on every 2.x release, so it
+        // can't widen without this failing.
+        tests.add(DynamicTest.dynamicTest("unlisted set-up tools are only the known older-folder case", () -> {
+            Set<String> expected = new TreeSet<>();
+            for (String v : List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
+                expected.add(v + "/antigravity-legacy-skill-beside-agents-owner:antigravity");
+            }
+            assertEquals(expected, exemptedUnlisted);
+        }));
         return tests.stream();
     }
 
@@ -175,6 +195,22 @@ class OpenSpecTargetListContractTest {
     }
 
     /** What upstream counted as set up for the case ({@code configured.json}), or its detection where not captured. */
+    /** The set-up tools a captured 2.x list leaves out, each through one of its older folders. */
+    private final Set<String> exemptedUnlisted = new TreeSet<>();
+
+    /** Whether one of {@code toolId}'s older folders holds one of release {@code v}'s skills in the captured layout. */
+    private static boolean setUpThroughAnOlderFolder(JsonObject layout, String toolId, String v) {
+        AiToolRegistry.AiTool tool = AiToolRegistry.byId(toolId);
+        if (tool == null) return false;
+        JsonObject files = layout.getAsJsonObject("project");
+        for (String legacy : tool.legacySkillsDirs()) {
+            for (String skill : AiToolRegistry.skillNames(v)) {
+                if (files.has(legacy + "/skills/" + skill + "/SKILL.md")) return true;
+            }
+        }
+        return false;
+    }
+
     private static List<String> configured(Path c, List<String> detected) throws java.io.IOException {
         Path file = c.resolve("configured.json");
         if (!Files.exists(file)) return detected;

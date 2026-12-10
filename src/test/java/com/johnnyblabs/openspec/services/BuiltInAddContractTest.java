@@ -100,14 +100,14 @@ class BuiltInAddContractTest {
                 tests.add(DynamicTest.dynamicTest(v + "/" + captured, () -> {
                     JsonObject layout = JsonParser.parseString(Files.readString(c.resolve("layout.json"))).getAsJsonObject();
                     List<String> wrong = new ArrayList<>();
-                    checkLayout(v, rules, captured, layout, wrong, checked, refused2x, applied2x);
+                    checkLayout(v, rules, captured, layout, configuredCapture(c), wrong, checked, refused2x, applied2x);
                     // The damage case no capture has: a 2.x project whose list was deleted, its links left. Derived by
                     // removing only the captured list file.
                     if (rules.is2x() && layout.has("links")
                             && layout.getAsJsonObject("project").has(".agents/skills/" + SkillToolList.FILE)) {
                         JsonObject derived = layout.deepCopy();
                         derived.getAsJsonObject("project").remove(".agents/skills/" + SkillToolList.FILE);
-                        checkLayout(v, rules, captured + "-list-deleted", derived, wrong, checked, refused2x, applied2x);
+                        checkLayout(v, rules, captured + "-list-deleted", derived, null, wrong, checked, refused2x, applied2x);
                     }
                     assertEquals(List.of(), wrong, String.join("\n", wrong));
                 }));
@@ -123,8 +123,23 @@ class BuiltInAddContractTest {
         return tests.stream();
     }
 
-    private void checkLayout(String v, DetectionRules rules, String name, JsonObject layout, List<String> wrong,
-                             int[] checked, int[] refused2x, int[] applied2x) throws IOException {
+    /** The tools upstream set up in a captured case ({@code configured.json}), as registry ids, or {@code null}. */
+    private static Set<String> configuredCapture(Path c) throws IOException {
+        Path file = c.resolve("configured.json");
+        if (!Files.exists(file)) return null;
+        Set<String> out = new java.util.TreeSet<>();
+        for (com.google.gson.JsonElement id : JsonParser.parseString(Files.readString(file)).getAsJsonArray()) {
+            out.add(SkillToolList.ALIASES.getOrDefault(id.getAsString(), id.getAsString()));
+        }
+        return out;
+    }
+
+    /**
+     * @param configured upstream's set-up verdict for a captured layout ({@code configured.json}); {@code null} for a
+     *                   layout with no capture of it, which then excuses no lost tool
+     */
+    private void checkLayout(String v, DetectionRules rules, String name, JsonObject layout, Set<String> configured,
+                             List<String> wrong, int[] checked, int[] refused2x, int[] applied2x) throws IOException {
         Path root = tmp.resolve(v).resolve(name);
         Path project = root.resolve("project");
         Path home = root.resolve("home");
@@ -133,6 +148,11 @@ class BuiltInAddContractTest {
         String listBefore = Files.exists(list) ? Files.readString(list, StandardCharsets.UTF_8) : null;
         boolean shows2x = DetectionRules.fromDisk(project).is2x();
         List<AiTool> before = AiToolDetector.detect(project, home, rules);
+        // On 2.x, where the excuse below applies, every tool upstream set up is detected. (1.x's shared-root
+        // reconciliation can set up a tool the detector reports under the root's owner.)
+        if (configured != null && rules.is2x() && !before.stream().map(AiTool::id).toList().containsAll(configured)) {
+            wrong.add(v + "/" + name + ": a tool upstream set up isn't detected: " + configured + " vs " + before);
+        }
         Set<String> original = shape(project);
         for (AiTool tool : AiToolRegistry.all()) {
             if (AiToolRegistry.builtInDir(tool) == null || !rules.knows(tool)) continue;
@@ -159,6 +179,13 @@ class BuiltInAddContractTest {
             // those files (1.x gsd: the list already names it); writing the list never may.
             if (decision == BuiltInAdd.CREATE_DIR && Objects.equals(tool.skillsDir(), ".agents")) {
                 lost.removeIf(t -> Objects.equals(t.skillsDir(), ".agents"));
+            }
+            // Upstream's own drop (available-tools.js:48-49, 2.x): once the project lists its tools, an unlisted tool's
+            // skills folder counts only with an OpenSpec skill in it. A tool upstream only detected, left out of the list
+            // this add created, goes from upstream's verdict too, as its own init does.
+            if (configured != null && createdList != null && rules.is2x()) {
+                List<String> listedNow = SkillToolList.ids(SkillToolList.entries(project, rules));
+                lost.removeIf(t -> !configured.contains(t.id()) && !listedNow.contains(t.id()));
             }
             if (!lost.isEmpty()) {
                 wrong.add(id + " " + decision + ": the add loses a tool that was set up: before " + before + ", after " + after);

@@ -745,11 +745,11 @@ Each `detect/<case>/` is a project built by real `openspec init --tools …` run
 
 Other cases:
 - `amp-files-from-1.14`: Amp's files as 1.14.3 writes them, read by 1.13.2, which has no Amp. The verdict is `agents`, for detection and set-up alike.
-- `aider-desk-skills`: a 2.1 tool. 1.7.0, 1.8.0 and 1.17.0 detect nothing.
+- `aider-desk-skills`: a 2.1 tool. 1.7.0, 1.8.0 and 1.17.0 detect nothing. 2.2.0 and 2.3.0 (captured 2026-12-10) detect `aider-desk` from the empty folder and set up nothing (`configured.json` `[]`); a tool list naming another tool hides it, since an unlisted tool's skills folder then counts only with an OpenSpec skill in it.
 - **Set-up boundaries** (`configured.json`, replayed by `ConfiguredToolsContractTest` on every release with captures):
   - `claude-commands-only`: commands with no skills are set up on 1.7.0, not on 1.6.0.
   - `antigravity-legacy-workflows-only`: Antigravity's old `.agent/workflows` are set up on 1.17.0, not on 1.11.0 or 1.14.3.
-  - `antigravity-legacy-skill-beside-agents-owner` (1.10.0, 1.11.0): an old-folder skill beside an `.agents` folder that `agents` owns. Set up both times, so not a boundary.
+  - `antigravity-legacy-skill-beside-agents-owner` (1.10.0, 1.11.0, 2.0.0, 2.1.0, 2.1.1, 2.2.0, 2.3.0): an old-folder skill beside an `.agents` folder that `agents` owns. Set up on every capture, so not a boundary. On 2.x the tool list names only `agents`: Antigravity is set up through its own old `.agent/skills` folder, which `skillDirsForTool` always searches.
 - `agents-empty-dir`, `agents-unmarked-generic` and `minimax-global` were also captured on 1.7.0 or 1.8.0. Two cases exist only from 1.8.0, because `init --tools agents` and `minimax-code` arrived then.
 
 The 1.x registry dumps from 1.3.0 to 1.17.0 are compared tool by tool against `AiToolRegistry.asOf1x` (`AiToolRegistryContractTest`), reading 1.6's `windsurf` id as `devin`. Only five tools changed shape within 1.x: kimi and devin (1.7.0), codex and agents (1.8.0), and antigravity (1.11.0).
