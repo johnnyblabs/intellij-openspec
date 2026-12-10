@@ -12,6 +12,7 @@ import com.johnnyblabs.openspec.model.Change;
 import com.johnnyblabs.openspec.services.ArchiveReadinessService;
 import com.johnnyblabs.openspec.dialogs.ArchiveSyncPrompt;
 import com.johnnyblabs.openspec.services.ArchiveDispatch;
+import com.johnnyblabs.openspec.services.LifecycleGate;
 import com.johnnyblabs.openspec.services.SpecSyncService;
 import com.johnnyblabs.openspec.services.ChangeService;
 import com.johnnyblabs.openspec.util.OpenSpecNotifier;
@@ -65,12 +66,14 @@ public class OpenSpecVerifyAction extends OpenSpecBaseAction {
                         ? project.getService(SpecSyncService.class).retiringCapabilities(changeName) : java.util.List.of();
                 boolean archiveOffered = VerifyDialog.archiveOffered(project);
                 VerifyHandoff.Target agent = VerifyHandoff.resolve(project);
+                LifecycleGate.Prepared lifecycle = archiveOffered
+                        ? LifecycleGate.prepare(project, LifecycleGate.Flow.ARCHIVE) : null;
 
                 ApplicationManager.getApplication().invokeLater(() -> {
                     VerifyDialog dialog = VerifyDialog.report(project, result, archiveOffered, agent.label());
                     dialog.show();
                     if (VerifyDialog.archiveRequested(dialog.getExitCode())) {
-                        archiveChange(project, changeService, target, hasDeltaSpecs, retiring);
+                        archiveChange(project, changeService, target, hasDeltaSpecs, retiring, lifecycle);
                     } else if (VerifyDialog.handoffRequested(dialog.getExitCode())) {
                         VerifyHandoff.deliver(project, changeName, agent);
                     }
@@ -80,8 +83,10 @@ public class OpenSpecVerifyAction extends OpenSpecBaseAction {
     }
 
     private void archiveChange(Project project, ChangeService changeService, Change target, boolean hasDeltaSpecs,
-                               java.util.List<String> retiring) {
+                               java.util.List<String> retiring, LifecycleGate.Prepared lifecycle) {
         String changeName = target.getName();
+        // Archiving here runs OpenSpec directly, which runs no lifecycle actions: say so first when some are configured.
+        if (lifecycle != null && !LifecycleGate.proceed(project, lifecycle, changeName, null)) return;
         Boolean sync = ArchiveSyncPrompt.choose(project, changeName, hasDeltaSpecs, retiring);
         if (sync == null) {
             return;

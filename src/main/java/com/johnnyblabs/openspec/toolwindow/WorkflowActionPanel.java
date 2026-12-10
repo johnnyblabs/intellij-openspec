@@ -2305,6 +2305,12 @@ public class WorkflowActionPanel extends JPanel {
         }
         String changeName = activeChangeName;
 
+        // Archiving here runs OpenSpec directly, which runs no lifecycle actions: say so first when some are configured.
+        com.johnnyblabs.openspec.services.LifecycleGate.Prepared lifecycle =
+                com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
+                        com.johnnyblabs.openspec.services.LifecycleGate.Flow.ARCHIVE);
+        if (!com.johnnyblabs.openspec.services.LifecycleGate.proceed(project, lifecycle, changeName, this)) return;
+
         // What a sync would delete, read for this change now (it reads the disk, perhaps the CLI): never a stale value.
         List<String> retiring = !hasDeltaSpecs ? List.of()
                 : com.intellij.openapi.progress.ProgressManager.getInstance().runProcessWithProgressSynchronously(

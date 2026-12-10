@@ -111,6 +111,20 @@ public final class LifecycleGate {
         void deliver(Project project, Prepared prepared, String args);
     }
 
+    /** Finds the tool with the flow's workflow. Off the EDT. */
+    @FunctionalInterface
+    public interface Finder {
+        WorkflowInvocation.@Nullable Found find(Project project, Flow flow);
+    }
+
+    private static final Finder REAL_FINDER = (project, flow) -> WorkflowInvocation.find(project, flow.workflowId(), flow.skill());
+    private static volatile Finder finder = REAL_FINDER;
+
+    @TestOnly
+    public static void setFinderForTest(@Nullable Finder testFinder) {
+        finder = testFinder == null ? REAL_FINDER : testFinder;
+    }
+
     private static final Reader REAL_READER = LifecycleGate::readFromCli;
     private static final Chooser REAL_CHOOSER = LifecycleNotice::show;
     private static final Handoff REAL_HANDOFF = LifecycleGate::deliver;
@@ -150,12 +164,14 @@ public final class LifecycleGate {
         if (notice instanceof LifecycleBypass.None) return new Prepared(flow, notice, null, DeliveryMode.CLIPBOARD);
         DeliveryMethodResolver resolver = project.getService(DeliveryMethodResolver.class);
         DeliveryMode mode = resolver != null ? resolver.resolve().mode() : DeliveryMode.CLIPBOARD;
-        return new Prepared(flow, notice, WorkflowInvocation.find(project, flow.workflowId(), flow.skill()), mode);
+        return new Prepared(flow, notice, finder.find(project, flow), mode);
     }
 
     /** {@link #prepare} from the EDT, under a modal progress, as the panel reads what a sync would retire. */
     public static Prepared prepareWithProgress(@NotNull Project project, @NotNull Flow flow) {
-        if (!ApplicationManager.getApplication().isDispatchThread()) return prepare(project, flow);
+        if (!ApplicationManager.getApplication().isDispatchThread() || !hasLifecycleActions(project)) {
+            return prepare(project, flow);
+        }
         return ProgressManager.getInstance().runProcessWithProgressSynchronously(
                 () -> prepare(project, flow), "Reading lifecycle actions", false, project);
     }
@@ -167,13 +183,22 @@ public final class LifecycleGate {
      */
     public static boolean proceed(@NotNull Project project, @NotNull Prepared prepared, @NotNull String handoffArgs,
                                   @Nullable Component parent) {
-        if (!prepared.asks()) return true;
+        return ask(project, prepared, handoffArgs, parent) == Choice.CONTINUE;
+    }
+
+    /**
+     * {@link #proceed}, saying what happened: CONTINUE (also when there was nothing to say), HANDOFF once the work was
+     * handed to the agent's workflow, or CANCEL. Call on the EDT.
+     */
+    public static Choice ask(@NotNull Project project, @NotNull Prepared prepared, @NotNull String handoffArgs,
+                             @Nullable Component parent) {
+        if (!prepared.asks()) return Choice.CONTINUE;
         Choice choice = chooser.choose(project, parent, prepared);
         if (choice == Choice.HANDOFF && prepared.offersHandoff()) {
             handoff.deliver(project, prepared, handoffArgs);
-            return false;
+            return Choice.HANDOFF;
         }
-        return choice == Choice.CONTINUE;
+        return choice == Choice.CONTINUE ? Choice.CONTINUE : Choice.CANCEL;
     }
 
     /** Whether the detected CLI has {@code lifecycle actions} (2.3.0+). */

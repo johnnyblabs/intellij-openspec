@@ -33,6 +33,10 @@ public class BulkArchiveConfirmTest extends BasePlatformTestCase {
     protected void tearDown() throws Exception {
         try {
             TestDialogManager.setTestDialog(TestDialog.DEFAULT);
+            com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setChooserForTest(null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setHandoffForTest(null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest(null);
         } finally {
             super.tearDown();
         }
@@ -175,6 +179,94 @@ public class BulkArchiveConfirmTest extends BasePlatformTestCase {
         assertEquals(List.of(), archived);
         assertEquals("", dialog.tableModelForTest().getValueAt(1, 4));
         assertTrue("the dialog is as it was", dialog.isOKActionEnabled());
+    }
+
+    private final List<String> events = new ArrayList<>();
+
+    /** A 2.3 CLI whose lifecycle actions are the capture's, the bulk-archive workflow found, and {@code choice} answered. */
+    private void archiveActionsConfigured(String capture, com.johnnyblabs.openspec.services.LifecycleGate.Choice choice) {
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class), "2.3.0");
+        String base = "2.3.0/lifecycle/" + capture + "/lifecycle-actions";
+        com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(p -> {
+            events.add("read");
+            return com.johnnyblabs.openspec.util.LifecycleActions.read(new com.johnnyblabs.openspec.util.CliRunner.CliResult(
+                    Integer.parseInt(com.johnnyblabs.openspec.util.CliFixtures.text(base + ".exit").strip()),
+                    com.johnnyblabs.openspec.util.CliFixtures.text(base + ".json"), ""));
+        });
+        com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest((p, flow) ->
+                new com.johnnyblabs.openspec.services.WorkflowInvocation.Found(
+                        com.johnnyblabs.openspec.services.AiToolRegistry.byName("Claude Code"), "/" + flow.skill()));
+        com.johnnyblabs.openspec.services.LifecycleGate.setChooserForTest((p, parent, prepared) -> {
+            events.add("notice " + prepared.flow());
+            return choice;
+        });
+        com.johnnyblabs.openspec.services.LifecycleGate.setHandoffForTest((p, prepared, args) ->
+                events.add("handoff " + prepared.flow().skill() + " " + args));
+    }
+
+    /** A question that records it was asked, after the notice, and answers {@code button}. */
+    private BulkArchiveDialog.Question recordedAnswer(int button) {
+        return (title, message, options, defaultOption) -> {
+            events.add("question");
+            return button;
+        };
+    }
+
+    public void testTheLifecycleNoticeComesFirstAndContinueArchivesAsBefore() throws Exception {
+        archiveActionsConfigured("archive-only", com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE);
+        BulkArchiveDialog dialog = dialog(new String[]{"done", "open"}, new int[][]{{2, 2}, {1, 4}},
+                status("1.6.0/status-complete.json"));
+        tickAll(dialog);
+
+        dialog.archiveSelected(recording(), recordedAnswer(0));
+        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+
+        assertEquals(List.of("read", "notice BULK_ARCHIVE", "question"), events);
+        assertEquals(List.of("done", "open"), archived);
+    }
+
+    public void testCancellingTheLifecycleNoticeChangesNothing() throws Exception {
+        archiveActionsConfigured("archive-only", com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL);
+        BulkArchiveDialog dialog = dialog(new String[]{"done", "open"}, new int[][]{{2, 2}, {1, 4}},
+                status("1.6.0/status-complete.json"));
+        tickAll(dialog);
+
+        dialog.archiveSelected(recording(), recordedAnswer(1));
+        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+
+        assertEquals("the incomplete-changes question is never asked", List.of("read", "notice BULK_ARCHIVE"), events);
+        assertEquals(List.of(), archived);
+        assertTrue(dialog.rowsForTest().stream().allMatch(r -> r.selected));
+        assertEquals("", dialog.tableModelForTest().getValueAt(1, 4));
+        assertTrue("the dialog stays open as it was", dialog.isOKActionEnabled());
+        assertFalse(dialog.isDisposed());
+    }
+
+    public void testHandingTheBatchToTheAgentArchivesNothingAndClosesTheDialog() throws Exception {
+        archiveActionsConfigured("archive-only", com.johnnyblabs.openspec.services.LifecycleGate.Choice.HANDOFF);
+        BulkArchiveDialog dialog = dialog(new String[]{"done", "open"}, new int[][]{{2, 2}, {1, 4}},
+                status("1.6.0/status-complete.json"));
+        tickAll(dialog);
+
+        dialog.archiveSelected(recording(), recordedAnswer(0));
+        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+
+        assertEquals(List.of("read", "notice BULK_ARCHIVE", "handoff openspec-bulk-archive-change done open"), events);
+        assertEquals(List.of(), archived);
+        assertEquals(com.intellij.openapi.ui.DialogWrapper.CANCEL_EXIT_CODE, dialog.getExitCode());
+    }
+
+    public void testNoArchiveActionsMeansNoNotice() throws Exception {
+        archiveActionsConfigured("create-only", com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL);
+        BulkArchiveDialog dialog = dialog(new String[]{"a"}, new int[][]{{2, 2}}, status("1.6.0/status-complete.json"));
+        tickAll(dialog);
+
+        dialog.archiveSelected(recording(), recordedAnswer(2));
+        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+
+        assertEquals(List.of("read"), events);
+        assertEquals(List.of("a"), archived);
     }
 
     public void testWithNoReadyChangeTheSecondButtonIsCancel() throws Exception {

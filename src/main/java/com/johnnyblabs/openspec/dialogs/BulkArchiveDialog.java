@@ -24,6 +24,7 @@ import com.johnnyblabs.openspec.services.ArtifactOrchestrationService;
 import com.johnnyblabs.openspec.services.ArchiveDispatch;
 import com.johnnyblabs.openspec.services.ArchiveRules;
 import com.johnnyblabs.openspec.services.ChangeService;
+import com.johnnyblabs.openspec.services.LifecycleGate;
 import com.johnnyblabs.openspec.services.RetirementMarkers;
 import com.johnnyblabs.openspec.services.SpecSyncService;
 import com.johnnyblabs.openspec.util.ApplyPromptBuilder;
@@ -428,6 +429,16 @@ public class BulkArchiveDialog extends DialogWrapper {
     void archiveSelected(Archiver archiver, Question question) {
         List<ChangeRow> selected = rows.stream().filter(r -> r.selected).toList();
         if (selected.isEmpty()) return;
+        // First, before the incomplete-changes question changes any row: archiving here runs OpenSpec directly, which
+        // runs no lifecycle actions. Read once for the batch, as the agent's bulk-archive workflow does.
+        LifecycleGate.Prepared lifecycle = LifecycleGate.prepareWithProgress(project, LifecycleGate.Flow.BULK_ARCHIVE);
+        String names = String.join(" ", selected.stream().map(r -> r.change.getName()).toList());
+        LifecycleGate.Choice gate = LifecycleGate.ask(project, lifecycle, names, getContentPanel());
+        if (gate == LifecycleGate.Choice.HANDOFF) {
+            close(CANCEL_EXIT_CODE); // the agent archives the batch; this dialog archived nothing
+            return;
+        }
+        if (gate == LifecycleGate.Choice.CANCEL) return;
         List<ChangeRow> incomplete = selected.stream().filter(r -> !BulkArchiveReadiness.ready(r)).toList();
         if (!incomplete.isEmpty()) {
             int ready = selected.size() - incomplete.size();

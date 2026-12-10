@@ -15,6 +15,7 @@ import com.johnnyblabs.openspec.services.ArchiveDispatch;
 import com.johnnyblabs.openspec.services.SpecSyncService;
 import com.johnnyblabs.openspec.services.ChangeService;
 import com.johnnyblabs.openspec.services.ArchiveReadinessService;
+import com.johnnyblabs.openspec.services.LifecycleGate;
 import com.johnnyblabs.openspec.util.OpenSpecNotifier;
 import org.jetbrains.annotations.NotNull;
 
@@ -74,11 +75,12 @@ public class OpenSpecArchiveAction extends OpenSpecBaseAction {
                 boolean hasDeltaSpecs = project.getService(SpecSyncService.class).hasDeltaSpecs(target.getName());
                 java.util.List<String> retiring = hasDeltaSpecs
                         ? project.getService(SpecSyncService.class).retiringCapabilities(target.getName()) : java.util.List.of();
+                LifecycleGate.Prepared lifecycle = LifecycleGate.prepare(project, LifecycleGate.Flow.ARCHIVE);
 
                 ApplicationManager.getApplication().invokeLater(() -> {
                     VerifyDialog dialog = new VerifyDialog(project, result);
                     if (dialog.showAndGet()) {
-                        archiveChange(project, changeService, target, hasDeltaSpecs, retiring);
+                        archiveChange(project, changeService, target, hasDeltaSpecs, retiring, lifecycle);
                     }
                 });
             }
@@ -86,8 +88,10 @@ public class OpenSpecArchiveAction extends OpenSpecBaseAction {
     }
 
     private void archiveChange(Project project, ChangeService changeService, Change target, boolean hasDeltaSpecs,
-                               java.util.List<String> retiring) {
+                               java.util.List<String> retiring, LifecycleGate.Prepared lifecycle) {
         String changeName = target.getName();
+        // Archiving here runs OpenSpec directly, which runs no lifecycle actions: say so first when some are configured.
+        if (!LifecycleGate.proceed(project, lifecycle, changeName, null)) return;
         Boolean sync = ArchiveSyncPrompt.choose(project, changeName, hasDeltaSpecs, retiring);
         if (sync == null) {
             return;
