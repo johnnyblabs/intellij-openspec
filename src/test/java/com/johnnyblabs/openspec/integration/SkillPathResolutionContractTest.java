@@ -160,12 +160,20 @@ public class SkillPathResolutionContractTest extends HeavyPlatformTestCase {
 
     public void testADryRunRefreshesNothingAndKeepsTheCache() throws Exception {
         GlobalSkillsCache cache = GlobalSkillsCache.getInstance(getProject());
+        // A real update invalidates and starts a re-read at once: hold it so the stale state can be seen.
+        GlobalSkillsCacheTestSupport.ReadGate gate = GlobalSkillsCacheTestSupport.gatedHome(cache, () -> home);
         GlobalSkillsCacheTestSupport.offEdt(() -> cache.snapshot());
         assertTrue(GlobalSkillsCacheTestSupport.isCached(cache));
-        SkillsWritten.afterRun(getProject(), CliCommands.updatePlan(false));
-        assertTrue("a dry run writes nothing", GlobalSkillsCacheTestSupport.isCached(cache));
-        SkillsWritten.afterRun(getProject(), CliCommands.update());
-        assertFalse("a real update may have written skills", GlobalSkillsCacheTestSupport.isCached(cache));
+        gate.hold();
+        try {
+            SkillsWritten.afterRun(getProject(), CliCommands.updatePlan(false));
+            assertTrue("a dry run writes nothing", GlobalSkillsCacheTestSupport.isCached(cache));
+            SkillsWritten.afterRun(getProject(), CliCommands.update());
+            assertFalse("a real update may have written skills", GlobalSkillsCacheTestSupport.isCached(cache));
+        } finally {
+            gate.release();
+        }
+        assertFalse(gate.timedOut());
         long end = System.currentTimeMillis() + 20_000;
         while (System.currentTimeMillis() < end && !GlobalSkillsCacheTestSupport.isCached(cache)) {
             PlatformTestUtil.dispatchAllEventsInIdeEventQueue();

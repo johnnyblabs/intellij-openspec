@@ -80,9 +80,18 @@ public class GlobalSkillsCacheTest extends BasePlatformTestCase {
 
     /** Returning to the IDE must not blank the answer: the EDT keeps the last snapshot while the reread runs. */
     public void testAfterAnInvalidateTheEdtStillSeesTheLastSnapshot() throws Exception {
+        // Hold the re-read, so the snapshot below really is taken while the cache is stale.
+        GlobalSkillsCacheTestSupport.ReadGate gate = GlobalSkillsCacheTestSupport.gatedHome(cache(), () -> home);
         GlobalSkillsCacheTestSupport.offEdt(() -> cache().snapshot());
-        cache().invalidate();
-        assertNotNull(cache().snapshot().skill(".agents/skills", "openspec-explore"));
+        gate.hold();
+        try {
+            cache().invalidate();
+            assertFalse("precondition: the cache is stale", cache().isFresh());
+            assertNotNull(cache().snapshot().skill(".agents/skills", "openspec-explore"));
+        } finally {
+            gate.release();
+        }
+        assertFalse(gate.timedOut());
         waitUntilFresh();
     }
 
@@ -126,18 +135,9 @@ public class GlobalSkillsCacheTest extends BasePlatformTestCase {
 
     /** Published on the application bus, as the platform does when a window gains focus. */
     public void testTheProjectWindowRegainingFocusClearsTheCache() throws Exception {
-        // invalidate() starts the re-read at once, so hold it until the stale state has been seen; otherwise a fast
-        // runner refreshes the cache before the assertion.
-        java.util.concurrent.atomic.AtomicBoolean gated = new java.util.concurrent.atomic.AtomicBoolean();
-        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
-        cache().setHomeForTest(() -> {
-            if (gated.get()) {
-                try {
-                    release.await(10, java.util.concurrent.TimeUnit.SECONDS);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
+        // invalidate() starts the re-read at once; hold it so a fast runner can't refresh the cache before the
+        // assertions see it.
+        GlobalSkillsCacheTestSupport.ReadGate gate = GlobalSkillsCacheTestSupport.gatedHome(cache(), () -> {
             reads.incrementAndGet();
             return home;
         });
@@ -145,7 +145,7 @@ public class GlobalSkillsCacheTest extends BasePlatformTestCase {
         assertTrue(cache().isFresh());
 
         // From here a re-read waits, so a stale cache stays stale until the assertions have seen it.
-        gated.set(true);
+        gate.hold();
         try {
             IdeFrame other = mock(IdeFrame.class);
             ApplicationManager.getApplication().getMessageBus().syncPublisher(ApplicationActivationListener.TOPIC)
@@ -158,8 +158,9 @@ public class GlobalSkillsCacheTest extends BasePlatformTestCase {
                     .applicationActivated(mine);
             assertFalse("this project's window marks it out of date", cache().isFresh());
         } finally {
-            release.countDown();
+            gate.release();
         }
+        assertFalse("the held re-read didn't time out", gate.timedOut());
         waitUntilFresh();
     }
 }
