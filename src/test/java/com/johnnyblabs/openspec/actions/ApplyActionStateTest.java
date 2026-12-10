@@ -33,6 +33,7 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
     private final List<String> delivered = new CopyOnWriteArrayList<>();
     private final List<String> handedOff = new CopyOnWriteArrayList<>();
     private final List<String> notices = new CopyOnWriteArrayList<>();
+    private final List<List<String>> buttons = new CopyOnWriteArrayList<>();
     private final List<List<String>> runs = new CopyOnWriteArrayList<>();
     private Path changeDir;
 
@@ -52,6 +53,7 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
             @Override
             public void notify(@NotNull Notification n) {
                 notices.add(n.getContent());
+                buttons.add(n.getActions().stream().map(a -> a.getTemplatePresentation().getText()).toList());
             }
         });
         lifecycle("unconfigured");
@@ -150,13 +152,16 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
         // The remedy for the cause follows: with the core profile saved, Update OpenSpec… adds apply.
         assertTrue(notices.toString(), notices.getFirst().endsWith("which this project doesn't have yet. "
                 + "Update OpenSpec\u2026 adds it; then retry."));
+        assertEquals("the remedy's button", List.of(List.of("Update OpenSpec…")), buttons);
     }
 
-    public void testWithNoProfileSavedTheNeedsWorkflowNoticeSaysToChooseWorkflowsFirst() throws Exception {
+    public void testWithNoProfileSavedButNoSkillsInTheProjectUpdateStillAddsIt() throws Exception {
+        // update's migration scans the project's own skills; with none, the default profile is generated.
         profileSaved = false;
         apply("no-tracks", false);
         assertTrue(delivered.isEmpty());
-        assertTrue(notices.toString(), notices.getFirst().contains("No OpenSpec profile is saved"));
+        assertFalse(notices.toString(), notices.getFirst().contains("No OpenSpec profile is saved"));
+        assertTrue(notices.toString(), notices.getFirst().contains("Update OpenSpec… adds it"));
     }
 
     public void testBlockedStatesUseTheClisTerms() throws Exception {

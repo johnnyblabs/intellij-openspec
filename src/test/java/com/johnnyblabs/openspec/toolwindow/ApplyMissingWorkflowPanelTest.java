@@ -47,6 +47,8 @@ public class ApplyMissingWorkflowPanelTest extends ContinueIconButtonTestBase {
     protected void setUp() throws Exception {
         super.setUp();
         base = Path.of(getProject().getBasePath());
+        // The light project's folder is shared by every test class: start from no tool folders, and leave none.
+        clearToolFolders();
         home = Files.createTempDirectory("apply-missing-home");
         GlobalSkillsCacheTestSupport.setHome(GlobalSkillsCache.getInstance(getProject()), () -> home);
         MissingWorkflow.setProfileSavedForTest(() -> profileSaved);
@@ -65,10 +67,18 @@ public class ApplyMissingWorkflowPanelTest extends ContinueIconButtonTestBase {
     protected void tearDown() throws Exception {
         try {
             MissingWorkflow.setProfileSavedForTest(null);
+            GlobalSkillsCacheTestSupport.setHome(GlobalSkillsCache.getInstance(getProject()), null);
+            CliDetectionTestSupport.fakeUnavailable(getProject().getService(CliDetectionService.class));
+            clearToolFolders();
             FileUtil.delete(home.toFile());
         } finally {
             super.tearDown();
         }
+    }
+
+    /** The folders the captured layout writes, and those other tests leave that would give a tool apply. */
+    private void clearToolFolders() {
+        for (String folder : new String[] {".agents", ".claude", ".cursor"}) FileUtil.delete(base.resolve(folder).toFile());
     }
 
     /** The project as {@code version}'s init left it for Claude Code, with the CLI at that release. */
@@ -111,8 +121,7 @@ public class ApplyMissingWorkflowPanelTest extends ContinueIconButtonTestBase {
         assertNothingDelivered();
         String text = onlyNotice();
         assertTrue(text, text.startsWith("Apply needs the apply workflow, which Cursor isn't set up with."));
-        assertEquals(List.of("Manage AI Tools…"), raised.get(0).getActions().stream()
-                .map(a -> a.getTemplatePresentation().getText()).toList());
+        assertEquals(List.of("Manage AI Tools…"), actions());
     }
 
     public void testNoSavedProfileSaysToChooseTheWorkflowsFirst() throws Exception {
@@ -123,7 +132,10 @@ public class ApplyMissingWorkflowPanelTest extends ContinueIconButtonTestBase {
         assertNothingDelivered();
         String text = onlyNotice();
         assertTrue(text, text.contains("No OpenSpec profile is saved"));
-        assertTrue("no Update button: it would save a profile without apply", raised.get(0).getActions().isEmpty());
+        assertEquals("Settings, not Update: it would save a profile without apply", List.of("Open Settings"), actions());
+        // The button is the one that opens the plugin's settings, not an action looked up by id (none is registered).
+        assertTrue(raised.get(0).getActions().get(0).getClass().getName(), raised.get(0).getActions().get(0).getClass()
+                .getName().startsWith(com.johnnyblabs.openspec.util.OpenSpecNotifier.class.getName()));
     }
 
     public void testAProfileWithoutApplySaysToAddIt() throws Exception {
@@ -158,7 +170,36 @@ public class ApplyMissingWorkflowPanelTest extends ContinueIconButtonTestBase {
 
         String text = onlyNotice();
         assertTrue(text, text.startsWith("Apply needs your AI tool's apply workflow, which your OpenSpec profile leaves out."));
-        assertEquals(List.of("Update OpenSpec…"), raised.get(0).getActions().stream()
-                .map(a -> a.getTemplatePresentation().getText()).toList());
+        assertEquals(List.of("Open Settings"), actions());
+    }
+
+    public void testWithNoToolPickedTheToolThatHasApplyGetsTheHandoff() throws Exception {
+        project("2.3.0", true);
+        apply(DeliveryMode.CLIPBOARD, "");
+
+        assertTrue("handed to Claude Code's apply workflow: " + workflowPanel.lastPromptForTest(),
+                String.valueOf(workflowPanel.lastPromptForTest()).startsWith("/openspec-apply-change"));
+        assertTrue(raised.stream().noneMatch(n -> n.getContent().contains("needs the apply workflow")));
+    }
+
+    public void testASelectedToolWithApplyStillGetsTheHandoffUnder2_3() throws Exception {
+        project("2.3.0", true);
+        apply(DeliveryMode.EDITOR_TAB, "Claude Code");
+
+        assertNotNull(workflowPanel.lastEditorTabPromptForTest());
+        assertTrue(workflowPanel.lastPromptForTest(), workflowPanel.lastPromptForTest().startsWith("/openspec-apply-change"));
+        assertTrue(raised.stream().noneMatch(n -> n.getContent().contains("workflow, which")));
+    }
+
+    public void testDirectApiHandsOffToTheToolThatHasApplyWhateverIsSelected() throws Exception {
+        project("2.3.0", true);
+        apply(DeliveryMode.DIRECT_API, "Cursor");
+
+        assertTrue("no stop: Direct API takes any tool's workflow",
+                raised.stream().noneMatch(n -> n.getContent().contains("workflow, which")));
+    }
+
+    private List<String> actions() {
+        return raised.get(0).getActions().stream().map(a -> a.getTemplatePresentation().getText()).toList();
     }
 }

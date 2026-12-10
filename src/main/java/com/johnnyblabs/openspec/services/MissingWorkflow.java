@@ -28,13 +28,15 @@ import java.util.function.BooleanSupplier;
 public final class MissingWorkflow {
 
     /** The router skill's folder name (2.2+). */
-    static final String ROUTER = "openspec";
+    static final String ROUTER = WorkflowInvocation.ROUTER_SKILL;
     /** The router reference 2.2 ships and 2.3 doesn't: the agent carried on without the skill while it was there. */
     static final String CARRY_ON_REFERENCE = "references/without-skills.md";
 
     static final String UPDATE_ACTION_ID = "OpenSpec.Update";
     static final String MANAGE_TOOLS_ACTION_ID = "OpenSpec.ManageTools";
-    static final String PROFILE_SETTINGS = "Settings → Tools → OpenSpec → Config Profile";
+    /** Not an action id: {@link #show} opens the plugin's settings, where Config Profile is. */
+    static final String SETTINGS = "settings";
+    public static final String PROFILE_SETTINGS = "Settings → Tools → OpenSpec → Config Profile";
 
     private MissingWorkflow() {
     }
@@ -45,7 +47,10 @@ public final class MissingWorkflow {
         NO_CLI,
         /** Another tool has the workflow, so the selected one was never set up (2.3 tools share one skill set). */
         OTHER_TOOL,
-        /** No profile is saved: {@code update} would save one of the installed workflows and lock the gap in. */
+        /**
+         * No profile is saved and the project has skills of its own: {@code update}'s one-time migration would save the
+         * workflows the project has as the profile and lock the gap in. Machine-wide skills aren't scanned by it.
+         */
         NO_PROFILE,
         /** The saved profile leaves the workflow out. */
         PROFILE_LACKS,
@@ -116,7 +121,7 @@ public final class MissingWorkflow {
         if (!Files.isRegularFile(globalConfig)) return false;
         try {
             JsonElement root = JsonParser.parseString(Files.readString(globalConfig, StandardCharsets.UTF_8));
-            // A root that isn't an object reads as plain defaults upstream, with no profile of its own.
+            // A root that isn't an object makes the migration skip (it finds no config to read), so it counts as saved.
             return !root.isJsonObject() || root.getAsJsonObject().has("profile");
         } catch (Exception e) {
             return true;
@@ -148,15 +153,22 @@ public final class MissingWorkflow {
         CliDetectionService cli = project.getService(CliDetectionService.class);
         WorkflowProfileService profile = project.getService(WorkflowProfileService.class);
         return cause(cli != null && cli.isAvailable(), otherToolHasIt, MissingWorkflow::profileSaved,
+                () -> {
+                    AiToolDetectionService tools = project.getService(AiToolDetectionService.class);
+                    return tools != null && tools.projectHasOwnSkills();
+                },
                 () -> profile == null || profile.isWorkflowEnabled(workflowId));
     }
 
     /** {@link #cause(Project, String, boolean)} from its inputs; each check is asked only when it decides. */
     public static Cause cause(boolean cliAvailable, boolean otherToolHasIt, BooleanSupplier profileSaved,
-                              BooleanSupplier profileHasIt) {
-        if (!cliAvailable) return Cause.NO_CLI;
+                              BooleanSupplier projectHasOwnSkills, BooleanSupplier profileHasIt) {
+        // Picking the tool that has it needs no CLI, so that remedy comes first.
         if (otherToolHasIt) return Cause.OTHER_TOOL;
-        if (!profileSaved.getAsBoolean()) return Cause.NO_PROFILE;
+        if (!cliAvailable) return Cause.NO_CLI;
+        // The migration (updateProject's migrateIfNeeded) scans the project's own tools only: skills installed for the
+        // machine are refreshed from the default profile, so update restores the workflow there.
+        if (!profileSaved.getAsBoolean() && projectHasOwnSkills.getAsBoolean()) return Cause.NO_PROFILE;
         return profileHasIt.getAsBoolean() ? Cause.NOT_GENERATED : Cause.PROFILE_LACKS;
     }
 
@@ -174,9 +186,9 @@ public final class MissingWorkflow {
                     "Manage AI Tools…", MANAGE_TOOLS_ACTION_ID);
             case NO_PROFILE -> new Notice(needs + "this project doesn't have. No OpenSpec profile is saved, so Update "
                     + "OpenSpec… alone would save one without " + workflowId + ". Choose your workflows first in "
-                    + PROFILE_SETTINGS + ", then update.", null, null);
+                    + PROFILE_SETTINGS + ", then update.", "Open Settings", SETTINGS);
             case PROFILE_LACKS -> new Notice(needs + "your OpenSpec profile leaves out. Add it in " + PROFILE_SETTINGS
-                    + ", then update.", "Update OpenSpec…", UPDATE_ACTION_ID);
+                    + ", then update.", "Open Settings", SETTINGS);
             case NOT_GENERATED -> new Notice(needs + "this project doesn't have yet. Update OpenSpec… adds it; "
                     + "then retry.", "Update OpenSpec…", UPDATE_ACTION_ID);
         };
@@ -185,6 +197,7 @@ public final class MissingWorkflow {
     /** Shows {@code notice} as a warning titled {@code operation}, with its button. Any thread. */
     public static void show(Project project, String operation, Notice notice) {
         NotificationAction[] actions = notice.actionId() == null ? new NotificationAction[0]
+                : SETTINGS.equals(notice.actionId()) ? new NotificationAction[] {OpenSpecNotifier.openSettingsAction()}
                 : new NotificationAction[] {com.johnnyblabs.openspec.actions.ActionLauncher.notificationAction(
                         project, notice.actionText(), notice.actionId())};
         OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_WORKFLOW, operation, notice.text(),

@@ -13,8 +13,10 @@ saved, `update` regenerates it. This script records both, per release:
 
 Cases, each a fresh `init --tools claude .` (`--scope project` from 2.1) with no global config, then the apply skill deleted:
 
-    unsaved      no profile saved: update migrates
-    saved-core   `openspec config profile core` saved first: update regenerates apply
+    unsaved           no profile saved: update migrates
+    saved-core        `openspec config profile core` saved first: update regenerates apply
+    machine-unsaved   (2.1+) `init --scope global`, no profile saved, apply deleted from the machine's skills: the
+                      migration scans only the project's tools, so update regenerates apply
 
 Every run uses a throwaway HOME (scripts/lib/openspec_capture.py).
 
@@ -34,11 +36,35 @@ FIXTURES = Path(__file__).resolve().parent.parent / "src/test/resources/fixtures
 RELEASES = ["1.17.0", "2.0.0", "2.1.1", "2.2.0", "2.3.0"]
 SCOPE_FROM = (2, 1)  # init takes --scope from 2.1.0
 CASES = {"unsaved": False, "saved-core": True}
+MACHINE_CASE = "machine-unsaved"
 
 
 def config_text(home):
     path = Path(home) / ".config/openspec/config.json"
     return path.read_text() if path.is_file() else "absent\n"
+
+
+def capture_machine(version):
+    with tempfile.TemporaryDirectory() as tmp:
+        home, project = Path(tmp) / "home", Path(tmp) / "demo-project"
+        home.mkdir()
+        project.mkdir()
+        argv = cli(version)
+        run(argv + ["init", "--tools", "claude", "--scope", "global", "."], project, home)
+        skills_dir = home / ".agents/skills"
+        if not (skills_dir / "openspec-apply-change" / "SKILL.md").is_file():
+            sys.exit(f"{version} {MACHINE_CASE}: init installed no machine apply skill")
+        shutil.rmtree(skills_dir / "openspec-apply-change")
+        before = config_text(home)
+        out = run(argv + ["update", "."], project, home)
+        after = config_text(home)
+        skills = sorted(p.name for p in skills_dir.iterdir() if p.name.startswith("openspec"))
+        target = FIXTURES / version / "profile-migration" / MACHINE_CASE
+        write_fixture(target / "config-before.json", before)
+        write_fixture(target / "update.stdout", sanitize(out.stdout, project, home))
+        write_fixture(target / "config-after.json", after)
+        write_fixture(target / "skills-after.txt", "\n".join(skills) + "\n")
+        print(f"{version} {MACHINE_CASE}: apply {'restored' if 'openspec-apply-change' in skills else 'not restored'}")
 
 
 def capture(version, case, save_profile):
@@ -75,6 +101,8 @@ def main():
     for v in versions:
         for case, save in CASES.items():
             capture(v, case, save)
+        if tuple(map(int, v.split(".")[:2])) >= SCOPE_FROM:
+            capture_machine(v)
 
 
 if __name__ == "__main__":

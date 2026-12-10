@@ -89,7 +89,6 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
             deleteUnderBase(".cursor");
             deleteUnderBase(".claude");
             deleteUnderBase(".agents");
-            deleteUnderBase("openspec");
             com.intellij.openapi.util.io.FileUtil.delete(emptyHome.toFile());
         } catch (Throwable e) {
             addSuppressedException(e);
@@ -267,6 +266,29 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
         OpenSpecSettings.getInstance(getProject()).setPreferredDeliveryMethod("EDITOR_TAB");
         runStopped(() -> ExploreContextAction.runExplore(getProject(), TOPIC));
         assertStoppedWithTheNotice();
+    }
+
+    public void testWithACliTheStopNamesTheRemedyForTheCause() throws Exception {
+        initWithoutExploreOn2_3();
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class), "2.3.0");
+        com.johnnyblabs.openspec.services.WorkflowProfileService profile =
+                org.mockito.Mockito.mock(com.johnnyblabs.openspec.services.WorkflowProfileService.class);
+        org.mockito.Mockito.when(profile.isWorkflowEnabled("explore")).thenReturn(true);
+        com.intellij.testFramework.ServiceContainerUtil.replaceService(getProject(),
+                com.johnnyblabs.openspec.services.WorkflowProfileService.class, profile, getTestRootDisposable());
+        com.johnnyblabs.openspec.services.MissingWorkflow.setProfileSavedForTest(() -> true);
+        try {
+            OpenSpecSettings.getInstance(getProject()).setPreferredDeliveryMethod("CLIPBOARD");
+            runStopped(() -> ExploreContextAction.runExplore(getProject(), TOPIC));
+
+            assertEquals("nothing was copied", "clipboard-sentinel", clipboard());
+            // Explore looks in every tool, so the cause is never "another tool has it".
+            assertEquals(List.of("Explore needs your AI tool's explore workflow, which this project doesn't have yet. "
+                    + "Update OpenSpec… adds it; then retry."), contents());
+        } finally {
+            com.johnnyblabs.openspec.services.MissingWorkflow.setProfileSavedForTest(null);
+        }
     }
 
     public void testDirectApiWithNoProviderCopiesNothingUnderA2_3RouterWithoutExplore() throws Exception {

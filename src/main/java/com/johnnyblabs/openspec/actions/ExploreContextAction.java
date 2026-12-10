@@ -354,8 +354,9 @@ public class ExploreContextAction extends OpenSpecBaseAction implements com.inte
                     // No tool has the explore workflow and the agent's router forbids a substitute: deliver nothing.
                     MissingWorkflow.Notice stop = built.stop();
                     ExplorePanel p = panelService != null ? panelService.getExplorePanel() : null;
+                    // The user is looking at the panel: say it there, as the other notices here do.
                     if (p != null) p.showNotice(topic, stop.text());
-                    MissingWorkflow.show(project, "Explore", stop);
+                    else MissingWorkflow.show(project, "Explore", stop);
                     return;
                 }
                 onBuilt.accept(built);

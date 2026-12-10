@@ -72,6 +72,13 @@ class MissingWorkflowContractTest {
         return out;
     }
 
+    /** The {@code detect/} cases whose router {@code init} (or {@code update}) wrote, by name. */
+    private static final Set<String> INIT_WRITTEN = Set.of("agents-universal", "amp", "antigravity", "astrbot", "bob",
+            "builtin-add-codex-folder-beside-claude", "builtin-add-cursor-beside-claude", "claude", "codex",
+            "codex-and-antigravity", "devin-via-windsurf-id", "fx", "github-copilot", "goose", "gsd", "kimi",
+            "minimax-global", "minimax-project", "mixed-1.17-and-2x", "openclaw", "qoder", "qoder-cn", "roocode",
+            "rovodev", "scope-default-global", "scope-project", "several", "trae", "trae-cn", "user-skill-kept", "zed");
+
     /**
      * Router files no tool of the release counts: an unclaimed shared {@code .agents} folder, or tool links the list
      * no longer names. The agent has no OpenSpec setup there to obey, and the plugin finds no handoff either.
@@ -87,7 +94,7 @@ class MissingWorkflowContractTest {
 
         Set<String> written23 = new TreeSet<>(v23.get(Verdict.STOP));
         written23.removeAll(HAND_BUILT);
-        assertTrue(written23.size() >= 30, "2.3.0 init-written layouts that stop: " + written23);
+        assertEquals(INIT_WRITTEN, written23, "2.3.0 init-written layouts that stop");
         assertEquals(Set.of(), v23.get(Verdict.CARRY_ON), "every router 2.3.0 counts is its own");
         assertEquals(UNCOUNTED, v23.get(Verdict.NO_ROUTER), "2.3.0 router files no tool counts");
 
@@ -173,10 +180,35 @@ class MissingWorkflowContractTest {
 
     @Test
     void aConfigFileTheMigrationCantReadCountsAsSaved() throws IOException {
-        // computeProfileMigration skips the migration on a file it can't parse; one without a profile key migrates.
+        // 2.3.0 computeProfileMigration (migration.js:472-489): a file that doesn't parse, or whose root isn't an
+        // object, skips the migration; an object without a profile key migrates. Source rules, not captured runs.
         Path broken = Files.writeString(tmp.resolve("broken.json"), "{ not json");
         assertTrue(MissingWorkflow.profileSaved(broken));
+        Path array = Files.writeString(tmp.resolve("array.json"), "[1, 2]");
+        assertTrue(MissingWorkflow.profileSaved(array));
         Path noProfile = Files.writeString(tmp.resolve("flags.json"), "{\"featureFlags\":{}}");
         assertFalse(MissingWorkflow.profileSaved(noProfile));
+    }
+
+    @Test
+    void machineWideSkillsAreRestoredByUpdateWithNoProfileSaved() throws IOException {
+        // Why NO_PROFILE needs the project's own skills: the migration scans only the project's tools.
+        for (String version : new String[] {"2.1.1", "2.2.0", "2.3.0"}) {
+            Path dir = FixtureVersions.CLI.resolve(version).resolve("profile-migration/machine-unsaved");
+            assertFalse(MissingWorkflow.profileSaved(config(version, "machine-unsaved", "before")), version);
+            assertFalse(MissingWorkflow.profileSaved(config(version, "machine-unsaved", "after")), version + ": none saved");
+            assertTrue(Files.readString(dir.resolve("skills-after.txt")).contains("openspec-apply-change"), version);
+        }
+    }
+
+    @Test
+    void on1_17ALeftoverCommandKeepsApplyThroughTheMigration() throws IOException {
+        // 1.17.0 migrates too, but its /opsx:apply command still counts as installed, so apply is kept: the
+        // migration's mechanism is the same, only what it finds differs.
+        Path dir = FixtureVersions.CLI.resolve("1.17.0/profile-migration/unsaved");
+        assertFalse(MissingWorkflow.profileSaved(config("1.17.0", "unsaved", "before")));
+        assertTrue(Files.readString(dir.resolve("update.stdout")).contains("Migrated: custom profile"));
+        assertTrue(Files.readString(dir.resolve("config-after.json")).contains("\"apply\""));
+        assertTrue(Files.readString(dir.resolve("skills-after.txt")).contains("openspec-apply-change"));
     }
 }

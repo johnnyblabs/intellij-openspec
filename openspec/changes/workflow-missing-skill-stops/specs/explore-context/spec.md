@@ -30,7 +30,7 @@ When the explore instructions come from a tool's generated explore command or sk
 
 #### Scenario: No explore workflow with a 2.3 router
 - **WHEN** no tool has the explore workflow and the project's OpenSpec router skill comes from 2.3 or later
-- **THEN** agent delivery (clipboard, editor tab, and the copy Direct API makes with no provider set) SHALL copy and open nothing and give the remedy for the cause: choose the workflows first when no OpenSpec profile is saved; add explore to the profile, then Update OpenSpec…, when the saved profile leaves it out; Update OpenSpec… otherwise; with no CLI, that the CLI is needed. Direct API Explore SHALL keep the built-in default
+- **THEN** agent delivery (clipboard, editor tab, and the copy Direct API makes with no provider set) SHALL copy and open nothing and give the remedy for the cause: choose the workflows first when no OpenSpec profile is saved and the project has skills of its own; add explore to the profile, then Update OpenSpec…, when the saved profile leaves it out; Update OpenSpec… otherwise; with no CLI, that the CLI is needed. Direct API Explore SHALL keep the built-in default
 
 #### Scenario: The notice says what was copied
 - **WHEN** the short handoff is copied

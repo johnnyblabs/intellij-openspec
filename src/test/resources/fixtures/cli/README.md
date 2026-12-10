@@ -848,8 +848,9 @@ Captured by `scripts/capture-profile-migration.py` for 1.17.0, 2.0.0, 2.1.1, 2.2
 |---|---|---|---|
 | `unsaved` | no `config.json` | "Migrated: custom profile with 6 workflows": the leftover `/opsx:apply` command still counts as installed, so apply is kept and regenerated | "Migrated: custom profile with 5 workflows": a custom profile without apply is saved, and apply is not restored |
 | `saved-core` | `openspec config profile core` | apply is regenerated | apply is regenerated |
+| `machine-unsaved` (2.1.1, 2.2.0, 2.3.0) | no `config.json`; `init --scope global`, apply deleted from `~/.agents/skills` | not captured (no machine scope before 2.1) | apply is regenerated and no config is saved: the migration scans only the project's tools |
 
-The migration runs on every captured release; only what counts as installed differs. Consumed by `MissingWorkflowContractTest`: the plugin reads "a profile is saved" from the raw file, as upstream's `computeProfileMigration` does, because `config list --json` fills in `profile: core` when none is saved.
+For project-scoped skills the migration runs on every captured release; only what counts as installed differs. Machine-wide skills are refreshed from the default profile. Consumed by `MissingWorkflowContractTest`: the plugin reads "a profile is saved" from the raw file, as upstream's `computeProfileMigration` does, because `config list --json` fills in `profile: core` when none is saved.
 
 ## `<version>/workflows.json`: upstream's workflow set (every release from 1.3.1)
 

@@ -19,11 +19,20 @@ class MissingWorkflowTest {
 
     @Test
     void theCauseIsTheFirstThatHolds() {
-        assertEquals(Cause.NO_CLI, MissingWorkflow.cause(false, true, NOT_ASKED, NOT_ASKED));
-        assertEquals(Cause.OTHER_TOOL, MissingWorkflow.cause(true, true, NOT_ASKED, NOT_ASKED));
-        assertEquals(Cause.NO_PROFILE, MissingWorkflow.cause(true, false, NO, NOT_ASKED));
-        assertEquals(Cause.PROFILE_LACKS, MissingWorkflow.cause(true, false, YES, NO));
-        assertEquals(Cause.NOT_GENERATED, MissingWorkflow.cause(true, false, YES, YES));
+        // Picking the tool that has it needs no CLI, so that comes first.
+        assertEquals(Cause.OTHER_TOOL, MissingWorkflow.cause(false, true, NOT_ASKED, NOT_ASKED, NOT_ASKED));
+        assertEquals(Cause.NO_CLI, MissingWorkflow.cause(false, false, NOT_ASKED, NOT_ASKED, NOT_ASKED));
+        assertEquals(Cause.NO_PROFILE, MissingWorkflow.cause(true, false, NO, YES, NOT_ASKED));
+        assertEquals(Cause.PROFILE_LACKS, MissingWorkflow.cause(true, false, YES, NOT_ASKED, NO));
+        assertEquals(Cause.NOT_GENERATED, MissingWorkflow.cause(true, false, YES, NOT_ASKED, YES));
+    }
+
+    @Test
+    void withNoSavedProfileMachineSkillsAreRestoredByUpdate() {
+        // update's migration scans only the project's own tools; machine-wide skills get the default profile
+        // (profile-migration/machine-unsaved), so Update adds the workflow there.
+        assertEquals(Cause.NOT_GENERATED, MissingWorkflow.cause(true, false, NO, NO, YES));
+        assertEquals(Cause.PROFILE_LACKS, MissingWorkflow.cause(true, false, NO, NO, NO));
     }
 
     @Test
@@ -41,8 +50,8 @@ class MissingWorkflowTest {
         // Update alone would save a profile of what's installed, without apply (profile-migration/unsaved).
         assertTrue(n.text().contains("No OpenSpec profile is saved, so Update OpenSpec… alone would save one without apply."), n.text());
         assertTrue(n.text().contains("Choose your workflows first in Settings → Tools → OpenSpec → Config Profile"), n.text());
-        assertNull(n.actionId(), "an Update button would lock the gap in");
-        assertNull(n.actionText());
+        assertEquals("settings", n.actionId(), "Settings, not Update: Update alone would lock the gap in");
+        assertEquals("Open Settings", n.actionText());
     }
 
     @Test
@@ -50,8 +59,8 @@ class MissingWorkflowTest {
         Notice n = MissingWorkflow.message("Explore", "explore", Cause.PROFILE_LACKS, null);
         assertEquals("Explore needs your AI tool's explore workflow, which your OpenSpec profile leaves out. Add it in "
                 + "Settings → Tools → OpenSpec → Config Profile, then update.", n.text());
-        assertEquals("OpenSpec.Update", n.actionId());
-        assertEquals("Update OpenSpec…", n.actionText());
+        assertEquals("settings", n.actionId(), "the profile changes first; Update alone adds nothing");
+        assertEquals("Open Settings", n.actionText());
     }
 
     @Test

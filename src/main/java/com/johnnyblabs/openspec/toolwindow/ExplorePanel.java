@@ -49,7 +49,7 @@ public class ExplorePanel extends JPanel implements Disposable {
     public static String builtInDefaultNote(Instructions instructions) {
         com.johnnyblabs.openspec.services.MissingWorkflow.Cause cause = instructions.missingCause();
         if (cause == null) return BUILT_IN_DEFAULT_NOTE;
-        String settings = "Settings \u2192 Tools \u2192 OpenSpec \u2192 Config Profile";
+        String settings = com.johnnyblabs.openspec.services.MissingWorkflow.PROFILE_SETTINGS;
         return switch (cause) {
             case NO_CLI -> BUILT_IN_DEFAULT_USED + "Generating them needs the OpenSpec CLI.";
             case NO_PROFILE -> BUILT_IN_DEFAULT_USED + "No OpenSpec profile is saved, so choose your workflows first in "

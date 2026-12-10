@@ -100,12 +100,37 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
             OpenSpecSettings.getInstance(getProject()).setAiProvider(savedProvider);
             OpenSpecSettings.getInstance(getProject()).setPreferredTool(savedPreferredTool);
             deleteUnderBase(".cursor");
+            deleteUnderBase(".agents");
+            deleteUnderBase(".claude");
+            com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.setHome(
+                    com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(getProject()), null);
             ToolWindowManager.getInstance(getProject()).unregisterToolWindow(TOOL_WINDOW_ID);
         } catch (Throwable e) {
             addSuppressedException(e);
         } finally {
             super.tearDown();
         }
+    }
+
+    public void testWithNoProviderAndNoExploreUnderA2_3RouterThePanelSaysWhatIsMissing() throws Exception {
+        Path base = Path.of(getProject().getBasePath());
+        Path home = Files.createTempDirectory("explore-panel-home");
+        com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.setHome(
+                com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(getProject()), () -> home);
+        com.johnnyblabs.openspec.util.FixtureLayout.materialize(com.google.gson.JsonParser.parseString(Files.readString(
+                        com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.3.0/detect/claude/layout.json")))
+                        .getAsJsonObject(), base, home, com.johnnyblabs.openspec.util.FixtureLayout.LinkMode.SYMLINK_OR_COPY);
+        deleteUnderBase(".agents/skills/openspec-explore");
+        getProject().getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class).setCliVersionForTest(() -> "2.3.0");
+        OpenSpecSettings.getInstance(getProject()).setAiProvider("none");
+
+        send();
+
+        assertEquals("nothing was copied", SENTINEL, clipboard());
+        String response = panel.responseTextForTest();
+        assertTrue(response, response.contains("Explore needs your AI tool's explore workflow"));
+        assertTrue("said in the panel only: " + raised, raised.isEmpty());
+        assertTrue("the input is usable again", panel.isInputEnabledForTest());
     }
 
     public void testUnconfiguredProviderShowsTheNoticeInThePanelAndGivesTheInputBack() throws Exception {

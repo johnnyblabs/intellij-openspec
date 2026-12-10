@@ -503,12 +503,14 @@ public class WorkflowActionPanel extends JPanel {
         });
     }
 
-    /** Whether no background work this panel started is still running; for tests. */
+    /** Clicks Apply, for tests. */
     @org.jetbrains.annotations.TestOnly
     void applyForTest() {
         onApplyTasks();
     }
 
+    /** Whether no background work this panel started is still running; for tests. */
+    @org.jetbrains.annotations.TestOnly
     boolean idleForTest() {
         return pooledInFlight.get() == 0;
     }
@@ -760,6 +762,7 @@ public class WorkflowActionPanel extends JPanel {
     /** Overrides the selected tool in tests, whose selector lists only the tools detected in the test project. */
     private @Nullable String toolNameForTest;
 
+    @org.jetbrains.annotations.TestOnly
     void setToolNameForTest(@Nullable String toolName) {
         this.toolNameForTest = toolName;
     }
@@ -1653,17 +1656,24 @@ public class WorkflowActionPanel extends JPanel {
         onPool(() -> {
             // Clipboard and editor tab send the short handoff when the selected tool has the apply command or skill,
             // as Explore does; otherwise the full prompt.
-            String shortHandoff = mode == DeliveryMode.DIRECT_API ? null
+            String selectedHandoff = mode == DeliveryMode.DIRECT_API ? null
                     : applyHandoff(project, toolName, changeName);
             // From 2.3 the agent's router forbids substituting another workflow for a missing one, so the plugin's own
             // prompt isn't sent either: say what's missing and how to add it.
-            if (shortHandoff == null && mode != DeliveryMode.DIRECT_API && MissingWorkflow.stops(project)) {
-                boolean otherTool = WorkflowInvocation.find(project,
-                        WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL) != null;
-                MissingWorkflow.show(project, "Apply", MissingWorkflow.message("Apply", WorkflowInvocation.APPLY,
-                        MissingWorkflow.cause(project, WorkflowInvocation.APPLY, otherTool), toolName));
-                return;
+            if (selectedHandoff == null && mode != DeliveryMode.DIRECT_API && MissingWorkflow.stops(project)) {
+                WorkflowInvocation.Found any = WorkflowInvocation.find(project,
+                        WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL);
+                boolean toolPicked = AiToolRegistry.byName(toolName) != null;
+                if (any != null && !toolPicked) {
+                    // No particular tool is picked: any tool's workflow will do, as menu Apply and Direct API find it.
+                    selectedHandoff = WorkflowInvocation.handoff(any.invocation(), WorkflowInvocation.APPLY_SKILL, changeName);
+                } else {
+                    MissingWorkflow.show(project, "Apply", MissingWorkflow.message("Apply", WorkflowInvocation.APPLY,
+                            MissingWorkflow.cause(project, WorkflowInvocation.APPLY, any != null), toolName));
+                    return;
+                }
             }
+            String shortHandoff = selectedHandoff;
             String prompt = shortHandoff != null ? shortHandoff : ApplyPromptBuilder.build(changeName, changeDir);
             // The plugin's own prompt carries no lifecycle actions; the agent's apply workflow does. Say so when the
             // project configures apply actions (or its lifecycle config is invalid).
