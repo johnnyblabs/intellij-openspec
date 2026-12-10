@@ -27,8 +27,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PATH: /opt/gradle-9.0.0/bin:/opt/apache-maven-3.9.9/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PATH: /opt/apache-maven-3.9.9/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   GRADLE_OPTS: -Dorg.gradle.daemon=false
+  # Gradle runs through the repository's wrapper (./gradlew), so CI uses the version in gradle-wrapper.properties,
+  # checksum-pinned, not whichever one the runner image ships. Its distribution is kept in each job's Gradle home.
   # The runner mounts a persistent /ci-cache into every job container. Gradle's home lives there, so
   # dependencies and the Plugin Verifier's IDEs are downloaded and unpacked once per version, not once
   # per run, and no job restores or saves an actions/cache archive. Each job sets its own home (build
@@ -87,13 +89,13 @@ jobs:
 
       - name: Verify environment
         if: steps.gate.outputs.source == 'true'
-        run: java -version && mkdir -p "$GRADLE_USER_HOME" && flock "$GRADLE_USER_HOME.lock" gradle --version
+        run: java -version && mkdir -p "$GRADLE_USER_HOME" && flock "$GRADLE_USER_HOME.lock" ./gradlew --version
 
       # The CLI-fixture suite runs in the cli-fixtures job, in parallel; the coverage job enforces the floor over
       # both suites' data, so this job skips both.
       - name: Build and Test
         if: steps.gate.outputs.source == 'true'
-        run: flock "$GRADLE_USER_HOME.lock" gradle build -x cliFixtureTest -x jacocoTestCoverageVerification
+        run: flock "$GRADLE_USER_HOME.lock" ./gradlew build -x cliFixtureTest -x jacocoTestCoverageVerification
 
       - name: Upload test results
         uses: https://code.forgejo.org/forgejo/upload-artifact@v4
@@ -116,7 +118,7 @@ jobs:
       - name: SBOM → Dependency-Track
         if: always() && steps.gate.outputs.source == 'true'
         run: |
-          flock "$GRADLE_USER_HOME.lock" gradle cyclonedxDirectBom
+          flock "$GRADLE_USER_HOME.lock" ./gradlew cyclonedxDirectBom
           curl -sf -X POST "$DTRACK_URL/api/v1/bom" \
             -H "X-Api-Key: $DT_API_KEY" \
             -F "autoCreate=true" \
@@ -129,7 +131,7 @@ jobs:
 
       - name: Sign plugin
         if: steps.gate.outputs.source == 'true' && (github.ref == 'refs/heads/main' || github.base_ref == 'main')
-        run: flock "$GRADLE_USER_HOME.lock" gradle signPlugin
+        run: flock "$GRADLE_USER_HOME.lock" ./gradlew signPlugin
         env:
           PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
           PLUGIN_SIGNING_CERTIFICATE: ${{ secrets.PLUGIN_SIGNING_CERTIFICATE }}
@@ -181,7 +183,7 @@ jobs:
 
       - name: CLI-fixture tests
         if: steps.gate.outputs.source == 'true'
-        run: mkdir -p "$GRADLE_USER_HOME" && flock "$GRADLE_USER_HOME.lock" gradle cliFixtureTest -x jacocoTestReport
+        run: mkdir -p "$GRADLE_USER_HOME" && flock "$GRADLE_USER_HOME.lock" ./gradlew cliFixtureTest -x jacocoTestReport
 
       - name: Upload test results
         uses: https://code.forgejo.org/forgejo/upload-artifact@v4
@@ -262,7 +264,7 @@ jobs:
         run: |
           ls -la build/jacoco/
           test -f build/jacoco/test.exec && test -f build/jacoco/cliFixtureTest.exec
-          mkdir -p "$GRADLE_USER_HOME" && flock "$GRADLE_USER_HOME.lock" gradle jacocoTestReport jacocoTestCoverageVerification -x test -x cliFixtureTest
+          mkdir -p "$GRADLE_USER_HOME" && flock "$GRADLE_USER_HOME.lock" ./gradlew jacocoTestReport jacocoTestCoverageVerification -x test -x cliFixtureTest
 
       # Reports coverage + JUnit results to the analysis server. Runs after the merged
       # JaCoCo report, with both suites' test results. Host/token come from CI
@@ -272,7 +274,7 @@ jobs:
       # `|| echo` keeps server downtime from ever reddening the build.
       - name: SonarQube analysis
         if: steps.gate.outputs.source == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: flock "$GRADLE_USER_HOME.lock" gradle sonar || echo "SonarQube analysis skipped (non-fatal)"
+        run: flock "$GRADLE_USER_HOME.lock" ./gradlew sonar || echo "SonarQube analysis skipped (non-fatal)"
         env:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -304,4 +306,4 @@ jobs:
           ln -s /ci-cache/intellij-openspec/plugin-verifier "$HOME/.pluginVerifier"
 
       - name: Run Plugin Verifier
-        run: mkdir -p "$GRADLE_USER_HOME" && flock "$GRADLE_USER_HOME.lock" gradle verifyPlugin
+        run: mkdir -p "$GRADLE_USER_HOME" && flock "$GRADLE_USER_HOME.lock" ./gradlew verifyPlugin
