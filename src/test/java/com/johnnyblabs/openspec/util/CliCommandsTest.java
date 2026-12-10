@@ -52,6 +52,7 @@ class CliCommandsTest {
         expect("newChange", CliCommands.newChange("demo", null), "new", "change", "demo");
         expect("newChange", CliCommands.newChange("demo", ""), "new", "change", "demo");
         expect("list", CliCommands.list(), "list");
+        expect("listChanges", CliCommands.listChanges(), "list", "--json");
         expect("listSpecs", CliCommands.listSpecs(), "list", "--specs", "--json");
         expect("status", CliCommands.status("demo"), "status", "--change", "demo", "--json");
         expect("instructions", CliCommands.instructions("proposal", "demo"),

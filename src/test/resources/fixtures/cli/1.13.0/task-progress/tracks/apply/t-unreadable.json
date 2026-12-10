@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "EACCES: permission denied, open '/fixture/demo-project/openspec/changes/t-unreadable/todo.md'"
+    }
+  ]
+}

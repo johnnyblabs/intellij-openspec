@@ -1,0 +1,81 @@
+{
+  "changes": [
+    {
+      "name": "e-tilde",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:17.790Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-ordered",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:17.789Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-plus-bullet",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:17.789Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-indented",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:17.788Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-link-after-box",
+      "completedTasks": 2,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:17.788Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-star-bullet",
+      "completedTasks": 2,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:17.788Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-no-text",
+      "completedTasks": 2,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:17.787Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-tab-in-box",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:17.787Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-no-space-after-box",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:17.786Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-no-space-after-bullet",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:17.786Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-upper-x",
+      "completedTasks": 2,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:17.785Z",
+      "status": "in-progress"
+    }
+  ]
+}

@@ -1598,29 +1598,30 @@ public class WorkflowActionPanel extends JPanel {
         String changeDir = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project) + "/changes/" + changeName;
 
         onPool(() -> {
-            String tasksContent = null;
-            try {
-                Path tasksPath = Path.of(changeDir, "tasks.md");
-                if (Files.exists(tasksPath)) {
-                    tasksContent = Files.readString(tasksPath);
-                }
-            } catch (IOException ignored) {
-            }
-
-            String finalTasksContent = tasksContent;
-            ApplicationManager.getApplication().invokeLater(() -> applyStateToUi(finalTasksContent));
+            // The tasks as `instructions apply` counts them: the CLI's progress, or the target release's reading.
+            int[] counts = applyCounts(changeName, changeDir);
+            if (released) return;
+            ApplicationManager.getApplication().invokeLater(() -> {
+                if (!released) applyStateToUi(counts);
+            }, project.getDisposed());
         });
     }
 
-    private void applyStateToUi(String tasksContent) {
-        if (tasksContent == null) {
+    /** {@code [complete, total]} as {@code instructions apply} counts them, or null when there's no count. Off the EDT. */
+    private int[] applyCounts(String changeName, String changeDir) {
+        com.johnnyblabs.openspec.services.TaskProgress.ApplyCounts c =
+                com.johnnyblabs.openspec.services.TaskProgress.applyCounts(project, changeName, changeDir);
+        return c == null ? null : new int[]{c.complete(), c.total()};
+    }
+
+    private void applyStateToUi(int[] counts) {
+        if (counts == null) {
             hasTasksRemaining = false;
             taskProgressStatusLabel.setVisible(false);
             updateIconBarState();
             return;
         }
 
-        int[] counts = ApplyPromptBuilder.countTasks(tasksContent);
         int complete = counts[0];
         int total = counts[1];
         int remaining = total - complete;
@@ -1786,23 +1787,44 @@ public class WorkflowActionPanel extends JPanel {
 
     private void startTaskWatcher(String changeName, String changeDir) {
         disposeWatcher();
+        // Its periodic refresh looks at the first file the change's schema tracks (tasks.md for spec-driven), so an
+        // agent's external edit to a custom schema's task file is noticed too.
         activeWatcher = new ArtifactFileWatcher(
-                changeDir, "tasks.md",
+                changeDir, trackedTaskFile(changeDir),
                 () -> onTaskFileChanged(changeName, changeDir),
                 () -> OpenSpecNotifier.info(project, "Apply", "No task progress detected yet. Check tasks.md manually.")
         );
         activeWatcher.start();
     }
 
+    /** The first file the change's schema tracks for apply, relative to the change, or {@code tasks.md}. */
+    private String trackedTaskFile(String changeDir) {
+        String openspec = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project);
+        if (openspec == null) return "tasks.md";
+        try {
+            Path dir = Path.of(changeDir);
+            java.util.List<Path> files = com.johnnyblabs.openspec.util.TaskFiles.applySide(dir, Path.of(openspec));
+            return files == null || files.isEmpty() ? "tasks.md" : dir.relativize(files.getFirst()).toString().replace('\\', '/');
+        } catch (RuntimeException e) {
+            return "tasks.md";
+        }
+    }
+
     private void onTaskFileChanged(String changeName, String changeDir) {
         onPool(() -> {
-            try {
-                String content = Files.readString(Path.of(changeDir, "tasks.md"));
-                int[] counts = ApplyPromptBuilder.countTasks(content);
+            // A file under the change changed: recount every tracked file, as `instructions apply` counts them.
+            int[] counts = applyCounts(changeName, changeDir);
+            if (counts != null && counts[1] == 0 && !released) {
+                // No task to count (a deleted tasks file, an untracked schema): no progress to show.
+                ApplicationManager.getApplication().invokeLater(() -> {
+                    if (!released) applyStateToUi(counts);
+                }, project.getDisposed());
+            } else if (counts != null && !released) {
                 int complete = counts[0];
                 int total = counts[1];
 
                 ApplicationManager.getApplication().invokeLater(() -> {
+                    if (released) return;
                     taskProgressStatusLabel.setText(" \u00B7 " + complete + "/" + total + " tasks");
                     taskProgressStatusLabel.setVisible(true);
 
@@ -1815,8 +1837,7 @@ public class WorkflowActionPanel extends JPanel {
                         hasTasksRemaining = true;
                         updateIconBarState();
                     }
-                });
-            } catch (IOException ignored) {
+                }, project.getDisposed());
             }
         });
     }

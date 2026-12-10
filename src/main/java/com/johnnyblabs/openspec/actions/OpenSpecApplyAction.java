@@ -120,7 +120,8 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
 
     /**
      * The apply state: the CLI's own ({@code instructions apply --change X --json}) when one is available, which follows
-     * the schema's {@code apply.requires} and {@code apply.tracks}; else the spec-driven reading of {@code tasks.md}.
+     * the schema's {@code apply.requires} and {@code apply.tracks}; else the plugin's target release's reading of the
+     * files the schema tracks ({@link com.johnnyblabs.openspec.util.TaskFiles#applySide}).
      * Null when the CLI ran but its answer can't be read. Off the EDT.
      */
     static @org.jetbrains.annotations.Nullable ApplyState applyState(Project project, String changeName, String changeDir) {
@@ -133,13 +134,10 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
                 // fall through to the disk, as with no CLI
             }
         }
-        String tasks = null;
-        try {
-            Path tasksPath = Path.of(changeDir, "tasks.md");
-            if (Files.exists(tasksPath)) tasks = Files.readString(tasksPath);
-        } catch (IOException ignored) {
-        }
-        return ApplyState.fromTasks(tasks);
+        // The plugin's target release's reading: the files its schema's apply.tracks matches.
+        String openspec = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project);
+        if (openspec == null) return ApplyState.fromTasks(null);
+        return ApplyState.fromTrackedFiles(com.johnnyblabs.openspec.util.TaskFiles.applySide(Path.of(changeDir), Path.of(openspec)));
     }
 
     /** Runs {@code instructions apply}; tests replace it. */

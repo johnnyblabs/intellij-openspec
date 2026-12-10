@@ -1,0 +1,18 @@
+{
+  "changeName": "t-cr-only",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-cr-only",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": "/fixture/demo-project/openspec/changes/t-cr-only/proposal.md",
+    "specs": "/fixture/demo-project/openspec/changes/t-cr-only/specs/**/*.md",
+    "tasks": "/fixture/demo-project/openspec/changes/t-cr-only/tasks.md"
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "state": "blocked",
+  "instruction": "The tasks.md file exists but contains no tasks.\nAdd tasks to tasks.md or regenerate it with openspec-continue-change."
+}

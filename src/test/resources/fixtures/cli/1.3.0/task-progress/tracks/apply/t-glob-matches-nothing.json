@@ -1,0 +1,19 @@
+{
+  "changeName": "t-glob-matches-nothing",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-glob-matches-nothing",
+  "schemaName": "glob-empty",
+  "contextFiles": {
+    "proposal": "/fixture/demo-project/openspec/changes/t-glob-matches-nothing/proposal.md"
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "state": "blocked",
+  "missingArtifacts": [
+    "tasks"
+  ],
+  "instruction": "Cannot apply this change yet. Missing artifacts: tasks.\nUse the openspec-continue-change skill to create the missing artifacts first."
+}

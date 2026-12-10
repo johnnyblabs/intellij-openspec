@@ -1,5 +1,7 @@
 package com.johnnyblabs.openspec.services;
 
+import com.johnnyblabs.openspec.util.CliRunner;
+
 import com.intellij.openapi.project.Project;
 import com.johnnyblabs.openspec.ai.AiApiException;
 import com.johnnyblabs.openspec.ai.DirectApiErrorsContractTest;
@@ -117,6 +119,92 @@ class VerificationServiceTest {
     @Nested
     class CompletenessChecks {
 
+        private CliRunner.CliResult capturedApply(String path) throws IOException {
+            String base = "/fixtures/cli/" + path;
+            try (var json = getClass().getResourceAsStream(base + ".json"); var exit = getClass().getResourceAsStream(base + ".exit")) {
+                assertNotNull(json, base);
+                assertNotNull(exit, base);
+                return new CliRunner.CliResult(Integer.parseInt(new String(exit.readAllBytes()).strip()),
+                        new String(json.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), "");
+            }
+        }
+
+        @org.junit.jupiter.api.AfterEach
+        void restoreTaskProgress() {
+            TaskProgress.setForTest(null, null);
+        }
+
+        /** With a CLI, the task check is apply's progress, as upstream's verify workflow reads it, not tasks.md. */
+        @Test
+        void with_a_cli_the_task_check_is_applys_progress() throws IOException {
+            Path changeDir = createChangeDir("t-nested-glob");
+            Files.writeString(changeDir.resolve("proposal.md"), "x");
+            Files.writeString(changeDir.resolve("tasks.md"), "- [x] only one, all done\n");
+            CliRunner.CliResult apply = capturedApply("2.3.0/task-progress/tracks/apply/t-nested-glob");
+            TaskProgress.setForTest((p, args) -> apply, true);
+
+            VerificationReport report = service.verify("t-nested-glob");
+            assertTrue(report.getFindings(Dimension.COMPLETENESS).stream()
+                    .anyMatch(f -> f.description().equals("2 incomplete task(s) out of 4")), report.getFindings(Dimension.COMPLETENESS).toString());
+        }
+
+        /** A tracked file the CLI couldn't read (1.13.2+): not verified, with its path and reason. */
+        @Test
+        void an_unreadable_tracked_file_is_not_verified_with_its_reason() throws IOException {
+            createChangeDir("t-unreadable");
+            CliRunner.CliResult apply = capturedApply("2.3.0/task-progress/tracks/apply/t-unreadable");
+            TaskProgress.setForTest((p, args) -> apply, true);
+            List<VerificationFinding> tasks = taskFindings(service.verify("t-unreadable"));
+            assertEquals(1, tasks.size(), tasks.toString());
+            assertEquals(Severity.WARNING, tasks.getFirst().severity());
+            assertTrue(tasks.getFirst().description().contains("todo.md: EACCES"), tasks.getFirst().description());
+        }
+
+        /** Open tasks in the files that could be read still count, beside the unread ones. */
+        @Test
+        void readable_open_tasks_still_count_beside_unreadable_files() throws IOException {
+            createChangeDir("c");
+            TaskProgress.setForTest((p, args) -> new CliRunner.CliResult(0, """
+                    {"changeName":"c","state":"ready","progress":{"total":3,"complete":0,"remaining":3},
+                     "taskTrackingConfigured":true,
+                     "unavailableTrackingFiles":[{"path":"/p/b.md","reason":"EACCES"}],"tasks":[]}""", ""), true);
+            List<VerificationFinding> tasks = taskFindings(service.verify("c"));
+            assertEquals(List.of(Severity.WARNING, Severity.CRITICAL), tasks.stream().map(VerificationFinding::severity).toList());
+            assertEquals("3 incomplete task(s) out of 3", tasks.get(1).description());
+        }
+
+        /** A detected CLI whose answer can't be read: not verified, never a silent pass. */
+        @Test
+        void an_unreadable_answer_is_not_verified() throws IOException {
+            Path changeDir = createChangeDir("c");
+            Files.writeString(changeDir.resolve("tasks.md"), "- [ ] open\n");
+            TaskProgress.setForTest((p, args) -> new CliRunner.CliResult(1, "", "boom"), true);
+            List<VerificationFinding> tasks = taskFindings(service.verify("c"));
+            assertEquals(1, tasks.size(), tasks.toString());
+            assertEquals("Tasks not verified: OpenSpec's task count couldn't be read", tasks.getFirst().description());
+        }
+
+        private List<VerificationFinding> taskFindings(VerificationReport report) {
+            return report.getFindings(Dimension.COMPLETENESS).stream()
+                    .filter(f -> f.description().startsWith("Task") || f.description().contains("incomplete task")).toList();
+        }
+
+        /** From 1.13.2 the CLI says when the schema tracks no tasks: the task check doesn't apply. */
+        @Test
+        void with_no_task_tracking_the_task_check_is_not_applicable() throws IOException {
+            Path changeDir = createChangeDir("t-no-apply-block");
+            Files.writeString(changeDir.resolve("proposal.md"), "x");
+            CliRunner.CliResult apply = capturedApply("2.3.0/task-progress/tracks/apply/t-no-apply-block");
+            TaskProgress.setForTest((p, args) -> apply, true);
+
+            VerificationReport report = service.verify("t-no-apply-block");
+            List<VerificationFinding> tasks = report.getFindings(Dimension.COMPLETENESS).stream()
+                    .filter(f -> f.description().startsWith("Task") || f.description().contains("incomplete task")).toList();
+            assertEquals(1, tasks.size(), tasks.toString());
+            assertEquals(Severity.SUGGESTION, tasks.getFirst().severity());
+            assertTrue(tasks.getFirst().description().startsWith("Task completion not applicable"));
+        }
+
         @Test
         void missing_change_dir_is_critical() {
             VerificationReport report = service.verify("nonexistent-change");
@@ -131,8 +219,10 @@ class VerificationServiceTest {
 
             VerificationReport report = service.verify("my-change");
             List<VerificationFinding> completeness = report.getFindings(Dimension.COMPLETENESS);
-            assertEquals(3, completeness.size()); // proposal.md, design.md, tasks.md
+            // proposal.md, design.md, tasks.md, and the task check that couldn't run (upstream's "not verified")
+            assertEquals(4, completeness.size(), completeness.toString());
             assertTrue(completeness.stream().allMatch(f -> f.severity() == Severity.WARNING));
+            assertEquals(1, completeness.stream().filter(f -> f.description().startsWith("Tasks not verified: no task found")).count());
         }
 
         @Test
@@ -186,19 +276,17 @@ class VerificationServiceTest {
             Path changeDir = createChangeDir("my-change");
             Files.writeString(changeDir.resolve("proposal.md"), "x");
             Files.writeString(changeDir.resolve("design.md"), "x");
-            // One done, one in-progress: the [~] must count toward not-done and the total, not vanish.
+            // One done, one `[~]`: it counts toward the total as an incomplete task (1.13.1+), with no meaning of its own.
             Files.writeString(changeDir.resolve("tasks.md"),
                     "- [x] 1.1 Done\n- [~] 1.2 In progress\n");
 
             VerificationReport report = service.verify("my-change");
             List<VerificationFinding> taskFindings = report.getFindings(Dimension.COMPLETENESS).stream()
-                    .filter(f -> f.description().contains("not done"))
+                    .filter(f -> f.description().contains("incomplete"))
                     .toList();
             assertEquals(1, taskFindings.size());
             assertEquals(Severity.CRITICAL, taskFindings.getFirst().severity());
-            assertTrue(taskFindings.getFirst().description().contains("1 task(s) not done"));
-            assertTrue(taskFindings.getFirst().description().contains("1 in progress"));
-            assertTrue(taskFindings.getFirst().description().contains("out of 2"));
+            assertEquals("1 incomplete task(s) out of 2", taskFindings.getFirst().description());
         }
 
         @Test
@@ -242,7 +330,7 @@ class VerificationServiceTest {
             VerificationFinding f = report.getFindings(Dimension.COMPLETENESS).stream()
                     .filter(x -> x.description().contains("out of " + total)).findFirst()
                     .orElseThrow(() -> new AssertionError(report.getFindings(Dimension.COMPLETENESS).toString()));
-            assertTrue(f.description().contains(notDone + " task(s) not done"), f.description());
+            assertEquals(notDone + " incomplete task(s) out of " + total, f.description());
         }
 
         @Test
@@ -250,18 +338,16 @@ class VerificationServiceTest {
             Path changeDir = createChangeDir("my-change");
             Files.writeString(changeDir.resolve("proposal.md"), "x");
             Files.writeString(changeDir.resolve("design.md"), "x");
-            // 2 done, 1 unstarted, 2 in-progress => 3 not done out of 5
+            // 2 done, 1 unstarted, 2 `[~]` => 3 incomplete out of 5, with no in-progress count of its own
             Files.writeString(changeDir.resolve("tasks.md"),
                     "- [x] 1.1\n- [x] 1.2\n- [ ] 1.3\n- [~] 1.4\n- [~] 1.5\n");
 
             VerificationReport report = service.verify("my-change");
             VerificationFinding f = report.getFindings(Dimension.COMPLETENESS).stream()
-                    .filter(x -> x.description().contains("not done"))
+                    .filter(x -> x.description().contains("incomplete"))
                     .findFirst().orElseThrow();
             assertEquals(Severity.CRITICAL, f.severity());
-            assertTrue(f.description().contains("3 task(s) not done"), f.description());
-            assertTrue(f.description().contains("2 in progress"), f.description());
-            assertTrue(f.description().contains("out of 5"), f.description());
+            assertEquals("3 incomplete task(s) out of 5", f.description());
         }
 
         @Test

@@ -15,7 +15,8 @@ import java.util.List;
  * every one ticked, else {@code ready}. Pure: no disk, no platform.
  */
 public record ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction,
-                         @Nullable LifecycleError lifecycleError) {
+                         @Nullable LifecycleError lifecycleError, @Nullable Boolean taskTrackingConfigured,
+                         List<String> unavailableTrackingFiles) {
 
     public enum State { BLOCKED, READY, ALL_DONE }
 
@@ -31,6 +32,12 @@ public record ApplyState(State state, int total, int complete, List<String> miss
 
     public ApplyState {
         missingArtifacts = List.copyOf(missingArtifacts);
+        unavailableTrackingFiles = List.copyOf(unavailableTrackingFiles);
+    }
+
+    public ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction,
+                      @Nullable LifecycleError lifecycleError) {
+        this(state, total, complete, missingArtifacts, instruction, lifecycleError, null, List.of());
     }
 
     public ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction) {
@@ -63,7 +70,34 @@ public record ApplyState(State state, int total, int complete, List<String> miss
         if (m != null && m.isJsonArray()) {
             for (JsonElement e : (JsonArray) m) if (e.isJsonPrimitive()) missing.add(e.getAsString());
         }
-        return new ApplyState(state, total, complete, missing, string(json, "instruction"), lifecycleError(json));
+        // From 1.13.2: whether the schema tracks tasks at all, and the tracked files the CLI couldn't read (path: reason).
+        Boolean tracking = json.get("taskTrackingConfigured") instanceof JsonElement t && t.isJsonPrimitive()
+                && t.getAsJsonPrimitive().isBoolean() ? t.getAsBoolean() : null;
+        List<String> unavailable = new ArrayList<>();
+        if (json.get("unavailableTrackingFiles") instanceof JsonElement u && u.isJsonArray()) {
+            for (JsonElement f : (JsonArray) u) {
+                if (f.isJsonPrimitive()) unavailable.add(f.getAsString());
+                else if (f.isJsonObject() && f.getAsJsonObject().get("path") instanceof JsonElement p && p.isJsonPrimitive()) {
+                    JsonElement reason = f.getAsJsonObject().get("reason");
+                    unavailable.add(p.getAsString() + (reason != null && reason.isJsonPrimitive() ? ": " + reason.getAsString() : ""));
+                }
+            }
+        }
+        return new ApplyState(state, total, complete, missing, string(json, "instruction"), lifecycleError(json), tracking,
+                unavailable);
+    }
+
+    /**
+     * With no CLI, the state the plugin's target release reports from the files its {@code apply.tracks} matches
+     * ({@link TaskFiles#applySide}): ready with no tasks when the schema tracks none, blocked when no tracked file exists
+     * or none holds a task, all done when every task is.
+     */
+    public static ApplyState fromTrackedFiles(@Nullable List<java.nio.file.Path> files) {
+        if (files == null) return new ApplyState(State.READY, 0, 0, List.of(), null, null, false, List.of());
+        if (files.isEmpty()) return new ApplyState(State.BLOCKED, 0, 0, List.of("tasks"));
+        int[] counts = TaskFiles.count(files);
+        if (counts == null || counts[1] == 0) return new ApplyState(State.BLOCKED, 0, 0, List.of());
+        return new ApplyState(counts[0] == counts[1] ? State.ALL_DONE : State.READY, counts[1], counts[0], List.of());
     }
 
     private static @Nullable LifecycleError lifecycleError(JsonObject json) {

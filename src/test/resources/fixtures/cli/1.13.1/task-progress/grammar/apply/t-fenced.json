@@ -1,0 +1,42 @@
+{
+  "changeName": "t-fenced",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-fenced",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-fenced/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/t-fenced/specs/demo/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/t-fenced/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 2,
+    "complete": 1,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "example",
+      "done": false
+    },
+    {
+      "id": "2",
+      "description": "nested",
+      "done": true
+    }
+  ],
+  "state": "ready",
+  "missingPrerequisites": [
+    "design"
+  ],
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

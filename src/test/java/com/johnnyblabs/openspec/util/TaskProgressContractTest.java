@@ -1,0 +1,212 @@
+package com.johnnyblabs.openspec.util;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.johnnyblabs.openspec.CliFixtureSuite;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Contract test: a change's task counts against what each release's CLI reported for the same tree
+ * ({@code fixtures/cli/<v>/task-progress/}, from {@code scripts/capture-task-progress.py}). With a CLI the plugin shows
+ * the CLI's own counts, so its readers must read them on every release ({@link ChangeListCounts}, {@link ApplyState}).
+ * With no CLI it counts as its target release does ({@link TaskFiles}), so that port must equal the target's counts.
+ */
+@CliFixtureSuite
+class TaskProgressContractTest {
+
+    static final List<String> RELEASES = List.of("1.3.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.13.0", "1.13.1",
+            "1.13.2", "1.14.0", "2.3.0");
+    static final Set<String> PROJECTS = Set.of("grammar", "markers", "edges", "tracks");
+    /** Made unreadable only while the CLI ran: the captured tree holds its readable bytes, so the port can't replay it. */
+    static final String UNREADABLE = "t-unreadable";
+
+    /** The plugin's target release: the one its no-CLI counting follows. */
+    static final String TARGET = "2.3.0";
+
+    private static Path dir(String v, String project) {
+        return FixtureVersions.CLI.resolve(v).resolve("task-progress").resolve(project);
+    }
+
+    private static CliRunner.CliResult result(Path json) throws IOException {
+        Path exit = json.resolveSibling(json.getFileName().toString().replace(".json", ".exit"));
+        return new CliRunner.CliResult(Integer.parseInt(Files.readString(exit).strip()), Files.readString(json), "");
+    }
+
+    /** Each change's {@code [completed, total]} straight from the captured JSON: the oracle. */
+    private static Map<String, int[]> listed(String v, String project) throws IOException {
+        Map<String, int[]> out = new TreeMap<>();
+        for (var e : JsonParser.parseString(Files.readString(dir(v, project).resolve("list.json"))).getAsJsonObject()
+                .getAsJsonArray("changes")) {
+            JsonObject c = e.getAsJsonObject();
+            out.put(c.get("name").getAsString(), new int[]{c.get("completedTasks").getAsInt(), c.get("totalTasks").getAsInt()});
+        }
+        return out;
+    }
+
+    private static List<String> applyChanges(String v, String project) throws IOException {
+        try (Stream<Path> files = Files.list(dir(v, project).resolve("apply"))) {
+            return files.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json"))
+                    .map(n -> n.substring(0, n.length() - 5)).sorted().toList();
+        }
+    }
+
+    @Test
+    void everyReleaseCapturedEveryProject() throws IOException {
+        for (String v : RELEASES) {
+            assertEquals(v, Files.readString(FixtureVersions.CLI.resolve(v).resolve("task-progress/version.txt")).strip());
+            try (Stream<Path> d = Files.list(FixtureVersions.CLI.resolve(v).resolve("task-progress"))) {
+                assertEquals(new TreeSet<>(PROJECTS), new TreeSet<>(d.filter(Files::isDirectory)
+                        .map(p -> p.getFileName().toString()).toList()), v);
+            }
+            assertTrue(listed(v, "edges").size() >= 11 && listed(v, "tracks").size() >= 5, v + ": every case captured");
+        }
+    }
+
+    /** With a CLI: {@code list --json}'s counts, read as each release wrote them. */
+    @Test
+    void theListReaderReadsEveryRelease() throws IOException {
+        for (String v : RELEASES) {
+            for (String project : PROJECTS) {
+                Map<String, int[]> read = ChangeListCounts.read(result(dir(v, project).resolve("list.json")));
+                assertNotNull(read, v + "/" + project);
+                Map<String, int[]> oracle = listed(v, project);
+                assertEquals(oracle.keySet(), read.keySet(), v + "/" + project);
+                oracle.forEach((name, c) -> assertArrayEquals(c, read.get(name), v + "/" + project + "/" + name));
+            }
+        }
+    }
+
+    /** With a CLI: {@code instructions apply --json}'s progress and, from 1.13.2, whether tasks are tracked. */
+    @Test
+    void theApplyReaderReadsEveryRelease() throws IOException {
+        int read = 0;
+        for (String v : RELEASES) {
+            for (String project : PROJECTS) {
+                for (String change : applyChanges(v, project)) {
+                    Path json = dir(v, project).resolve("apply").resolve(change + ".json");
+                    var parsed = JsonParser.parseString(Files.readString(json));
+                    if (!parsed.isJsonObject()) {
+                        // The release failed the run (an unreadable tracked file before 1.13.2): no answer to read.
+                        assertNull(ApplyState.read(result(json)), v + "/" + change);
+                        continue;
+                    }
+                    JsonObject oracle = parsed.getAsJsonObject();
+                    if (!oracle.has("progress")) continue;
+                    ApplyState state = ApplyState.read(result(json));
+                    assertNotNull(state, v + "/" + project + "/" + change);
+                    JsonObject p = oracle.getAsJsonObject("progress");
+                    assertEquals(p.get("total").getAsInt(), state.total(), v + "/" + change);
+                    assertEquals(p.get("complete").getAsInt(), state.complete(), v + "/" + change);
+                    Boolean tracking = oracle.has("taskTrackingConfigured") ? oracle.get("taskTrackingConfigured").getAsBoolean() : null;
+                    assertEquals(tracking, state.taskTrackingConfigured(), v + "/" + change);
+                    read++;
+                }
+            }
+        }
+        assertTrue(read >= 200, "apply answers read: " + read);
+    }
+
+    /** With no CLI: the target release's counts, from the same trees, byte for byte. */
+    @Test
+    void theNoCliPortCountsAsTheTargetRelease(@TempDir Path tmp) throws IOException {
+        List<String> wrong = new ArrayList<>();
+        for (String project : PROJECTS) {
+            Path openspec = copyTree(dir(TARGET, project).resolve("openspec"), tmp.resolve(project).resolve("openspec"));
+            for (Map.Entry<String, int[]> e : listed(TARGET, project).entrySet()) {
+                if (e.getKey().equals(UNREADABLE)) continue;
+                Path change = openspec.resolve("changes").resolve(e.getKey());
+                int[] port = TaskFiles.count(TaskFiles.listSide(change, openspec));
+                if (!java.util.Arrays.equals(e.getValue(), port)) {
+                    wrong.add("list " + project + "/" + e.getKey() + ": " + java.util.Arrays.toString(e.getValue())
+                            + " vs " + java.util.Arrays.toString(port));
+                }
+            }
+            for (String name : applyChanges(TARGET, project)) {
+                if (name.equals(UNREADABLE)) continue;
+                JsonObject oracle = JsonParser.parseString(Files.readString(dir(TARGET, project).resolve("apply")
+                        .resolve(name + ".json"))).getAsJsonObject();
+                JsonObject p = oracle.getAsJsonObject("progress");
+                ApplyState port = ApplyState.fromTrackedFiles(TaskFiles.applySide(openspec.resolve("changes").resolve(name), openspec));
+                if (p.get("total").getAsInt() != port.total() || p.get("complete").getAsInt() != port.complete()) {
+                    wrong.add("apply " + project + "/" + name + ": " + p + " vs " + port.complete() + "/" + port.total());
+                }
+                String state = oracle.get("state").getAsString();
+                if (!state.equals(port.state().name().toLowerCase(java.util.Locale.ROOT))) {
+                    wrong.add("apply " + project + "/" + name + ": state " + state + " vs " + port.state());
+                }
+                List<String> missing = new ArrayList<>();
+                if (oracle.has("missingArtifacts")) oracle.getAsJsonArray("missingArtifacts").forEach(m -> missing.add(m.getAsString()));
+                if (!missing.equals(port.missingArtifacts())) {
+                    wrong.add("apply " + project + "/" + name + ": missing " + missing + " vs " + port.missingArtifacts());
+                }
+                boolean tracked = oracle.get("taskTrackingConfigured").getAsBoolean();
+                if (tracked == Boolean.FALSE.equals(port.taskTrackingConfigured())) {
+                    wrong.add("apply " + project + "/" + name + ": tracking " + tracked);
+                }
+            }
+        }
+        assertEquals(List.of(), wrong, String.join("\n", wrong));
+    }
+
+    /** A tracked file the CLI couldn't read (1.13.2+): its path and reason reach the reader, as Verify reports them. */
+    @Test
+    void anUnreadableTrackedFileIsReadWithItsReason() throws IOException {
+        for (String v : List.of("1.13.2", "1.14.0", "2.3.0")) {
+            ApplyState state = ApplyState.read(result(dir(v, "tracks").resolve("apply/t-unreadable.json")));
+            assertNotNull(state, v);
+            assertEquals(1, state.unavailableTrackingFiles().size(), v);
+            String file = state.unavailableTrackingFiles().getFirst();
+            assertTrue(file.startsWith("/fixture/demo-project/openspec/changes/t-unreadable/todo.md: EACCES"), v + ": " + file);
+        }
+    }
+
+    /** The boundaries the plugin no longer ports, captured on both sides, so the readers above see each one. */
+    @Test
+    void theBoundariesAreCapturedOnBothSides() throws IOException {
+        assertBoundary("edges", "e-indented", "1.7.0", "1.8.0");
+        assertBoundary("edges", "e-tilde", "1.13.0", "1.13.1");
+        assertBoundary("edges", "e-link-after-box", "1.13.0", "1.13.1");
+        assertBoundary("tracks", "t-todo-file", "1.5.0", "1.6.0");
+        // apply reads a glob's files from 1.13.2
+        int[] before = applyProgress("1.13.1", "tracks", "t-nested-glob");
+        int[] after = applyProgress("1.13.2", "tracks", "t-nested-glob");
+        assertFalse(java.util.Arrays.equals(before, after), "1.13.1 vs 1.13.2");
+    }
+
+    private static void assertBoundary(String project, String change, String before, String after) throws IOException {
+        assertFalse(java.util.Arrays.equals(listed(before, project).get(change), listed(after, project).get(change)),
+                change + ": " + before + " vs " + after);
+    }
+
+    private static int[] applyProgress(String v, String project, String change) throws IOException {
+        JsonObject p = JsonParser.parseString(Files.readString(dir(v, project).resolve("apply").resolve(change + ".json")))
+                .getAsJsonObject().getAsJsonObject("progress");
+        return new int[]{p.get("complete").getAsInt(), p.get("total").getAsInt()};
+    }
+
+    /** Copies a captured tree byte for byte (CRLF, BOM and lone-CR lines are the input under test). */
+    private static Path copyTree(Path from, Path to) throws IOException {
+        try (Stream<Path> files = Files.walk(from)) {
+            for (Path p : files.toList()) {
+                Path target = to.resolve(from.relativize(p).toString());
+                if (Files.isDirectory(p)) Files.createDirectories(target);
+                else Files.copy(p, target);
+            }
+        }
+        return to;
+    }
+}

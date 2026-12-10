@@ -275,12 +275,14 @@ public class SpecTreeModel {
         }
 
         boolean cliAvailable = isCliAvailable();
+        // Every change's tasks as `list` counts them: one CLI run, or the plugin's target rules with no CLI.
+        java.util.Map<String, int[]> listed = com.johnnyblabs.openspec.services.TaskProgress.listCounts(project, changes);
 
         for (Change change : changes) {
             // Resolve the artifact DAG once: it drives both the artifact child nodes and the
             // change-node apply-ready rollup badge.
             ChangeArtifactDag dag = cliAvailable ? loadArtifactDag(change) : null;
-            int[] taskCounts = readTaskCounts(change);
+            int[] taskCounts = taskCounts(listed, change);
 
             String label = buildChangeLabel(change.getName(), taskCounts);
             TreeNodeType changeType = changeNodeType(dag, taskCounts);
@@ -412,12 +414,9 @@ public class SpecTreeModel {
         return "<html>" + String.join("<br>", lines) + "</html>";
     }
 
-    /**
-     * Reads {@code tasks.md} for the change and returns {@code [complete, total]} checkbox
-     * counts, or null when no tasks artifact exists (or it has no checkboxes).
-     */
-    private int[] readTaskCounts(Change change) {
-        int[] counts = ApplyPromptBuilder.readTaskCounts(change.getPath());
+    /** The change's {@code [complete, total]} as {@code list} counts them, or null when there is no count or no task. */
+    private static int[] taskCounts(java.util.Map<String, int[]> listed, Change change) {
+        int[] counts = listed.get(change.getName());
         return counts != null && counts[1] > 0 ? counts : null;
     }
 

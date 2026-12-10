@@ -1,0 +1,44 @@
+{
+  "changeName": "t-boxes",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-boxes",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-boxes/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/t-boxes/specs/demo/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/t-boxes/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 3,
+    "complete": 2,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "b",
+      "done": false
+    },
+    {
+      "id": "2",
+      "description": "d",
+      "done": true
+    },
+    {
+      "id": "3",
+      "description": "done",
+      "done": true
+    }
+  ],
+  "state": "ready",
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

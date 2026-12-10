@@ -141,6 +141,12 @@ public final class CliCommands {
         return CliArgs.command("list");
     }
 
+    /** {@code list --json}: every active change with its task counts ({@link ChangeListCounts}). */
+    @OfferedOn
+    public static CliArgs listChanges() {
+        return CliArgs.command("list").flag("--json");
+    }
+
     @OfferedOn(since = ExploreContextService.LIST_SPECS_FLOOR)
     public static CliArgs listSpecs() {
         return CliArgs.command("list").flag("--specs").flag("--json");

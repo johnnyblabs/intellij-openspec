@@ -1,0 +1,29 @@
+{
+  "changeName": "e-indented",
+  "changeDir": "/fixture/demo-project/openspec/changes/e-indented",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": "/fixture/demo-project/openspec/changes/e-indented/proposal.md",
+    "specs": "/fixture/demo-project/openspec/changes/e-indented/specs/**/*.md",
+    "tasks": "/fixture/demo-project/openspec/changes/e-indented/tasks.md"
+  },
+  "progress": {
+    "total": 2,
+    "complete": 1,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": false
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": true
+    }
+  ],
+  "state": "ready",
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification."
+}

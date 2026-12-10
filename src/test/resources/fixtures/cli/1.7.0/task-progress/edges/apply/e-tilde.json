@@ -1,0 +1,39 @@
+{
+  "changeName": "e-tilde",
+  "changeDir": "/fixture/demo-project/openspec/changes/e-tilde",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/e-tilde/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/e-tilde/specs/demo/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/e-tilde/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 2,
+    "complete": 1,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": false
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": true
+    }
+  ],
+  "state": "ready",
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

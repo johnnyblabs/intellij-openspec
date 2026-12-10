@@ -1,0 +1,25 @@
+{
+  "changeName": "t-no-apply-block",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-no-apply-block",
+  "schemaName": "no-apply",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-no-apply-block/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/t-no-apply-block/work.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "state": "ready",
+  "instruction": "All required artifacts complete. Proceed with implementation.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

@@ -1303,3 +1303,15 @@ Captured by `scripts/capture-config-yaml.py` on 1.3.0, 1.4.1, 1.5.0, 1.15.0, 1.1
 - **Metadata cases** (`meta-*`): the demo change's `.openspec.yaml` (`openspec.yaml`) with `skip_specs: yes` or a duplicate key, plus `status.json|.stderr|.exit`.
 
 Replayed by `ConfigYamlReleaseContractTest` (`cliFixtureTest`) and `CliYamlTest`.
+
+## `<v>/task-progress/` — how each release counts a change's tasks
+
+Captured by `scripts/capture-task-progress.py` on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.13.0, 1.13.1, 1.13.2, 1.14.0 and 2.3.0, each project in a fresh isolated HOME. Projects:
+
+- **`grammar` and `markers`:** the `1.13.2/task-grammar` and `task-markers` trees, replayed byte for byte (CRLF, BOM and lone-CR lines are the input).
+- **`edges`:** one change per edge line.
+- **`tracks`:** six custom-schema layouts: a nested glob, a todo file, no apply block, tracks naming no artifact, a glob matching nothing, and `t-unreadable`. That last one's tracked `todo.md` is made unreadable (`chmod 000`) only while the CLI runs, so its stored copy is readable and the no-CLI port isn't compared on it. Before 1.13.2, apply fails the run on it.
+
+Each project holds its input tree (`openspec/...`), `list.json|.exit|.stderr` (`list --json`), and `apply/<change>.json|.exit|.stderr` (`instructions apply --change <change> --json`).
+
+Replayed by `TaskProgressContractTest` and `TaskProgressTest`.

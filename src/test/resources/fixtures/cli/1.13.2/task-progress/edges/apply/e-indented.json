@@ -1,0 +1,48 @@
+{
+  "changeName": "e-indented",
+  "changeDir": "/fixture/demo-project/openspec/changes/e-indented",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/e-indented/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/e-indented/specs/demo/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/e-indented/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 3,
+    "complete": 1,
+    "remaining": 2
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": false
+    },
+    {
+      "id": "2",
+      "description": "edge",
+      "done": false
+    },
+    {
+      "id": "3",
+      "description": "b",
+      "done": true
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "missingPrerequisites": [
+    "design"
+  ],
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

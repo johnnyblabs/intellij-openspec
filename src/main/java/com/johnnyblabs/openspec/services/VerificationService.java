@@ -149,37 +149,42 @@ public final class VerificationService {
         }
     }
 
+    /**
+     * The task check, from what {@code instructions apply} counts (its {@code progress} with a CLI, the plugin's target
+     * release's reading without one), as upstream's verify workflow reads it ({@code verify-change.js}). From 1.13.2 the
+     * CLI also says when the schema tracks no tasks (the check doesn't apply) and which tracked files it couldn't read
+     * (not verified, with each path and reason); tracking with no task found, or no answer, is not verified either.
+     */
     private void checkTasksFile(VerificationReport report, Path changeDir) {
-        Path tasksPath = changeDir.resolve("tasks.md");
-        if (Files.exists(tasksPath)) {
-            try {
-                String content = Files.readString(tasksPath, StandardCharsets.UTF_8);
-                // The client's task-line grammar (any bullet or ordered marker). `[~]` is in progress; any
-                // other non-`x` mark is incomplete — both block archive.
-                int incompleteCount = 0;
-                int completeCount = 0;
-                int inProgressCount = 0;
-                for (com.johnnyblabs.openspec.util.TaskLines.Task task
-                        : com.johnnyblabs.openspec.util.TaskLines.parse(content)) {
-                    if (task.done()) completeCount++;
-                    else if (task.inProgress()) inProgressCount++;
-                    else incompleteCount++;
-                }
-
-                int notDoneCount = incompleteCount + inProgressCount;
-                int totalCount = completeCount + notDoneCount;
-                if (notDoneCount > 0) {
-                    // Keep the original "incomplete" wording when there are no in-progress tasks;
-                    // surface the in-progress count distinctly when present.
-                    String detail = inProgressCount > 0
-                            ? notDoneCount + " task(s) not done (" + inProgressCount + " in progress) out of " + totalCount
-                            : incompleteCount + " incomplete task(s) out of " + totalCount;
-                    report.addFinding(new VerificationFinding(Severity.CRITICAL, Dimension.COMPLETENESS,
-                            detail, tasksPath.toString(), -1));
-                }
-            } catch (IOException e) {
-                LOG.warn("Failed to read tasks.md", e);
-            }
+        Path name = changeDir.getFileName();
+        TaskProgress.ApplyCounts counts = TaskProgress.applyCounts(project, name == null ? "" : name.toString(),
+                changeDir.toString());
+        String where = changeDir.toString();
+        if (counts == null) {
+            report.addFinding(new VerificationFinding(Severity.WARNING, Dimension.COMPLETENESS,
+                    "Tasks not verified: OpenSpec's task count couldn't be read", where, -1));
+            return;
+        }
+        if (!counts.trackingConfigured()) {
+            report.addFinding(new VerificationFinding(Severity.SUGGESTION, Dimension.COMPLETENESS,
+                    "Task completion not applicable: this change's schema tracks no tasks", where, -1));
+            return;
+        }
+        if (!counts.unreadable().isEmpty()) {
+            // Upstream's verify keeps using the readable task evidence: open tasks there still count.
+            report.addFinding(new VerificationFinding(Severity.WARNING, Dimension.COMPLETENESS,
+                    "Tasks not verified: tracked task file(s) couldn't be read: " + String.join("; ", counts.unreadable()),
+                    where, -1));
+        } else if (counts.total() == 0) {
+            String reason = counts.instruction() == null || counts.instruction().isBlank() ? ""
+                    : " (" + counts.instruction().strip().lines().findFirst().orElse("") + ")";
+            report.addFinding(new VerificationFinding(Severity.WARNING, Dimension.COMPLETENESS,
+                    "Tasks not verified: no task found in the tracked files" + reason, where, -1));
+        }
+        int incomplete = counts.total() - counts.complete();
+        if (incomplete > 0) {
+            report.addFinding(new VerificationFinding(Severity.CRITICAL, Dimension.COMPLETENESS,
+                    incomplete + " incomplete task(s) out of " + counts.total(), where, -1));
         }
     }
 

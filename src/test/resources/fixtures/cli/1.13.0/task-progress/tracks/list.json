@@ -1,0 +1,50 @@
+{
+  "changes": [
+    {
+      "name": "t-nested-glob",
+      "completedTasks": 2,
+      "totalTasks": 4,
+      "lastModified": "2026-12-10T22:47:46.324Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "t-todo-file",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:46.324Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "t-glob-matches-nothing",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:46.323Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "t-tracks-unmatched",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-10T22:47:46.322Z",
+      "status": "complete"
+    },
+    {
+      "name": "t-unreadable",
+      "completedTasks": 0,
+      "totalTasks": 0,
+      "lastModified": "2026-12-10T22:47:46.322Z",
+      "status": "no-tasks"
+    },
+    {
+      "name": "t-no-apply-block",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:46.321Z",
+      "status": "in-progress"
+    }
+  ],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

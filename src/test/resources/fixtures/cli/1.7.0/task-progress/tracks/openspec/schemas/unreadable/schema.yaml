@@ -1,0 +1,19 @@
+name: unreadable
+version: 1
+description: Task progress capture
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: The proposal
+    template: proposal.md
+    instruction: Write the proposal.
+  - id: todo
+    generates: "todo.md"
+    description: The tasks
+    template: tasks.md
+    instruction: Write the tasks.
+    requires: [proposal]
+apply:
+  requires: [todo]
+  tracks: "todo.md"
+  instruction: Work through the tasks.

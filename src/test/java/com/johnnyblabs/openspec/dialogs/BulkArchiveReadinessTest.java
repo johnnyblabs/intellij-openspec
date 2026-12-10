@@ -45,7 +45,7 @@ class BulkArchiveReadinessTest {
 
     private static BulkArchiveDialog.ChangeRow row(Change change, ChangeArtifactDag dag) {
         BulkArchiveDialog.ChangeRow row = new BulkArchiveDialog.ChangeRow(change);
-        BulkArchiveDialog.applyStatus(row, dag, BulkArchiveDialog.readTasks(change));
+        BulkArchiveDialog.applyStatus(row, dag, BulkArchiveReadinessTest.portTasks(change));
         return row;
     }
 
@@ -53,7 +53,7 @@ class BulkArchiveReadinessTest {
     void theTaskCountIsTheCapturedLists() throws IOException {
         for (String name : List.of("t-ordered", "t-links", "t-fenced", "t-crlf", "t-cr-only", "t-boxes", "t-bom")) {
             Captured c = captured("1.13.2/task-grammar", name);
-            assertArrayEquals(new int[]{c.done(), c.total()}, BulkArchiveDialog.readTasks(c.change()), name);
+            assertArrayEquals(new int[]{c.done(), c.total()}, BulkArchiveReadinessTest.portTasks(c.change()), name);
         }
     }
 
@@ -145,10 +145,12 @@ class BulkArchiveReadinessTest {
         assertEquals(BulkArchiveReadiness.Choice.CANCEL, BulkArchiveReadiness.choice(-1, 2), "Esc");
     }
 
+    /** A tasks file that can't be read counts nothing, as upstream's countTaskFile records it and reads on. */
     @Test
-    void anUnreadableTasksFileIsUnreadable(@TempDir Path dir) throws IOException {
-        Files.write(dir.resolve("tasks.md"), new byte[]{(byte) 0xFF, (byte) 0xFE, (byte) 0xC3}); // not UTF-8
-        assertNull(BulkArchiveDialog.readTasks(new Change("x", dir.toString())));
+    void anUnreadableTasksFileCountsNothing(@TempDir Path dir) throws IOException {
+        Path change = Files.createDirectories(dir.resolve("openspec/changes/x"));
+        Files.write(change.resolve("tasks.md"), new byte[]{(byte) 0xFF, (byte) 0xFE, (byte) 0xC3}); // not UTF-8
+        assertArrayEquals(new int[]{0, 0}, BulkArchiveReadinessTest.portTasks(new Change("x", change.toString())));
     }
 
     private static BulkArchiveDialog.ChangeRow incomplete(String name, int openTasks) {
@@ -189,5 +191,48 @@ class BulkArchiveReadinessTest {
         assertFalse(message.contains("stop and ask"), "no open tasks, so OpenSpec's task stop doesn't apply");
         assertEquals("Archive 1 Change?", BulkArchiveReadiness.title(1));
         assertEquals("Archive 3 Changes?", BulkArchiveReadiness.title(3));
+    }
+
+    /** A change's tasks as the no-CLI port counts them (list side), as the dialog shows them with no CLI. */
+    static int[] portTasks(Change change) {
+        java.nio.file.Path dir = java.nio.file.Path.of(change.getPath());
+        return com.johnnyblabs.openspec.util.TaskFiles.count(
+                com.johnnyblabs.openspec.util.TaskFiles.listSide(dir, dir.getParent().getParent()));
+    }
+
+    /** Every row's count comes from one load, made on the first row asked for. */
+    @Test
+    void theCountsAreLoadedOnceForEveryRow() {
+        java.util.concurrent.atomic.AtomicInteger loads = new java.util.concurrent.atomic.AtomicInteger();
+        var tasksOf = BulkArchiveDialog.oneShot(() -> {
+            loads.incrementAndGet();
+            return java.util.Map.of("a", new int[]{1, 2}, "b", new int[]{3, 3});
+        });
+        assertArrayEquals(new int[]{1, 2}, tasksOf.apply(new Change("a", "/x")));
+        assertArrayEquals(new int[]{3, 3}, tasksOf.apply(new Change("b", "/x")));
+        assertNull(tasksOf.apply(new Change("unlisted", "/x")));
+        assertEquals(1, loads.get());
+    }
+
+    /** A load that fails counts nothing for any row, and isn't run again per row. */
+    @Test
+    void aFailedLoadIsNotRetriedPerRow() {
+        java.util.concurrent.atomic.AtomicInteger loads = new java.util.concurrent.atomic.AtomicInteger();
+        var tasksOf = BulkArchiveDialog.oneShot(() -> {
+            loads.incrementAndGet();
+            throw new IllegalStateException("no list");
+        });
+        assertNull(tasksOf.apply(new Change("a", "/x")));
+        assertNull(tasksOf.apply(new Change("b", "/x")));
+        assertEquals(1, loads.get());
+    }
+
+    /** A cancel isn't swallowed as a failed load. */
+    @Test
+    void aCancelPropagates() {
+        var tasksOf = BulkArchiveDialog.oneShot(() -> {
+            throw new com.intellij.openapi.progress.ProcessCanceledException();
+        });
+        assertThrows(com.intellij.openapi.progress.ProcessCanceledException.class, () -> tasksOf.apply(new Change("a", "/x")));
     }
 }

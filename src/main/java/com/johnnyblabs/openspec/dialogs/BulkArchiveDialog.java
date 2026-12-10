@@ -239,7 +239,10 @@ public class BulkArchiveDialog extends DialogWrapper {
 
     private void loadArtifactStatus() {
         ArtifactOrchestrationService orchestration = project.getService(ArtifactOrchestrationService.class);
-        loadStatuses(rows, orchestration::getArtifactStatus, BulkArchiveDialog::readTasks, dialogModality,
+        // One count for every row, as `list --json` gives it (the bulk-archive template reads it): read once, lazily, off the EDT.
+        Function<Change, int[]> tasksOf = oneShot(() -> com.johnnyblabs.openspec.services.TaskProgress.listCounts(project,
+                rows.stream().map(r -> r.change).toList()));
+        loadStatuses(rows, orchestration::getArtifactStatus, tasksOf, dialogModality,
                 ignored -> isDisposed(), () -> {
             tableModel.fireTableDataChanged();
             updateOkEnabled();
@@ -247,9 +250,27 @@ public class BulkArchiveDialog extends DialogWrapper {
         });
     }
 
-    /** The change's {@code [done, total]} tasks, counted as the tool window counts them ({@code null}: unreadable). */
-    static int[] readTasks(Change change) {
-        return ApplyPromptBuilder.readTaskCounts(change.getPath());
+
+    /**
+     * Each row's tasks from one load of every change's counts, made on the first row asked for and reused for the rest;
+     * a load that fails counts nothing for any row, and isn't retried.
+     */
+    static Function<Change, int[]> oneShot(java.util.function.Supplier<java.util.Map<String, int[]>> load) {
+        java.util.concurrent.atomic.AtomicReference<java.util.Map<String, int[]>> listed = new java.util.concurrent.atomic.AtomicReference<>();
+        return change -> {
+            if (listed.get() == null) {
+                java.util.Map<String, int[]> counts;
+                try {
+                    counts = load.get();
+                } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+                    throw e;
+                } catch (RuntimeException e) {
+                    counts = java.util.Map.of(); // no counts, and no second run per row
+                }
+                listed.compareAndSet(null, counts);
+            }
+            return listed.get().get(change.getName());
+        };
     }
 
     /** Records a row's artifact status ({@code null}: unreadable) and {@code [done, total]} tasks ({@code null}: unreadable). */

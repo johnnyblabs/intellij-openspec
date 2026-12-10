@@ -1,0 +1,39 @@
+{
+  "changeName": "t-tracks-unmatched",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-tracks-unmatched",
+  "schemaName": "tracks-unmatched",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-tracks-unmatched/proposal.md"
+    ]
+  },
+  "progress": {
+    "total": 3,
+    "complete": 1,
+    "remaining": 2
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": true
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": false
+    },
+    {
+      "id": "3",
+      "description": "c",
+      "done": false
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "instruction": "Work through todo.md.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "changeName": "t-nested-glob",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-nested-glob",
+  "schemaName": "nested-glob",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-nested-glob/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/t-nested-glob/part/tasks.md",
+      "/fixture/demo-project/openspec/changes/t-nested-glob/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "state": "blocked",
+  "instruction": "The tasks.md file is missing and must be created.\nUse openspec-continue-change to generate the tracking file.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

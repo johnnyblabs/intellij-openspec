@@ -1,0 +1,33 @@
+{
+  "changeName": "t-todo-file",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-todo-file",
+  "schemaName": "todo-file",
+  "contextFiles": {
+    "proposal": "/fixture/demo-project/openspec/changes/t-todo-file/proposal.md",
+    "todo": "/fixture/demo-project/openspec/changes/t-todo-file/todo.md"
+  },
+  "progress": {
+    "total": 3,
+    "complete": 1,
+    "remaining": 2
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": true
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": false
+    },
+    {
+      "id": "3",
+      "description": "c",
+      "done": false
+    }
+  ],
+  "state": "ready",
+  "instruction": "Work through the tasks."
+}

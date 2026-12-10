@@ -1,0 +1,89 @@
+{
+  "changeName": "t-boxes",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-boxes",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-boxes/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/t-boxes/specs/demo/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/t-boxes/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 8,
+    "complete": 3,
+    "remaining": 5
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-boxes/tasks.md",
+      "line": 1
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-boxes/tasks.md",
+      "line": 2
+    },
+    {
+      "id": "3",
+      "description": "c",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-boxes/tasks.md",
+      "line": 3
+    },
+    {
+      "id": "4",
+      "description": "d",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-boxes/tasks.md",
+      "line": 4
+    },
+    {
+      "id": "5",
+      "description": "e",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-boxes/tasks.md",
+      "line": 5
+    },
+    {
+      "id": "6",
+      "description": "f",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-boxes/tasks.md",
+      "line": 6
+    },
+    {
+      "id": "7",
+      "description": "g",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-boxes/tasks.md",
+      "line": 7
+    },
+    {
+      "id": "8",
+      "description": "done",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-boxes/tasks.md",
+      "line": 9
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "missingPrerequisites": [
+    "design"
+  ],
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "changeName": "t-ordered",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-ordered",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-ordered/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/t-ordered/specs/demo/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/t-ordered/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "state": "blocked",
+  "instruction": "The tasks.md file exists but contains no tasks.\nAdd tasks to tasks.md or regenerate it with openspec-continue-change.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

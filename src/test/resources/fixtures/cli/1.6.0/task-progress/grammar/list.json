@@ -1,0 +1,57 @@
+{
+  "changes": [
+    {
+      "name": "t-ordered",
+      "completedTasks": 0,
+      "totalTasks": 0,
+      "lastModified": "2026-10-17T04:31:29.830Z",
+      "status": "no-tasks"
+    },
+    {
+      "name": "t-fenced",
+      "completedTasks": 0,
+      "totalTasks": 1,
+      "lastModified": "2026-10-17T04:31:29.829Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "t-links",
+      "completedTasks": 0,
+      "totalTasks": 2,
+      "lastModified": "2026-10-17T04:31:29.829Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "t-cr-only",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-10-17T04:31:29.828Z",
+      "status": "complete"
+    },
+    {
+      "name": "t-crlf",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-10-17T04:31:29.828Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "t-bom",
+      "completedTasks": 0,
+      "totalTasks": 1,
+      "lastModified": "2026-10-17T04:31:29.827Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "t-boxes",
+      "completedTasks": 2,
+      "totalTasks": 3,
+      "lastModified": "2026-10-17T04:31:29.827Z",
+      "status": "in-progress"
+    }
+  ],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

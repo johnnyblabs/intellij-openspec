@@ -32,9 +32,6 @@ public final class TaskLines {
 
     /** One recognized task line; {@code mark} is the box's single character, or empty for {@code []}/{@code [ ]}. */
     public record Task(String mark, boolean done) {
-        public boolean inProgress() {
-            return "~".equals(mark);
-        }
     }
 
     private TaskLines() {

@@ -88,7 +88,7 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
         LaterInvocator.enterModal(dialog);
         try {
             ModalityState modality = ModalityState.current();
-            BulkArchiveDialog.loadStatuses(rows, name -> dag, BulkArchiveDialog::readTasks, modality, NEVER_EXPIRED,
+            BulkArchiveDialog.loadStatuses(rows, name -> dag, BulkArchiveReadinessTest::portTasks, modality, NEVER_EXPIRED,
                     () -> refreshed.set(true));
             arrivedWhileOpen = within(refreshed::get);
         } finally {
@@ -115,7 +115,7 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
         boolean arrivedWhileOpen;
         LaterInvocator.enterModal(dialog);
         try {
-            BulkArchiveDialog.loadStatuses(rows, name -> capturedStatus(), BulkArchiveDialog::readTasks,
+            BulkArchiveDialog.loadStatuses(rows, name -> capturedStatus(), BulkArchiveReadinessTest::portTasks,
                     ModalityState.nonModal(), NEVER_EXPIRED, () -> refreshed.set(true));
             arrivedWhileOpen = within(refreshed::get);
         } finally {
@@ -127,7 +127,7 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
 
     public void testAnExpiredDialogDropsTheStatusRefresh() throws Exception {
         AtomicBoolean refreshed = new AtomicBoolean();
-        BulkArchiveDialog.loadStatuses(rows("alpha"), name -> null, BulkArchiveDialog::readTasks,
+        BulkArchiveDialog.loadStatuses(rows("alpha"), name -> null, BulkArchiveReadinessTest::portTasks,
                 ModalityState.nonModal(), ignored -> true, () -> refreshed.set(true));
         within(refreshed::get);
         assertFalse("a closed dialog must not be updated", refreshed.get());
@@ -278,7 +278,7 @@ public class BulkArchiveDialogModalityTest extends BasePlatformTestCase {
             return dag;
         }, change -> {
             if (change.getName().equals("beta")) throw new IllegalStateException("tasks failed");
-            return BulkArchiveDialog.readTasks(change);
+            return BulkArchiveReadinessTest.portTasks(change);
         }, ModalityState.nonModal(), NEVER_EXPIRED, () -> refreshed.set(true));
         assertTrue("the refresh still runs", within(refreshed::get));
         assertEquals("?", BulkArchiveReadiness.artifactsCell(rows.get(0)));

@@ -1,0 +1,85 @@
+{
+  "changes": [
+    {
+      "name": "e-ordered",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:33.065Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-tilde",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:33.065Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-plus-bullet",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:33.064Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-star-bullet",
+      "completedTasks": 2,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:33.064Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-indented",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:33.063Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-link-after-box",
+      "completedTasks": 2,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:33.063Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-no-text",
+      "completedTasks": 2,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:33.062Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-tab-in-box",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:33.062Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-no-space-after-box",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:33.061Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-no-space-after-bullet",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-10T22:47:33.061Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "e-upper-x",
+      "completedTasks": 2,
+      "totalTasks": 3,
+      "lastModified": "2026-12-10T22:47:33.060Z",
+      "status": "in-progress"
+    }
+  ],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}
