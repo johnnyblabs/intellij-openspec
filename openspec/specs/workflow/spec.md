@@ -111,7 +111,7 @@ The plugin SHALL deliver the change to the selected tool's apply workflow. A too
 
 ### Requirement: Archive action
 
-The plugin SHALL archive completed changes through the OpenSpec CLI from 1.5, otherwise itself. The action's description SHALL say that syncing the change's specs is optional. A Bulk Archive option SHALL be available when one or more active changes exist, as the bulk-archive workflow accepts a single change. When a change has delta specs, the plugin SHALL ask first whether to sync. Archiving SHALL run in a background task, with UI updates dispatched to the UI thread.
+The plugin SHALL archive completed changes through the OpenSpec CLI from 1.5, otherwise itself. The action's description SHALL say that syncing the change's specs is optional. A Bulk Archive option SHALL be available when one or more active changes exist, as the bulk-archive workflow accepts a single change. When a change has delta specs, the plugin SHALL ask first whether to sync, as its sync state allows. Archiving SHALL run in a background task, with UI updates dispatched to the UI thread.
 
 #### Scenario: Archive flow
 - **WHEN** the user archives a change
@@ -126,8 +126,16 @@ The plugin SHALL archive completed changes through the OpenSpec CLI from 1.5, ot
 - **THEN** a Bulk Archive action SHALL be available in the menu and toolbar
 
 #### Scenario: Archive guard with unsynced delta specs
-- **WHEN** the user clicks Archive and the change has delta specs (`hasDeltaSpecs` is true), synced already or not
-- **THEN** the plugin SHALL display a confirmation dialog with three options: "Sync and Archive", "Archive Without Syncing", and "Cancel", saying the change has delta specs rather than that they are unsynced
+- **WHEN** the user clicks Archive and the change has delta specs (`hasDeltaSpecs` is true) that a sync would still apply, and no capability is sync-blocked
+- **THEN** the plugin SHALL display a confirmation dialog with three options: "Sync and Archive", "Archive Without Syncing", and "Cancel", saying the change has delta specs
+
+#### Scenario: Archive guard with a sync-blocked capability
+- **WHEN** the user clicks Archive and a capability with no main spec has a delta with MODIFIED or RENAMED requirements, or REMOVED and no ADDED requirements while the change's retirement of it isn't honored (`retire_capabilities`, from 1.8)
+- **THEN** the plugin SHALL name each such capability and why it can't be synced, and offer only "Archive Without Syncing" and "Cancel"
+
+#### Scenario: Archive guard with delta specs already synced
+- **WHEN** the user clicks Archive with OpenSpec 1.7 or later (earlier releases re-apply a delta and refuse it), no capability is sync-blocked, and a sync would change no main spec (including a REMOVED-only delta for a capability already retired)
+- **THEN** the plugin SHALL say a sync would change no main spec and offer "Archive Now", which archives without syncing, "Sync Anyway", which syncs and archives, and "Cancel"
 
 #### Scenario: Archive guard — Sync First
 - **WHEN** the user selects "Sync and Archive" from the archive guard dialog
