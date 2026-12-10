@@ -107,27 +107,31 @@ The plugin SHALL deliver the change to the selected tool's apply workflow. A too
 
 ### Requirement: Archive action
 
-The plugin SHALL archive completed changes through the OpenSpec CLI when it is available, otherwise itself, with post-archive commit, push and tracker updates. A Bulk Archive option SHALL be available when one or more active changes exist, as the bulk-archive workflow accepts a single change. When a change has unsynced delta specs, the plugin SHALL show a three-option prompt first. Archiving SHALL run in a background task, with post-archive UI updates dispatched to the UI thread.
+The plugin SHALL archive completed changes through the OpenSpec CLI from 1.5, otherwise itself. The action's description SHALL say that syncing the change's specs is optional. A Bulk Archive option SHALL be available when one or more active changes exist, as the bulk-archive workflow accepts a single change. When a change has delta specs, the plugin SHALL ask first whether to sync. Archiving SHALL run in a background task, with UI updates dispatched to the UI thread.
 
 #### Scenario: Archive flow
 - **WHEN** the user archives a change
-- **THEN** the change SHALL be moved to the archive directory and post-archive steps SHALL execute
+- **THEN** the change SHALL be moved to the archive directory, and the plugin SHALL show the result and refresh its views; it SHALL NOT commit, push or update any tracker
+
+#### Scenario: The action's description
+- **WHEN** the Archive action's description is shown (its tooltip, Search Everywhere, the status bar)
+- **THEN** it SHALL say that the change is archived and that syncing its specs into the main specs is optional, and SHALL NOT promise to update the main specs
 
 #### Scenario: Bulk archive entry point
 - **WHEN** one or more active changes exist
 - **THEN** a Bulk Archive action SHALL be available in the menu and toolbar
 
 #### Scenario: Archive guard with unsynced delta specs
-- **WHEN** the user clicks Archive and the change has unsynced delta specs (`hasDeltaSpecs` is true)
-- **THEN** the plugin SHALL display a confirmation dialog with three options: "Sync First", "Archive Without Syncing", and "Cancel"
+- **WHEN** the user clicks Archive and the change has delta specs (`hasDeltaSpecs` is true), synced already or not
+- **THEN** the plugin SHALL display a confirmation dialog with three options: "Sync and Archive", "Archive Without Syncing", and "Cancel", saying the change has delta specs rather than that they are unsynced
 
 #### Scenario: Archive guard — Sync First
-- **WHEN** the user selects "Sync First" from the archive guard dialog
-- **THEN** the plugin SHALL trigger the sync specs workflow and SHALL NOT proceed with archiving
+- **WHEN** the user selects "Sync and Archive" from the archive guard dialog
+- **THEN** the plugin SHALL merge the change's delta specs into the main specs and then archive the change
 
 #### Scenario: Archive guard — Archive Without Syncing
 - **WHEN** the user selects "Archive Without Syncing" from the archive guard dialog
-- **THEN** the plugin SHALL proceed with archiving the change as-is, including the unsynced delta specs, without updating main specs (`--skip-specs` when the CLI archives)
+- **THEN** the plugin SHALL proceed with archiving the change as-is, including its delta specs, without updating main specs (`--skip-specs` when the CLI archives)
 
 #### Scenario: Archive guard — Cancel
 - **WHEN** the user selects "Cancel" from the archive guard dialog

@@ -16,7 +16,7 @@
 
 - [x] 3.1 Update `CHANGELOG.md`; verify `DocumentationHygieneTest` passes
 - [x] 3.2 Run `./gradlew build` and `openspec validate --all --strict`; both pass
-- [ ] 3.3 Run uiSmoke (an action's presentation and the tool window change) and merge only after it reports green
+- [x] 3.3 Run uiSmoke (an action's presentation and the tool window change) and merge only after it reports green
 
 ## Review
 
