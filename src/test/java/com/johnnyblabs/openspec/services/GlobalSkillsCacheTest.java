@@ -126,19 +126,40 @@ public class GlobalSkillsCacheTest extends BasePlatformTestCase {
 
     /** Published on the application bus, as the platform does when a window gains focus. */
     public void testTheProjectWindowRegainingFocusClearsTheCache() throws Exception {
+        // invalidate() starts the re-read at once, so hold it until the stale state has been seen; otherwise a fast
+        // runner refreshes the cache before the assertion.
+        java.util.concurrent.atomic.AtomicBoolean gated = new java.util.concurrent.atomic.AtomicBoolean();
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        cache().setHomeForTest(() -> {
+            if (gated.get()) {
+                try {
+                    release.await(10, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            reads.incrementAndGet();
+            return home;
+        });
         GlobalSkillsCacheTestSupport.offEdt(() -> cache().snapshot());
         assertTrue(cache().isFresh());
 
-        IdeFrame other = mock(IdeFrame.class);
-        ApplicationManager.getApplication().getMessageBus().syncPublisher(ApplicationActivationListener.TOPIC)
-                .applicationActivated(other);
-        assertTrue("another project's window leaves it", cache().isFresh());
+        // From here a re-read waits, so a stale cache stays stale until the assertions have seen it.
+        gated.set(true);
+        try {
+            IdeFrame other = mock(IdeFrame.class);
+            ApplicationManager.getApplication().getMessageBus().syncPublisher(ApplicationActivationListener.TOPIC)
+                    .applicationActivated(other);
+            assertTrue("another project's window leaves it", cache().isFresh());
 
-        IdeFrame mine = mock(IdeFrame.class);
-        when(mine.getProject()).thenReturn(getProject());
-        ApplicationManager.getApplication().getMessageBus().syncPublisher(ApplicationActivationListener.TOPIC)
-                .applicationActivated(mine);
-        assertFalse("this project's window marks it out of date", cache().isFresh());
+            IdeFrame mine = mock(IdeFrame.class);
+            when(mine.getProject()).thenReturn(getProject());
+            ApplicationManager.getApplication().getMessageBus().syncPublisher(ApplicationActivationListener.TOPIC)
+                    .applicationActivated(mine);
+            assertFalse("this project's window marks it out of date", cache().isFresh());
+        } finally {
+            release.countDown();
+        }
         waitUntilFresh();
     }
 }
