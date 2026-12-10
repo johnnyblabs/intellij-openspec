@@ -36,6 +36,8 @@ class LifecycleValidateContractTest {
             "empty-instructions", "bad-action-id", "duplicate-action-id", "duplicate-trigger", "duplicate-lifecycle-key",
             "not-a-mapping", "many-problems", "unresolved-alias", "duplicate-key-outside-block", "syntax-error-in-block",
             "duplicate-key-in-block",
+            // One hook family each (LifecycleBypassContractTest reads which flows they reach).
+            "create-only", "archive-only", "apply-completed-only", "custom-only",
             // The edge shapes of 2.3.0's config parse (LifecycleBlockConfigParseContractTest replays their parse).
             "alias-in-block-to-anchor-outside", "anchor-in-block-alias-outside", "merge-key-from-block",
             "alias-outside-block", "nested-lifecycle-key", "quoted-key", "tagged-key", "explicit-key",
@@ -50,7 +52,8 @@ class LifecycleValidateContractTest {
      * unparseable and newly refused ones fails only through the config item.
      */
     private static final Set<String> VALID = Set.of("unconfigured", "ok", "empty-block", "actions-without-triggers",
-            "null-block", "local-tag-outside", "int-tag-outside", "merge-scalar-outside", "markup-instructions");
+            "null-block", "local-tag-outside", "int-tag-outside", "merge-scalar-outside", "markup-instructions",
+            "create-only", "archive-only", "apply-completed-only", "custom-only");
     /** Still a broken config on 2.3.0, as on 2.2.0: the YAML errors 2.3.0 doesn't confine to the block. */
     private static final Set<String> UNPARSEABLE = Set.of("duplicate-key-outside-block", "syntax-error-in-block",
             "alias-outside-block", "nested-lifecycle-key", "tab-indent-in-block", "multiple-documents",
