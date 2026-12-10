@@ -2843,10 +2843,14 @@ public class WorkflowActionPanel extends JPanel {
 
     void releaseResources() {
         released = true;
+        if (restoreTimer != null) restoreTimer.stop(); // its refresh would run on a released panel
         disposeAnimations();
         disposeWatcher();
         dismissActivePopup();
     }
+
+    /** Restores the panel a few seconds after Generate All finishes; stopped when the panel is released. */
+    private javax.swing.Timer restoreTimer;
 
     @org.jetbrains.annotations.TestOnly
     void disposeForTest() {
@@ -2960,7 +2964,9 @@ public class WorkflowActionPanel extends JPanel {
                     if (afterGenerated != null) afterGenerated.run();
 
                     // Restore normal state after 3 seconds
-                    javax.swing.Timer restoreTimer = new javax.swing.Timer(3000, ev -> {
+                    if (restoreTimer != null) restoreTimer.stop();
+                    restoreTimer = new javax.swing.Timer(3000, ev -> {
+                        if (released) return;
                         resetVerifyStatus();
                         refresh();
                         if (onRefreshRequested != null) onRefreshRequested.run();
