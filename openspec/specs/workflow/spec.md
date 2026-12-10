@@ -63,11 +63,19 @@ The plugin SHALL sequentially generate all remaining artifacts in dependency ord
 
 ### Requirement: Apply action
 
-The plugin SHALL deliver the change to the selected tool: the tool's apply workflow when it has one, otherwise a full-context prompt (proposal, specs, design, tasks). The Apply action SHALL gate on the apply state the CLI reports, or with no CLI on `tasks.md`. When every task is done it SHALL hand off only when the project sets `change.apply.completed` actions and a tool has the apply workflow, and otherwise say the change can be archived.
+The plugin SHALL deliver the change to the selected tool's apply workflow. A tool without it SHALL get a full-context prompt, unless the project's router skill comes from 2.3 or later: then Apply SHALL stop and say how to get the workflow. The Apply action SHALL gate on the apply state the CLI reports, or with no CLI on `tasks.md`. At all-done it SHALL hand off only for `change.apply.completed` actions and a tool with the workflow, else say the change can be archived.
 
 #### Scenario: Prompt assembly
-- **WHEN** Apply is triggered and the selected tool has no apply workflow
+- **WHEN** Apply is triggered outside Direct API, the selected tool has no apply workflow, and no OpenSpec router skill from 2.3 or later is found
 - **THEN** the plugin SHALL assemble context from all change artifacts and deliver via the user's preferred method
+
+#### Scenario: A missing apply workflow stops with a 2.3 router
+- **WHEN** Apply is triggered outside Direct API, the selected tool has no apply workflow, and the project's OpenSpec router skill comes from 2.3 or later (it has no `without-skills` reference)
+- **THEN** the plugin SHALL deliver nothing and say that the apply workflow is missing
+
+#### Scenario: Why the workflow is missing
+- **WHEN** Apply stops because no apply workflow is available to it, in any delivery mode
+- **THEN** the notice SHALL give the remedy for the cause: set the selected tool up (Manage AI Tools…) or pick a tool that has it, when another tool has it in clipboard or editor-tab delivery; choose the workflows first, when no OpenSpec profile is saved and the project has skills of its own, because Update alone would save a profile without it; add it to the profile, then Update OpenSpec…, when the saved profile leaves it out; Update OpenSpec… otherwise; and with no CLI, that the OpenSpec CLI is needed
 
 #### Scenario: Handoff to the apply workflow
 - **WHEN** Apply is triggered and the selected tool has the apply workflow, outside Direct API
