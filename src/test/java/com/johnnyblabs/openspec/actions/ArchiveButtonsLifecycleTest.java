@@ -99,7 +99,9 @@ public class ArchiveButtonsLifecycleTest extends OpenSpecIntegrationTestBase {
         String help = java.nio.file.Files.readString(com.johnnyblabs.openspec.util.FixtureVersions.CLI
                 .resolve("2.3.0/help/archive.txt"));
         String summary = help.lines().filter(l -> l.startsWith("Archive ")).findFirst().orElseThrow();
-        String commandOpening = summary.substring(0, summary.indexOf(" and update main specs"));
+        int promise = summary.indexOf(" and update main specs");
+        assertTrue("capture precondition: the command promises the spec update: " + summary, promise > 0);
+        String commandOpening = summary.substring(0, promise);
         assertTrue("capture precondition: 2.3 notes the merge's maintenance mode", help.contains("maintenance mode"));
 
         String description = com.intellij.openapi.actionSystem.ActionManager.getInstance().getAction("OpenSpec.Archive")

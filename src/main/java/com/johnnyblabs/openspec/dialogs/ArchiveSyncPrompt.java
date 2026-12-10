@@ -7,8 +7,8 @@ import org.jetbrains.annotations.VisibleForTesting;
 
 /**
  * The question asked before archiving a change that has delta specs, merged into the main specs already or not (the
- * plugin can't tell). The workflow
- * panel, the Archive menu and Verify all ask it, so the choices and their wording are the same everywhere.
+ * plugin can't tell). The workflow panel, the Archive menu and Verify all ask it, so the choices and their wording are
+ * the same everywhere.
  */
 public final class ArchiveSyncPrompt {
 
@@ -32,9 +32,27 @@ public final class ArchiveSyncPrompt {
         if (!hasDeltaSpecs) {
             return Boolean.TRUE;
         }
-        int choice = Messages.showYesNoCancelDialog(project, message(changeName, retiring), TITLE,
-                "Sync and Archive", "Archive Without Syncing", "Cancel", Messages.getWarningIcon());
+        int choice = asker.ask(project, message(changeName, retiring), TITLE,
+                "Sync and Archive", "Archive Without Syncing", "Cancel");
         return fromChoice(choice);
+    }
+
+    /** Shows the three-option question and returns the {@link Messages} choice. */
+    @FunctionalInterface
+    @VisibleForTesting
+    interface Asker {
+        int ask(@Nullable Project project, String message, String title, String yes, String no, String cancel);
+    }
+
+    private static final Asker DIALOG = (project, message, title, yes, no, cancel) ->
+            Messages.showYesNoCancelDialog(project, message, title, yes, no, cancel, Messages.getWarningIcon());
+
+    private static Asker asker = DIALOG;
+
+    /** Replaces the dialog in tests; {@code null} restores it. */
+    @VisibleForTesting
+    static void setAskerForTest(@Nullable Asker test) {
+        asker = test == null ? DIALOG : test;
     }
 
     /** The dialog's title: the change has delta specs, synced already or not. */

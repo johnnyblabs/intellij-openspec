@@ -2,7 +2,7 @@
 
 ### Requirement: Archive action
 
-The plugin SHALL archive completed changes through the OpenSpec CLI from 1.5, otherwise itself. The action's description SHALL say that syncing the change's specs is optional. A Bulk Archive option SHALL be available when one or more active changes exist. When a change has delta specs, the plugin SHALL ask first whether to sync. Archiving SHALL run in a background task, with UI updates dispatched to the UI thread.
+The plugin SHALL archive completed changes through the OpenSpec CLI from 1.5, otherwise itself. The action's description SHALL say that syncing the change's specs is optional. A Bulk Archive option SHALL be available when one or more active changes exist, as the bulk-archive workflow accepts a single change. When a change has delta specs, the plugin SHALL ask first whether to sync. Archiving SHALL run in a background task, with UI updates dispatched to the UI thread.
 
 #### Scenario: Archive flow
 - **WHEN** the user archives a change

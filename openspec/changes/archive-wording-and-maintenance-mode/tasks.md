@@ -15,5 +15,19 @@
 ## 3. Integration
 
 - [x] 3.1 Update `CHANGELOG.md`; verify `DocumentationHygieneTest` passes
-- [ ] 3.2 Run `./gradlew build` and `openspec validate --all --strict`; both pass
+- [x] 3.2 Run `./gradlew build` and `openspec validate --all --strict`; both pass
 - [ ] 3.3 Run uiSmoke (an action's presentation and the tool window change) and merge only after it reports green
+
+## Review
+
+- `change-review pr` findings fixed:
+  - the dialog's title is now checked through a seam in `choose`, with the message and the three choices;
+  - the parity doc names the archive corpus by its first and last release, and its specs-apply row lists `archive-2.3.0`;
+  - the Known-gaps row says the already-synced case is captured (the CLI archives it, reporting the specs already in sync, on every captured release but 1.5.0 and 1.6.0) and only the sync-blocked case isn't;
+  - a stale feature-reference sentence was removed;
+  - the requirement keeps why Bulk Archive takes a single change;
+  - the description test states its capture precondition.
+- Mutation run (`scripts/mutation-check.py`, 6 mutations: description, legend, message, title value, the already-merged hint, the dialog's use of the title): all killed, after the last got its test.
+- Not changed, with reasons:
+  - two scenario titles ("Archive guard with unsynced delta specs", "Archive guard — Sync First") keep their names, because archive can't rename a scenario of a kept requirement; their bodies describe the code;
+  - the legend's "MODIFIED replaces the whole requirement, so keep its scenarios" stays: from 1.14.0 the CLI refuses a block that drops scenarios rather than dropping them, and the advice holds either way.

@@ -52,4 +52,20 @@ class ArchiveSyncPromptTest {
         // No dialog is shown on this path, so no project is needed.
         assertEquals(Boolean.TRUE, ArchiveSyncPrompt.choose(null, "alpha", false));
     }
+
+    @Test
+    void theDialogIsAskedWithTheTitleMessageAndChoices() {
+        java.util.List<String> asked = new java.util.ArrayList<>();
+        ArchiveSyncPrompt.setAskerForTest((project, message, title, yes, no, cancel) -> {
+            asked.addAll(java.util.List.of(message, title, yes, no, cancel));
+            return Messages.NO;
+        });
+        try {
+            assertEquals(Boolean.FALSE, ArchiveSyncPrompt.choose(null, "alpha", true));
+        } finally {
+            ArchiveSyncPrompt.setAskerForTest(null);
+        }
+        assertEquals(java.util.List.of(ArchiveSyncPrompt.message("alpha"), "Archive With Delta Specs",
+                "Sync and Archive", "Archive Without Syncing", "Cancel"), asked);
+    }
 }
