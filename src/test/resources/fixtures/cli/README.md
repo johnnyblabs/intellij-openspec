@@ -745,7 +745,7 @@ Each `detect/<case>/` is a project built by real `openspec init --tools …` run
 
 Other cases:
 - `amp-files-from-1.14`: Amp's files as 1.14.3 writes them, read by 1.13.2, which has no Amp. The verdict is `agents`, for detection and set-up alike.
-- `aider-desk-skills`: a 2.1 tool. 1.7.0, 1.8.0 and 1.17.0 detect nothing. 2.2.0 and 2.3.0 (captured 2026-12-10) detect `aider-desk` from the empty folder and set up nothing (`configured.json` `[]`); a tool list naming another tool hides it, since an unlisted tool's skills folder then counts only with an OpenSpec skill in it.
+- `aider-desk-skills`: a 2.1 tool. 1.7.0, 1.8.0 and 1.17.0 detect nothing. 2.1.0, 2.1.1, 2.2.0 and 2.3.0 (captured 2026-12-10) detect `aider-desk` from the empty folder and set up nothing (`configured.json` `[]`); by upstream's source (`available-tools.js:48-49`, not a capture), a tool list naming another tool hides it, since an unlisted tool's skills folder then counts only with an OpenSpec skill in it.
 - **Set-up boundaries** (`configured.json`, replayed by `ConfiguredToolsContractTest` on every release with captures):
   - `claude-commands-only`: commands with no skills are set up on 1.7.0, not on 1.6.0.
   - `antigravity-legacy-workflows-only`: Antigravity's old `.agent/workflows` are set up on 1.17.0, not on 1.11.0 or 1.14.3.

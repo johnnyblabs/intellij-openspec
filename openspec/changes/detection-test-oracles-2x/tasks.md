@@ -11,4 +11,15 @@
 
 ## 3. Integration
 
-- [ ] 3.1 Run `./gradlew build` and `openspec validate --all --strict`; both pass
+- [x] 3.1 Run `./gradlew build` and `openspec validate --all --strict`; both pass
+
+## Review
+
+- `change-review pr` findings fixed:
+  - the add test's excuse now needs the add to have written the list, and the lost tool's detection paths to be only `/skills` folders holding none of the release's skills, which is `available-tools.js:48-49`'s exact condition; it's pinned to the AiderDesk cases, so it can't widen;
+  - AiderDesk is also captured on 2.1.0 and 2.1.1, where it arrived;
+  - the list test resolves alias ids as the add test does, cites the full upstream path, and keeps its helper's Javadoc on the right member;
+  - the fixtures README says the list-hides-it claim comes from upstream's source.
+- Mutation run (`scripts/mutation-check.py`, production code only): Antigravity without its older folder, the add ignoring the shared folder's owner, the list reader keeping one tool, and the empty-skills-folder rule applied with no list: all killed.
+- Survived, with reason: dropping `Detector2x.skillDirsForTool`'s older folders. The set-up verdict counts older-folder skills itself (`AiToolDetectionService`), so that loop only feeds detection and skill lookup, which no captured case exercises through an older folder. It's a gap in production code this change doesn't touch; the next detection change should give it a case.
+- Not changed: the two pinning tests read state the case tests fill, so they pass only when the whole factory runs (no parallel execution is configured; a failing case also fails its pin, which can't give a false pass).

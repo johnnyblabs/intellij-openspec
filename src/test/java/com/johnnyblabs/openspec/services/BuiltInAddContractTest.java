@@ -115,6 +115,11 @@ class BuiltInAddContractTest {
         }
         // Both outcomes must occur on 2.x layouts, or a decision stuck at one answer would pass; and folding the cases
         // into fewer tests must not check fewer of them.
+        // Runs after every layout: the excuse covers exactly the known case, so it can't widen (or hide a list reader
+        // that names fewer tools) without this failing.
+        tests.add(DynamicTest.dynamicTest("excused losses are only upstream's own drop of an empty skills folder", () -> {
+            assertEquals(EXPECTED_EXCUSED, excused);
+        }));
         tests.add(DynamicTest.dynamicTest("both-outcomes-on-2x, every pair checked", () -> {
             assertTrue(refused2x[0] > 0, "some tool is refused on a 2.x layout");
             assertTrue(applied2x[0] > 0, "some tool is still added on a 2.x layout");
@@ -122,6 +127,30 @@ class BuiltInAddContractTest {
         }));
         return tests.stream();
     }
+
+    /** Upstream's own drop on every 2.x capture of an empty AiderDesk skills folder, for each tool whose add writes the list. */
+    private static final Set<String> EXPECTED_EXCUSED = Set.of(
+            "2.1.0/aider-desk-skills/agents:aider-desk", "2.1.0/aider-desk-skills/codex:aider-desk",
+            "2.1.1/aider-desk-skills/agents:aider-desk", "2.1.1/aider-desk-skills/codex:aider-desk",
+            "2.2.0/aider-desk-skills/agents:aider-desk", "2.2.0/aider-desk-skills/codex:aider-desk",
+            "2.3.0/aider-desk-skills/agents:aider-desk", "2.3.0/aider-desk-skills/codex:aider-desk");
+
+    /**
+     * Whether every detection path of {@code tool} is a {@code /skills} folder holding none of release {@code v}'s skills:
+     * the only evidence upstream's {@code available-tools.js:48-49} discards once the project lists other tools.
+     */
+    private static boolean onlyEmptySkillsFolders(Path project, AiTool tool, String v) {
+        for (String p : tool.detectionPaths()) {
+            if (!p.endsWith("/skills")) return false;
+            for (String skill : AiToolRegistry.skillNames(v)) {
+                if (Files.isRegularFile(project.resolve(p).resolve(skill).resolve("SKILL.md"))) return false;
+            }
+        }
+        return !tool.detectionPaths().isEmpty();
+    }
+
+    /** Every lost tool excused as upstream's own drop, as {@code release/case/added-tool:lost-tool}. */
+    private final Set<String> excused = new java.util.TreeSet<>();
 
     /** The tools upstream set up in a captured case ({@code configured.json}), as registry ids, or {@code null}. */
     private static Set<String> configuredCapture(Path c) throws IOException {
@@ -183,9 +212,12 @@ class BuiltInAddContractTest {
             // Upstream's own drop (available-tools.js:48-49, 2.x): once the project lists its tools, an unlisted tool's
             // skills folder counts only with an OpenSpec skill in it. A tool upstream only detected, left out of the list
             // this add created, goes from upstream's verdict too, as its own init does.
-            if (configured != null && createdList != null && rules.is2x()) {
+            if (configured != null && rules.is2x() && listBefore == null && listAfter != null) {
                 List<String> listedNow = SkillToolList.ids(SkillToolList.entries(project, rules));
-                lost.removeIf(t -> !configured.contains(t.id()) && !listedNow.contains(t.id()));
+                java.util.function.Predicate<AiTool> upstreamDrops = t -> !configured.contains(t.id())
+                        && !listedNow.contains(t.id()) && onlyEmptySkillsFolders(project, t, v);
+                for (AiTool t : lost) if (upstreamDrops.test(t)) excused.add(id + ":" + t.id());
+                lost.removeIf(upstreamDrops);
             }
             if (!lost.isEmpty()) {
                 wrong.add(id + " " + decision + ": the add loses a tool that was set up: before " + before + ", after " + after);

@@ -83,7 +83,7 @@ class OpenSpecTargetListContractTest {
                             List<String> listed = ids.stream().sorted().toList();
                             assertTrue(configured.containsAll(listed), "every listed tool is set up: " + listed + " vs " + configured);
                             // Upstream also sets up a tool the list leaves out through its own folders (skillDirsForTool,
-                            // 2.3.0 tool-detection.js:90-101). Only the older-folder route is accepted here, deliberately
+                            // dist/core/shared/tool-detection.js, 2.3.0 :90-101, the same from 2.0.0 :88). Only the older-folder route is accepted here, deliberately
                             // narrowly: a case set up another way fails until it is looked at.
                             for (String t : configured) {
                                 if (listed.contains(t)) continue;
@@ -195,6 +195,16 @@ class OpenSpecTargetListContractTest {
     }
 
     /** What upstream counted as set up for the case ({@code configured.json}), or its detection where not captured. */
+    private static List<String> configured(Path c, List<String> detected) throws java.io.IOException {
+        Path file = c.resolve("configured.json");
+        if (!Files.exists(file)) return detected;
+        List<String> out = new ArrayList<>();
+        for (JsonElement id : JsonParser.parseString(Files.readString(file)).getAsJsonArray()) {
+            out.add(SkillToolList.ALIASES.getOrDefault(id.getAsString(), id.getAsString()));
+        }
+        return out;
+    }
+
     /** The set-up tools a captured 2.x list leaves out, each through one of its older folders. */
     private final Set<String> exemptedUnlisted = new TreeSet<>();
 
@@ -209,13 +219,5 @@ class OpenSpecTargetListContractTest {
             }
         }
         return false;
-    }
-
-    private static List<String> configured(Path c, List<String> detected) throws java.io.IOException {
-        Path file = c.resolve("configured.json");
-        if (!Files.exists(file)) return detected;
-        List<String> out = new ArrayList<>();
-        for (JsonElement id : JsonParser.parseString(Files.readString(file)).getAsJsonArray()) out.add(id.getAsString());
-        return out;
     }
 }
