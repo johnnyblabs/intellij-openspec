@@ -63,7 +63,7 @@ The plugin SHALL sequentially generate all remaining artifacts in dependency ord
 
 ### Requirement: Apply action
 
-The plugin SHALL deliver the change to the selected tool's apply workflow. A tool without it SHALL get a full-context prompt, unless the project's router skill comes from 2.3 or later: then Apply SHALL stop and say how to get the workflow. The Apply action SHALL gate on the apply state the CLI reports, or with no CLI on `tasks.md`. At all-done it SHALL hand off only for `change.apply.completed` actions and a tool with the workflow, else say the change can be archived.
+The plugin SHALL deliver the change to the selected tool's apply workflow. A tool without it SHALL get a full-context prompt, unless the project's router skill comes from 2.3 or later: then Apply SHALL stop and say how to get the workflow. The Apply action SHALL gate on the apply state the CLI reports, or with no CLI on `tasks.md`. At all-done it SHALL hand off only for `change.apply.completed` actions and a tool with the workflow, else report completion and any invalid lifecycle config.
 
 #### Scenario: Prompt assembly
 - **WHEN** Apply is triggered outside Direct API, the selected tool has no apply workflow, and no OpenSpec router skill from 2.3 or later is found
@@ -86,8 +86,12 @@ The plugin SHALL deliver the change to the selected tool's apply workflow. A too
 - **THEN** the plugin SHALL hand the change to that tool's apply workflow, which reports completion and handles those actions, and SHALL NOT stop with the archive notice
 
 #### Scenario: Every task done, otherwise
-- **WHEN** the user runs the Apply action on a change whose tasks are all done, and no action is set on `change.apply.completed` or no tool has the apply workflow
+- **WHEN** the user runs the Apply action on a change whose tasks are all done, no action is set on `change.apply.completed` or no tool has the apply workflow, and the lifecycle config isn't reported invalid
 - **THEN** the plugin SHALL show the notice that every task is complete and the change can be archived, and deliver nothing
+
+#### Scenario: Every task done, with an invalid lifecycle config
+- **WHEN** the user runs the Apply action on a change the CLI reports `all_done`, and the CLI (2.3.0+) reports an invalid lifecycle config
+- **THEN** the plugin SHALL deliver nothing and show a warning with the CLI's completion instruction, its lifecycle error and fix, and that the agent's OpenSpec 2.3 create, apply and archive workflows stop until the config is fixed, whether or not a tool has the apply workflow
 
 #### Scenario: Blocked as the CLI blocks it
 - **WHEN** the CLI reports the change `blocked`, because an artifact its apply requires is missing, the files the schema tracks are missing, or no task can be read from them

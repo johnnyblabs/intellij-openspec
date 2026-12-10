@@ -30,7 +30,7 @@ The plugin SHALL deliver the change to the selected tool's apply workflow. A too
 
 #### Scenario: Every task done, with an invalid lifecycle config
 - **WHEN** the user runs the Apply action on a change the CLI reports `all_done`, and the CLI (2.3.0+) reports an invalid lifecycle config
-- **THEN** the plugin SHALL deliver nothing and show a warning with the CLI's completion instruction, its lifecycle error and fix, and that your agent's OpenSpec 2.3 create, apply and archive workflows stop until the config is fixed, whether or not a tool has the apply workflow
+- **THEN** the plugin SHALL deliver nothing and show a warning with the CLI's completion instruction, its lifecycle error and fix, and that the agent's OpenSpec 2.3 create, apply and archive workflows stop until the config is fixed, whether or not a tool has the apply workflow
 
 #### Scenario: Blocked as the CLI blocks it
 - **WHEN** the CLI reports the change `blocked`, because an artifact its apply requires is missing, the files the schema tracks are missing, or no task can be read from them
