@@ -63,12 +63,19 @@ public class ExploreEntryPointsTest extends BasePlatformTestCase {
         assertTrue("it reads no index", ask instanceof com.intellij.openapi.project.DumbAware);
     }
 
-    public void testExploreHasAnIconAndSaysNothingIsCreated() {
+    /** The explore workflow writes change artifacts when the user asks or agrees, on every release, so neither says otherwise. */
+    public void testExploreHasAnIconAndSaysWhatItWrites() {
         AnAction explore = ActionManager.getInstance().getAction("OpenSpec.Explore");
+        AnAction exploreChange = ActionManager.getInstance().getAction("OpenSpec.ExploreChange");
 
         assertNotNull("a toolbar button needs an icon", explore.getTemplatePresentation().getIcon());
-        assertTrue(explore.getTemplatePresentation().getDescription(),
-                explore.getTemplatePresentation().getDescription().contains("nothing is created"));
+        assertEquals("Think through an idea before proposing; writes no code, and creates or updates change artifacts "
+                + "only if you ask or agree", explore.getTemplatePresentation().getDescription());
+        assertEquals("Think through this change before going further; writes no code, and updates its artifacts only "
+                + "if you ask or agree", exploreChange.getTemplatePresentation().getDescription());
+        for (AnAction a : List.of(explore, exploreChange)) {
+            assertFalse(a.getTemplatePresentation().getDescription().contains("nothing is created"));
+        }
     }
 
     public void testExploreRunsWhileIndexingLikePropose() {

@@ -88,16 +88,21 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
             boolean tasksMd = Files.exists(Path.of(changeDir, "tasks.md"));
             com.johnnyblabs.openspec.services.WorkflowInvocation.Found found =
                     state != null && state.state() != ApplyState.State.BLOCKED ? applyWorkflow.find(project) : null;
-            // At all-done the agent's apply workflow runs change.apply.completed actions as it reports completion.
+            // At all-done the agent's apply workflow runs change.apply.completed actions as it reports completion;
+            // with an invalid lifecycle config (the CLI's lifecycleError) it reports that and stops, so no handoff.
+            boolean configError = state != null && state.lifecycleError() != null;
             boolean completedActions = state != null && state.state() == ApplyState.State.ALL_DONE && found != null
+                    && !configError
                     && com.johnnyblabs.openspec.services.LifecycleGate.notice(project,
                             com.johnnyblabs.openspec.util.LifecycleBypass.APPLY)
                     instanceof com.johnnyblabs.openspec.util.LifecycleBypass.Skipped skipped
                     && skipped.on(COMPLETED_HOOK);
             switch (ApplyGate.decide(state, found != null, tasksMd, completedActions)) {
                 case BLOCKED -> OpenSpecNotifier.warn(project, "Apply", ApplyGate.blockedMessage(changeName, state));
-                case ALL_DONE_NOTICE -> OpenSpecNotifier.info(project, "Apply",
-                        "All tasks complete for \"" + changeName + "\". Consider archiving.");
+                case ALL_DONE_NOTICE -> {
+                    if (configError) OpenSpecNotifier.warn(project, "Apply", ApplyGate.allDoneMessage(changeName, state));
+                    else OpenSpecNotifier.info(project, "Apply", ApplyGate.allDoneMessage(changeName, state));
+                }
                 case NEEDS_WORKFLOW -> {
                     // Any tool's workflow would do here, so the selected tool's setup is never the cause.
                     MissingWorkflow.Notice remedy = MissingWorkflow.message("Apply", WorkflowInvocation.APPLY,

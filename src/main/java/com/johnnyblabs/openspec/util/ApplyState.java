@@ -14,16 +14,31 @@ import java.util.List;
  * task can be read from the files the schema's {@code apply.tracks} names, {@code all_done} with at least one task and
  * every one ticked, else {@code ready}. Pure: no disk, no platform.
  */
-public record ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction) {
+public record ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction,
+                         @Nullable LifecycleError lifecycleError) {
 
     public enum State { BLOCKED, READY, ALL_DONE }
+
+    /**
+     * The invalid lifecycle config the CLI (2.3.0+) reports beside the state, in every state ({@code lifecycle.js}
+     * {@code toLifecycleError}): the field the apply workflow reads, reporting it and stopping. Older CLIs omit it.
+     */
+    public record LifecycleError(String message, List<String> issues, @Nullable String fix) {
+        public LifecycleError {
+            issues = List.copyOf(issues);
+        }
+    }
 
     public ApplyState {
         missingArtifacts = List.copyOf(missingArtifacts);
     }
 
+    public ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction) {
+        this(state, total, complete, missingArtifacts, instruction, null);
+    }
+
     public ApplyState(State state, int total, int complete, List<String> missingArtifacts) {
-        this(state, total, complete, missingArtifacts, null);
+        this(state, total, complete, missingArtifacts, null, null);
     }
 
     /** The state the run reports, or null when it can't be read (a failed run, an envelope, another shape). */
@@ -48,7 +63,22 @@ public record ApplyState(State state, int total, int complete, List<String> miss
         if (m != null && m.isJsonArray()) {
             for (JsonElement e : (JsonArray) m) if (e.isJsonPrimitive()) missing.add(e.getAsString());
         }
-        return new ApplyState(state, total, complete, missing, string(json, "instruction"));
+        return new ApplyState(state, total, complete, missing, string(json, "instruction"), lifecycleError(json));
+    }
+
+    private static @Nullable LifecycleError lifecycleError(JsonObject json) {
+        JsonElement e = json.get("lifecycleError");
+        if (e == null || !e.isJsonObject()) return null;
+        JsonObject o = e.getAsJsonObject();
+        List<String> issues = new ArrayList<>();
+        JsonElement i = o.get("issues");
+        if (i != null && i.isJsonArray()) {
+            for (JsonElement issue : (JsonArray) i) {
+                if (issue.isJsonPrimitive() && issue.getAsJsonPrimitive().isString()) issues.add(issue.getAsString());
+            }
+        }
+        String message = string(o, "message");
+        return new LifecycleError(message == null ? "Invalid lifecycle config." : message, issues, string(o, "fix"));
     }
 
     /**

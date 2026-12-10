@@ -141,7 +141,7 @@
             <action id="OpenSpec.Explore"
                     class="com.johnnyblabs.openspec.actions.ExploreContextAction"
                     text="Explore..."
-                    description="Think through an idea before proposing; nothing is created"
+                    description="Think through an idea before proposing; writes no code, and creates or updates change artifacts only if you ask or agree"
                     icon="AllIcons.Actions.Find"/>
             <!-- CLI 2.2's router: a request in plain words, handed to the openspec skill, which picks what to run. -->
             <action id="OpenSpec.AskAgent"
@@ -249,7 +249,7 @@
         <action id="OpenSpec.ExploreChange"
                 class="com.johnnyblabs.openspec.actions.ExploreChangeAction"
                 text="Explore This Change..."
-                description="Think through this change before going further; nothing is created"
+                description="Think through this change before going further; writes no code, and updates its artifacts only if you ask or agree"
                 icon="AllIcons.Actions.Find"/>
 
         <!-- Tool window toolbar actions -->

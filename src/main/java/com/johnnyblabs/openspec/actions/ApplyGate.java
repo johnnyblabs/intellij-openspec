@@ -3,6 +3,8 @@ package com.johnnyblabs.openspec.actions;
 import com.johnnyblabs.openspec.util.ApplyState;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * What the Apply action does with a change, from the apply state the CLI reports (or the no-CLI fallback). Pure.
  * <ul>
@@ -30,6 +32,36 @@ public final class ApplyGate {
             case READY -> tasksMdPresent ? Decision.DELIVER
                     : applyWorkflowFound ? Decision.HANDOFF : Decision.NEEDS_WORKFLOW;
         };
+    }
+
+    static final int MAX_ISSUES = 3;
+
+    /**
+     * The all-done notice, as balloon HTML: the CLI's own instruction (with no CLI, the plugin's wording), then, when
+     * the CLI reports an invalid lifecycle config, its message, what that stops, up to {@link #MAX_ISSUES} of its
+     * issues and its fix. The CLI's text is escaped.
+     */
+    public static String allDoneMessage(String changeName, @Nullable ApplyState state) {
+        String instruction = state == null || state.instruction() == null ? "" : state.instruction().strip();
+        StringBuilder text = new StringBuilder("\"").append(escape(changeName)).append("\": ");
+        text.append(instruction.isEmpty() ? "All tasks complete. Review or verify it before archiving."
+                : String.join(" ", instruction.lines().map(String::strip).filter(l -> !l.isEmpty()).map(ApplyGate::escape)
+                        .toList()));
+        ApplyState.LifecycleError error = state == null ? null : state.lifecycleError();
+        if (error == null) return text.toString();
+        text.append("<br><br>").append(escape(error.message()))
+                .append(" Your agent's OpenSpec 2.3 create, apply and archive workflows stop until it's fixed.");
+        List<String> issues = error.issues();
+        for (String issue : issues.subList(0, Math.min(MAX_ISSUES, issues.size()))) {
+            text.append("<br>\u2022 ").append(escape(issue));
+        }
+        if (issues.size() > MAX_ISSUES) text.append("<br>and ").append(issues.size() - MAX_ISSUES).append(" more");
+        if (error.fix() != null && !error.fix().isBlank()) text.append("<br>Fix: ").append(escape(error.fix()));
+        return text.toString();
+    }
+
+    private static String escape(String text) {
+        return com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(text);
     }
 
     /** The blocked notice: the missing artifacts the CLI names, else its own instruction's first line. */
