@@ -87,7 +87,7 @@ public class OpenSpecArchiveAction extends OpenSpecBaseAction {
         });
     }
 
-    private void archiveChange(Project project, ChangeService changeService, Change target, boolean hasDeltaSpecs,
+    void archiveChange(Project project, ChangeService changeService, Change target, boolean hasDeltaSpecs,
                                java.util.List<String> retiring, LifecycleGate.Prepared lifecycle) {
         String changeName = target.getName();
         // Archiving here runs OpenSpec directly, which runs no lifecycle actions: say so first when some are configured.

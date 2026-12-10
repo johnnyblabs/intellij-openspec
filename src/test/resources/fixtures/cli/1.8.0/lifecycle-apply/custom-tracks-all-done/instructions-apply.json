@@ -1,0 +1,29 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "schemaName": "todo-tracked",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/demo/proposal.md"
+    ]
+  },
+  "progress": {
+    "total": 1,
+    "complete": 1,
+    "remaining": 0
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": true
+    }
+  ],
+  "state": "all_done",
+  "instruction": "All tasks are complete! This change is ready to be archived.\nConsider running tests and reviewing the changes before archiving.",
+  "context": "Demo project context.\n",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

@@ -10,7 +10,7 @@ With CLI 2.3.0+, when the user archives a selection, the plugin SHALL read `life
 
 #### Scenario: Handing the batch to the agent
 - **WHEN** the user chooses the handoff, offered as for the other archive flows
-- **THEN** the plugin SHALL deliver the workflow's invocation naming the selected changes, archive nothing itself, and close the dialog
+- **THEN** the plugin SHALL deliver the workflow's invocation without a selection, since that workflow asks which changes to archive, say so in the notice, archive nothing itself, and close the dialog
 
 #### Scenario: An invalid lifecycle config
 - **WHEN** `lifecycle actions` answers with `invalid_lifecycle_config`

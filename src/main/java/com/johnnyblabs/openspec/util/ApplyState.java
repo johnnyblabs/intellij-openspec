@@ -14,12 +14,16 @@ import java.util.List;
  * task can be read from the files the schema's {@code apply.tracks} names, {@code all_done} with at least one task and
  * every one ticked, else {@code ready}. Pure: no disk, no platform.
  */
-public record ApplyState(State state, int total, int complete, List<String> missingArtifacts) {
+public record ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction) {
 
     public enum State { BLOCKED, READY, ALL_DONE }
 
     public ApplyState {
         missingArtifacts = List.copyOf(missingArtifacts);
+    }
+
+    public ApplyState(State state, int total, int complete, List<String> missingArtifacts) {
+        this(state, total, complete, missingArtifacts, null);
     }
 
     /** The state the run reports, or null when it can't be read (a failed run, an envelope, another shape). */
@@ -44,17 +48,15 @@ public record ApplyState(State state, int total, int complete, List<String> miss
         if (m != null && m.isJsonArray()) {
             for (JsonElement e : (JsonArray) m) if (e.isJsonPrimitive()) missing.add(e.getAsString());
         }
-        return new ApplyState(state, total, complete, missing);
+        return new ApplyState(state, total, complete, missing, string(json, "instruction"));
     }
 
     /**
      * With no CLI, the same state for a spec-driven change from its {@code tasks.md} (null when the file is missing),
      * which is the tracked file of the only schema the plugin scaffolds without a CLI.
      */
-    public static ApplyState fromTasks(@Nullable String tasksContent, boolean requiredArtifactsDone) {
-        if (!requiredArtifactsDone || tasksContent == null) {
-            return new ApplyState(State.BLOCKED, 0, 0, tasksContent == null ? List.of("tasks") : List.of());
-        }
+    public static ApplyState fromTasks(@Nullable String tasksContent) {
+        if (tasksContent == null) return new ApplyState(State.BLOCKED, 0, 0, List.of("tasks"));
         int[] counts = ApplyPromptBuilder.countTasks(tasksContent);
         int complete = counts[0], total = counts[1];
         if (total == 0) return new ApplyState(State.BLOCKED, 0, 0, List.of());

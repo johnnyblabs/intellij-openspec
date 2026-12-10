@@ -126,11 +126,11 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
         }
     }
 
-    /** The Fast-Forward form with create actions configured (the 2.3.0 create-only capture), answering {@code choice}. */
-    private List<String> ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice choice) {
+    /** A 2.3 CLI whose lifecycle actions are the capture's, a tool with every workflow, and {@code choice} answered. */
+    private List<String> gateOn(String capture, com.johnnyblabs.openspec.services.LifecycleGate.Choice choice) {
         List<String> events = new java.util.concurrent.CopyOnWriteArrayList<>();
         CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), "2.3.0");
-        String base = "2.3.0/lifecycle/create-only/lifecycle-actions";
+        String base = "2.3.0/lifecycle/" + capture + "/lifecycle-actions";
         com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(p -> com.johnnyblabs.openspec.util.LifecycleActions.read(
                 new CliRunner.CliResult(0, com.johnnyblabs.openspec.util.CliFixtures.text(base + ".json"), "")));
         com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest((p, flow) ->
@@ -142,6 +142,12 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
         });
         com.johnnyblabs.openspec.services.LifecycleGate.setHandoffForTest((p, prepared, args) ->
                 events.add("handoff " + prepared.flow().skill() + " " + args));
+        return events;
+    }
+
+    /** The Fast-Forward form with create actions configured (the 2.3.0 create-only capture), answering {@code choice}. */
+    private List<String> ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice choice) {
+        List<String> events = gateOn("create-only", choice);
         WorkflowActionPanel.setNewChangeCliForTest((p, args) -> {
             events.add("new change");
             return new CliRunner.CliResult(1, "", "stop here");
@@ -154,11 +160,36 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
     public void testFastForwardAsksBeforeCreatingAndCancelLeavesTheForm() throws Exception {
         assertEquals(List.of("notice FAST_FORWARD"), ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL));
         assertTrue("the form still takes input", workflowPanel.ffFormEnabledForTest());
+        assertTrue("and is still open", workflowPanel.ffInputActiveForTest());
     }
 
     public void testFastForwardHandsOffToTheFfWorkflowWithTheDescription() throws Exception {
-        assertEquals(List.of("notice FAST_FORWARD", "handoff openspec-ff-change " + REQUEST),
-                ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice.HANDOFF));
+        List<String> events = ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice.HANDOFF);
+        assertEquals(List.of("notice FAST_FORWARD", "handoff openspec-ff-change " + REQUEST), events);
+        assertFalse("the form closes", workflowPanel.ffInputActiveForTest());
+        Thread.sleep(300);
+        dispatch();
+        assertFalse("nothing is created", events.contains("new change"));
+    }
+
+    public void testThePanelsArchiveAsksTheGateFirst() throws Exception {
+        List<String> started = new java.util.concurrent.CopyOnWriteArrayList<>();
+        com.johnnyblabs.openspec.services.ArchiveDispatch.setStarterForTest((p, change, sync, done, error) ->
+                started.add(change.getName()));
+        try {
+            List<String> events = gateOn("archive-only", com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL);
+            workflowPanel.archiveForTest();
+            dispatch();
+            assertEquals(List.of("notice ARCHIVE"), events);
+            assertEquals("Cancel archives nothing", List.of(), started);
+
+            gateOn("archive-only", com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE);
+            workflowPanel.archiveForTest();
+            dispatch();
+            assertEquals(List.of(CHANGE), started);
+        } finally {
+            com.johnnyblabs.openspec.services.ArchiveDispatch.setStarterForTest(null);
+        }
     }
 
     public void testFastForwardContinueCreatesTheChangeAsBefore() throws Exception {

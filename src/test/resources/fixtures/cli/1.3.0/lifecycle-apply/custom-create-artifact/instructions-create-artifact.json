@@ -1,0 +1,20 @@
+{
+  "changeName": "demo",
+  "artifactId": "create",
+  "schemaName": "create-artifact",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "outputPath": "create.md",
+  "description": "An artifact named create",
+  "instruction": "Write the create artifact.",
+  "context": "Demo project context.",
+  "template": "- [ ] item\n",
+  "dependencies": [
+    {
+      "id": "proposal",
+      "done": true,
+      "path": "proposal.md",
+      "description": "The proposal"
+    }
+  ],
+  "unlocks": []
+}

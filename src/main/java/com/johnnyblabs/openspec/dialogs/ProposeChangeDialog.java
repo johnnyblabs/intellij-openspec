@@ -116,7 +116,9 @@ public class ProposeChangeDialog extends DialogWrapper {
         com.johnnyblabs.openspec.services.LifecycleGate.Prepared lifecycle =
                 com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
                         com.johnnyblabs.openspec.services.LifecycleGate.Flow.PROPOSE);
-        switch (com.johnnyblabs.openspec.services.LifecycleGate.ask(project, lifecycle, getDescription(), getContentPanel())) {
+        String input = com.johnnyblabs.openspec.services.LifecycleGate.createInput(getDescription(), getChangeName(),
+                getSelectedSchema());
+        switch (com.johnnyblabs.openspec.services.LifecycleGate.ask(project, lifecycle, input, getContentPanel())) {
             case CONTINUE -> super.doOKAction();
             case HANDOFF -> close(CANCEL_EXIT_CODE);
             case CANCEL -> { }

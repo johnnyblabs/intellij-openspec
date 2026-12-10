@@ -34,6 +34,11 @@ public final class LifecycleBypass {
     /** The actions on the bypassed hooks, in the CLI's hook and trigger order. */
     public record Skipped(List<Entry> entries) implements Notice {
 
+        /** Whether any action sits on {@code hook} itself (for example {@code change.apply.completed}). */
+        public boolean on(String hook) {
+            return entries.stream().anyMatch(e -> e.hook().equals(hook));
+        }
+
         /** Each action's title once, in order (an action can sit on both of an operation's hooks). */
         public List<String> titles() {
             Set<String> titles = new LinkedHashSet<>();

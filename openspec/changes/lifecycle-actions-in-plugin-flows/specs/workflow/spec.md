@@ -2,7 +2,7 @@
 
 ### Requirement: Apply action
 
-The plugin SHALL deliver the change to the selected tool: the tool's apply workflow when it has one, otherwise a full-context prompt (proposal, specs, design, tasks). The Apply action SHALL gate as the CLI's apply state does: on the artifacts the schema's apply requires and on the files its apply tracks, not on `tasks.md` by name. When every tracked task is done it SHALL hand off when the apply workflow is available, and otherwise say the change is ready to archive.
+The plugin SHALL deliver the change to the selected tool: the tool's apply workflow when it has one, otherwise a full-context prompt (proposal, specs, design, tasks). The Apply action SHALL gate on the apply state the CLI reports, or with no CLI on `tasks.md`. When every task is done it SHALL hand off only when the project sets `change.apply.completed` actions and a tool has the apply workflow, and otherwise say the change can be archived.
 
 #### Scenario: Prompt assembly
 - **WHEN** Apply is triggered and the selected tool has no apply workflow
@@ -12,21 +12,25 @@ The plugin SHALL deliver the change to the selected tool: the tool's apply workf
 - **WHEN** Apply is triggered and the selected tool has the apply workflow, outside Direct API
 - **THEN** the plugin SHALL deliver the workflow's invocation for the change instead of the full prompt
 
-#### Scenario: Every task done, workflow available
-- **WHEN** the user runs the Apply action on a change whose tracked files hold at least one task, all ticked and all readable, and the apply workflow is available
-- **THEN** the plugin SHALL hand the change off as for any other apply, so the agent reports completion and handles any `change.apply.completed` actions, and SHALL NOT stop with the archive notice
+#### Scenario: Every task done, with completion actions
+- **WHEN** the user runs the Apply action on a change the CLI reports `all_done`, the CLI (2.3.0+) lists actions on `change.apply.completed`, and a tool has the apply workflow
+- **THEN** the plugin SHALL hand the change to that tool's apply workflow, which reports completion and handles those actions, and SHALL NOT stop with the archive notice
 
-#### Scenario: Every task done, no workflow
-- **WHEN** the user runs the Apply action on a change whose tracked files hold at least one task, all ticked and all readable, and the apply workflow isn't available
+#### Scenario: Every task done, otherwise
+- **WHEN** the user runs the Apply action on a change whose tasks are all done, and no action is set on `change.apply.completed` or no tool has the apply workflow
 - **THEN** the plugin SHALL show the notice that every task is complete and the change can be archived, and deliver nothing
 
 #### Scenario: Blocked as the CLI blocks it
-- **WHEN** an artifact the schema's apply requires is missing, the schema tracks files and none match, or no task can be read from the tracked files
-- **THEN** the plugin SHALL say what to finish first and deliver nothing, as the CLI reports the change `blocked`
+- **WHEN** the CLI reports the change `blocked`, because an artifact its apply requires is missing, the files the schema tracks are missing, or no task can be read from them
+- **THEN** the plugin SHALL say what to finish first, in the CLI's terms, and deliver nothing
 
-#### Scenario: A schema without task tracking
-- **WHEN** the change's schema tracks no files and the artifacts its apply requires are complete
-- **THEN** the Apply action SHALL NOT refuse for want of `tasks.md`, and SHALL deliver as for any other apply
+#### Scenario: A schema that keeps its tasks outside tasks.md
+- **WHEN** the CLI reports the change `ready` and it has no `tasks.md`, because its schema tracks another file or none
+- **THEN** the plugin SHALL hand the change to a tool's apply workflow, or, when no tool has one, say the change needs it, and SHALL NOT deliver the full prompt, which is built on `tasks.md`
+
+#### Scenario: The CLI's answer can't be read
+- **WHEN** a CLI is available but its apply state can't be read
+- **THEN** the plugin SHALL read `tasks.md` as it does with no CLI
 
 #### Scenario: The full prompt leaves out apply actions
 - **WHEN** the plugin delivers its own full prompt and the CLI (2.3.0+) lists actions on `change.apply.before` or `change.apply.completed`, or reports an invalid lifecycle config
@@ -36,7 +40,7 @@ The plugin SHALL deliver the change to the selected tool: the tool's apply workf
 
 ### Requirement: Flows that run OpenSpec directly say which lifecycle actions they skip
 
-With CLI 2.3.0+, before New Change, Propose or Fast-Forward with Direct API, or any Archive (the action, the panel's button, Verify's) runs, the plugin SHALL read `lifecycle actions --json`. When the hooks the flow bypasses have actions, it SHALL name them, say they won't run, and offer the agent's workflow when a tool has it, or continue. It SHALL NOT run, order or enforce an action.
+With CLI 2.3.0+, before New Change, Propose or Fast-Forward with Direct API, or any Archive (the action, the panel's button, Verify's) runs, the plugin SHALL read `lifecycle actions --json`. When the hooks the flow bypasses have actions, it SHALL name them, say they won't run, and offer the agent's workflow when a tool has it, or to go ahead here. It SHALL NOT run, order or enforce an action.
 
 #### Scenario: Archive with archive actions configured
 - **WHEN** the user archives a change from the Archive action, the workflow panel or Verify, and the CLI lists actions on `change.archive.before` or `change.archive.completed`
@@ -50,9 +54,13 @@ With CLI 2.3.0+, before New Change, Propose or Fast-Forward with Direct API, or 
 - **WHEN** the notice offers a handoff
 - **THEN** it SHALL offer it for the preferred AI tool when that tool has the workflow, else for the first tool that has it, as Verify finds its workflow, and SHALL deliver it as the delivery mode delivers a handoff, copied for the user to paste under Direct API
 
-#### Scenario: The handoff is not the same as continuing
+#### Scenario: The handoff is not the same as going ahead here
 - **WHEN** the notice offers both
-- **THEN** it SHALL NOT present them as equivalent: the agent's workflow may do more than the plugin's action, such as starting the first artifact after creating a change
+- **THEN** it SHALL NOT present them as equivalent: the agent's workflow may do more than the plugin's action, and it handles the actions only once its OpenSpec skills come from 2.3 or later
+
+#### Scenario: What a handoff carries
+- **WHEN** a create flow hands off
+- **THEN** the handoff SHALL carry the user's name or description, and the change name and schema they chose
 
 #### Scenario: No actions on the bypassed hooks
 - **WHEN** the CLI lists no action on the hooks the flow bypasses, including when other hooks have actions

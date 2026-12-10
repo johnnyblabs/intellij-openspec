@@ -105,8 +105,10 @@ public class CreateLifecycleNoticeTest extends OpenSpecIntegrationTestBase {
         configured("create-only", LifecycleGate.Choice.HANDOFF);
         ProposeChangeDialog dialog = propose(true);
         dialog.clickOkForTest();
-        assertEquals(List.of("read", "notice PROPOSE", "handoff openspec-propose Add CSV export."), events);
-        assertEquals(DialogWrapper.CANCEL_EXIT_CODE, dialog.getExitCode());
+        assertEquals(List.of("read", "notice PROPOSE", "handoff openspec-propose Add CSV export. (change name: add-export)"),
+                events);
+        assertTrue("the dialog closes", dialog.isDisposed());
+        assertFalse(dialog.isOK());
     }
 
     public void testProposeWithDirectApiContinueAndCancel() {

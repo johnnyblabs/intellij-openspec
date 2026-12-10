@@ -1,0 +1,39 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "schemaName": "todo-tracked",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/demo/proposal.md"
+    ]
+  },
+  "progress": {
+    "total": 2,
+    "complete": 1,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/demo/todo.md",
+      "line": 1
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/demo/todo.md",
+      "line": 2
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "instruction": "Work through todo.md.",
+  "context": "Demo project context.\n",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

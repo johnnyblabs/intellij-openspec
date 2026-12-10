@@ -1,0 +1,16 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "schemaName": "todo-tracked",
+  "contextFiles": {
+    "proposal": "/fixture/demo-project/openspec/changes/demo/proposal.md"
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "state": "blocked",
+  "instruction": "The todo.md file is missing and must be created.\nUse openspec-continue-change to generate the tracking file."
+}

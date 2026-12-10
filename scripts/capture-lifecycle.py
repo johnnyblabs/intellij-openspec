@@ -35,6 +35,7 @@ tracked file other than tasks.md, a glob, no tracking, an artifact named `create
 keys.
 
 Usage: scripts/capture-lifecycle.py 2.2.0 2.3.0 [later releases ...]
+       scripts/capture-lifecycle.py --apply-only 1.3.0 1.8.0 1.14.0 2.1.1   (the apply cases alone, any release)
 """
 import json
 import shutil
@@ -452,6 +453,16 @@ def capture_store(version, name, case):
 
 def main():
     versions = sys.argv[1:]
+    if versions[:1] == ["--apply-only"]:
+        # The apply state on releases before the lifecycle baseline: the plugin's Apply action reads it on every
+        # release it supports (1.3.0+), whose rules moved (zero tasks at 1.8.0, unreadable files at 1.14.0).
+        for v in versions[1:]:
+            shutil.rmtree(FIXTURES / v / "lifecycle-apply", ignore_errors=True)
+            for name, case in APPLY_CASES.items():
+                capture_apply(v, name, case)
+            write_fixture(FIXTURES / v / "lifecycle-apply" / "version.txt", v + "\n")
+            print(f"{v}: {len(APPLY_CASES)} apply cases -> {(FIXTURES / v / 'lifecycle-apply').relative_to(REPO)}")
+        return
     if not versions:
         sys.exit("name the releases, e.g. 2.3.0")
     for v in versions:

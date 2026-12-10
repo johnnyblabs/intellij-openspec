@@ -17,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.TestOnly;
 
 import java.awt.*;
+import java.util.List;
 
 /**
  * The check a plugin flow makes before it runs OpenSpec directly and so bypasses lifecycle actions: New Change,
@@ -36,21 +37,24 @@ public final class LifecycleGate {
 
     /** A flow that bypasses an operation's hooks: its names, the hooks, and the agent workflow it can hand off to. */
     public enum Flow {
-        ARCHIVE("archiving", "Archiving this change", "archive", LifecycleBypass.ARCHIVE,
-                WorkflowInvocation.ARCHIVE, WorkflowInvocation.ARCHIVE_SKILL, "Archive with %s…"),
-        BULK_ARCHIVE("archiving", "Archiving these changes", "bulk-archive", LifecycleBypass.ARCHIVE,
-                WorkflowInvocation.BULK_ARCHIVE, WorkflowInvocation.BULK_ARCHIVE_SKILL, "Archive with %s…"),
-        NEW_CHANGE("creating a change", "Creating the change", "new-change", LifecycleBypass.CREATE,
-                WorkflowInvocation.NEW, WorkflowInvocation.NEW_SKILL, "Create with %s…"),
-        PROPOSE("creating a change", "Creating the change", "propose", LifecycleBypass.CREATE,
-                WorkflowInvocation.PROPOSE, WorkflowInvocation.PROPOSE_SKILL, "Propose with %s…"),
-        FAST_FORWARD("creating a change", "Creating the change", "fast-forward", LifecycleBypass.CREATE,
-                WorkflowInvocation.FF, WorkflowInvocation.FF_SKILL, "Fast-forward with %s…");
+        ARCHIVE("archiving", "Archiving this change", "Archive", LifecycleBypass.ARCHIVE,
+                WorkflowInvocation.ARCHIVE, WorkflowInvocation.ARCHIVE_SKILL, "Archive with %s…", "Archive Here", true),
+        // Upstream's bulk-archive workflow takes no input: it asks which changes to archive ("Do NOT auto-select").
+        BULK_ARCHIVE("archiving", "Archiving these changes", "Bulk Archive", LifecycleBypass.ARCHIVE,
+                WorkflowInvocation.BULK_ARCHIVE, WorkflowInvocation.BULK_ARCHIVE_SKILL, "Archive with %s…", "Archive Here",
+                false),
+        NEW_CHANGE("creating a change", "Creating the change", "New Change", LifecycleBypass.CREATE,
+                WorkflowInvocation.NEW, WorkflowInvocation.NEW_SKILL, "Create with %s…", "Create Here", true),
+        PROPOSE("creating a change", "Creating the change", "Propose", LifecycleBypass.CREATE,
+                WorkflowInvocation.PROPOSE, WorkflowInvocation.PROPOSE_SKILL, "Propose with %s…", "Create Here", true),
+        FAST_FORWARD("creating a change", "Creating the change", "Fast-Forward", LifecycleBypass.CREATE,
+                WorkflowInvocation.FF, WorkflowInvocation.FF_SKILL, "Fast-forward with %s…", "Create Here", true);
 
-        private final String operation, doing, workflowName, prefix, workflowId, skill, handoffLabel;
+        private final String operation, doing, workflowName, prefix, workflowId, skill, handoffLabel, hereLabel;
+        private final boolean takesInput;
 
         Flow(String operation, String doing, String workflowName, String prefix, String workflowId, String skill,
-             String handoffLabel) {
+             String handoffLabel, String hereLabel, boolean takesInput) {
             this.operation = operation;
             this.doing = doing;
             this.workflowName = workflowName;
@@ -58,7 +62,15 @@ public final class LifecycleGate {
             this.workflowId = workflowId;
             this.skill = skill;
             this.handoffLabel = handoffLabel;
+            this.hereLabel = hereLabel;
+            this.takesInput = takesInput;
         }
+
+        /** The default button: go ahead with the plugin's own run ("Archive Here", "Create Here"). */
+        public String hereLabel() { return hereLabel; }
+
+        /** Whether the agent's workflow takes the flow's input; bulk-archive asks for its own selection. */
+        public boolean takesInput() { return takesInput; }
 
         /** "archiving", "creating a change": what the configured actions are for. */
         public String operation() { return operation; }
@@ -66,7 +78,7 @@ public final class LifecycleGate {
         /** "Archiving this change": what the flow does here, as a sentence's subject. */
         public String doing() { return doing; }
 
-        /** The upstream workflow's name, as a user reads it. */
+        /** The workflow's name as the plugin's menus name it. */
         public String workflowName() { return workflowName; }
 
         public String prefix() { return prefix; }
@@ -78,13 +90,21 @@ public final class LifecycleGate {
         public String handoffLabel(String tool) { return String.format(handoffLabel, tool); }
     }
 
-    /** What a flow read before it asks: the notice, and the tool with the workflow (null when none has it). */
+    /**
+     * What a flow read before it asks: the notice, and the tool with the workflow (null when none has it).
+     * {@code cancelled} when the user cancelled the read itself, which stops the flow.
+     */
     public record Prepared(Flow flow, LifecycleBypass.Notice notice, WorkflowInvocation.@Nullable Found found,
-                           DeliveryMode mode) {
+                           DeliveryMode mode, boolean cancelled) {
+
+        public Prepared(Flow flow, LifecycleBypass.Notice notice, WorkflowInvocation.@Nullable Found found,
+                        DeliveryMode mode) {
+            this(flow, notice, found, mode, false);
+        }
 
         /** Whether the flow asks the user at all. */
         public boolean asks() {
-            return !(notice instanceof LifecycleBypass.None);
+            return !cancelled && !(notice instanceof LifecycleBypass.None);
         }
 
         /** A handoff is offered for configured actions when a tool has the workflow; an invalid config stops it too. */
@@ -156,6 +176,8 @@ public final class LifecycleGate {
         LifecycleActions.Result result;
         try {
             result = reader.read(project);
+        } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+            throw e;
         } catch (RuntimeException e) {
             LOG.debug("lifecycle actions read failed", e);
             result = null;
@@ -175,6 +197,8 @@ public final class LifecycleGate {
         if (!hasLifecycleActions(project)) return new LifecycleBypass.None();
         try {
             return LifecycleBypass.select(reader.read(project), prefix);
+        } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+            throw e;
         } catch (RuntimeException e) {
             LOG.debug("lifecycle actions read failed", e);
             return new LifecycleBypass.None();
@@ -186,8 +210,13 @@ public final class LifecycleGate {
         if (!ApplicationManager.getApplication().isDispatchThread() || !hasLifecycleActions(project)) {
             return prepare(project, flow);
         }
-        return ProgressManager.getInstance().runProcessWithProgressSynchronously(
-                () -> prepare(project, flow), "Reading lifecycle actions", false, project);
+        try {
+            // Cancellable, so a CLI that stalls can't hold the IDE; cancelling stops the flow, as Cancel does.
+            return ProgressManager.getInstance().runProcessWithProgressSynchronously(
+                    () -> prepare(project, flow), "Reading lifecycle actions", true, project);
+        } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+            return new Prepared(flow, new LifecycleBypass.None(), null, DeliveryMode.CLIPBOARD, true);
+        }
     }
 
     /**
@@ -206,6 +235,7 @@ public final class LifecycleGate {
      */
     public static Choice ask(@NotNull Project project, @NotNull Prepared prepared, @NotNull String handoffArgs,
                              @Nullable Component parent) {
+        if (prepared.cancelled()) return Choice.CANCEL;
         if (!prepared.asks()) return Choice.CONTINUE;
         Choice choice = chooser.choose(project, parent, prepared);
         if (choice == Choice.HANDOFF && prepared.offersHandoff()) {
@@ -231,13 +261,27 @@ public final class LifecycleGate {
         }
     }
 
-    private static void deliver(Project project, Prepared prepared, String args) {
+    /**
+     * A create flow's handoff input: what the user typed, then the change name and schema they chose, so the agent's
+     * workflow isn't left to pick them again. {@code name} or {@code schema} may be null.
+     */
+    public static String createInput(String text, @Nullable String name, @Nullable String schema) {
+        StringBuilder input = new StringBuilder(text.strip());
+        List<String> extras = new java.util.ArrayList<>();
+        if (name != null && !name.isBlank() && !name.equals(text.strip())) extras.add("change name: " + name.strip());
+        if (schema != null && !schema.isBlank()) extras.add("schema: " + schema.strip());
+        if (!extras.isEmpty()) input.append(" (").append(String.join(", ", extras)).append(")");
+        return input.toString();
+    }
+
+    /** The real handoff: the workflow's invocation, with the flow's input when the workflow takes it. */
+    static void deliver(Project project, Prepared prepared, String args) {
         WorkflowInvocation.Found found = prepared.found();
         if (found == null) return;
         Flow flow = prepared.flow();
-        String invocation = WorkflowInvocation.handoff(found.invocation(), flow.skill(), args);
+        String invocation = WorkflowInvocation.handoff(found.invocation(), flow.skill(), flow.takesInput() ? args : null);
         WorkflowHandoffDelivery.deliver(project, flow.handoffLabel(found.tool().name()).replace("…", ""),
-                "openspec-" + flow.workflowName() + ".md",
+                "openspec-" + flow.workflowId() + ".md",
                 "The " + flow.workflowName() + " workflow runs in your AI agent, so it was copied for you to paste.",
                 found, invocation, prepared.mode());
     }

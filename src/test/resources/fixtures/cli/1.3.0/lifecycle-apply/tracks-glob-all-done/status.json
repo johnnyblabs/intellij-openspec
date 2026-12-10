@@ -1,0 +1,15 @@
+{
+  "changeName": "demo",
+  "schemaName": "glob-tracked",
+  "isComplete": true,
+  "applyRequires": [
+    "proposal"
+  ],
+  "artifacts": [
+    {
+      "id": "proposal",
+      "outputPath": "proposal.md",
+      "status": "done"
+    }
+  ]
+}

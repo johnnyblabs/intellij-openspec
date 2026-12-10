@@ -1,0 +1,34 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/demo/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/demo/specs/cap-a/spec.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "taskTrackingConfigured": true,
+  "state": "blocked",
+  "missingArtifacts": [
+    "tasks"
+  ],
+  "missingPrerequisites": [
+    "design",
+    "tasks"
+  ],
+  "instruction": "Cannot apply this change yet. Missing artifacts: tasks.\nNot created yet, in build order: design, tasks. Build the ones this change needs before applying - the schema says which are conditional.\nCreate each with `openspec instructions <artifact> --change demo` (`openspec status --change demo` shows what is left).",
+  "context": "Demo project context.\n",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

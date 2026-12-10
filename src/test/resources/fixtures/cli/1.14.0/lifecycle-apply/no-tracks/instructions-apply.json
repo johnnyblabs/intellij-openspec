@@ -1,0 +1,24 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "schemaName": "untracked",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/demo/proposal.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "taskTrackingConfigured": false,
+  "state": "ready",
+  "instruction": "Implement the proposal.",
+  "context": "Demo project context.\n",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

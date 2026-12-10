@@ -66,8 +66,7 @@ public class OpenSpecVerifyAction extends OpenSpecBaseAction {
                         ? project.getService(SpecSyncService.class).retiringCapabilities(changeName) : java.util.List.of();
                 boolean archiveOffered = VerifyDialog.archiveOffered(project);
                 VerifyHandoff.Target agent = VerifyHandoff.resolve(project);
-                LifecycleGate.Prepared lifecycle = archiveOffered
-                        ? LifecycleGate.prepare(project, LifecycleGate.Flow.ARCHIVE) : null;
+                LifecycleGate.Prepared lifecycle = LifecycleGate.prepare(project, LifecycleGate.Flow.ARCHIVE);
 
                 ApplicationManager.getApplication().invokeLater(() -> {
                     VerifyDialog dialog = VerifyDialog.report(project, result, archiveOffered, agent.label());
@@ -82,11 +81,11 @@ public class OpenSpecVerifyAction extends OpenSpecBaseAction {
         });
     }
 
-    private void archiveChange(Project project, ChangeService changeService, Change target, boolean hasDeltaSpecs,
+    void archiveChange(Project project, ChangeService changeService, Change target, boolean hasDeltaSpecs,
                                java.util.List<String> retiring, LifecycleGate.Prepared lifecycle) {
         String changeName = target.getName();
         // Archiving here runs OpenSpec directly, which runs no lifecycle actions: say so first when some are configured.
-        if (lifecycle != null && !LifecycleGate.proceed(project, lifecycle, changeName, null)) return;
+        if (!LifecycleGate.proceed(project, lifecycle, changeName, null)) return;
         Boolean sync = ArchiveSyncPrompt.choose(project, changeName, hasDeltaSpecs, retiring);
         if (sync == null) {
             return;

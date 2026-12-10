@@ -254,7 +254,7 @@ public class BulkArchiveConfirmTest extends BasePlatformTestCase {
 
         assertEquals(List.of("read", "notice BULK_ARCHIVE", "handoff openspec-bulk-archive-change done open"), events);
         assertEquals(List.of(), archived);
-        assertEquals(com.intellij.openapi.ui.DialogWrapper.CANCEL_EXIT_CODE, dialog.getExitCode());
+        assertTrue("the dialog closes", dialog.isDisposed());
     }
 
     public void testNoArchiveActionsMeansNoNotice() throws Exception {

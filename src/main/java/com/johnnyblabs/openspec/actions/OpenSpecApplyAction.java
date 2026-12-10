@@ -83,17 +83,28 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
                 return;
             }
             ApplyState state = applyState(project, changeName, changeDir);
-            // At all-done the agent's apply workflow reports completion and handles change.apply.completed actions.
-            boolean workflowFound = state != null && state.state() == ApplyState.State.ALL_DONE
-                    && applyWorkflow.find(project) != null;
-            switch (ApplyGate.decide(state, workflowFound)) {
+            boolean tasksMd = Files.exists(Path.of(changeDir, "tasks.md"));
+            com.johnnyblabs.openspec.services.WorkflowInvocation.Found found =
+                    state != null && state.state() != ApplyState.State.BLOCKED ? applyWorkflow.find(project) : null;
+            // At all-done the agent's apply workflow runs change.apply.completed actions as it reports completion.
+            boolean completedActions = state != null && state.state() == ApplyState.State.ALL_DONE && found != null
+                    && com.johnnyblabs.openspec.services.LifecycleGate.notice(project,
+                            com.johnnyblabs.openspec.util.LifecycleBypass.APPLY)
+                    instanceof com.johnnyblabs.openspec.util.LifecycleBypass.Skipped skipped
+                    && skipped.on(COMPLETED_HOOK);
+            switch (ApplyGate.decide(state, found != null, tasksMd, completedActions)) {
                 case BLOCKED -> OpenSpecNotifier.warn(project, "Apply", ApplyGate.blockedMessage(changeName, state));
                 case ALL_DONE_NOTICE -> OpenSpecNotifier.info(project, "Apply",
                         "All tasks complete for \"" + changeName + "\". Consider archiving.");
+                case NEEDS_WORKFLOW -> OpenSpecNotifier.warn(project, "Apply", ApplyGate.needsWorkflowMessage(changeName));
+                case HANDOFF -> ApplicationManager.getApplication().invokeLater(
+                        () -> handoff.deliver(project, changeName, found), project.getDisposed());
                 case DELIVER -> delivery.deliver(project, changeName);
             }
         });
     }
+
+    static final String COMPLETED_HOOK = "change.apply.completed";
 
     /**
      * The apply state: the CLI's own ({@code instructions apply --change X --json}) when one is available, which follows
@@ -104,9 +115,10 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
         CliDetectionService detection = project.getService(CliDetectionService.class);
         if (detection != null && detection.isAvailable()) {
             try {
-                return ApplyState.read(applyCli.run(project, CliCommands.instructions("apply", changeName)));
+                ApplyState state = ApplyState.read(applyCli.run(project, CliCommands.instructions("apply", changeName)));
+                if (state != null) return state;
             } catch (CliRunner.CliException e) {
-                return null;
+                // fall through to the disk, as with no CLI
             }
         }
         String tasks = null;
@@ -115,7 +127,7 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
             if (Files.exists(tasksPath)) tasks = Files.readString(tasksPath);
         } catch (IOException ignored) {
         }
-        return ApplyState.fromTasks(tasks, true);
+        return ApplyState.fromTasks(tasks);
     }
 
     /** Runs {@code instructions apply}; tests replace it. */
@@ -131,6 +143,28 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
     /** Hands the change to the workflow panel's Apply; tests replace it. */
     interface Delivery {
         void deliver(Project project, String changeName);
+    }
+
+    /** Hands the change straight to the tool that has the apply workflow; tests replace it. On the EDT. */
+    interface Handoff {
+        void deliver(Project project, String changeName, com.johnnyblabs.openspec.services.WorkflowInvocation.Found found);
+    }
+
+    private static final Handoff REAL_HANDOFF = (project, changeName, found) -> {
+        com.johnnyblabs.openspec.services.DeliveryMethodResolver resolver =
+                project.getService(com.johnnyblabs.openspec.services.DeliveryMethodResolver.class);
+        com.johnnyblabs.openspec.ai.DeliveryMode mode = resolver != null ? resolver.resolve().mode()
+                : com.johnnyblabs.openspec.ai.DeliveryMode.CLIPBOARD;
+        WorkflowHandoffDelivery.deliver(project, "Apply", "openspec-apply-change.md",
+                "Apply runs in your AI agent, which asks before writing, so it was copied for you to paste.", found,
+                com.johnnyblabs.openspec.services.WorkflowInvocation.handoff(found.invocation(),
+                        com.johnnyblabs.openspec.services.WorkflowInvocation.APPLY_SKILL, changeName), mode);
+    };
+    private static volatile Handoff handoff = REAL_HANDOFF;
+
+    @org.jetbrains.annotations.TestOnly
+    static void setHandoffForTest(@org.jetbrains.annotations.Nullable Handoff testHandoff) {
+        handoff = testHandoff == null ? REAL_HANDOFF : testHandoff;
     }
 
     private static final ApplyCli REAL_APPLY_CLI = CliRunner::run;

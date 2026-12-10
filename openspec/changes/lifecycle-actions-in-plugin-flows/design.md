@@ -38,11 +38,11 @@ What the plugin already has:
 The tree's `Lifecycle actions` preview text, which says the plugin's flows skip actions, is updated to say they tell you first.
 
 **1. Notice-and-offer, not handoff-by-default.** Considered:
-- (a) a notice before the run with Continue / hand off / Cancel;
+- (a) a notice before the run with go ahead here / hand off / Cancel;
 - (b) hand off automatically whenever actions exist;
 - (c) only record a parity exception.
 
-(b) changes what the user's click does, based on config they may not remember, and needs a tool with the workflow. (c) leaves the consent gap the audit found. (a) is honest, lets zero-config projects see nothing, and keeps the direct path one click away. Continue is the default button, because the plugin mirrors the direct CLI command, which proceeds.
+(b) changes what the user's click does, based on config they may not remember, and needs a tool with the workflow. (c) leaves the consent gap the audit found. (a) is honest, lets zero-config projects see nothing, and keeps the direct path one click away. The default button goes ahead here, named for what it does (Archive Here, Create Here), because the plugin mirrors the direct CLI command, which proceeds.
 
 **2. Detect with `lifecycle actions --json`, not `instructions <op> --json`.** It is already catalogued, parsed and contract-tested, and one call covers every hook. `instructions archive --change X` would need a new catalog entry and a call per change, and it adds nothing the flows use: the CLI returns the same configured actions whatever the change's state. One read per flow run, off the EDT. Bulk archive reads once per batch, as upstream's template does. The tree's cached result is not reused, because it may be stale against an edited config.
 
@@ -65,6 +65,10 @@ The notice says the agent reads its own instructions. It never implies the agent
 `OpenSpecApplyAction` takes that state from the CLI itself, `instructions apply --change X --json`, which every release from 1.3.0 reports. The plugin has no `apply.tracks` reader, and porting the lookup (schema resolution, globs, the unreadable-file rule) would be a second implementation to keep in step. With no CLI, it reads `tasks.md` as spec-driven does, the only schema it scaffolds without one; a contract test holds that fallback to the CLI's answer on the captured spec-driven layouts.
 - `dag.isApplyReady()` still stops early for `requires`, as before.
 - At `all_done`, it hands off when the apply workflow is found. Outside Direct API that's for the panel's tool; under Direct API it's for any tool, the same `find` the panel's Direct API branch already guards with. Otherwise the "Consider archiving" notice stays, so a user without the skill never gets a dead invocation.
+
+**5a. All-done hands off only for completion actions.** Below 2.3, or with no `change.apply.completed` action, the agent's apply workflow would only report that the change is done, so the archive notice stays. The handoff goes straight to the tool `WorkflowInvocation.find` returns, not through the panel, whose selected tool may lack the workflow and would then send the full prompt for a finished change. A `ready` change with no `tasks.md` (a schema tracking another file, or none) also goes to the apply workflow, because the full prompt and its progress watcher are built on `tasks.md`.
+
+**5b. Handoff input.** Upstream's bulk-archive workflow takes no input ("Do NOT auto-select"), so its handoff carries none and the notice says the agent asks. The create handoffs carry the user's name or description plus the change name and schema they chose, which the plain workflows would otherwise pick again.
 
 **6. Full-prompt fallback notice.** The panel already decides between the short handoff and the full prompt. When it builds the full prompt and the selector finds apply actions, or an invalid config, the guidance popover gets one more line. It names the actions and says the agent's apply workflow carries them, or says the apply workflow stops until the config is fixed. No prompt text changes. Injecting the action instructions into the prompt would make the plugin a partial agent with upstream's handling rules (skip `before` at all-done, ignore on reruns) re-implemented. The CLI doesn't apply those rules itself either: it returns `before` even at `all_done`.
 

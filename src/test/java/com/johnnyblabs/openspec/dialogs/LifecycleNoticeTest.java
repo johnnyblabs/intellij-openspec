@@ -38,6 +38,7 @@ class LifecycleNoticeTest {
         assertTrue(text.contains("for archiving: Validate strictly, Draft release notes."), text);
         assertTrue(text.contains("Archiving this change here runs OpenSpec directly, which doesn't run them."), text);
         assertTrue(text.contains("from its own OpenSpec instructions"), text);
+        assertTrue(text.contains("once its OpenSpec skills come from OpenSpec 2.3 or later"), text);
         assertTrue(text.contains("Archive with Claude Code… hands this to that workflow instead. It may do more"), text);
         assertEquals("Lifecycle Actions Won't Run", LifecycleNotice.title(prepared(skipped("A"), true)));
     }
@@ -45,8 +46,8 @@ class LifecycleNoticeTest {
     @Test
     void withNoToolTheNoticeSaysHowToGetTheWorkflow() {
         LifecycleGate.Prepared prepared = prepared(skipped("A"), false);
-        assertTrue(LifecycleNotice.message(prepared).contains("add the archive workflow to your AI tool (Update OpenSpec…)"));
-        assertEquals(List.of("Continue", "Cancel"), LifecycleNotice.options(prepared));
+        assertTrue(LifecycleNotice.message(prepared).contains("add the Archive workflow to your AI tool (Update OpenSpec…)"));
+        assertEquals(List.of("Archive Here", "Cancel"), LifecycleNotice.options(prepared));
         assertEquals(LifecycleGate.Choice.CONTINUE, LifecycleNotice.choice(prepared, 0));
         assertEquals(LifecycleGate.Choice.CANCEL, LifecycleNotice.choice(prepared, 1));
     }
@@ -54,7 +55,7 @@ class LifecycleNoticeTest {
     @Test
     void theButtonsAreContinueTheHandoffAndCancel() {
         LifecycleGate.Prepared prepared = prepared(skipped("A"), true);
-        assertEquals(List.of("Continue", "Archive with Claude Code…", "Cancel"), LifecycleNotice.options(prepared));
+        assertEquals(List.of("Archive Here", "Archive with Claude Code…", "Cancel"), LifecycleNotice.options(prepared));
         assertEquals(LifecycleGate.Choice.CONTINUE, LifecycleNotice.choice(prepared, 0));
         assertEquals(LifecycleGate.Choice.HANDOFF, LifecycleNotice.choice(prepared, 1));
         assertEquals(LifecycleGate.Choice.CANCEL, LifecycleNotice.choice(prepared, 2));
@@ -70,7 +71,7 @@ class LifecycleNoticeTest {
         assertTrue(text.contains("Fix: Fix openspec/config.yaml."), text);
         assertTrue(text.contains("workflows stop until it is fixed. Archiving this change here goes ahead"), text);
         assertEquals("Invalid Lifecycle Config", LifecycleNotice.title(prepared));
-        assertEquals(List.of("Continue", "Cancel"), LifecycleNotice.options(prepared));
+        assertEquals(List.of("Archive Here", "Cancel"), LifecycleNotice.options(prepared));
     }
 
     @Test
@@ -92,5 +93,26 @@ class LifecycleNoticeTest {
         }));
         assertEquals(0, reads.get(), "a handoff or Direct API never runs the CLI for this");
         assertTrue(LifecycleNotice.applyGuidanceLine(true, () -> skipped("A")).contains("(A)"));
+    }
+
+    @Test
+    void withDirectApiTheHandoffSaysItIsCopied() {
+        LifecycleGate.Prepared prepared = new LifecycleGate.Prepared(LifecycleGate.Flow.ARCHIVE, skipped("A"),
+                new WorkflowInvocation.Found(AiToolRegistry.byName("Claude Code"), "/openspec-archive-change"),
+                DeliveryMode.DIRECT_API);
+        assertTrue(LifecycleNotice.message(prepared).contains("copies that workflow's command for you to paste"));
+    }
+
+    @Test
+    void bulkArchiveSaysTheAgentAsksForTheChanges() {
+        LifecycleGate.Prepared prepared = new LifecycleGate.Prepared(LifecycleGate.Flow.BULK_ARCHIVE, skipped("A"),
+                new WorkflowInvocation.Found(AiToolRegistry.byName("Claude Code"), "/openspec-bulk-archive-change"),
+                DeliveryMode.CLIPBOARD);
+        String text = LifecycleNotice.message(prepared);
+        assertTrue(text.contains("Your AI agent's Bulk Archive workflow handles them"), text);
+        assertTrue(text.contains("It asks you which changes to archive."), text);
+        assertEquals("Archive Here", LifecycleNotice.options(prepared).getFirst());
+        assertEquals("Create Here", LifecycleNotice.options(new LifecycleGate.Prepared(LifecycleGate.Flow.NEW_CHANGE,
+                skipped("A"), null, DeliveryMode.CLIPBOARD)).getFirst());
     }
 }

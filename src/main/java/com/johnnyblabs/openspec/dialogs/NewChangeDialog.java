@@ -63,7 +63,8 @@ public class NewChangeDialog extends DialogWrapper {
     protected void doOKAction() {
         if (!getOKAction().isEnabled()) return;
         LifecycleGate.Prepared lifecycle = LifecycleGate.prepareWithProgress(project, LifecycleGate.Flow.NEW_CHANGE);
-        switch (LifecycleGate.ask(project, lifecycle, getChangeName(), getContentPanel())) {
+        switch (LifecycleGate.ask(project, lifecycle, LifecycleGate.createInput(getChangeName(), null, getSelectedSchema()),
+                getContentPanel())) {
             case CONTINUE -> super.doOKAction();
             case HANDOFF -> close(CANCEL_EXIT_CODE);
             case CANCEL -> { }

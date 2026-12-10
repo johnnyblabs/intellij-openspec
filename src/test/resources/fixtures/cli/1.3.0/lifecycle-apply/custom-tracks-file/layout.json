@@ -1,0 +1,22 @@
+{
+  "cwd": "/fixture/demo-project",
+  "dirs": [
+    "/fixture/demo-project/openspec",
+    "/fixture/demo-project/openspec/changes",
+    "/fixture/demo-project/openspec/changes/demo",
+    "/fixture/demo-project/openspec/schemas",
+    "/fixture/demo-project/openspec/schemas/todo-tracked",
+    "/fixture/demo-project/openspec/schemas/todo-tracked/templates",
+    "/fixture/demo-project/openspec/specs",
+    "/fixture/demo-project/openspec/specs/cap-a"
+  ],
+  "files": {
+    "/fixture/demo-project/openspec/changes/demo/.openspec.yaml": "schema: todo-tracked\ncreated: 2026-12-02\n",
+    "/fixture/demo-project/openspec/changes/demo/proposal.md": "## Why\nThe demo needs a second behaviour so lifecycle actions have a change to report on.\n\n## What Changes\n- Add a second demo behaviour.\n\n## Capabilities\n### Modified Capabilities\n- `cap-a`: adds a second behaviour.\n\n## Impact\nDemo only.\n",
+    "/fixture/demo-project/openspec/changes/demo/todo.md": "- [x] a\n- [ ] b\n",
+    "/fixture/demo-project/openspec/config.yaml": "schema: spec-driven\ncontext: |\n  Demo project context.\nlifecycle:\n  actions:\n    overlap-check:\n      title: Check overlapping changes\n      description: Look for active changes that touch the same capability.\n      instructions: List active changes and report any that modify the same capability.\n    start-issue:\n      instructions: Move the linked issue to In Progress.\n    release-notes:\n      title: Draft release notes\n      instructions: Offer to draft release notes for the archived change.\n    security-review:\n      instructions: Review the change for security impact.\n  triggers:\n    - on: change.create.before\n      action: overlap-check\n      mode: auto\n    - on: change.create.completed\n      action: start-issue\n      mode: suggest\n    - on: change.apply.before\n      action: start-issue\n      mode: auto\n    - on: change.apply.before\n      action: overlap-check\n      mode: suggest\n    - on: change.archive.completed\n      action: release-notes\n      mode: suggest\n    - on: custom.security-review.completed\n      action: security-review\n      mode: auto\n",
+    "/fixture/demo-project/openspec/schemas/todo-tracked/schema.yaml": "name: todo-tracked\nversion: 1\ndescription: Lifecycle apply capture\nartifacts:\n  - id: proposal\n    generates: proposal.md\n    description: The proposal\n    template: proposal.md\n    instruction: Write the proposal.\napply:\n  requires: [proposal]\n  tracks: todo.md\n  instruction: Work through todo.md.\n",
+    "/fixture/demo-project/openspec/schemas/todo-tracked/templates/proposal.md": "## Why\n",
+    "/fixture/demo-project/openspec/specs/cap-a/spec.md": "# cap-a Specification\n\n## Purpose\nDemo capability for lifecycle captures.\n\n## Requirements\n### Requirement: Demo behaviour\nThe system SHALL do the demo thing.\n\n#### Scenario: Demo works\n- **WHEN** the demo runs\n- **THEN** it succeeds\n"
+  }
+}

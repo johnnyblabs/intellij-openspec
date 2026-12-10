@@ -1115,7 +1115,7 @@ Real CLI **2.3.0** captures (released 2026-12-02, `dist.integrity` `sha512-WhV/S
 - `ok` and `unconfigured` also hold plain artifact reads, `instructions proposal|tasks --change demo --json`. They carry no `lifecycle` or `lifecycleError` key with or without a block: upstream adds those only to `instructions create|apply|archive`.
 - On 2.2.0 every command runs on the same files: `lifecycle` and `instructions create` are unknown there, and the block is an unknown top-level key `validate` ignores.
 
-### `<version>/lifecycle-apply/`: the state `instructions apply` reports (2.3.0, with 2.2.0 as the baseline)
+### `<version>/lifecycle-apply/`: the state `instructions apply` reports (1.3.0, 1.8.0, 1.14.0, 2.1.1, 2.2.0, 2.3.0)
 
 Also from `scripts/capture-lifecycle.py`: eleven cases, each a project with `ok`'s lifecycle block and one change `demo`, run on the built-in spec-driven schema or a hand-written one-artifact custom schema, so only the apply section differs. Each folder holds `instructions apply --change demo --json` and `status --change demo --json`, each with `.exit`, and `layout.json` to rebuild the tree. The state follows `apply.requires` and `apply.tracks` (`dist/commands/workflow/instructions.js`).
 
@@ -1124,6 +1124,7 @@ Also from `scripts/capture-lifecycle.py`: eleven cases, each a project with `ok`
 - **A glob:** `tracks-glob` (`todo/*.md` over two files, one task ticked of two, `ready`) and `tracks-glob-all-done`.
 - **No tracking:** `no-tracks` is `ready` with zero tasks.
 - **An artifact named `create`:** `custom-create-artifact` also holds `instructions create --change demo --json`, which reads the artifact (`artifactId: create`), not the create surface.
+- `scripts/capture-lifecycle.py --apply-only 1.3.0 1.8.0 1.14.0 2.1.1` captures the same cases on earlier releases, since the Apply action reads the state on every release the plugin supports. The states are the same on all six except a glob: before 1.14.0 `tracks` is one path, so `tracks-glob` and `tracks-glob-all-done` are `blocked`.
 - On 2.3.0 every answer carries `lifecycle`, whatever the state, including `blocked` and `all_done`; skipping `before` at those states is left to the agent's workflow. On 2.2.0 the states are the same and no answer carries it.
 
 ### `<version>/lifecycle-store/`: which config `validate --all` reads the block from when the root is a store (2.3.0, with 2.2.0 as the baseline)

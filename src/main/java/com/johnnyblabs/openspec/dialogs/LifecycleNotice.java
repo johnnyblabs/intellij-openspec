@@ -2,6 +2,7 @@ package com.johnnyblabs.openspec.dialogs;
 
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
+import com.johnnyblabs.openspec.ai.DeliveryMode;
 import com.johnnyblabs.openspec.services.LifecycleGate;
 import com.johnnyblabs.openspec.util.LifecycleBypass;
 import org.jetbrains.annotations.Nullable;
@@ -40,11 +41,11 @@ public final class LifecycleNotice {
                 : "Lifecycle Actions Won't Run";
     }
 
-    /** Continue first (the default), then the handoff when a tool has the workflow, then Cancel. */
+    /** The plugin's own run first (the default), then the handoff when a tool has the workflow, then Cancel. */
     @VisibleForTesting
     static List<String> options(LifecycleGate.Prepared prepared) {
         List<String> options = new ArrayList<>();
-        options.add("Continue");
+        options.add(prepared.flow().hereLabel());
         if (prepared.offersHandoff()) options.add(prepared.flow().handoffLabel(prepared.found().tool().name()));
         options.add("Cancel");
         return options;
@@ -72,10 +73,15 @@ public final class LifecycleNotice {
         StringBuilder text = new StringBuilder("This project configures lifecycle actions for ")
                 .append(flow.operation()).append(": ").append(titles(skipped.titles())).append(".\n\n")
                 .append(flow.doing()).append(" here runs OpenSpec directly, which doesn't run them. Your AI agent's ")
-                .append(flow.workflowName()).append(" workflow handles them, from its own OpenSpec instructions.");
+                .append(flow.workflowName()).append(" workflow handles them, from its own OpenSpec instructions, once ")
+                .append("its OpenSpec skills come from OpenSpec 2.3 or later (Update OpenSpec… refreshes them).");
         if (prepared.offersHandoff()) {
             text.append("\n\n").append(flow.handoffLabel(prepared.found().tool().name()))
-                    .append(" hands this to that workflow instead. It may do more than this action does.");
+                    .append(prepared.mode() == DeliveryMode.DIRECT_API
+                            ? " copies that workflow's command for you to paste into the tool, instead of running here."
+                            : " hands this to that workflow instead.")
+                    .append(flow.takesInput() ? " It may do more than this action does."
+                            : " It asks you which changes to archive.");
         } else {
             text.append("\n\nTo have them run, add the ").append(flow.workflowName())
                     .append(" workflow to your AI tool (Update OpenSpec…) and use it there.");

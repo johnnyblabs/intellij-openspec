@@ -140,4 +140,55 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
         });
         assertFalse(LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE).asks());
     }
+
+    public void testAskNeverReportsAHandoffThatWasntOffered() {
+        readsCapture("2.3.0", "archive-only");
+        LifecycleGate.Prepared read = LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE);
+        LifecycleGate.Prepared noTool = new LifecycleGate.Prepared(read.flow(), read.notice(), null, DeliveryMode.CLIPBOARD);
+        answers(LifecycleGate.Choice.HANDOFF);
+        assertEquals(LifecycleGate.Choice.CANCEL, LifecycleGate.ask(getProject(), noTool, "demo", null));
+        assertTrue(handedOff.isEmpty());
+    }
+
+    public void testACancelledReadStopsTheFlowWithoutAsking() {
+        answers(LifecycleGate.Choice.CONTINUE);
+        LifecycleGate.Prepared cancelled = new LifecycleGate.Prepared(LifecycleGate.Flow.ARCHIVE,
+                new LifecycleBypass.None(), null, DeliveryMode.CLIPBOARD, true);
+        assertFalse(cancelled.asks());
+        assertEquals(LifecycleGate.Choice.CANCEL, LifecycleGate.ask(getProject(), cancelled, "demo", null));
+        assertTrue(asked.isEmpty());
+    }
+
+    public void testTheRealHandoffCopiesTheWorkflowsInvocation() throws Exception {
+        LifecycleGate.Prepared archive = new LifecycleGate.Prepared(LifecycleGate.Flow.ARCHIVE,
+                new LifecycleBypass.None(), claude(WorkflowInvocation.ARCHIVE_SKILL), DeliveryMode.CLIPBOARD);
+        LifecycleGate.deliver(getProject(), archive, "demo");
+        assertEquals("/openspec-archive-change demo", clipboard());
+
+        LifecycleGate.Prepared bulk = new LifecycleGate.Prepared(LifecycleGate.Flow.BULK_ARCHIVE,
+                new LifecycleBypass.None(), claude(WorkflowInvocation.BULK_ARCHIVE_SKILL), DeliveryMode.DIRECT_API);
+        LifecycleGate.deliver(getProject(), bulk, "a b");
+        assertEquals("bulk-archive takes no input: it asks for the changes", "/openspec-bulk-archive-change", clipboard());
+    }
+
+    private static String clipboard() throws Exception {
+        return (String) com.intellij.openapi.ide.CopyPasteManager.getInstance().getContents()
+                .getTransferData(java.awt.datatransfer.DataFlavor.stringFlavor);
+    }
+
+    public void testTheNoticeReadOnlyRunsOnACliWithLifecycleActions() {
+        readsCapture("2.2.0", "apply-completed-only");
+        assertTrue(LifecycleGate.notice(getProject(), LifecycleBypass.APPLY) instanceof LifecycleBypass.None);
+        assertEquals(0, reads.get());
+        readsCapture("2.3.0", "apply-completed-only");
+        assertTrue(LifecycleGate.notice(getProject(), LifecycleBypass.APPLY) instanceof LifecycleBypass.Skipped);
+        assertEquals(1, reads.get());
+    }
+
+    public void testACreateHandoffCarriesTheChosenNameAndSchema() {
+        assertEquals("Add CSV export. (change name: add-export, schema: research-first)",
+                LifecycleGate.createInput("Add CSV export.", "add-export", "research-first"));
+        assertEquals("add-export", LifecycleGate.createInput("add-export", "add-export", null));
+        assertEquals("add-export (schema: x)", LifecycleGate.createInput("add-export", null, "x"));
+    }
 }

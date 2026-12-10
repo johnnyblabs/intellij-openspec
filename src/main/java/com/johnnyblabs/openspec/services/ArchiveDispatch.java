@@ -28,9 +28,29 @@ public final class ArchiveDispatch {
         com.intellij.openapi.fileEditor.FileDocumentManager.getInstance().saveAllDocuments();
     }
 
+    /** Starts an archive; tests replace it to see which archives start. */
+    @FunctionalInterface
+    public interface Starter {
+        void start(Project project, Change change, boolean syncSpecs,
+                   Consumer<ArchiveJson.Outcome> onDone, Consumer<Exception> onError);
+    }
+
+    private static final Starter REAL_STARTER = ArchiveDispatch::startInBackground;
+    private static volatile Starter starter = REAL_STARTER;
+
+    @org.jetbrains.annotations.TestOnly
+    public static void setStarterForTest(@org.jetbrains.annotations.Nullable Starter testStarter) {
+        starter = testStarter == null ? REAL_STARTER : testStarter;
+    }
+
     /** Saves open documents, then starts the archive in a background task. Call on the UI thread. */
     public static void start(Project project, Change change, boolean syncSpecs,
                              Consumer<ArchiveJson.Outcome> onDone, Consumer<Exception> onError) {
+        starter.start(project, change, syncSpecs, onDone, onError);
+    }
+
+    private static void startInBackground(Project project, Change change, boolean syncSpecs,
+                                          Consumer<ArchiveJson.Outcome> onDone, Consumer<Exception> onError) {
         saveBeforeArchive();
         ProgressManager.getInstance().run(new Task.Backgroundable(project, "Archiving " + change.getName() + "...", false) {
             @Override

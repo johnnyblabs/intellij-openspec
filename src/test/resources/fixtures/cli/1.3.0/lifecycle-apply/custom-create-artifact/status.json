@@ -1,0 +1,20 @@
+{
+  "changeName": "demo",
+  "schemaName": "create-artifact",
+  "isComplete": true,
+  "applyRequires": [
+    "create"
+  ],
+  "artifacts": [
+    {
+      "id": "proposal",
+      "outputPath": "proposal.md",
+      "status": "done"
+    },
+    {
+      "id": "create",
+      "outputPath": "create.md",
+      "status": "done"
+    }
+  ]
+}

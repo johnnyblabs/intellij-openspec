@@ -1,0 +1,27 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "schemaName": "todo-tracked",
+  "contextFiles": {
+    "proposal": "/fixture/demo-project/openspec/changes/demo/proposal.md"
+  },
+  "progress": {
+    "total": 2,
+    "complete": 1,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": true
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": false
+    }
+  ],
+  "state": "ready",
+  "instruction": "Work through todo.md."
+}

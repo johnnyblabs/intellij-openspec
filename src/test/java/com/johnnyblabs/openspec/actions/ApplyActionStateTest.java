@@ -10,29 +10,36 @@ import com.johnnyblabs.openspec.services.AiToolRegistry;
 import com.johnnyblabs.openspec.services.ArtifactOrchestrationService;
 import com.johnnyblabs.openspec.services.CliDetectionService;
 import com.johnnyblabs.openspec.services.CliDetectionTestSupport;
+import com.johnnyblabs.openspec.services.LifecycleGate;
 import com.johnnyblabs.openspec.services.WorkflowInvocation;
 import com.johnnyblabs.openspec.util.CliFixtures;
 import com.johnnyblabs.openspec.util.CliRunner;
+import com.johnnyblabs.openspec.util.LifecycleActions;
 import org.jetbrains.annotations.NotNull;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 
 /**
- * The Apply action follows the apply state the CLI reports (captured in {@code 2.3.0/lifecycle-apply/}): it hands off
- * at all-done when the apply workflow is there, so the agent handles {@code change.apply.completed}; says the change
- * can be archived when it isn't; stops on a blocked change; and delivers a schema without task tracking.
+ * The Apply action follows the apply state the CLI reports (captured in {@code 2.3.0/lifecycle-apply/}), and with no
+ * CLI, or an answer it can't read, the change's {@code tasks.md}.
  */
 public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
 
     private final List<String> delivered = new CopyOnWriteArrayList<>();
+    private final List<String> handedOff = new CopyOnWriteArrayList<>();
     private final List<String> notices = new CopyOnWriteArrayList<>();
     private final List<List<String>> runs = new CopyOnWriteArrayList<>();
+    private Path changeDir;
 
     @Override
     protected void setUp() throws Exception {
         super.setUp();
+        changeDir = Files.createTempDirectory("apply-state").resolve("demo");
+        Files.createDirectories(changeDir);
         CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), "2.3.0");
         ArtifactOrchestrationService orchestration = getProject().getService(ArtifactOrchestrationService.class);
         orchestration.setStatusCliForTest((p, args) -> new CliRunner.CliResult(1, "", "no status in this test"));
@@ -46,28 +53,47 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
                 notices.add(n.getContent());
             }
         });
+        lifecycle("unconfigured");
     }
 
     @Override
     protected void tearDown() throws Exception {
         try {
             OpenSpecApplyAction.setForTest(null, null, null);
+            OpenSpecApplyAction.setHandoffForTest(null);
+            LifecycleGate.setReaderForTest(null);
         } finally {
             super.tearDown();
         }
     }
 
+    private static void lifecycle(String capture) {
+        String base = "2.3.0/lifecycle/" + capture + "/lifecycle-actions";
+        LifecycleGate.setReaderForTest(p -> LifecycleActions.read(new CliRunner.CliResult(
+                Integer.parseInt(CliFixtures.text(base + ".exit").strip()), CliFixtures.text(base + ".json"), "")));
+    }
+
+    private void tasksMd(String text) throws Exception {
+        Files.writeString(changeDir.resolve("tasks.md"), text);
+    }
+
     private void apply(String capture, boolean workflowThere) throws Exception {
         String base = "2.3.0/lifecycle-apply/" + capture + "/instructions-apply";
+        apply(() -> new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(base + ".exit").strip()),
+                CliFixtures.text(base + ".json"), ""), workflowThere);
+    }
+
+    private void apply(java.util.function.Supplier<CliRunner.CliResult> cli, boolean workflowThere) throws Exception {
         OpenSpecApplyAction.setForTest((p, args) -> {
                     runs.add(args.requested());
-                    return new CliRunner.CliResult(0, CliFixtures.text(base + ".json"), "");
+                    return cli.get();
                 },
                 p -> workflowThere ? new WorkflowInvocation.Found(AiToolRegistry.byName("Claude Code"),
                         "/openspec-apply-change") : null,
                 (p, name) -> delivered.add(name));
-        new OpenSpecApplyAction().applyForTest(getProject(), new Change("demo", "/nowhere/openspec/changes/demo"));
-        waitFor(() -> !delivered.isEmpty() || !notices.isEmpty());
+        OpenSpecApplyAction.setHandoffForTest((p, name, found) -> handedOff.add(name + " " + found.invocation()));
+        new OpenSpecApplyAction().applyForTest(getProject(), new Change("demo", changeDir.toString()));
+        waitFor(() -> !delivered.isEmpty() || !notices.isEmpty() || !handedOff.isEmpty());
     }
 
     private static void waitFor(BooleanSupplier done) throws InterruptedException {
@@ -78,43 +104,73 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
         }
     }
 
-    public void testAllDoneWithTheWorkflowHandsOff() throws Exception {
+    public void testAllDoneWithCompletionActionsHandsOffToTheToolWithTheWorkflow() throws Exception {
+        lifecycle("apply-completed-only");
+        tasksMd("- [x] 1.1 Do it\n");
         apply("all-done", true);
-        assertEquals(List.of("demo"), delivered);
-        assertTrue(notices.isEmpty());
-        assertTrue(runs.get(0).containsAll(List.of("instructions", "apply", "--change", "demo", "--json")));
+        assertEquals(List.of("demo /openspec-apply-change"), handedOff);
+        assertTrue("not through the panel, whose tool may differ", delivered.isEmpty());
+        assertTrue(runs.getFirst().containsAll(List.of("instructions", "apply", "--change", "demo", "--json")));
     }
 
-    public void testAllDoneWithoutTheWorkflowSaysItCanBeArchived() throws Exception {
-        apply("all-done", false);
-        assertTrue(delivered.isEmpty());
+    public void testAllDoneWithoutCompletionActionsSaysItCanBeArchived() throws Exception {
+        lifecycle("markup-instructions"); // apply.before only: nothing runs at all-done
+        tasksMd("- [x] 1.1 Do it\n");
+        apply("all-done", true);
+        assertTrue(handedOff.isEmpty() && delivered.isEmpty());
         assertEquals(List.of("All tasks complete for \"demo\". Consider archiving."), notices);
     }
 
-    public void testATrackedFileOtherThanTasksMdIsTheClisCall() throws Exception {
-        apply("custom-tracks-all-done", true);
+    public void testAllDoneWithoutTheWorkflowSaysItCanBeArchived() throws Exception {
+        lifecycle("apply-completed-only");
+        apply("all-done", false);
+        assertEquals(List.of("All tasks complete for \"demo\". Consider archiving."), notices);
+    }
+
+    public void testAReadySpecDrivenChangeGoesThroughThePanel() throws Exception {
+        tasksMd("- [x] 1.1 One\n- [ ] 1.2 Two\n");
+        apply("ready", true);
         assertEquals(List.of("demo"), delivered);
     }
 
-    public void testASpecDrivenChangeWithoutTasksIsBlocked() throws Exception {
-        apply("requires-missing", true);
-        assertTrue(delivered.isEmpty());
-        assertEquals(List.of("Finish tasks for \"demo\" first."), notices);
+    public void testATrackedFileOtherThanTasksMdHandsOffOrSaysItNeedsTheWorkflow() throws Exception {
+        apply("custom-tracks-file", true);
+        assertEquals(List.of("demo /openspec-apply-change"), handedOff);
     }
 
-    public void testATrackedFileWithNoTaskIsBlocked() throws Exception {
-        apply("tasks-no-checkbox", true);
-        assertTrue(delivered.isEmpty());
-        assertTrue(notices.toString(), notices.getFirst().startsWith("No tasks found for \"demo\""));
-    }
-
-    public void testASchemaWithoutTaskTrackingIsDelivered() throws Exception {
+    public void testWithoutTasksMdOrAWorkflowItSaysTheWorkflowIsNeeded() throws Exception {
         apply("no-tracks", false);
-        assertEquals(List.of("demo"), delivered);
+        assertTrue(delivered.isEmpty());
+        assertTrue(notices.toString(), notices.getFirst().contains("keeps its tasks outside tasks.md"));
     }
 
-    public void testAReadyChangeIsDelivered() throws Exception {
-        apply("ready", false);
+    public void testBlockedStatesUseTheClisTerms() throws Exception {
+        apply("requires-missing", true);
+        assertEquals(List.of("Finish tasks for \"demo\" first."), notices);
+        notices.clear();
+        apply("tracks-missing", true);
+        assertTrue(notices.toString(), notices.getFirst().contains("todo.md file is missing"));
+        assertTrue(delivered.isEmpty() && handedOff.isEmpty());
+    }
+
+    public void testAnUnreadableAnswerFallsBackToTasksMd() throws Exception {
+        tasksMd("- [x] 1.1 Done\n");
+        apply(() -> new CliRunner.CliResult(1, "", "boom"), true);
+        assertEquals(List.of("All tasks complete for \"demo\". Consider archiving."), notices);
+    }
+
+    public void testWithNoCliTasksMdDecides() throws Exception {
+        CliDetectionTestSupport.fakeUnavailable(getProject().getService(CliDetectionService.class));
+        apply(() -> {
+            throw new AssertionError("no CLI is run");
+        }, true);
+        assertEquals("no tasks.md", List.of("Finish tasks for \"demo\" first."), notices);
+        notices.clear();
+        tasksMd("- [ ] 1.1 Open\n");
+        apply(() -> {
+            throw new AssertionError("no CLI is run");
+        }, false);
         assertEquals(List.of("demo"), delivered);
+        assertTrue(runs.isEmpty());
     }
 }

@@ -2110,9 +2110,22 @@ public class WorkflowActionPanel extends JPanel {
         ffGoButton.setEnabled(!ffDescriptionField.getText().isBlank());
     }
 
+    /** Presses the panel's Archive for the active change, with its open tasks already confirmed. */
+    @org.jetbrains.annotations.TestOnly
+    void archiveForTest() {
+        onArchive(true);
+    }
+
+    /** Whether the Fast-Forward form is still the panel's input (a handoff or Cancel closes it). */
+    @org.jetbrains.annotations.TestOnly
+    boolean ffInputActiveForTest() {
+        return ffInputActive;
+    }
+
     /** Fills the Fast-Forward form's description and presses Go, as a user would. */
     @org.jetbrains.annotations.TestOnly
     void ffGoForTest(String description) {
+        ffInputActive = true; // as opening the form does
         ffDescriptionField.setText(description);
         onFfGo();
     }
@@ -2131,11 +2144,15 @@ public class WorkflowActionPanel extends JPanel {
         // The form creates the change itself (Direct API), which runs OpenSpec directly and so no lifecycle actions:
         // with create actions configured the notice asks first. Cancel leaves the form as it is; a handoff to the
         // fast-forward workflow closes it without creating anything.
-        com.johnnyblabs.openspec.services.LifecycleGate.Prepared lifecycle =
-                com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
-                        com.johnnyblabs.openspec.services.LifecycleGate.Flow.FAST_FORWARD);
-        com.johnnyblabs.openspec.services.LifecycleGate.Choice gate =
-                com.johnnyblabs.openspec.services.LifecycleGate.ask(project, lifecycle, description, this);
+        String ffSchema = ffSchemaComboVisible && ffSchemaCombo.getSelectedItem() != null
+                ? ffSchemaCombo.getSelectedItem().toString() : null;
+        com.johnnyblabs.openspec.services.LifecycleGate.Choice gate = getSelectedDeliveryMode() != DeliveryMode.DIRECT_API
+                ? com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE
+                : com.johnnyblabs.openspec.services.LifecycleGate.ask(project,
+                        com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
+                                com.johnnyblabs.openspec.services.LifecycleGate.Flow.FAST_FORWARD),
+                        com.johnnyblabs.openspec.services.LifecycleGate.createInput(description,
+                                ffNameOverrideField.getText().isBlank() ? null : changeName, ffSchema), this);
         if (gate == com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL) return;
         if (gate == com.johnnyblabs.openspec.services.LifecycleGate.Choice.HANDOFF) {
             onFfCancel();
