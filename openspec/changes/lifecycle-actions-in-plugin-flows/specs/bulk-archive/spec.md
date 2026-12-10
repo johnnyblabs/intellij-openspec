@@ -9,7 +9,7 @@ With CLI 2.3.0+, when the user archives a selection, the plugin SHALL read `life
 - **THEN** before any change is archived, the plugin SHALL name each action by title and say that the agent's bulk-archive workflow runs them for each change and this run doesn't
 
 #### Scenario: Handing the batch to the agent
-- **WHEN** the user chooses the handoff, offered as for the other archive flows (the selected tool outside Direct API, any detected tool under it)
+- **WHEN** the user chooses the handoff, offered as for the other archive flows
 - **THEN** the plugin SHALL deliver the workflow's invocation naming the selected changes, archive nothing itself, and close the dialog
 
 #### Scenario: An invalid lifecycle config

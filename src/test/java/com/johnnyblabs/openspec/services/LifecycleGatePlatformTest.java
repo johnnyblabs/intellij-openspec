@@ -1,0 +1,143 @@
+package com.johnnyblabs.openspec.services;
+
+import com.johnnyblabs.openspec.ai.DeliveryMode;
+import com.johnnyblabs.openspec.integration.OpenSpecIntegrationTestBase;
+import com.johnnyblabs.openspec.util.CliFixtures;
+import com.johnnyblabs.openspec.util.CliRunner;
+import com.johnnyblabs.openspec.util.LifecycleActions;
+import com.johnnyblabs.openspec.util.LifecycleBypass;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * {@link LifecycleGate}: when a bypassing flow asks, what each answer does, and that a CLI without
+ * {@code lifecycle actions} is never asked. The lifecycle reads come from the 2.3.0 captures.
+ */
+public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
+
+    private final AtomicInteger reads = new AtomicInteger();
+    private final List<LifecycleGate.Prepared> asked = new ArrayList<>();
+    private final List<String> handedOff = new ArrayList<>();
+
+    @Override
+    protected void tearDown() throws Exception {
+        try {
+            LifecycleGate.setReaderForTest(null);
+            LifecycleGate.setChooserForTest(null);
+            LifecycleGate.setHandoffForTest(null);
+        } finally {
+            super.tearDown();
+        }
+    }
+
+    private static LifecycleActions.Result captured(String name) {
+        String base = "2.3.0/lifecycle/" + name + "/lifecycle-actions";
+        return LifecycleActions.read(new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(base + ".exit").strip()),
+                CliFixtures.text(base + ".json"), ""));
+    }
+
+    private void readsCapture(String version, String name) {
+        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), version);
+        LifecycleGate.setReaderForTest(p -> {
+            reads.incrementAndGet();
+            return captured(name);
+        });
+    }
+
+    private void answers(LifecycleGate.Choice choice) {
+        LifecycleGate.setChooserForTest((p, parent, prepared) -> {
+            asked.add(prepared);
+            return choice;
+        });
+        LifecycleGate.setHandoffForTest((p, prepared, args) -> handedOff.add(prepared.flow().skill() + " " + args));
+    }
+
+    private static WorkflowInvocation.Found claude(String skill) {
+        return new WorkflowInvocation.Found(AiToolRegistry.byName("Claude Code"), "/" + skill);
+    }
+
+    public void testACliWithoutLifecycleActionsIsNeverRead() {
+        readsCapture("2.2.0", "archive-only");
+        LifecycleGate.Prepared prepared = LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE);
+        assertEquals(0, reads.get());
+        assertFalse(prepared.asks());
+
+        CliDetectionTestSupport.fakeUnavailable(getProject().getService(CliDetectionService.class));
+        assertFalse(LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE).asks());
+        assertEquals(0, reads.get());
+    }
+
+    public void testNothingOnTheBypassedHooksNeverAsks() {
+        readsCapture("2.3.0", "create-only");
+        answers(LifecycleGate.Choice.CANCEL);
+        LifecycleGate.Prepared prepared = LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE);
+        assertEquals(1, reads.get());
+        assertTrue(LifecycleGate.proceed(getProject(), prepared, "demo", null));
+        assertTrue(asked.isEmpty());
+
+        readsCapture("2.3.0", "unconfigured");
+        assertTrue(LifecycleGate.proceed(getProject(),
+                LifecycleGate.prepare(getProject(), LifecycleGate.Flow.NEW_CHANGE), "demo", null));
+        assertTrue(asked.isEmpty());
+    }
+
+    public void testConfiguredActionsAskAndEachAnswerDoesWhatItSays() {
+        readsCapture("2.3.0", "archive-only");
+        LifecycleGate.Prepared read = LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE);
+        assertTrue(read.asks());
+        assertEquals(List.of("Validate strictly", "Draft release notes"),
+                ((LifecycleBypass.Skipped) read.notice()).titles());
+        LifecycleGate.Prepared withTool = new LifecycleGate.Prepared(read.flow(), read.notice(),
+                claude(WorkflowInvocation.ARCHIVE_SKILL), DeliveryMode.CLIPBOARD);
+
+        answers(LifecycleGate.Choice.CONTINUE);
+        assertTrue(LifecycleGate.proceed(getProject(), withTool, "demo", null));
+        answers(LifecycleGate.Choice.CANCEL);
+        assertFalse(LifecycleGate.proceed(getProject(), withTool, "demo", null));
+        assertTrue(handedOff.isEmpty());
+        answers(LifecycleGate.Choice.HANDOFF);
+        assertFalse(LifecycleGate.proceed(getProject(), withTool, "demo", null));
+        assertEquals(List.of("openspec-archive-change demo"), handedOff);
+        assertEquals(3, asked.size());
+    }
+
+    public void testWithNoToolForTheWorkflowThereIsNoHandoff() {
+        readsCapture("2.3.0", "archive-only");
+        LifecycleGate.Prepared read = LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE);
+        LifecycleGate.Prepared noTool = new LifecycleGate.Prepared(read.flow(), read.notice(), null, DeliveryMode.CLIPBOARD);
+        assertFalse(noTool.offersHandoff());
+        answers(LifecycleGate.Choice.HANDOFF);
+        assertFalse("a handoff that can't be offered stops the flow", LifecycleGate.proceed(getProject(), noTool, "demo", null));
+        assertTrue(handedOff.isEmpty());
+    }
+
+    public void testAnInvalidConfigAsksEveryFlowWithoutAHandoff() {
+        readsCapture("2.3.0", "bad-custom-hook");
+        for (LifecycleGate.Flow flow : LifecycleGate.Flow.values()) {
+            LifecycleGate.Prepared read = LifecycleGate.prepare(getProject(), flow);
+            assertTrue(flow.name(), read.notice() instanceof LifecycleBypass.InvalidConfig);
+            assertFalse(flow.name(), new LifecycleGate.Prepared(flow, read.notice(), claude(flow.skill()),
+                    DeliveryMode.CLIPBOARD).offersHandoff());
+        }
+    }
+
+    public void testEachFlowHandsOffToItsOwnWorkflow() {
+        assertEquals(WorkflowInvocation.ARCHIVE_SKILL, LifecycleGate.Flow.ARCHIVE.skill());
+        assertEquals(WorkflowInvocation.BULK_ARCHIVE_SKILL, LifecycleGate.Flow.BULK_ARCHIVE.skill());
+        assertEquals(WorkflowInvocation.NEW_SKILL, LifecycleGate.Flow.NEW_CHANGE.skill());
+        assertEquals(WorkflowInvocation.PROPOSE_SKILL, LifecycleGate.Flow.PROPOSE.skill());
+        assertEquals(WorkflowInvocation.FF_SKILL, LifecycleGate.Flow.FAST_FORWARD.skill());
+        assertEquals(LifecycleBypass.ARCHIVE, LifecycleGate.Flow.BULK_ARCHIVE.prefix());
+        assertEquals(LifecycleBypass.CREATE, LifecycleGate.Flow.FAST_FORWARD.prefix());
+    }
+
+    public void testAFailingReadRunsTheFlowAsBefore() {
+        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), "2.3.0");
+        LifecycleGate.setReaderForTest(p -> {
+            throw new IllegalStateException("boom");
+        });
+        assertFalse(LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE).asks());
+    }
+}

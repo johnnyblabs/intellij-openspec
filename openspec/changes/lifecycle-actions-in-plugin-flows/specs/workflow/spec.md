@@ -48,7 +48,7 @@ With CLI 2.3.0+, before New Change, Propose or Fast-Forward with Direct API, or 
 
 #### Scenario: Which tool a handoff goes to
 - **WHEN** the notice offers a handoff
-- **THEN** outside Direct API it SHALL offer it only when the selected tool has the workflow, and deliver it as that mode delivers; under Direct API it SHALL offer it when any detected tool has the workflow, and copy it for the user to paste, as Apply does
+- **THEN** it SHALL offer it for the preferred AI tool when that tool has the workflow, else for the first tool that has it, as Verify finds its workflow, and SHALL deliver it as the delivery mode delivers a handoff, copied for the user to paste under Direct API
 
 #### Scenario: The handoff is not the same as continuing
 - **WHEN** the notice offers both
