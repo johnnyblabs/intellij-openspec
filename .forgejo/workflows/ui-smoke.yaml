@@ -14,8 +14,9 @@ on:
 env:
   PATH: /opt/gradle-9.0.0/bin:/opt/apache-maven-3.9.9/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   GRADLE_OPTS: -Dorg.gradle.daemon=false
-  # Gradle's home on the runner's persistent /ci-cache mount, shared with Build & Verify (see build.yaml).
-  GRADLE_USER_HOME: /ci-cache/intellij-openspec/gradle
+  # Gradle's home on the runner's persistent /ci-cache mount, shared with Build & Verify's build job,
+  # one gradle command at a time under flock (see build.yaml).
+  GRADLE_USER_HOME: /ci-cache/intellij-openspec/gradle-build
 
 jobs:
   ui-smoke:
@@ -38,7 +39,7 @@ jobs:
       # artifact — deliberately NOT in the Gradle cache; same lesson as the verifier
       # cache scoping). Retry once at the job level per the flakiness policy.
       - name: Run UI smoke journeys
-        run: gradle uiSmoke || gradle uiSmoke
+        run: mkdir -p "$GRADLE_USER_HOME" && { flock "$GRADLE_USER_HOME.lock" gradle uiSmoke || flock "$GRADLE_USER_HOME.lock" gradle uiSmoke; }
 
       - name: Upload journey artifacts (logs + screenshots)
         uses: https://code.forgejo.org/forgejo/upload-artifact@v4
