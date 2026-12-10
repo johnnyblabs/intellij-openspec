@@ -35,18 +35,17 @@ class LifecycleNoticeTest {
     @Test
     void configuredActionsAreNamedAndTheAgentReadsItsOwnInstructions() {
         String text = LifecycleNotice.message(prepared(skipped("Validate strictly", "Draft release notes"), true));
-        assertTrue(text.contains("for archiving: Validate strictly, Draft release notes."), text);
+        assertTrue(text.startsWith("Lifecycle actions for archiving: Validate strictly, Draft release notes."), text);
         assertTrue(text.contains("Archiving this change here runs OpenSpec directly, which doesn't run them."), text);
-        assertTrue(text.contains("from its own OpenSpec instructions"), text);
-        assertTrue(text.contains("once its OpenSpec skills come from OpenSpec 2.3 or later"), text);
-        assertTrue(text.contains("Archive with Claude Code… hands this to that workflow instead. It may do more"), text);
+                assertTrue(text.contains("Your AI agent's Archive workflow does, with OpenSpec 2.3 skills or later."), text);
+        assertTrue(text.endsWith("Archive with Claude Code… hands this to that workflow."), text);
         assertEquals("Lifecycle Actions Won't Run", LifecycleNotice.title(prepared(skipped("A"), true)));
     }
 
     @Test
     void withNoToolTheNoticeSaysHowToGetTheWorkflow() {
         LifecycleGate.Prepared prepared = prepared(skipped("A"), false);
-        assertTrue(LifecycleNotice.message(prepared).contains("add the Archive workflow to your AI tool (Update OpenSpec…)"));
+        assertTrue(LifecycleNotice.message(prepared).contains("add the Archive workflow with Update OpenSpec… and use it instead"));
         assertEquals(List.of("Archive Here", "Cancel"), LifecycleNotice.options(prepared));
         assertEquals(LifecycleGate.Choice.CONTINUE, LifecycleNotice.choice(prepared, 0));
         assertEquals(LifecycleGate.Choice.CANCEL, LifecycleNotice.choice(prepared, 1));
@@ -67,10 +66,10 @@ class LifecycleNoticeTest {
         LifecycleGate.Prepared prepared = prepared(new LifecycleBypass.InvalidConfig(
                 List.of("one problem", "another"), "Fix openspec/config.yaml."), true);
         String text = LifecycleNotice.message(prepared);
-        assertTrue(text.contains("invalid lifecycle config:\n\n• one problem\n• another"), text);
+        assertTrue(text.startsWith("OpenSpec reports an invalid lifecycle config. Your AI agent's OpenSpec workflows stop until it's fixed. Archiving this change here goes ahead"), text);
+        assertTrue(text.contains("\n\n• one problem\n• another"), text);
         assertTrue(text.contains("Fix: Fix openspec/config.yaml."), text);
-        assertTrue(text.contains("workflows stop until it is fixed. Archiving this change here goes ahead"), text);
-        assertEquals("Invalid Lifecycle Config", LifecycleNotice.title(prepared));
+                assertEquals("Invalid Lifecycle Config", LifecycleNotice.title(prepared));
         assertEquals(List.of("Archive Here", "Cancel"), LifecycleNotice.options(prepared));
     }
 
@@ -109,7 +108,7 @@ class LifecycleNoticeTest {
                 new WorkflowInvocation.Found(AiToolRegistry.byName("Claude Code"), "/openspec-bulk-archive-change"),
                 DeliveryMode.CLIPBOARD);
         String text = LifecycleNotice.message(prepared);
-        assertTrue(text.contains("Your AI agent's Bulk Archive workflow handles them"), text);
+        assertTrue(text.contains("Your AI agent's Bulk Archive workflow does"), text);
         assertTrue(text.contains("It asks you which changes to archive."), text);
         assertEquals("Archive Here", LifecycleNotice.options(prepared).getFirst());
         assertEquals("Create Here", LifecycleNotice.options(new LifecycleGate.Prepared(LifecycleGate.Flow.NEW_CHANGE,

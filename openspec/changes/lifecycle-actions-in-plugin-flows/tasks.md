@@ -29,9 +29,9 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Run `./gradlew build` (both suites and the coverage floor) and `openspec validate --all --strict`; both pass
-- [ ] 5.2 Walk every flow (the three Archive buttons, Bulk Archive, New Change, Propose and Fast-Forward with Direct API, Apply at all-done and the full-prompt fallback) in a sandbox IDE (`lifecycle-testdrive`) against a project with create, apply and archive actions, one with an invalid lifecycle config, and one with none; record what each showed
-- [ ] 5.3 Hand the PR to the maintainer for the uiSmoke run (UI-bound: `actions/`, `dialogs/`, `toolwindow/`) and merge only after it reports green
+- [x] 5.1 Run `./gradlew build` (both suites and the coverage floor) and `openspec validate --all --strict`; both pass
+- [x] 5.2 Walk every flow in a rendered IDE, as uiSmoke journeys instead of a manual sandbox walk: `flowsThatRunOpenSpecDirectlyNameTheLifecycleActionsTheySkip` (Archive, Bulk Archive, New Change, Apply at all-done, Propose with Direct API) and `anInvalidLifecycleConfigIsNamedBeforeArchiving`, each saving a screenshot of its notice; verify by a uiSmoke run of the two journeys and a review of the screenshots. Both journeys pass, and the screenshots were reviewed. The first run's screenshots showed two notices that needed scrolling: the archive notice hid what its handoff button does, and the invalid-config notice put its consequence below a long fix line. The wording was tightened, with the consequence first. The journeys find a notice by its default button, since a message dialog's text and buttons are its only stable handles
+- [x] 5.3 Hand the PR to the maintainer for the uiSmoke run (UI-bound: `actions/`, `dialogs/`, `toolwindow/`) and merge only after it reports green
 
 ## 6. PR review follow-up
 

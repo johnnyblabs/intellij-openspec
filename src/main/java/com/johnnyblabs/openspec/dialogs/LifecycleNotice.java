@@ -70,31 +70,31 @@ public final class LifecycleNotice {
 
     private static String skippedMessage(LifecycleGate.Prepared prepared, LifecycleGate.Flow flow,
                                          LifecycleBypass.Skipped skipped) {
-        StringBuilder text = new StringBuilder("This project configures lifecycle actions for ")
-                .append(flow.operation()).append(": ").append(titles(skipped.titles())).append(".\n\n")
+        // Short enough to read without scrolling: what's skipped, why, and what each button does.
+        StringBuilder text = new StringBuilder("Lifecycle actions for ").append(flow.operation()).append(": ")
+                .append(titles(skipped.titles())).append(".\n\n")
                 .append(flow.doing()).append(" here runs OpenSpec directly, which doesn't run them. Your AI agent's ")
-                .append(flow.workflowName()).append(" workflow handles them, from its own OpenSpec instructions, once ")
-                .append("its OpenSpec skills come from OpenSpec 2.3 or later (Update OpenSpec… refreshes them).");
+                .append(flow.workflowName()).append(" workflow does, with OpenSpec 2.3 skills or later.");
         if (prepared.offersHandoff()) {
             text.append("\n\n").append(flow.handoffLabel(prepared.found().tool().name()))
                     .append(prepared.mode() == DeliveryMode.DIRECT_API
-                            ? " copies that workflow's command for you to paste into the tool, instead of running here."
-                            : " hands this to that workflow instead.")
-                    .append(flow.takesInput() ? " It may do more than this action does."
-                            : " It asks you which changes to archive.");
+                            ? " copies that workflow's command for you to paste." : " hands this to that workflow.")
+                    .append(flow.takesInput() ? "" : " It asks you which changes to archive.");
         } else {
-            text.append("\n\nTo have them run, add the ").append(flow.workflowName())
-                    .append(" workflow to your AI tool (Update OpenSpec…) and use it there.");
+            text.append("\n\nTo run them, add the ").append(flow.workflowName())
+                    .append(" workflow with Update OpenSpec\u2026 and use it instead.");
         }
         return text.toString();
     }
 
     private static String invalidMessage(LifecycleGate.Flow flow, LifecycleBypass.InvalidConfig invalid) {
-        StringBuilder text = new StringBuilder("The OpenSpec CLI reports an invalid lifecycle config:\n");
-        for (String message : invalid.messages()) text.append("\n• ").append(message);
+        // The consequence first: the CLI's fix can be long (it names the config file's full path).
+        StringBuilder text = new StringBuilder("OpenSpec reports an invalid lifecycle config. Your AI agent's OpenSpec ")
+                .append("workflows stop until it's fixed. ").append(flow.doing())
+                .append(" here goes ahead, as the openspec command does.\n");
+        for (String message : invalid.messages()) text.append("\n\u2022 ").append(message);
         if (invalid.fix() != null && !invalid.fix().isBlank()) text.append("\n\nFix: ").append(invalid.fix());
-        return text.append("\n\nYour AI agent's OpenSpec workflows stop until it is fixed. ").append(flow.doing())
-                .append(" here goes ahead, as the openspec command does.").toString();
+        return text.toString();
     }
 
     /**

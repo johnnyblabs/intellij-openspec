@@ -1575,4 +1575,206 @@ class OpenSpecUiSmokeTest {
         }
         check(changeNames(projectPath) == before) { "cancelling Propose created a change" }
     }
+
+    // ---- Journeys 18 and 19 — flows that run OpenSpec directly say which lifecycle actions they skip ----------
+
+    @Remote("javax.swing.text.JTextComponent")
+    interface TextComponentRef {
+        fun setText(text: String)
+    }
+
+    /** Actions on the create, apply and archive hooks, as a project might set them (CLI 2.3). */
+    private val lifecycleBlock = """
+        lifecycle:
+          actions:
+            validate:
+              title: Validate strictly
+              instructions: Run openspec validate --all --strict.
+            notes:
+              title: Draft release notes
+              instructions: Offer to draft release notes for the archived change.
+            overlap:
+              title: Check overlapping changes
+              instructions: List active changes that touch the same capability.
+            review:
+              title: Run the PR review
+              instructions: Run the review before opening a pull request.
+          triggers:
+            - on: change.archive.before
+              action: validate
+              mode: auto
+            - on: change.archive.completed
+              action: notes
+              mode: suggest
+            - on: change.create.before
+              action: overlap
+              mode: auto
+            - on: change.apply.completed
+              action: review
+              mode: suggest
+    """.trimIndent() + "\n"
+
+    /**
+     * A project on the target CLI whose throwaway home has a custom profile with every workflow, set up for Claude
+     * (so the handoffs have a tool), with one complete change `demo` and [lifecycle] appended to its config.
+     */
+    private fun lifecycleProject(cli: Path, home: Path, lifecycle: String): Path {
+        val project = projectUsing(cli, "openspec-ui-smoke-lifecycle-notice-")
+        runCli(cli, project, home, "config", "set", "profile", "custom")
+        runCli(cli, project, home, "config", "set", "workflows",
+            """["propose","explore","new","continue","apply","ff","sync","archive","bulk-archive","verify","update"]""")
+        runCli(cli, project, home, "init", "--tools", "claude", "--scope", "project")
+        val config = project.resolve("openspec/config.yaml")
+        Files.writeString(config, Files.readString(config).trimEnd() + "\n" + lifecycle)
+        fun write(rel: String, text: String) {
+            val f = project.resolve(rel)
+            Files.createDirectories(f.parent)
+            Files.writeString(f, text)
+        }
+        write("openspec/specs/cap-a/spec.md", "# cap-a Specification\n\n## Purpose\nDemo capability for the lifecycle notices.\n\n" +
+            "## Requirements\n### Requirement: Demo\nThe system SHALL demo.\n\n#### Scenario: Demo\n- **WHEN** it runs\n- **THEN** it works\n")
+        write("openspec/changes/demo/.openspec.yaml", "schema: spec-driven\ncreated: 2026-12-09\n")
+        write("openspec/changes/demo/proposal.md", "## Why\nThe demo needs a second behaviour for the lifecycle notices.\n\n" +
+            "## What Changes\n- Add a second behaviour.\n\n## Capabilities\n### Modified Capabilities\n- `cap-a`: a second behaviour.\n\n## Impact\nDemo.\n")
+        write("openspec/changes/demo/specs/cap-a/spec.md", "## ADDED Requirements\n### Requirement: Second\n" +
+            "The system SHALL do the second thing.\n\n#### Scenario: Second\n- **WHEN** it runs\n- **THEN** it works\n")
+        write("openspec/changes/demo/design.md", "## Context\nDemo.\n\n## Decisions\nNone.\n")
+        write("openspec/changes/demo/tasks.md", "## 1. Work\n\n- [x] 1.1 Do the second thing\n")
+        return project
+    }
+
+    /** The lifecycle notice is a message dialog: find it by its default button, which names what going ahead does. */
+    private fun com.intellij.driver.client.Driver.awaitNotice(hereLabel: String, what: String) {
+        waitUntil("the lifecycle notice $what", timeout = 2.minutes) { ui.x { byAccessibleName(hereLabel) }.present() }
+    }
+
+    private fun com.intellij.driver.client.Driver.cancelNotice(hereLabel: String) {
+        // The notice's own Cancel: the button beside its default, so another dialog's Cancel underneath isn't hit.
+        val cancel = ui.x("//div[@accessiblename='$hereLabel']/ancestor::div[.//div[@accessiblename='Cancel']][1]" +
+            "//div[@accessiblename='Cancel']")
+        cancel.click(null)
+        waitUntil("the notice closed") { ui.x { byAccessibleName(hereLabel) }.notPresent() }
+    }
+
+    /** Whether some rendered text on screen contains [text]. The message wraps, and a query sees one line: keep [text] short. */
+    private fun com.intellij.driver.client.Driver.showsText(text: String): Boolean =
+        ui.x { contains(byVisibleText(text)) }.present()
+
+    private fun com.intellij.driver.client.Driver.shot(name: String) {
+        runCatching { execute(CommandChain().takeScreenshot("lifecycle-notice/$name")) }
+    }
+
+    /**
+     * Journey 18 — with archive, create and apply actions configured (CLI 2.3), each flow that runs OpenSpec directly
+     * names the actions it skips before it runs, and Cancel leaves everything as it was: the Archive action (after its
+     * pre-flight), Bulk Archive (before its own question; the dialog stays open), New Change (over its dialog, which
+     * stays open) and Propose with Direct API (likewise). Apply at all-done hands off to the apply workflow, which runs
+     * the `change.apply.completed` action. Screenshots of each notice land under the journey's log.
+     */
+    @Test
+    fun flowsThatRunOpenSpecDirectlyNameTheLifecycleActionsTheySkip() {
+        val cli = cachedCli(targetCliVersion())
+        val home = Files.createTempDirectory("openspec-ui-smoke-lifecycle-notice-home-")
+        val projectPath = lifecycleProject(cli, home, lifecycleBlock)
+        val before = changeNames(projectPath)
+        isolatedHome(newContext(projectPath), home).runIdeWithDriver().useDriverAndCloseIde {
+            waitForIndicators(5.minutes)
+            val settings = utility(OpenSpecSettingsRef::class).getInstance(singleProject())
+            settings.setPreferredTool("")
+            settings.setPreferredDeliveryMethod("CLIPBOARD")
+
+            // Archive: the pre-flight first, then the notice before anything moves.
+            invokeAction("OpenSpec.Archive", now = false)
+            val preflight = ui.x { byTitle("Verify — demo") }
+            waitUntil("the archive pre-flight", timeout = 3.minutes) { preflight.present() }
+            preflight.x { byAccessibleName("Archive") }.click(null)
+            awaitNotice("Archive Here", "before archiving")
+            check(showsText("Validate strictly") && showsText("Draft release notes")) { "the notice names the archive actions" }
+            check(ui.x { byAccessibleName("Archive with Claude Code…") }.present()) { "the archive workflow is offered" }
+            shot("A-archive")
+            cancelNotice("Archive Here")
+            check(Files.isDirectory(projectPath.resolve("openspec/changes/demo"))) { "Cancel archived the change" }
+
+            // Bulk Archive: one notice for the batch, before its own question; Cancel keeps the dialog.
+            invokeAction("OpenSpec.BulkArchive", now = false)
+            val bulk = ui.x { byTitle("Bulk Archive") }
+            waitUntil("Bulk Archive opens", timeout = 2.minutes) { bulk.present() }
+            bulk.x { byAccessibleName("Select all changes") }.click(null)
+            waitUntil("Archive Selected enabled") { bulk.x { byAccessibleName("Archive Selected") }.present() }
+            bulk.x { byAccessibleName("Archive Selected") }.click(null)
+            awaitNotice("Archive Here", "before the batch")
+            check(showsText("which changes to archive")) { "the bulk notice says the agent asks" }
+            shot("B-bulk-archive")
+            cancelNotice("Archive Here")
+            check(bulk.present()) { "Cancel closed Bulk Archive" }
+            cancelDialog("Bulk Archive")
+            check(Files.isDirectory(projectPath.resolve("openspec/changes/demo"))) { "Bulk Archive's Cancel archived the change" }
+
+            // New Change: the notice over the still-open dialog.
+            invokeAction("OpenSpec.New", now = false)
+            val newChange = ui.x { byTitle("New Change") }
+            waitUntil("New Change opens", timeout = 2.minutes) { newChange.present() }
+            withContext(OnDispatcher.EDT) {
+                cast(newChange.x { byAccessibleName("Change name") }.component, TextComponentRef::class).setText("add-export")
+            }
+            newChange.x { byAccessibleName("OK") }.click(null)
+            awaitNotice("Create Here", "before creating")
+            check(showsText("Check overlapping changes")) { "the notice names the create action" }
+            shot("C-new-change")
+            cancelNotice("Create Here")
+            check(newChange.present()) { "Cancel closed New Change" }
+            cancelDialog("New Change")
+
+            // Apply at all-done: the change.apply.completed action, so the apply workflow gets the change.
+            invokeAction("OpenSpec.Apply", now = false)
+            waitUntil("Apply hands the finished change to the apply workflow", timeout = 2.minutes) {
+                notificationContents(this).any { it.contains("openspec-apply-change") }
+            }
+
+            // Propose with Direct API: the notice over its dialog, which stays open on Cancel.
+            configureDirectApiGemini()
+            invokeAction("OpenSpec.Propose", now = false)
+            val title = "Propose a Change with Gemini"
+            waitUntil("the Direct API Propose dialog", timeout = 2.minutes) { ui.x { byTitle(title) }.present() }
+            val propose = ui.x { byTitle(title) }
+            withContext(OnDispatcher.EDT) {
+                cast(propose.x { byAccessibleName("Description") }.component, TextComponentRef::class).setText("Add CSV export.")
+            }
+            propose.x { byAccessibleName("OK") }.click(null)
+            awaitNotice("Create Here", "before Propose creates the change")
+            check(ui.x { byAccessibleName("Propose with Claude Code…") }.present()) { "the propose workflow is offered" }
+            shot("D-propose-direct-api")
+            cancelNotice("Create Here")
+            check(propose.present()) { "Cancel closed Propose" }
+            cancelDialog(title)
+        }
+        check(changeNames(projectPath) == before) { "a cancelled notice created a change" }
+    }
+
+    /**
+     * Journey 19 — an invalid lifecycle config (the captured `bad-mode` block): Archive's notice lists the CLI's
+     * problem and offers no handoff, since the agent's workflows stop until it's fixed; Cancel archives nothing.
+     */
+    @Test
+    fun anInvalidLifecycleConfigIsNamedBeforeArchiving() {
+        val cli = cachedCli(targetCliVersion())
+        val home = Files.createTempDirectory("openspec-ui-smoke-lifecycle-invalid-home-")
+        val badMode = Files.readString(Path.of("src/test/resources/fixtures/cli/2.3.0/lifecycle/bad-mode/config.yaml"))
+            .substringAfter("lifecycle:").let { "lifecycle:$it" }
+        val projectPath = lifecycleProject(cli, home, badMode)
+        isolatedHome(newContext(projectPath), home).runIdeWithDriver().useDriverAndCloseIde {
+            waitForIndicators(5.minutes)
+            invokeAction("OpenSpec.Archive", now = false)
+            val preflight = ui.x { byTitle("Verify — demo") }
+            waitUntil("the archive pre-flight", timeout = 3.minutes) { preflight.present() }
+            preflight.x { byAccessibleName("Archive") }.click(null)
+            awaitNotice("Archive Here", "for the invalid config")
+            check(showsText("invalid lifecycle config")) { "the notice says the config is invalid" }
+            check(showsText("until it's fixed")) { "the notice says what the invalid config stops" }
+            check(ui.x { byAccessibleName("Archive with Claude Code…") }.notPresent()) { "no handoff to a workflow that stops" }
+            shot("E-invalid-config")
+            cancelNotice("Archive Here")
+        }
+        check(Files.isDirectory(projectPath.resolve("openspec/changes/demo"))) { "Cancel archived the change" }
+    }
 }
