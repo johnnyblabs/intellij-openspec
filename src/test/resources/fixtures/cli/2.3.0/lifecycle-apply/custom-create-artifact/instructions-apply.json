@@ -1,0 +1,53 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "schemaName": "create-artifact",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/demo/proposal.md"
+    ],
+    "create": [
+      "/fixture/demo-project/openspec/changes/demo/create.md"
+    ]
+  },
+  "progress": {
+    "total": 1,
+    "complete": 0,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/demo/create.md",
+      "line": 1
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "instruction": "Work through create.md.",
+  "context": "Demo project context.\n",
+  "lifecycle": {
+    "before": [
+      {
+        "id": "start-issue",
+        "mode": "auto",
+        "title": "start-issue",
+        "instructions": "Move the linked issue to In Progress."
+      },
+      {
+        "id": "overlap-check",
+        "mode": "suggest",
+        "title": "Check overlapping changes",
+        "description": "Look for active changes that touch the same capability.",
+        "instructions": "List active changes and report any that modify the same capability."
+      }
+    ],
+    "handling": "Handle `before` actions once, before you change any files for this operation. Keep the listed order. `suggest`: offer the action by its title and description, then stop and wait for the user's answer before doing anything else, including later actions and any file changes. Follow its instructions only if the user accepts. `auto`: follow its instructions without asking first. Your normal tool permissions still apply."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

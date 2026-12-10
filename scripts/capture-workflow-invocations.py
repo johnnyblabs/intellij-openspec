@@ -3,7 +3,7 @@
 
 `openspec init`'s "getting started" hint (core/init.js, startHintLines) decides what a user types for each workflow.
 It isn't exported, but its pieces are. So this loads the installed CLI package's dist modules by absolute path with
-node and applies the same rules to each workflow's canonical `/opsx:<id>` (today `explore`, `update`, `propose`, `ff` and `verify`,
+node and applies the same rules to each workflow's canonical `/opsx:<id>` (today `explore`, `update`, `propose`, `ff`, `verify`, `archive`, `bulk-archive` and `new`,
 and from 2.2.0 the `router`, whose skill is `openspec`):
 
     tool gets commands  -> getTransformerForTool(id, delivery, resolveCommandSurfaceCapability(id),
@@ -43,7 +43,7 @@ const {AI_TOOLS} = await import(D + '/core/config.js');
 const cs = await import(D + '/core/command-surface.js');
 const cr = await import(D + '/utils/command-references.js');
 const {CommandAdapterRegistry} = await import(D + '/core/command-generation/index.js');
-const WORKFLOWS = {explore: 'openspec-explore', update: 'openspec-update-change', propose: 'openspec-propose', ff: 'openspec-ff-change', verify: 'openspec-verify-change'};
+const WORKFLOWS = {explore: 'openspec-explore', update: 'openspec-update-change', propose: 'openspec-propose', ff: 'openspec-ff-change', verify: 'openspec-verify-change', archive: 'openspec-archive-change', 'bulk-archive': 'openspec-bulk-archive-change', new: 'openspec-new-change'};
 const rows = [];
 for (const [w, skill] of Object.entries(WORKFLOWS))
 for (const t of AI_TOOLS.filter(t => t.skillsDir)) {
@@ -75,7 +75,7 @@ const cs = await import(D + '/core/command-surface.js');
 const cr = await import(D + '/utils/command-references.js');
 const sp = await import(D + '/core/shared/skill-paths.js');
 const fs = await import('node:fs');
-const WORKFLOWS = {explore: 'openspec-explore', update: 'openspec-update-change', propose: 'openspec-propose', ff: 'openspec-ff-change', verify: 'openspec-verify-change'};
+const WORKFLOWS = {explore: 'openspec-explore', update: 'openspec-update-change', propose: 'openspec-propose', ff: 'openspec-ff-change', verify: 'openspec-verify-change', archive: 'openspec-archive-change', 'bulk-archive': 'openspec-bulk-archive-change', new: 'openspec-new-change'};
 // 2.2+: the `openspec` router skill (core/templates/workflows/router.js), reached as `/opsx:router`.
 if (fs.existsSync(D + '/core/templates/workflows/router.js')) WORKFLOWS.router = 'openspec';
 const rel = p => p === undefined ? null : p.slice('/P/'.length).split('\\').join('/');

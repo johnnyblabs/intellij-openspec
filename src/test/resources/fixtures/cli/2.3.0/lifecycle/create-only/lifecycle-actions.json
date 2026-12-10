@@ -1,0 +1,30 @@
+{
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "hooks": [
+    {
+      "hook": "change.create.before",
+      "actions": [
+        {
+          "id": "a",
+          "mode": "auto",
+          "title": "Check overlap",
+          "instructions": "Do a."
+        }
+      ]
+    },
+    {
+      "hook": "change.create.completed",
+      "actions": [
+        {
+          "id": "b",
+          "mode": "suggest",
+          "title": "b",
+          "instructions": "Do b."
+        }
+      ]
+    }
+  ]
+}

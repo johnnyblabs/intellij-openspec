@@ -1,0 +1,9 @@
+Lifecycle actions (/fixture/demo-project)
+
+change.archive.before
+  1. a (auto): Validate strictly
+
+change.archive.completed
+  1. b (suggest): Draft release notes
+
+Show one hook with its instructions: openspec lifecycle actions --at <hook>

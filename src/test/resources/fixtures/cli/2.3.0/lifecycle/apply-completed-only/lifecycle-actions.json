@@ -1,0 +1,19 @@
+{
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "hooks": [
+    {
+      "hook": "change.apply.completed",
+      "actions": [
+        {
+          "id": "a",
+          "mode": "suggest",
+          "title": "Run the PR review",
+          "instructions": "Do a."
+        }
+      ]
+    }
+  ]
+}

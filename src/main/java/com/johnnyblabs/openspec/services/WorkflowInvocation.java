@@ -40,6 +40,13 @@ public final class WorkflowInvocation {
     public static final String FF_SKILL = "openspec-ff-change";
     public static final String VERIFY = "verify";
     public static final String VERIFY_SKILL = "openspec-verify-change";
+    /** Archive, Bulk Archive and New Change: the agent workflows a lifecycle notice hands off to. */
+    public static final String ARCHIVE = "archive";
+    public static final String ARCHIVE_SKILL = "openspec-archive-change";
+    public static final String BULK_ARCHIVE = "bulk-archive";
+    public static final String BULK_ARCHIVE_SKILL = "openspec-bulk-archive-change";
+    public static final String NEW = "new";
+    public static final String NEW_SKILL = "openspec-new-change";
 
     /** From this release the CLI installs skills only, so a skill wins over a leftover command file. */
     static final String SKILLS_ONLY_FROM = "2.0.0";

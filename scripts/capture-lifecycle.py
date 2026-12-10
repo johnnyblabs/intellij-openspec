@@ -29,6 +29,11 @@ pointer, a bad mode in the store), so the captured message shows which file the 
 `validate-all.json|.txt` with `.exit` (and any `.stderr`), and `layout.json`: the directory the CLI ran in, and every
 directory and file of the project and the store, so a replay can rebuild the tree.
 
+Apply cases, under <v>/lifecycle-apply/<case>/: the apply state for spec-driven and hand-written custom schemas (a
+tracked file other than tasks.md, a glob, no tracking, an artifact named `create`), with layout.json for a replay. The
+`ok` and `unconfigured` cases also capture plain artifact reads (`instructions proposal|tasks`), which carry no lifecycle
+keys.
+
 Usage: scripts/capture-lifecycle.py 2.2.0 2.3.0 [later releases ...]
 """
 import json
@@ -185,6 +190,19 @@ CASES = {
     # A collection used as a root key: a lifecycle pair inside it is nested, and `lifecycle` as its value is a value.
     "complex-key-holding-lifecycle": "? {lifecycle: *nope}\n: 1\n",
     "complex-key-valued-lifecycle": "? {k: v}\n: lifecycle\nlifecycle: *nope\n",
+    # One hook family each, so a reader that picks the hooks a flow bypasses can be checked per family.
+    "create-only": ("lifecycle:\n  actions:\n    a:\n      title: Check overlap\n      instructions: Do a.\n"
+                    "    b:\n      instructions: Do b.\n"
+                    "  triggers:\n    - on: change.create.before\n      action: a\n      mode: auto\n"
+                    "    - on: change.create.completed\n      action: b\n      mode: suggest\n"),
+    "archive-only": ("lifecycle:\n  actions:\n    a:\n      title: Validate strictly\n      instructions: Do a.\n"
+                     "    b:\n      title: Draft release notes\n      instructions: Do b.\n"
+                     "  triggers:\n    - on: change.archive.before\n      action: a\n      mode: auto\n"
+                     "    - on: change.archive.completed\n      action: b\n      mode: suggest\n"),
+    "apply-completed-only": ("lifecycle:\n  actions:\n    a:\n      title: Run the PR review\n      instructions: Do a.\n"
+                             "  triggers:\n    - on: change.apply.completed\n      action: a\n      mode: suggest\n"),
+    "custom-only": ("lifecycle:\n  actions:\n    a:\n      instructions: Do a.\n"
+                    "  triggers:\n    - on: custom.security-review.completed\n      action: a\n      mode: auto\n"),
     # A valid block whose instructions carry markup and markdown, which a reader must show verbatim.
     "markup-instructions": ("lifecycle:\n  actions:\n    markup:\n      title: Check <b>bold</b> & co\n"
                             "      description: Uses **markdown** and [a link](https://example.com).\n"
@@ -217,6 +235,14 @@ COMMANDS = [
 ]
 
 
+# Plain artifact reads, which never carry lifecycle keys, captured beside and without a lifecycle block.
+ARTIFACT_READS = [
+    ("instructions-proposal.json", ["instructions", "proposal", "--change", "demo", "--json"]),
+    ("instructions-tasks.json", ["instructions", "tasks", "--change", "demo", "--json"]),
+]
+EXTRA_COMMANDS = {"ok": ARTIFACT_READS, "unconfigured": ARTIFACT_READS}
+
+
 def write(root, rel, text):
     p = root / rel
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -238,7 +264,7 @@ def capture(version, name, lifecycle):
         write(project, "openspec/changes/demo/specs/cap-a/spec.md", DELTA)
         write(project, "openspec/changes/demo/tasks.md", TASKS)
         write_fixture(out_dir / "config.yaml", config)
-        for fname, args in COMMANDS:
+        for fname, args in COMMANDS + EXTRA_COMMANDS.get(name, []):
             r = run(argv + args, project, home, check=False)
             stem = fname.rsplit(".", 1)[0]
             write_fixture(out_dir / fname, sanitize(r.stdout, project, home))
@@ -246,6 +272,88 @@ def capture(version, name, lifecycle):
             stderr = sanitize(r.stderr, project, home).strip()
             if stderr:
                 write_fixture(out_dir / f"{stem}.stderr", stderr + "\n")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+# Apply cases, under <v>/lifecycle-apply/<case>/: the state `instructions apply` reports for the change `demo`
+# (dist/commands/workflow/instructions.js: blocked / ready / all_done, from the schema's apply.requires and apply.tracks),
+# with the `ok` lifecycle block so each answer also carries the lifecycle fields. Custom schemas are written by hand
+# with one artifact, so only the apply section differs. Each folder holds instructions-apply.json, status.json (with
+# .exit) and layout.json, so a replay can rebuild the tree and compare its own gate with the CLI's state.
+def custom_schema(name, apply, extra_artifact=""):
+    return (f"name: {name}\nversion: 1\ndescription: Lifecycle apply capture\nartifacts:\n"
+            "  - id: proposal\n    generates: proposal.md\n    description: The proposal\n"
+            "    template: proposal.md\n    instruction: Write the proposal.\n" + extra_artifact + apply)
+
+
+TODO_TRACKED = custom_schema("todo-tracked", "apply:\n  requires: [proposal]\n  tracks: todo.md\n"
+                                             "  instruction: Work through todo.md.\n")
+GLOB_TRACKED = custom_schema("glob-tracked", "apply:\n  requires: [proposal]\n  tracks: todo/*.md\n"
+                                             "  instruction: Work through the todo files.\n")
+UNTRACKED = custom_schema("untracked", "apply:\n  requires: [proposal]\n  instruction: Implement the proposal.\n")
+CREATE_ARTIFACT = custom_schema(
+    "create-artifact", "apply:\n  requires: [create]\n  tracks: create.md\n  instruction: Work through create.md.\n",
+    "  - id: create\n    generates: create.md\n    description: An artifact named create\n    template: create.md\n"
+    "    instruction: Write the create artifact.\n    requires: [proposal]\n")
+
+SPEC_DRIVEN_FILES = {"proposal.md": PROPOSAL, "specs/cap-a/spec.md": DELTA}
+
+# name -> (schema name, schema text or None for the built-in spec-driven, the change's files)
+APPLY_CASES = {
+    "ready": ("spec-driven", None, {**SPEC_DRIVEN_FILES, "tasks.md": "## 1. Work\n\n- [x] 1.1 One\n- [ ] 1.2 Two\n"}),
+    "all-done": ("spec-driven", None, {**SPEC_DRIVEN_FILES, "tasks.md": TASKS}),
+    "requires-missing": ("spec-driven", None, dict(SPEC_DRIVEN_FILES)),
+    "tasks-no-checkbox": ("spec-driven", None, {**SPEC_DRIVEN_FILES, "tasks.md": "## 1. Work\n\nNo checkboxes yet.\n"}),
+    "custom-tracks-file": ("todo-tracked", TODO_TRACKED,
+                           {"proposal.md": PROPOSAL, "todo.md": "- [x] a\n- [ ] b\n"}),
+    "custom-tracks-all-done": ("todo-tracked", TODO_TRACKED, {"proposal.md": PROPOSAL, "todo.md": "- [x] a\n"}),
+    "tracks-missing": ("todo-tracked", TODO_TRACKED, {"proposal.md": PROPOSAL}),
+    "tracks-glob": ("glob-tracked", GLOB_TRACKED,
+                    {"proposal.md": PROPOSAL, "todo/a.md": "- [x] a\n", "todo/b.md": "- [ ] b\n"}),
+    "tracks-glob-all-done": ("glob-tracked", GLOB_TRACKED,
+                             {"proposal.md": PROPOSAL, "todo/a.md": "- [x] a\n", "todo/b.md": "- [x] b\n"}),
+    "no-tracks": ("untracked", UNTRACKED, {"proposal.md": PROPOSAL}),
+    # A custom artifact named `create`: with --change, `instructions create` is an artifact read, not the create surface.
+    "custom-create-artifact": ("create-artifact", CREATE_ARTIFACT,
+                               {"proposal.md": PROPOSAL, "create.md": "- [ ] a\n"}),
+}
+
+APPLY_COMMANDS = [("instructions-apply.json", ["instructions", "apply", "--change", "demo", "--json"]),
+                  ("status.json", ["status", "--change", "demo", "--json"])]
+APPLY_EXTRA = {"custom-create-artifact": [("instructions-create-artifact.json",
+                                           ["instructions", "create", "--change", "demo", "--json"])]}
+
+
+def capture_apply(version, name, case):
+    schema_name, schema_text, files = case
+    argv = cli(version)
+    out_dir = FIXTURES / version / "lifecycle-apply" / name
+    tmp = Path(tempfile.mkdtemp(prefix="osp-lifecycle-apply-"))
+    try:
+        project, home = tmp / "demo-project", tmp / "home"
+        home.mkdir()
+        write(project, "openspec/config.yaml", BASE + OK)
+        write(project, "openspec/specs/cap-a/spec.md", SPEC)
+        if schema_text:
+            write(project, f"openspec/schemas/{schema_name}/schema.yaml", schema_text)
+            write(project, f"openspec/schemas/{schema_name}/templates/proposal.md", "## Why\n")
+            if "generates: create.md" in schema_text:
+                write(project, f"openspec/schemas/{schema_name}/templates/create.md", "- [ ] item\n")
+        write(project, "openspec/changes/demo/.openspec.yaml", f"schema: {schema_name}\ncreated: 2026-12-02\n")
+        for rel, text in files.items():
+            write(project, f"openspec/changes/demo/{rel}", text)
+        for fname, args in APPLY_COMMANDS + APPLY_EXTRA.get(name, []):
+            r = run(argv + args, project, home, check=False)
+            stem = fname.rsplit(".", 1)[0]
+            write_fixture(out_dir / fname, sanitize(r.stdout, project, home))
+            write_fixture(out_dir / f"{stem}.exit", f"{r.returncode}\n")
+            stderr = sanitize(r.stderr, project, home).strip()
+            if stderr:
+                write_fixture(out_dir / f"{stem}.stderr", stderr + "\n")
+        text = json.dumps(layout(project, [project], project, home), indent=2) + "\n"
+        assert_sanitized(out_dir / "layout.json", text)
+        write_fixture(out_dir / "layout.json", text)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -359,6 +467,11 @@ def main():
             capture_store(v, name, case)
         write_fixture(FIXTURES / v / "lifecycle-store" / "version.txt", v + "\n")
         print(f"{v}: {len(STORE_CASES)} store cases -> {(FIXTURES / v / 'lifecycle-store').relative_to(REPO)}")
+        shutil.rmtree(FIXTURES / v / "lifecycle-apply", ignore_errors=True)
+        for name, case in APPLY_CASES.items():
+            capture_apply(v, name, case)
+        write_fixture(FIXTURES / v / "lifecycle-apply" / "version.txt", v + "\n")
+        print(f"{v}: {len(APPLY_CASES)} apply cases -> {(FIXTURES / v / 'lifecycle-apply').relative_to(REPO)}")
 
 
 if __name__ == "__main__":

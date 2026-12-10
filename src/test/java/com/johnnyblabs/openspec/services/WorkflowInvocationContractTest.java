@@ -43,14 +43,14 @@ class WorkflowInvocationContractTest {
 
     private static final String TARGET = AiToolRegistryContractTest.TARGET;
 
-    /** Each release's row count: 2 workflows x tools with skills x deliveries (one delivery from 2.0). */
+    /** Each release's row count: workflows (8, and the router from 2.2) x tools with skills x deliveries (one delivery from 2.0). */
     private static final Map<String, Integer> ROWS = Map.ofEntries(
-            Map.entry("1.7.0", 510), Map.entry("1.8.0", 540), Map.entry("1.9.0", 555), Map.entry("1.10.0", 570),
-            Map.entry("1.11.0", 570), Map.entry("1.12.0", 585), Map.entry("1.13.0", 585), Map.entry("1.13.1", 585),
-            Map.entry("1.13.2", 585), Map.entry("1.14.0", 735), Map.entry("1.14.1", 735), Map.entry("1.14.2", 735),
-            Map.entry("1.14.3", 735), Map.entry("1.15.0", 735), Map.entry("1.16.0", 735), Map.entry("1.16.1", 735),
-            Map.entry("1.17.0", 735), Map.entry("2.0.0", 240), Map.entry("2.1.0", 435), Map.entry("2.1.1", 435),
-            Map.entry("2.2.0", 522), Map.entry("2.3.0", 522));
+            Map.entry("1.7.0", 816), Map.entry("1.8.0", 864), Map.entry("1.9.0", 888), Map.entry("1.10.0", 912),
+            Map.entry("1.11.0", 912), Map.entry("1.12.0", 936), Map.entry("1.13.0", 936), Map.entry("1.13.1", 936),
+            Map.entry("1.13.2", 936), Map.entry("1.14.0", 1176), Map.entry("1.14.1", 1176), Map.entry("1.14.2", 1176),
+            Map.entry("1.14.3", 1176), Map.entry("1.15.0", 1176), Map.entry("1.16.0", 1176), Map.entry("1.16.1", 1176),
+            Map.entry("1.17.0", 1176), Map.entry("2.0.0", 384), Map.entry("2.1.0", 696), Map.entry("2.1.1", 696),
+            Map.entry("2.2.0", 783), Map.entry("2.3.0", 783));
 
     @TempDir Path root;
 
@@ -187,7 +187,8 @@ class WorkflowInvocationContractTest {
             checked++;
         }
         // 2.2.0 adds the router (its skill is `openspec`); no earlier release has it.
-        List<String> expected = new ArrayList<>(List.of("explore", "update", "propose", "ff", "verify"));
+        List<String> expected = new ArrayList<>(List.of("explore", "update", "propose", "ff", "verify", "archive",
+                "bulk-archive", "new"));
         if (FixtureVersions.compare(version, "2.2.0") >= 0) expected.add("router");
         assertEquals(expected, workflows);
         assertEquals(java.util.Set.of(), unknown, "every tool in CLI " + version + "'s matrix is in the registry");
