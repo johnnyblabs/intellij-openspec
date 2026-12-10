@@ -15,7 +15,6 @@ import com.johnnyblabs.openspec.util.CliRunner;
 import com.johnnyblabs.openspec.util.CliVersion;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.TestOnly;
-import org.yaml.snakeyaml.Yaml;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -1087,7 +1086,7 @@ public final class CoordinationService {
         if (file == null || !Files.isRegularFile(file)) return null;
         try {
             String content = Files.readString(file);
-            Object loaded = new Yaml().load(content);
+            Object loaded = com.johnnyblabs.openspec.util.CliYaml.load(content);
             return loaded instanceof Map ? (Map<String, Object>) loaded : null;
         } catch (Exception e) {
             LOG.debug("Failed to read coordination YAML: " + file, e);

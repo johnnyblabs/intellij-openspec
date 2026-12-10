@@ -1,0 +1,11 @@
+Failed to parse openspec/config.yaml: ReferenceError: Excessive alias count indicates a resource exhaustion attack
+    at Alias.resolve (/fixture/pkgs/1.4.1/node_modules/yaml/dist/nodes/Alias.js:67:27)
+    at Alias.toJSON (/fixture/pkgs/1.4.1/node_modules/yaml/dist/nodes/Alias.js:76:29)
+    at Object.toJS (/fixture/pkgs/1.4.1/node_modules/yaml/dist/nodes/toJS.js:22:26)
+    at YAMLSeq.toJSON (/fixture/pkgs/1.4.1/node_modules/yaml/dist/nodes/YAMLSeq.js:76:27)
+    at Object.toJS (/fixture/pkgs/1.4.1/node_modules/yaml/dist/nodes/toJS.js:29:27)
+    at Object.addPairToJSMap (/fixture/pkgs/1.4.1/node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34)
+    at YAMLMap.toJSON (/fixture/pkgs/1.4.1/node_modules/yaml/dist/nodes/YAMLMap.js:124:28)
+    at Object.toJS (/fixture/pkgs/1.4.1/node_modules/yaml/dist/nodes/toJS.js:22:26)
+    at Document.toJS (/fixture/pkgs/1.4.1/node_modules/yaml/dist/doc/Document.js:302:26)
+    at parse (/fixture/pkgs/1.4.1/node_modules/yaml/dist/public-api.js:78:16)

@@ -1,0 +1,16 @@
+(node:84462) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !foo at line 2, column 10:
+
+context: !foo Tagged context.
+         ^^^^
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84462) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !foo at line 2, column 10:
+
+context: !foo Tagged context.
+         ^^^^
+
+(node:84462) [TAG_RESOLVE_FAILED] YAMLWarning: Unresolved tag: !foo at line 2, column 10:
+
+context: !foo Tagged context.
+         ^^^^
+

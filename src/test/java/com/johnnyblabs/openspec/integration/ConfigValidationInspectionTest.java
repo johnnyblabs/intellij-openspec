@@ -219,7 +219,7 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
         assertEquals(1, errors(problems).size());
     }
 
-    /** {@code !!int abc} can't be constructed and SnakeYAML gives no mark; the CLI only warns, so no error here. */
+    /** {@code !!int abc} keeps its text, as the CLI's parser only warns about it: no error here. */
     public void testAnUnconstructableValueIsNoSyntaxErrorAndDoesNotThrow() throws Exception {
         follow("2.2.0");
         PsiFile file = writeOpenspecConfig(fixture("2.2.0/lifecycle/int-tag-outside/config.yaml"));
@@ -227,16 +227,35 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
         assertEquals(java.util.List.of(), errors(inspect(file)));
     }
 
-    /** SnakeYAML's alias limit throws without a position: still a syntax error, as the config reader reports it. */
-    public void testAnUnmarkedYamlErrorIsASyntaxError() throws Exception {
+    /**
+     * Too many aliases, as the CLI's parser counts them: refused with no position, still a syntax error. The configs
+     * are the captured ones: 100 aliases to one anchor every release refuses, 60 to a collection every release reads.
+     */
+    public void testTooManyAliasesIsASyntaxErrorAsTheCliCountsThem() throws Exception {
         follow("2.3.0");
-        StringBuilder text = new StringBuilder("schema: spec-driven\nnotes:\n  a: &a [x]\n  b: [");
-        for (int i = 0; i < 60; i++) text.append(i == 0 ? "" : ", ").append("*a");
-        PsiFile file = writeOpenspecConfig(text.append("]\n").toString());
-
+        java.nio.file.Path captures = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.3.0/config-yaml");
+        PsiFile file = writeOpenspecConfig(java.nio.file.Files.readString(captures.resolve("alias-flat-100/config.yaml")));
         java.util.List<String> errors = errors(inspect(file));
         assertEquals(errors.toString(), 1, errors.size());
-        assertTrue(errors.get(0), errors.get(0).contains("aliases"));
+        assertEquals("no position: the CLI's parser gives none",
+                "YAML syntax error: Excessive alias count indicates a resource exhaustion attack", errors.get(0));
+    }
+
+    /** A duplicate key, as the CLI's parser refuses it, is a syntax error at the repeated key's line and column. */
+    public void testADuplicateKeyIsASyntaxErrorWhereTheKeyRepeats() throws Exception {
+        follow("2.3.0");
+        java.nio.file.Path captures = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.3.0/config-yaml");
+        PsiFile file = writeOpenspecConfig(java.nio.file.Files.readString(captures.resolve("duplicate-key/config.yaml")));
+        java.util.List<String> errors = errors(inspect(file));
+        assertEquals(errors.toString(), 1, errors.size());
+        assertTrue(errors.get(0), errors.get(0).endsWith("(line 3, column 1)"));
+    }
+
+    public void testAliasesWithinTheClisLimitAreNoError() throws Exception {
+        follow("2.3.0");
+        java.nio.file.Path captures = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.3.0/config-yaml");
+        PsiFile file = writeOpenspecConfig(java.nio.file.Files.readString(captures.resolve("alias-collection-60/config.yaml")));
+        assertEquals(java.util.List.of(), errors(inspect(file)));
     }
 
     /** Only the root's {@code schema} counts: one inside the lifecycle: block leaves the nudge in place. */

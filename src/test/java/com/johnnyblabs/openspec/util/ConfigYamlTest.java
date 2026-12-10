@@ -1,8 +1,6 @@
 package com.johnnyblabs.openspec.util;
 
 import org.junit.jupiter.api.Test;
-import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.error.YAMLException;
 
 import java.util.List;
 import java.util.Map;
@@ -20,12 +18,12 @@ class ConfigYamlTest {
     }
 
     @Test
-    void withoutRemovalItReadsAsYamlLoadDoes() {
+    void withoutRemovalItReadsAsTheCliReaderDoes() {
         for (String text : List.of("schema: s\nlifecycle:\n  actions: {}\n", "- a\n- b\n", "", "# only a comment\n",
                 "a: &x 1\nb: *x\n", "{a: 1, lifecycle: 2}\n")) {
-            assertEquals(new Yaml().load(text), ConfigYaml.load(text, false), text);
+            assertEquals(CliYaml.load(text), ConfigYaml.load(text, false), text);
         }
-        assertThrows(YAMLException.class, () -> ConfigYaml.load("lifecycle: *nope\n", false));
+        assertThrows(CliYaml.ParseError.class, () -> ConfigYaml.load("lifecycle: *nope\n", false));
     }
 
     @Test
@@ -43,8 +41,8 @@ class ConfigYamlTest {
         assertEquals(Map.of("notes", "lifecycle", "schema", "s"),
                 without("notes: lifecycle\nschema: s\nlifecycle: *nope\n"), "a value named lifecycle stays");
         assertEquals(Map.of("rules", Map.of("lifecycle", 1)), without("rules:\n  lifecycle: 1\n"), "a nested key stays");
-        assertThrows(YAMLException.class, () -> without("rules:\n  lifecycle: *nope\n"));
-        assertThrows(YAMLException.class, () -> without("? {lifecycle: *nope}\n: 1\nschema: s\n"),
+        assertThrows(CliYaml.ParseError.class, () -> without("rules:\n  lifecycle: *nope\n"));
+        assertThrows(CliYaml.ParseError.class, () -> without("? {lifecycle: *nope}\n: 1\nschema: s\n"),
                 "a lifecycle key inside a mapping used as a root key is nested too");
         assertEquals(List.of("lifecycle"), without("- lifecycle\n"), "a sequence root has no keys");
     }
@@ -59,16 +57,16 @@ class ConfigYamlTest {
 
     @Test
     void anAnchorInsideTheBlockIsGoneForTheRestOfTheFile() {
-        assertThrows(YAMLException.class, () -> without("lifecycle: &a {x: 1}\ncontext: *a\n"));
-        assertThrows(YAMLException.class, () -> without("lifecycle: &a {x: 1}\nrules:\n  <<: *a\n"));
+        assertThrows(CliYaml.ParseError.class, () -> without("lifecycle: &a {x: 1}\ncontext: *a\n"));
+        assertThrows(CliYaml.ParseError.class, () -> without("lifecycle: &a {x: 1}\nrules:\n  <<: *a\n"));
         assertEquals(Map.of("context", "hi"), without("context: &c hi\nlifecycle:\n  x: *c\n"));
     }
 
     @Test
     void whatTheParserRefusesIsStillRefused() {
-        assertThrows(YAMLException.class, () -> without("schema: s\nlifecycle:\n  actions: [unclosed\n"));
-        assertThrows(YAMLException.class, () -> without("schema: s\nlifecycle:\n\tactions: {}\n"));
-        assertThrows(YAMLException.class, () -> without("schema: s\n---\nschema: t\n"));
+        assertThrows(CliYaml.ParseError.class, () -> without("schema: s\nlifecycle:\n  actions: [unclosed\n"));
+        assertThrows(CliYaml.ParseError.class, () -> without("schema: s\nlifecycle:\n\tactions: {}\n"));
+        assertThrows(CliYaml.ParseError.class, () -> without("schema: s\n---\nschema: t\n"));
     }
 
     @Test

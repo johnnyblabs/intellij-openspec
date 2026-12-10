@@ -6,8 +6,7 @@ import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import org.jetbrains.annotations.NotNull;
 import com.johnnyblabs.openspec.util.ConfigYaml;
-import org.yaml.snakeyaml.error.MarkedYAMLException;
-import org.yaml.snakeyaml.error.YAMLException;
+import com.johnnyblabs.openspec.util.CliYaml;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,26 +36,12 @@ public class ConfigValidationInspection extends LocalInspectionTool {
         Object parsed;
         try {
             parsed = ConfigYaml.load(text, withoutLifecycle);
-        } catch (MarkedYAMLException e) {
-            String problem = e.getProblem() != null ? e.getProblem() : "invalid YAML syntax";
-            String location = "";
-            if (e.getProblemMark() != null) {
-                location = " (line " + (e.getProblemMark().getLine() + 1)
-                        + ", column " + (e.getProblemMark().getColumn() + 1) + ")";
-            }
-
-            int offset = e.getProblemMark() != null ? markOffset(text, e.getProblemMark().getIndex()) : 0;
-            addSyntaxError(file, manager, isOnTheFly, problems, offset, problem + location);
+        } catch (CliYaml.ParseError e) {
+            // The CLI's parser refuses the file: a syntax error, a duplicate key, too many aliases.
+            String location = e.line() >= 0 ? " (line " + (e.line() + 1) + ", column " + (e.column() + 1) + ")" : "";
+            int offset = e.index() >= 0 ? markOffset(text, e.index()) : 0;
+            addSyntaxError(file, manager, isOnTheFly, problems, offset, e.problem() + location);
             // Return early — no point checking fields if YAML is unparseable
-            return problems.toArray(ProblemDescriptor.EMPTY_ARRAY);
-        } catch (YAMLException e) {
-            // A YAML error with no position, such as SnakeYAML's alias limit: still a file the parse refuses.
-            String message = e.getMessage() == null ? "invalid YAML" : e.getMessage().strip().lines().findFirst().orElse("");
-            addSyntaxError(file, manager, isOnTheFly, problems, 0, message);
-            return problems.toArray(ProblemDescriptor.EMPTY_ARRAY);
-        } catch (RuntimeException e) {
-            // `!!int` on a non-number: SnakeYAML's construction throws a NumberFormatException, with no position. The
-            // CLI's parser only warns about it and reads on, so it is no syntax error here either.
             return problems.toArray(ProblemDescriptor.EMPTY_ARRAY);
         }
 

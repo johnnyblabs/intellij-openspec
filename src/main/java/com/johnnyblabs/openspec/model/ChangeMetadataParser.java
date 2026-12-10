@@ -2,8 +2,7 @@ package com.johnnyblabs.openspec.model;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.error.MarkedYAMLException;
+import com.johnnyblabs.openspec.util.CliYaml;
 
 import java.util.Map;
 
@@ -65,7 +64,7 @@ public final class ChangeMetadataParser {
      * Parse {@code .openspec.yaml} text leniently.
      *
      * <ul>
-     *   <li>A genuinely malformed document (a {@link MarkedYAMLException} at load) yields a
+     *   <li>A genuinely malformed document (a {@link CliYaml.ParseError} at load) yields a
      *       {@link ParseResult#isMalformed() malformed} result carrying the problem — the one case that
      *       still warrants a warning.</li>
      *   <li>A mapping is cherry-picked via {@link ChangeMetadata#fromMap(Map)} (unknown keys ignored).</li>
@@ -78,10 +77,9 @@ public final class ChangeMetadataParser {
     public static ParseResult parse(@Nullable String yaml) {
         Object loaded;
         try {
-            loaded = new Yaml().load(yaml);
-        } catch (MarkedYAMLException e) {
-            String problem = e.getProblem() != null ? e.getProblem() : e.getMessage();
-            return ParseResult.malformed(problem);
+            loaded = yaml == null ? null : CliYaml.load(yaml);
+        } catch (CliYaml.ParseError e) {
+            return ParseResult.malformed(e.problem());
         }
         if (loaded instanceof Map) {
             @SuppressWarnings("unchecked")

@@ -1,0 +1,5 @@
+schema: spec-driven
+a: &a [x]
+b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]
+list: [*b, *b, *b, *b, *b, *b, *b, *b]
+context: Demo project context.

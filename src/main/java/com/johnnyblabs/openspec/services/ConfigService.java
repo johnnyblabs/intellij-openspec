@@ -12,8 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import com.johnnyblabs.openspec.util.ConfigYaml;
 import com.johnnyblabs.openspec.validation.ValidationRelease;
-import org.yaml.snakeyaml.reader.UnicodeReader;
-import org.yaml.snakeyaml.error.YAMLException;
+import org.snakeyaml.engine.v2.api.YamlUnicodeReader;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -153,8 +152,8 @@ public final class ConfigService {
         Map<String, Object> raw;
         boolean withoutLifecycle = ValidationRelease.readsLifecycleApart(release);
         try (InputStream is = source.open()) {
-            raw = (Map<String, Object>) ConfigYaml.load(new UnicodeReader(is), withoutLifecycle);
-        } catch (YAMLException e) {
+            raw = (Map<String, Object>) ConfigYaml.load(new YamlUnicodeReader(is), withoutLifecycle);
+        } catch (com.johnnyblabs.openspec.util.CliYaml.ParseError e) {
             return new LoadResult(new OpenSpecConfig(), new LoadProblem(ProblemKind.UNPARSEABLE, firstLine(e),
                     withoutLifecycle && parsesWhole(source)));
         } catch (IOException e) {
@@ -179,7 +178,7 @@ public final class ConfigService {
     /** Whether the file parses when read whole, as releases before 2.3.0 read it. */
     private static boolean parsesWhole(Source source) {
         try (InputStream is = source.open()) {
-            ConfigYaml.load(new UnicodeReader(is), false);
+            ConfigYaml.load(new YamlUnicodeReader(is), false);
             return true;
         } catch (IOException | RuntimeException e) {
             return false;

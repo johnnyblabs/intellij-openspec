@@ -211,8 +211,8 @@ public final class UpdateMigration {
     }
 
     private static Map<String, Object> frontMatter(String yaml) {
-        Object loaded = new org.yaml.snakeyaml.Yaml(new org.yaml.snakeyaml.constructor.SafeConstructor(
-                new org.yaml.snakeyaml.LoaderOptions())).load(yaml);
+        // The CLI round-trips the front matter through its own parser (`skill-installer.js` projectSkillText).
+        Object loaded = com.johnnyblabs.openspec.util.CliYaml.load(yaml);
         if (!(loaded instanceof Map<?, ?> map)) return Map.of();
         Map<String, Object> copy = new java.util.TreeMap<>();
         map.forEach((k, v) -> copy.put(String.valueOf(k), v));

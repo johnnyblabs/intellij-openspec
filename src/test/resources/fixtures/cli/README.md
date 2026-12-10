@@ -1294,3 +1294,12 @@ The cases, by the release each rule arrived in:
 - **A main spec's Purpose** (`purpose-*`): a missing or empty Purpose stops the spec at one ERROR, and one under 50 characters is too brief, on every release. A placeholder is reported from 1.11.0, a lowercase marker only before punctuation from 1.13.2, and `## Purpose ##` is read from 1.16.1. `delta-purpose-tbd` shows a delta's Purpose isn't checked.
 
 `ValidatorRulesByReleaseContractTest` replays every case's delta and main spec through the validator on its release. `SkipSpecsByReleaseTest` replays the `skip_specs` cases on the platform.
+
+## `<v>/config-yaml/` — how each release parses its YAML (YAML 1.2)
+
+Captured by `scripts/capture-config-yaml.py` on 1.3.0, 1.4.1, 1.5.0, 1.15.0, 1.16.0, 2.1.1, 2.2.0 and 2.3.0, each case in a fresh isolated HOME. Every release reads its YAML with the npm `yaml` package's defaults; the cases are where YAML 1.1 (SnakeYAML) and that parser read the same text differently.
+
+- **Config cases** (`config.yaml`): boolean words (`context: on`, rules `yes`/`off`, `store: on` in a bare directory so the pointer is read), a duplicate key, a `<<` merge, a local tag and `!!int abc`, an alias bomb, the alias limit's edges (`alias-flat-99`/`-100`/`-101`, two anchors, a collection, nested anchors), a `%YAML 1.1` directive and `1:30`. Each holds `instructions-proposal.json|.stderr|.exit` (the `context` read, or the "could not parse" warning) and `validate-all.json|.stderr|.exit` (from 1.16 an unparseable config fails it).
+- **Metadata cases** (`meta-*`): the demo change's `.openspec.yaml` (`openspec.yaml`) with `skip_specs: yes` or a duplicate key, plus `status.json|.stderr|.exit`.
+
+Replayed by `ConfigYamlReleaseContractTest` (`cliFixtureTest`) and `CliYamlTest`.

@@ -409,4 +409,14 @@ class UpdateMigrationTest {
         assertFalse(sharedAtRisk(router, capturedText("2.2.0", "router-unedited", router)));
         assertTrue(sharedAtRisk(router, capturedText("2.2.0", "router-skill-edited", router)));
     }
+
+    /**
+     * Front matter is compared as the CLI's parser reads it (YAML 1.2): {@code on} is text, so a skill whose front
+     * matter says {@code on} differs from one that says {@code true}, which YAML 1.1 would read as the same.
+     */
+    @Test
+    void frontMatterBooleanWordsAreText() {
+        assertFalse(UpdateMigration.sameSkill("---\nname: x\nflag: on\n---\nBody.\n", "---\nname: x\nflag: true\n---\nBody.\n"));
+        assertTrue(UpdateMigration.sameSkill("---\nname: x\nflag: on\n---\nBody.\n", "---\nflag: on\nname: x\n---\nBody.\n"));
+    }
 }

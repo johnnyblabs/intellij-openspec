@@ -41,8 +41,7 @@ class ChangeMetadataContractTest {
         ChangeMetadata m = r.metadata();
         assertNotNull(m);
         assertEquals("spec-driven", m.getSchema());
-        // The single most important assertion: `created:` is an unquoted date scalar that SnakeYAML
-        // resolves to a Date — a naive String-only or local-tz path would drop it or day-shift it.
+        // `created:` is an unquoted date: the CLI's YAML 1.2 parser keeps it as text, and so does the plugin's.
         assertEquals("2026-08-05", m.getCreated());
         assertEquals("Honor upstream change metadata so a CLI-valid file never red-flags", m.getGoal());
         assertNull(m.getSkipSpecs());

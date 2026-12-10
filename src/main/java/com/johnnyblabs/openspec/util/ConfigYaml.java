@@ -1,18 +1,11 @@
 package com.johnnyblabs.openspec.util;
 
-import org.yaml.snakeyaml.LoaderOptions;
-import org.yaml.snakeyaml.composer.Composer;
-import org.yaml.snakeyaml.constructor.Constructor;
-import org.yaml.snakeyaml.events.AliasEvent;
-import org.yaml.snakeyaml.events.CollectionEndEvent;
-import org.yaml.snakeyaml.events.CollectionStartEvent;
-import org.yaml.snakeyaml.events.Event;
-import org.yaml.snakeyaml.events.MappingStartEvent;
-import org.yaml.snakeyaml.events.ScalarEvent;
-import org.yaml.snakeyaml.parser.Parser;
-import org.yaml.snakeyaml.parser.ParserImpl;
-import org.yaml.snakeyaml.reader.StreamReader;
-import org.yaml.snakeyaml.resolver.Resolver;
+import org.snakeyaml.engine.v2.events.AliasEvent;
+import org.snakeyaml.engine.v2.events.CollectionEndEvent;
+import org.snakeyaml.engine.v2.events.CollectionStartEvent;
+import org.snakeyaml.engine.v2.events.Event;
+import org.snakeyaml.engine.v2.events.MappingStartEvent;
+import org.snakeyaml.engine.v2.events.ScalarEvent;
 
 import java.io.Reader;
 import java.io.StringReader;
@@ -20,13 +13,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reads {@code openspec/config.yaml} as the CLI does, with the loader {@code new Yaml().load} uses.
+ * Reads {@code openspec/config.yaml} as the CLI does, with the CLI's YAML rules ({@link CliYaml}).
  *
  * <p>From 2.3.0 upstream parses the file without its {@code lifecycle:} block ({@code dist/core/project-config.js}
  * {@code parseConfigYaml}): it parses the document (any syntax error throws), removes the root mapping's pairs whose
  * key is the scalar {@code lifecycle}, and only then turns the rest into values. Aliases resolve in that last step,
  * so an alias inside a removed pair never resolves, and an alias left outside that points into one fails. This does
- * the same with SnakeYAML: it reads every event (scanner and parser errors throw here), drops the root mapping's
+ * the same: it reads every event (scanner and parser errors throw here), drops the root mapping's
  * {@code lifecycle} key and its whole value, and composes the rest, where an alias whose anchor was dropped fails.
  * The lifecycle block has a strict reader of its own upstream; the plugin doesn't read it.
  */
@@ -43,17 +36,13 @@ public final class ConfigYaml {
     }
 
     /**
-     * The YAML in {@code reader} as values, exactly as {@code new Yaml().load(reader)} reads it, except that with
-     * {@code withoutLifecycle} the root mapping's {@code lifecycle} pairs are left out before aliases resolve. Throws
-     * SnakeYAML's exceptions, as {@code Yaml.load} does.
+     * The YAML in {@code reader} as values, as the CLI's parser reads it ({@link CliYaml}), except that with
+     * {@code withoutLifecycle} the root mapping's {@code lifecycle} pairs are left out before aliases resolve, are
+     * counted and duplicate keys are checked, as 2.3.0's {@code parseConfigYaml} does. Throws {@link CliYaml.ParseError}.
      */
     public static Object load(Reader reader, boolean withoutLifecycle) {
-        LoaderOptions options = new LoaderOptions();
         List<Event> events = events(reader);
-        List<Event> kept = withoutLifecycle ? withoutLifecycle(events) : events;
-        Constructor constructor = new Constructor(options);
-        constructor.setComposer(new Composer(new ListParser(kept), new Resolver(), options));
-        return constructor.getSingleData(Object.class);
+        return CliYaml.load(withoutLifecycle ? withoutLifecycle(events) : events);
     }
 
     /**
@@ -66,11 +55,11 @@ public final class ConfigYaml {
         List<Event> events;
         try {
             events = events(new StringReader(text));
-        } catch (RuntimeException | StackOverflowError e) { // SnakeYAML's errors, or nesting too deep: no line
+        } catch (RuntimeException | StackOverflowError e) { // the parser's errors, or nesting too deep: no line
             return 0;
         }
         List<int[]> pairs = lifecyclePairs(events);
-        return pairs.isEmpty() ? 0 : events.get(pairs.get(0)[0]).getStartMark().getLine() + 1;
+        return pairs.isEmpty() ? 0 : events.get(pairs.get(0)[0]).getStartMark().map(m -> m.getLine() + 1).orElse(0);
     }
 
     /**
@@ -131,16 +120,9 @@ public final class ConfigYaml {
         return pairs;
     }
 
-    /** Every event of the stream in {@code reader}, through {@code StreamEnd}; throws SnakeYAML's scanner and parser errors. */
+    /** Every event of the stream in {@code reader}, through its end; throws {@link CliYaml.ParseError}. */
     private static List<Event> events(Reader reader) {
-        List<Event> events = new ArrayList<>();
-        Parser parser = new ParserImpl(new StreamReader(reader), new LoaderOptions());
-        while (parser.peekEvent() != null) {
-            Event event = parser.getEvent();
-            events.add(event);
-            if (event.is(Event.ID.StreamEnd)) break;
-        }
-        return events;
+        return CliYaml.events(reader);
     }
 
     /** The index of the last event of the node that starts at {@code start}. */
@@ -153,31 +135,5 @@ public final class ConfigYaml {
             else if (event instanceof CollectionEndEvent && --depth == 0) return i;
         }
         return events.size() - 1;
-    }
-
-    /** A {@link Parser} over events already read. */
-    private static final class ListParser implements Parser {
-        private final List<Event> events;
-        private int next;
-
-        ListParser(List<Event> events) {
-            this.events = events;
-        }
-
-        @Override
-        public boolean checkEvent(Event.ID choice) {
-            Event event = peekEvent();
-            return event != null && event.is(choice);
-        }
-
-        @Override
-        public Event peekEvent() {
-            return next < events.size() ? events.get(next) : null;
-        }
-
-        @Override
-        public Event getEvent() {
-            return next < events.size() ? events.get(next++) : null;
-        }
     }
 }

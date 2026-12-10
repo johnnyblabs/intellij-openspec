@@ -1,9 +1,7 @@
 package com.johnnyblabs.openspec.model;
 
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,19 +53,9 @@ public class ChangeMetadata {
         return v instanceof String ? (String) v : null;
     }
 
-    /**
-     * {@code created} is a {@code YYYY-MM-DD} scalar; the untyped SnakeYAML resolver turns a bare
-     * date scalar into a {@link Date} (UTC midnight), so accept String OR Date and normalize a Date to
-     * {@code yyyy-MM-dd} <strong>in UTC</strong> — local-timezone formatting would day-shift it.
-     */
+    /** {@code created} as written: the CLI's YAML 1.2 parser, like the plugin's, has no timestamps, so a date stays text. */
     private static String asDateString(Object v) {
-        if (v instanceof String) {
-            return (String) v;
-        }
-        if (v instanceof Date) {
-            return ((Date) v).toInstant().atZone(ZoneOffset.UTC).toLocalDate().toString();
-        }
-        return null;
+        return v instanceof String s ? s : null;
     }
 
     private static List<String> asStringList(Object v) {

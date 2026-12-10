@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * file. 2.3.0 parses it without the root mapping's {@code lifecycle} pairs ({@code project-config.js}
  * {@code parseConfigYaml}); 2.2.0 parses the whole file. Each reader follows the release it's given.
  *
- * <p>Where the plugin's YAML loader and the CLI's parser still differ, the difference is listed in {@link #DIFFERENT},
- * and the replay must find exactly those: each is recorded under Known gaps in docs/cli-parity.md.
+ * <p>The plugin reads YAML with the CLI's rules ({@link com.johnnyblabs.openspec.util.CliYaml}), so no case differs:
+ * {@link #DIFFERENT} is empty, and the replay must find no difference.
  */
 @CliFixtureSuite
 class LifecycleBlockConfigParseContractTest {
@@ -40,29 +40,7 @@ class LifecycleBlockConfigParseContractTest {
      * The cases where the plugin's verdict differs from the release's, by release and case: {@code stricter} where
      * the plugin refuses a file the CLI parses, {@code laxer} the reverse.
      */
-    private static final Map<String, String> DIFFERENT = new TreeMap<>(Map.ofEntries(
-            // YAML 1.1 against the CLI's YAML 1.2 parser, on every release: a tag it can't resolve is a warning there.
-            Map.entry("2.2.0/local-tag-outside", "stricter"),
-            Map.entry("2.3.0/local-tag-outside", "stricter"),
-            Map.entry("2.2.0/int-tag-outside", "stricter"),
-            Map.entry("2.3.0/int-tag-outside", "stricter"),
-            Map.entry("2.2.0/merge-scalar-outside", "stricter"),
-            Map.entry("2.3.0/merge-scalar-outside", "stricter"),
-            Map.entry("2.2.0/unknown-tag-in-block", "stricter"),
-            // Duplicate keys: the plugin's loader accepts them on every release.
-            Map.entry("2.2.0/duplicate-key-outside-block", "laxer"),
-            Map.entry("2.3.0/duplicate-key-outside-block", "laxer"),
-            Map.entry("2.2.0/duplicate-key-in-block", "laxer"),
-            Map.entry("2.2.0/duplicate-action-id", "laxer"),
-            Map.entry("2.2.0/duplicate-lifecycle-key", "laxer"),
-            // The CLI's parser refuses many aliases in one document; SnakeYAML's limit is higher.
-            Map.entry("2.2.0/alias-bomb-in-block", "laxer"),
-            Map.entry("2.2.0/alias-bomb-outside", "laxer"),
-            Map.entry("2.3.0/alias-bomb-outside", "laxer")));
-
-    /** Configs whose only problem is a {@code !!int} on a non-number: SnakeYAML throws without a mark there. */
-    private static final Set<String> UNMARKED = Set.of("2.2.0/int-tag-outside", "2.3.0/int-tag-outside",
-            "2.2.0/unknown-tag-in-block");
+    private static final Map<String, String> DIFFERENT = new TreeMap<>();
 
     private static Path dir(String release) {
         return FixtureVersions.CLI.resolve(release).resolve("lifecycle");
@@ -122,25 +100,10 @@ class LifecycleBlockConfigParseContractTest {
                 ConfigService.LoadResult loaded = load(release, name);
                 boolean unparseable = loaded.problem() != null
                         && loaded.problem().kind() == ConfigService.ProblemKind.UNPARSEABLE;
-                if (!UNMARKED.contains(release + "/" + name)) {
-                    assertEquals(!plugin, unparseable, release + "/" + name + ": the config reader agrees with the pointer read");
-                }
+                assertEquals(!plugin, unparseable, release + "/" + name + ": the config reader agrees with the pointer read");
             }
         }
         assertEquals(DIFFERENT, found, "the plugin's verdict matches each release's except where recorded");
-    }
-
-    /** {@code !!int abc} throws a construction error SnakeYAML doesn't mark; the config reader falls back to defaults. */
-    @Test
-    void anUnconstructableValueFallsBackToDefaultsWithNoProblem() {
-        String defaults = new OpenSpecConfig().getContext();
-        for (String key : UNMARKED) {
-            String[] parts = key.split("/");
-            ConfigService.LoadResult loaded = load(parts[0], parts[1]);
-            assertNull(loaded.problem(), key);
-            assertEquals(defaults, loaded.config().getContext(), key + ": defaults, the recorded difference");
-            assertTrue(DIFFERENT.containsKey(key), key + " is a recorded difference");
-        }
     }
 
     /** What 2.3.0 read from each config it parsed: {@code instructions create} reports its {@code context}. */

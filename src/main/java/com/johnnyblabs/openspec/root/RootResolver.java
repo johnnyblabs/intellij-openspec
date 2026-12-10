@@ -10,7 +10,6 @@ import com.johnnyblabs.openspec.util.CliVersion;
 import com.johnnyblabs.openspec.util.ConfigYaml;
 import com.johnnyblabs.openspec.validation.ValidationRelease;
 import org.jetbrains.annotations.Nullable;
-import org.yaml.snakeyaml.Yaml;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -239,7 +238,7 @@ public final class RootResolver {
         }
         Object raw;
         try {
-            raw = new Yaml().load(Files.readString(metadata));
+            raw = com.johnnyblabs.openspec.util.CliYaml.load(Files.readString(metadata));
         } catch (Exception e) {
             return invalidMetadata(String.valueOf(e.getMessage()));
         }

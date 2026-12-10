@@ -1,13 +1,6 @@
 package com.johnnyblabs.openspec.services;
 
 import org.jetbrains.annotations.Nullable;
-import org.yaml.snakeyaml.LoaderOptions;
-import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.constructor.SafeConstructor;
-import org.yaml.snakeyaml.nodes.Tag;
-import org.yaml.snakeyaml.representer.Representer;
-import org.yaml.snakeyaml.DumperOptions;
-import org.yaml.snakeyaml.resolver.Resolver;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -83,7 +76,7 @@ public final class RetirementMarkers {
      */
     public static boolean isSet(String raw, String key) {
         try {
-            return yaml().load(raw) instanceof Map<?, ?> map && map.containsKey(key) && !Boolean.FALSE.equals(map.get(key));
+            return com.johnnyblabs.openspec.util.CliYaml.load(raw) instanceof Map<?, ?> map && map.containsKey(key) && !Boolean.FALSE.equals(map.get(key));
         } catch (RuntimeException e) {
             return mentioned(key).matcher(raw).find();
         }
@@ -104,7 +97,7 @@ public final class RetirementMarkers {
     public static SpecMerge.RetirementMarker parse(String raw, SchemaCheck schemas, String key, @Nullable String release) {
         Object parsed;
         try {
-            parsed = yaml().load(raw);
+            parsed = com.johnnyblabs.openspec.util.CliYaml.load(raw);
         } catch (RuntimeException e) {
             return mentioned(key).matcher(raw).find() ? unhonorable("the file is not valid YAML") : SpecMerge.RetirementMarker.NONE;
         }
@@ -182,28 +175,5 @@ public final class RetirementMarkers {
     /** Upstream's {@code unhonorable}: not declared, with the reason's control characters made safe to print. */
     private static SpecMerge.RetirementMarker unhonorable(String reason) {
         return new SpecMerge.RetirementMarker(false, reason.replaceAll("[\\u0000-\\u001f\\u007f]", "?"));
-    }
-
-    /** SnakeYAML with YAML 1.2's core schema, as the CLI's parser reads: no {@code yes}/{@code on}, no timestamps. */
-    private static Yaml yaml() {
-        LoaderOptions options = new LoaderOptions();
-        options.setAllowDuplicateKeys(false);
-        return new Yaml(new SafeConstructor(options), new Representer(new DumperOptions()), new DumperOptions(), options,
-                new CoreSchemaResolver());
-    }
-
-    /** YAML 1.2 core schema implicit tags (booleans, nulls, ints, floats) and nothing else. */
-    private static final class CoreSchemaResolver extends Resolver {
-        @Override
-        protected void addImplicitResolvers() {
-            addImplicitResolver(Tag.BOOL, Pattern.compile("^(?:true|True|TRUE|false|False|FALSE)$"), "tTfF");
-            // YAML 1.2's 0o octal is left out: SnakeYAML can't construct it, and failing the whole file would misreport it.
-            addImplicitResolver(Tag.INT, Pattern.compile("^(?:[-+]?[0-9]+|0x[0-9a-fA-F]+)$"), "-+0123456789");
-            addImplicitResolver(Tag.FLOAT, Pattern.compile(
-                    "^(?:[-+]?(?:\\.[0-9]+|[0-9]+(?:\\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$"),
-                    "-+0123456789.");
-            addImplicitResolver(Tag.NULL, Pattern.compile("^(?:~|null|Null|NULL)$"), "~nN");
-            addImplicitResolver(Tag.NULL, Pattern.compile("^$"), null);
-        }
     }
 }
