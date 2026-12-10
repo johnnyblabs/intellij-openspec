@@ -187,7 +187,7 @@
             <action id="OpenSpec.Archive"
                     class="com.johnnyblabs.openspec.actions.OpenSpecArchiveAction"
                     text="Archive"
-                    description="Archive the current change and update main specs"
+                    description="Archive a completed change, optionally syncing its specs into the main specs"
                     icon="/icons/archive.svg"/>
             <action id="OpenSpec.BulkArchive"
                     class="com.johnnyblabs.openspec.actions.OpenSpecBulkArchiveAction"

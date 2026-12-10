@@ -26,7 +26,7 @@ The plugin SHALL archive completed changes through the OpenSpec CLI from 1.5, ot
 
 #### Scenario: Archive guard — Archive Without Syncing
 - **WHEN** the user selects "Archive Without Syncing" from the archive guard dialog
-- **THEN** the plugin SHALL proceed with archiving the change as-is, including the unsynced delta specs, without updating main specs (`--skip-specs` when the CLI archives)
+- **THEN** the plugin SHALL proceed with archiving the change as-is, including its delta specs, without updating main specs (`--skip-specs` when the CLI archives)
 
 #### Scenario: Archive guard — Cancel
 - **WHEN** the user selects "Cancel" from the archive guard dialog

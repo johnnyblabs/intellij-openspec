@@ -178,6 +178,9 @@ class ValidationLineContractTest {
                     ChangeDeltaModel.parse(fixture("1.14.3/additive-shapes/show-change.json")));
             assertEquals(1, html.split(LEGEND, -1).length - 1, html);
             assertTrue(html.contains("MODIFIED replaces the whole requirement, so keep its scenarios"), html);
+            // What the plugin's merge does, not every archive: Archive Without Syncing leaves the main specs alone.
+            assertTrue(html.contains("When the plugin merges these deltas: ADDED"), html);
+            assertFalse(html.contains("On archive"), html);
             assertTrue(html.indexOf(LEGEND) > html.indexOf(SpecPreviewRenderer.DELTA_SUMMARY_CLASS), html);
         }
 

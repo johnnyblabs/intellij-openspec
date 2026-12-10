@@ -90,4 +90,22 @@ public class ArchiveButtonsLifecycleTest extends OpenSpecIntegrationTestBase {
         eachAnswer((target, lifecycle) ->
                 new OpenSpecVerifyAction().archiveChange(getProject(), changes, target, false, List.of(), lifecycle));
     }
+
+    /**
+     * Archive's registered description says syncing is optional. Its opening is the CLI's own (`archive --help` of
+     * 2.3.0, captured), up to where the command promises the spec update the action leaves to the sync prompt.
+     */
+    public void testArchiveDescriptionSaysSyncingIsOptional() throws Exception {
+        String help = java.nio.file.Files.readString(com.johnnyblabs.openspec.util.FixtureVersions.CLI
+                .resolve("2.3.0/help/archive.txt"));
+        String summary = help.lines().filter(l -> l.startsWith("Archive ")).findFirst().orElseThrow();
+        String commandOpening = summary.substring(0, summary.indexOf(" and update main specs"));
+        assertTrue("capture precondition: 2.3 notes the merge's maintenance mode", help.contains("maintenance mode"));
+
+        String description = com.intellij.openapi.actionSystem.ActionManager.getInstance().getAction("OpenSpec.Archive")
+                .getTemplatePresentation().getDescription();
+        assertTrue(description, description.startsWith(commandOpening + ","));
+        assertTrue(description, description.contains("optionally syncing"));
+        assertFalse(description, description.contains("update main specs"));
+    }
 }

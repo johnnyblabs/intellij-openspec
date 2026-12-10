@@ -80,10 +80,14 @@ public final class SpecPreviewRenderer {
     public static final String DELTA_DIFF_LINK_CLASS = "openspec-diff-link";
     /** The one-line summary-counts paragraph under the deltas header. */
     public static final String DELTA_SUMMARY_CLASS = "openspec-delta-summary";
-    /** The one-line legend saying what archive does with each delta operation. */
+    /** The one-line legend saying what the plugin's merge does with each delta operation. */
     public static final String DELTA_LEGEND_CLASS = "openspec-delta-legend";
-    /** Upstream's archive behaviour per operation (specs-apply), in one line. */
-    static final String DELTA_LEGEND = "On archive: ADDED adds the requirement to the main spec · "
+    /**
+     * What the plugin's merge (upstream's specs-apply, as Sync Specs, Sync and Archive and Bulk Archive run it) does with
+     * each operation, in one line. Not every archive: Archive Without Syncing leaves the main specs alone, and an agent's
+     * own sync skill keeps scenarios a MODIFIED block leaves out.
+     */
+    static final String DELTA_LEGEND = "When the plugin merges these deltas: ADDED adds the requirement to the main spec · "
             + "MODIFIED replaces the whole requirement, so keep its scenarios · REMOVED deletes it · "
             + "RENAMED renames it and keeps its text.";
 

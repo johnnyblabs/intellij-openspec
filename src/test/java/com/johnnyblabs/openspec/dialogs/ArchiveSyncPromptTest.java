@@ -32,8 +32,19 @@ class ArchiveSyncPromptTest {
         String message = ArchiveSyncPrompt.message("alpha");
         assertTrue(message.contains("\"alpha\""), message);
         assertTrue(message.contains("Sync and Archive merges them into the main specs"), message);
-        assertTrue(message.contains("Archive Without Syncing archives the change and leaves its delta specs out of the main specs"),
+        assertTrue(message.contains("Archive Without Syncing archives the change and leaves the main specs as they are"),
                 message);
+    }
+
+    @Test
+    void itDoesNotCallTheDeltasUnsyncedSinceItAppearsAfterSyncSpecsToo() {
+        String message = ArchiveSyncPrompt.message("alpha");
+        assertTrue(message.startsWith("\"alpha\" has delta specs.\n\n"), message);
+        assertFalse(message.contains("haven't been synced"), message);
+        assertTrue(message.contains("Choose it if you have already merged these deltas, for example with Sync Specs."),
+                message);
+        assertEquals("Archive With Delta Specs", ArchiveSyncPrompt.TITLE);
+        assertFalse(ArchiveSyncPrompt.TITLE.contains("Unsynced"));
     }
 
     @Test

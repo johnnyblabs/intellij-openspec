@@ -6,7 +6,8 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
 /**
- * The question asked before archiving a change that has delta specs not yet merged into the main specs. The workflow
+ * The question asked before archiving a change that has delta specs, merged into the main specs already or not (the
+ * plugin can't tell). The workflow
  * panel, the Archive menu and Verify all ask it, so the choices and their wording are the same everywhere.
  */
 public final class ArchiveSyncPrompt {
@@ -31,10 +32,14 @@ public final class ArchiveSyncPrompt {
         if (!hasDeltaSpecs) {
             return Boolean.TRUE;
         }
-        int choice = Messages.showYesNoCancelDialog(project, message(changeName, retiring), "Unsynced Delta Specs",
+        int choice = Messages.showYesNoCancelDialog(project, message(changeName, retiring), TITLE,
                 "Sync and Archive", "Archive Without Syncing", "Cancel", Messages.getWarningIcon());
         return fromChoice(choice);
     }
+
+    /** The dialog's title: the change has delta specs, synced already or not. */
+    @VisibleForTesting
+    static final String TITLE = "Archive With Delta Specs";
 
     @VisibleForTesting
     static String message(String changeName) {
@@ -47,9 +52,10 @@ public final class ArchiveSyncPrompt {
         String deletes = retiring.isEmpty() ? "" : "\n\nSync and Archive also deletes spec file(s): "
                 + String.join(", ", retiring.stream().map(id -> "specs/" + id + "/spec.md").toList())
                 + " (the change retires them). Restore a committed one with git checkout.";
-        return "\"" + changeName + "\" has delta specs that haven't been synced to main specs.\n\n"
+        return "\"" + changeName + "\" has delta specs.\n\n"
                 + "Sync and Archive merges them into the main specs, then archives the change.\n"
-                + "Archive Without Syncing archives the change and leaves its delta specs out of the main specs."
+                + "Archive Without Syncing archives the change and leaves the main specs as they are. Choose it if "
+                + "you have already merged these deltas, for example with Sync Specs."
                 + deletes;
     }
 
