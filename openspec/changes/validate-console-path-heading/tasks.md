@@ -12,7 +12,7 @@
 - [x] 3.0 `OpenSpecValidateAction`: the results callback expires with the project (found by the platform review); `docs/openspec-support.md` onboard rows
 
 - [x] 3.1 `CHANGELOG.md` Unreleased
-- [ ] 3.2 `change-review pr`, the mutations, the full build, `openspec validate --all --strict`; the PR waits for uiSmoke
+- [x] 3.2 `change-review pr` (test audit, code review, platform review; findings fixed or recorded), mutations 18 of 19 killed (M13 recorded), the full build, `openspec validate --all --strict`; the PR waits for uiSmoke
 
 ## Recorded
 
