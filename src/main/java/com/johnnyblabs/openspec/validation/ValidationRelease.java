@@ -22,6 +22,11 @@ public final class ValidationRelease {
     public static final String UNPAIRED_RENAMES = "1.13.1";
     /** From here an orphan under an unrecognized {@code ## ... Requirement(s)} header is an ERROR. */
     public static final String ORPHAN_ERRORS = "1.16.1";
+    /**
+     * From here {@code validate --all} validates an active change with no {@code proposal.md}: before it,
+     * {@code getActiveChangeIds} skipped one; from it, {@code getAvailableChanges} takes every folder.
+     */
+    public static final String CHANGES_WITHOUT_PROPOSAL = "1.6.0";
     /** {@code skip_specs} in a change's metadata, honored from here (with its conflict and metadata errors). */
     public static final String SKIP_SPECS = "1.7.0";
     /** A main spec's placeholder Purpose is reported from here. */

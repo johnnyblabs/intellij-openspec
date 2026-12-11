@@ -94,8 +94,8 @@ public class GettingStartedPanel extends JPanel implements Disposable {
                     return State.READY;
                 }
             }
-            var archiveDir = changesDir.findChild("archive");
-            if (archiveDir != null && archiveDir.getChildren().length > 0) {
+            // An archived change, not any entry: a .DS_Store or .gitkeep in the archive isn't a used project.
+            if (com.johnnyblabs.openspec.services.ChangeService.hasArchivedChange(changesDir.findChild("archive"))) {
                 return State.READY;
             }
         }

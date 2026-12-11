@@ -1,0 +1,80 @@
+{
+ "cliVersion": "2.3.0",
+ "cases": {
+  "mixed": {
+   "files": {
+    "openspec/changes/.draft/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "openspec/changes/.draft/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "openspec/changes/.draft/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "openspec/changes/.draft/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/changes/README.md": "Notes.\n",
+    "openspec/changes/add-visible/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "openspec/changes/add-visible/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "openspec/changes/add-visible/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "openspec/changes/add-visible/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/changes/archive/.DS_Store": "",
+    "openspec/changes/archive/.trash/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "openspec/changes/archive/.trash/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "openspec/changes/archive/.trash/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "openspec/changes/archive/.trash/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/changes/archive/2026-01-01-archived/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "openspec/changes/archive/2026-01-01-archived/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "openspec/changes/archive/2026-01-01-archived/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "openspec/changes/archive/2026-01-01-archived/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/changes/no-proposal/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n"
+   },
+   "runs": {
+    "list": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \".draft\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-11T04:14:56.097Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"no-proposal\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-11T04:14:56.097Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-11T04:14:56.096Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "listArchived": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"2026-01-01-archived\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-11T04:14:56.097Z\",\n      \"status\": \"in-progress\",\n      \"archived\": true\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "validateAll": {
+     "exit": 1,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 15\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    },\n    {\n      \"id\": \"no-proposal\",\n      \"type\": \"change\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"file\",\n          \"message\": \"Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \\\"#### Scenario:\\\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \\\"skip_specs: true\\\" in the change's .openspec.yaml instead. Tip: run \\\"openspec change show <change-id> --json --deltas-only\\\" to inspect parsed deltas.\"\n        }\n      ],\n      \"durationMs\": 10\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 3,\n      \"passed\": 2,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 2,\n        \"passed\": 1,\n        \"failed\": 1\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "validateDraft": {
+     "exit": 0,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \".draft\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 12\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    }
+   }
+  },
+  "archive-hidden-only": {
+   "files": {
+    "openspec/changes/archive/.DS_Store": "",
+    "openspec/changes/archive/.trash/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "openspec/changes/archive/.trash/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "openspec/changes/archive/.trash/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "openspec/changes/archive/.trash/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n"
+   },
+   "runs": {
+    "list": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "listArchived": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "validateAll": {
+     "exit": 0,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 0,\n        \"passed\": 0,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    }
+   }
+  }
+ }
+}

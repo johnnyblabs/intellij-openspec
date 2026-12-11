@@ -524,6 +524,32 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
                         i.severity() == ValidationIssue.Severity.ERROR));
     }
 
+    public void testAHiddenChangeIsSkippedByTheRunOverEveryChangeButValidatedByName() {
+        // openspec validate --all skips a folder whose name starts with "." on every release; validating it by name
+        // (validate .draft --type change) still validates it (fixtures/cli/<v>/change-discovery/).
+        myFixture.addFileToProject("openspec/changes/.draft/.openspec.yaml", "schema: spec-driven\n");
+        myFixture.addFileToProject("openspec/changes/.draft/proposal.md", "## Why\n\nA draft.\n");
+        refreshVfs();
+
+        assertTrue("the hidden change has no deltas, an ERROR when validated", validator.validateChange(".draft")
+                .issues().stream().anyMatch(i -> i.severity() == ValidationIssue.Severity.ERROR));
+        assertFalse("the run over every change skips it", validator.validateChanges().issues().stream()
+                .anyMatch(i -> i.filePath().contains("/.draft") || i.message().contains(".draft")));
+    }
+
+    public void testBeforeCli16AChangeWithNoProposalIsNotValidated() {
+        // Before 1.6.0 validate --all found changes through getActiveChangeIds, which needs a proposal.md.
+        myFixture.addFileToProject("openspec/changes/bad-change/.openspec.yaml", "schema: spec-driven\n");
+        myFixture.addFileToProject("openspec/changes/bad-change/specs/reporting/spec.md", VALID_DELTA);
+        refreshVfs();
+
+        validator.followReleaseForTest("1.5.0");
+        assertFalse(validator.validateChanges().issues().stream().anyMatch(i -> i.message().contains("bad-change")));
+        validator.followReleaseForTest("1.6.0");
+        assertTrue(validator.validateChanges().issues().stream()
+                .anyMatch(i -> "change-proposal-required".equals(i.rule()) && i.message().contains("bad-change")));
+    }
+
     public void testProposalLessChangeWithValidDeltaPasses() {
         // A change with a valid ADDED delta but no proposal.md validates clean in the built-in
         // (CLI-absent) fallback — matching the CLI, which resolves changes by directory existence and

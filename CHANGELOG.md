@@ -25,6 +25,10 @@
 - **Explore no longer says "nothing is created".** Your AI agent's explore workflow creates or updates change artifacts when you ask, or agree to its offer. The Explore and Explore This Change descriptions now say Explore writes no code and changes artifacts only then.
 - **Archive says syncing is optional, and its question no longer calls synced deltas unsynced.** Archive's description now reads "Archive a completed change, optionally syncing its specs into the main specs". The question before archiving is titled "Archive With Delta Specs", and says to choose Archive Without Syncing if you already merged the deltas with Sync Specs. The Change Deltas legend now says what the plugin's merge does ("When the plugin merges these deltas: …"), not what every archive does.
 
+### Fixed
+
+- **Hidden change folders are found as OpenSpec finds them.** Without the CLI, List no longer shows a folder whose name starts with `.` (such as `.trash`) under Archive, as `openspec list --archived` drops it, and validating every change skips a hidden active change, as `openspec validate --all` does; validating one by name still checks it. A hidden active change still appears in the tool window and the list, as `openspec list` shows it. When following OpenSpec before 1.6, validating every change also skips a change with no `proposal.md`, as those releases do. Getting Started no longer treats a project as used because of a `.DS_Store` or other hidden entry in the archive.
+
 ## v2.2.0
 
 ### Added

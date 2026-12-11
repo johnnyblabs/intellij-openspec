@@ -154,4 +154,43 @@ public class GettingStartedPanelTest extends OpenSpecIntegrationTestBase {
         GettingStartedPanel panel = new GettingStartedPanel(getProject());
         assertEquals(GettingStartedPanel.State.NO_CHANGES, panel.detectState());
     }
+
+    /** The archive holds only {@code entries}, made by {@code make}, and there is no active change. */
+    private void onlyInArchive(com.intellij.util.ThrowableConsumer<com.intellij.openapi.vfs.VirtualFile, java.io.IOException> make) {
+        com.intellij.openapi.vfs.VirtualFile changesDir = myFixture.findFileInTempDir("openspec/changes");
+        assertNotNull(changesDir);
+        try {
+            com.intellij.openapi.application.WriteAction.run(() -> {
+                for (com.intellij.openapi.vfs.VirtualFile child : changesDir.getChildren()) child.delete(this);
+                make.consume(changesDir.createChildDirectory(this, "archive"));
+            });
+        } catch (java.io.IOException e) {
+            fail("Failed to set up the archive: " + e.getMessage());
+        }
+        OpenSpecSettings.getInstance(getProject()).setPreferredDeliveryMethod("clipboard");
+    }
+
+    public void testAHiddenFileInTheArchiveIsNotAnArchivedChange() {
+        onlyInArchive(archive -> archive.createChildData(this, ".DS_Store"));
+        assertEquals(GettingStartedPanel.State.NO_CHANGES, new GettingStartedPanel(getProject()).detectState());
+    }
+
+    public void testAHiddenFolderInTheArchiveIsNotAnArchivedChange() {
+        // openspec list --archived and the CLI's archived-change discovery drop it (change-discovery captures).
+        onlyInArchive(archive -> archive.createChildDirectory(this, ".trash"));
+        assertEquals(GettingStartedPanel.State.NO_CHANGES, new GettingStartedPanel(getProject()).detectState());
+    }
+
+    public void testAFileInTheArchiveIsNotAnArchivedChange() {
+        onlyInArchive(archive -> archive.createChildData(this, "notes.md"));
+        assertEquals(GettingStartedPanel.State.NO_CHANGES, new GettingStartedPanel(getProject()).detectState());
+    }
+
+    public void testAnArchivedChangeBesideHiddenEntriesMakesTheProjectUsed() {
+        onlyInArchive(archive -> {
+            archive.createChildData(this, ".DS_Store");
+            archive.createChildDirectory(this, "2026-01-01-old-change");
+        });
+        assertEquals(GettingStartedPanel.State.READY, new GettingStartedPanel(getProject()).detectState());
+    }
 }

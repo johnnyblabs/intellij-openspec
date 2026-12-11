@@ -34,8 +34,13 @@ public final class ChangeService {
         this.project = project;
     }
 
+    /**
+     * The active changes as {@code openspec list} lists them (dist/core/list.js): every subfolder of the changes folder
+     * except {@code archive}, a hidden one ({@code .draft}) included. The CLI's other discoveries skip hidden folders
+     * ({@link #isHidden}).
+     */
     public List<Change> getActiveChanges() {
-        return getChangesFromDir(OpenSpecFileUtil.getChangesDir(project));
+        return getChangesFromDir(OpenSpecFileUtil.getChangesDir(project), false);
     }
 
     /**
@@ -56,8 +61,28 @@ public final class ChangeService {
         return child.isDirectory() && !RESERVED_DIRS.contains(child.getName());
     }
 
+    /**
+     * A folder whose name starts with {@code .}. {@code list --archived} (1.14.0+) drops a hidden archived folder, and
+     * {@code validate --all}, {@code show} and completion drop hidden folders, active and archived, on every release
+     * ({@code commands/workflow/shared.js} {@code getAvailableChanges}, {@code utils/item-discovery.js}). Only
+     * {@code list}'s active list keeps them.
+     */
+    public static boolean isHidden(String folderName) {
+        return folderName.startsWith(".");
+    }
+
+    /** The archived changes as {@code openspec list --archived} lists them: hidden folders dropped. */
     public List<Change> getArchivedChanges() {
-        return getChangesFromDir(OpenSpecFileUtil.getArchiveDir(project));
+        return getChangesFromDir(OpenSpecFileUtil.getArchiveDir(project), true);
+    }
+
+    /** Whether the archive holds an archived change: a folder that isn't hidden. Reads no metadata. */
+    public static boolean hasArchivedChange(@org.jetbrains.annotations.Nullable VirtualFile archiveDir) {
+        if (archiveDir == null || !archiveDir.exists()) return false;
+        for (VirtualFile child : archiveDir.getChildren()) {
+            if (child.isDirectory() && !isHidden(child.getName())) return true;
+        }
+        return false;
     }
 
     private java.time.Clock clock = java.time.Clock.systemDefaultZone();
@@ -347,13 +372,13 @@ public final class ChangeService {
      */
     private final Map<String, String> warnedMalformed = new ConcurrentHashMap<>();
 
-    private List<Change> getChangesFromDir(VirtualFile dir) {
+    private List<Change> getChangesFromDir(VirtualFile dir, boolean dropHidden) {
         List<Change> changes = new ArrayList<>();
         if (dir == null || !dir.exists()) return changes;
 
         Set<String> malformedNow = new HashSet<>();
         for (VirtualFile changeDir : dir.getChildren()) {
-            if (!isChangeDir(changeDir)) continue;
+            if (!isChangeDir(changeDir) || dropHidden && isHidden(changeDir.getName())) continue;
             Change change = new Change(changeDir.getName(), changeDir.getPath());
 
             VirtualFile metaFile = changeDir.findChild(".openspec.yaml");

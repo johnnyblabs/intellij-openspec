@@ -44,43 +44,7 @@ public class OpenSpecListAction extends OpenSpecCliAction {
     protected boolean handleCliMissing(Project project, AnActionEvent event) {
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
             // File I/O on background thread
-            SpecParsingService specService = project.getService(SpecParsingService.class);
-            List<SpecFile> specs = specService.parseAllSpecs();
-
-            ChangeService changeService = project.getService(ChangeService.class);
-            List<Change> active = changeService.getActiveChanges();
-            List<Change> archived = changeService.getArchivedChanges();
-
-            StringBuilder sb = new StringBuilder();
-            sb.append("=== Specs ===\n");
-            if (specs.isEmpty()) {
-                sb.append("  (none)\n");
-            } else {
-                for (SpecFile spec : specs) {
-                    sb.append("  ").append(spec.getDomain())
-                            .append(" (").append(spec.getRequirements().size()).append(" requirements)\n");
-                }
-            }
-
-            sb.append("\n=== Active Changes ===\n");
-            if (active.isEmpty()) {
-                sb.append("  (none)\n");
-            } else {
-                for (Change change : active) {
-                    sb.append("  ").append(change.getName()).append("\n");
-                }
-            }
-
-            sb.append("\n=== Archive ===\n");
-            if (archived.isEmpty()) {
-                sb.append("  (none)\n");
-            } else {
-                for (Change change : archived) {
-                    sb.append("  ").append(change.getName()).append("\n");
-                }
-            }
-
-            String output = sb.toString();
+            String output = listing(project);
 
             ApplicationManager.getApplication().invokeLater(() -> {
                 OpenSpecConsoleService consoleService = project.getService(OpenSpecConsoleService.class);
@@ -97,5 +61,50 @@ public class OpenSpecListAction extends OpenSpecCliAction {
         });
 
         return true;
+    }
+
+    /**
+     * The no-CLI listing: specs, the active changes as {@code openspec list} lists them, and the archived changes as the
+     * CLI's archived-change discovery finds them (hidden folders dropped). Reads files: call it off the UI thread.
+     */
+    @org.jetbrains.annotations.VisibleForTesting
+    public static String listing(Project project) {
+        SpecParsingService specService = project.getService(SpecParsingService.class);
+        List<SpecFile> specs = specService.parseAllSpecs();
+
+        ChangeService changeService = project.getService(ChangeService.class);
+        List<Change> active = changeService.getActiveChanges();
+        List<Change> archived = changeService.getArchivedChanges();
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== Specs ===\n");
+        if (specs.isEmpty()) {
+            sb.append("  (none)\n");
+        } else {
+            for (SpecFile spec : specs) {
+                sb.append("  ").append(spec.getDomain())
+                        .append(" (").append(spec.getRequirements().size()).append(" requirements)\n");
+            }
+        }
+
+        sb.append("\n=== Active Changes ===\n");
+        if (active.isEmpty()) {
+            sb.append("  (none)\n");
+        } else {
+            for (Change change : active) {
+                sb.append("  ").append(change.getName()).append("\n");
+            }
+        }
+
+        sb.append("\n=== Archive ===\n");
+        if (archived.isEmpty()) {
+            sb.append("  (none)\n");
+        } else {
+            for (Change change : archived) {
+                sb.append("  ").append(change.getName()).append("\n");
+            }
+        }
+
+        return sb.toString();
     }
 }

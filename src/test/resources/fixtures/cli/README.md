@@ -1304,6 +1304,15 @@ Captured by `scripts/capture-config-yaml.py` on 1.3.0, 1.4.1, 1.5.0, 1.15.0, 1.1
 
 Replayed by `ConfigYamlReleaseContractTest` (`cliFixtureTest`) and `CliYamlTest`.
 
+## `<version>/change-discovery/`: which change folders each release finds
+
+From `scripts/capture-change-discovery.py`, on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.13.2, 1.14.0 and 2.3.0 (2026-12-10). `cases.json` holds each case's tree as a files map (`files`: git keeps neither `.DS_Store` nor an empty folder), and its runs (`runs`, each with `exit`, `stdout`, `stderr`): `list --json`, `list --archived --json`, `validate --all --json`, and for `mixed` also `validate .draft --type change --json`.
+
+- **`mixed`**: an active change, a hidden one (`.draft`), one with only `tasks.md` (`no-proposal`), an archived change, a hidden archived folder (`.trash`), `.DS_Store` in the archive and `README.md` in `changes/`. `list` keeps `.draft` on every release. `list --archived` is refused before 1.14.0, and from it drops `.trash`. `validate --all` skips `.draft` on every release, and skips `no-proposal` before 1.6.0. Named outright, `.draft` is validated on every release.
+- **`archive-hidden-only`**: no active change, and only hidden entries in the archive. Every run finds no change.
+
+`ChangeDiscoveryContractTest` replays both cases through `ChangeService` and the built-in validator on each release.
+
 ## `<v>/task-progress/` — how each release counts a change's tasks
 
 Captured by `scripts/capture-task-progress.py` on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.13.0, 1.13.1, 1.13.2, 1.14.0 and 2.3.0, each project in a fresh isolated HOME. Projects:

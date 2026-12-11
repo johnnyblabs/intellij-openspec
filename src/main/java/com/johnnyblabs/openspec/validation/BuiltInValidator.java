@@ -294,11 +294,23 @@ public final class BuiltInValidator {
     public ValidationResult validateChanges() {
         List<ValidationIssue> issues = new ArrayList<>();
         ChangeService changeService = project.getService(ChangeService.class);
+        String release = release();
         for (Change change : changeService.getActiveChanges()) {
+            if (!validatedByAll(change, release)) continue;
             issues.addAll(validateSingleChange(change).issues());
         }
         boolean passed = issues.stream().noneMatch(i -> i.severity() == ValidationIssue.Severity.ERROR);
         return new ValidationResult(passed, issues, "built-in");
+    }
+
+    /**
+     * Whether {@code validate --all} validates the change on {@code release}: never a hidden folder; before 1.6.0 only a
+     * change with a {@code proposal.md}. An unreadable release counts as the older rule, the laxer one.
+     */
+    public static boolean validatedByAll(Change change, @org.jetbrains.annotations.Nullable String release) {
+        if (ChangeService.isHidden(change.getName())) return false;
+        return change.getArtifactFiles().contains("proposal.md")
+                || ValidationRelease.has(release, ValidationRelease.CHANGES_WITHOUT_PROPOSAL);
     }
 
     public ValidationResult validateChange(String changeName) {
