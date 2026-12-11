@@ -20,22 +20,23 @@ The plugin SHALL provide a Verify action driven by the resolved workflow schema 
 
 #### Scenario: Completeness check — task level from tasks.md
 - **WHEN** Verify runs for a spec-driven change
-- **THEN** it SHALL check, locally and deterministically, that `tasks.md` has no not-done checkboxes — neither incomplete (`- [ ]`) nor in-progress (`- [~]`) — treating any not-done task as a completeness finding, regardless of whether the artifact-level check came from the status DAG or the fallback
+- **THEN** it SHALL check that the change has no incomplete task, counted as the CLI's apply counts it (`instructions apply --json` `progress` when a CLI is available, else the rules of the plugin's target release), treating any incomplete task as a completeness finding, regardless of whether the artifact-level check came from the status DAG or the fallback
+- **AND** from 1.14, when the CLI reports no task tracking configured, the task check SHALL be reported as not applicable, and when it reports tracked files it can't read, as not verified
 
 #### Scenario: Completeness fallback without usable status
 - **WHEN** the CLI status DAG is unavailable for the completeness check (CLI missing, below the supported floor, or its output cannot be used)
-- **THEN** Verify SHALL fall back to the deterministic filesystem existence check for the required artifacts and SHALL still perform the `tasks.md` checkbox check
+- **THEN** Verify SHALL fall back to the deterministic filesystem existence check for the required artifacts and SHALL still perform the task check
 - **AND** Verify SHALL NOT fail or block solely because status was unavailable
 
 #### Scenario: Task lines are recognized with the client's task-line grammar
 - **WHEN** `tasks.md` (or any surface that counts a change's tasks: the change node's `X/Y` progress, the workflow panel, Apply) contains checkbox lines
-- **THEN** the plugin SHALL recognize a task line exactly as the OpenSpec client (1.13.1+) does: optional leading whitespace, then a bullet marker (`-`, `*`, `+`) or an ordered marker (one to nine digits followed by `.` or `)`), then a checkbox that is either empty (`[]`), whitespace-only (`[ ]`), or holds a single non-space mark with optional surrounding spaces (`[x]`, `[ x ]`, `[~]`)
-- **AND** a task SHALL count as done only when its mark is `x` or `X`; every other recognized task (empty, whitespace-only, `~`, or any other single mark) SHALL count toward the total as not-done, so the plugin's completed/total counts equal the client's `completedTasks`/`totalTasks` for the same file
+- **THEN** with a CLI available, the change node and Bulk Archive SHALL show the CLI's `list --json` `completedTasks`/`totalTasks`, and the workflow panel, Apply and Verify its `instructions apply --json` `progress`, on every release
+- **AND** without a CLI the plugin SHALL count as its target release does: 1.13.1's task-line grammar (a task is done only when its marker is `x` or `X`) over the files that release counts for that surface; when a detected CLI's answer can't be read, the plugin SHALL show no count
 
 #### Scenario: Partial tasks count as not-done
-- **WHEN** `tasks.md` contains in-progress checkboxes written as `- [~]`
-- **THEN** Verify SHALL count each `- [~]` toward the total task count and treat it as not-done (reported as not done, but not blocking archive: an in-progress change can still be archived anyway), and SHALL NOT exclude it from either the completed or the total count
-- **AND** the completeness finding SHALL account for in-progress tasks distinctly (e.g. reporting an in-progress count) rather than dropping them silently
+- **WHEN** a tracked task file contains `- [~]` lines
+- **THEN** from 1.13.1 each `- [~]` SHALL count toward the total as an incomplete task, as the CLI counts it, with no meaning of its own: OpenSpec doesn't adopt `[~]` or any other marker's meaning, so the plugin reports incomplete tasks without an in-progress count
+- **AND** before 1.13.1 a `- [~]` line SHALL count toward neither total, as those releases count it
 
 #### Scenario: Correctness and coherence — semantic and language-agnostic
 - **WHEN** Verify runs for a spec-driven change with delta specs and/or `design.md`
@@ -52,7 +53,7 @@ The plugin SHALL provide a Verify action driven by the resolved workflow schema 
 #### Scenario: Completeness sources
 - **WHEN** Verify checks completeness
 - **THEN** the artifact-level check SHALL come from the CLI status DAG (`openspec status --change <name> --json`, schema-aware) when available
-- **AND** the task-checkbox check SHALL come from parsing `tasks.md` locally
+- **AND** the task check SHALL come from the CLI's `instructions apply --json` `progress` when available, else, with no CLI, from counting the change's tracked files as the plugin's target release does
 
 #### Scenario: Agent verify hand-off outside Direct API
 - **WHEN** the delivery mode is Clipboard or Editor Tab and the Verify report is shown
