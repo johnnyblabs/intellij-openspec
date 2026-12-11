@@ -23,4 +23,4 @@
 Not fixed here (tracked separately): the Apply, Continue and Verify choosers offer a hidden change, which `status` and `instructions` reject on every release; a symlinked change folder (inferred, not captured).
 
 
-- [ ] 4.1 `change-review pr`, the mutations, the full build, `openspec validate --all --strict`; the PR waits for uiSmoke
+- [x] 4.1 `change-review pr` (CLI-fidelity, test audit, code review, platform review; every finding fixed), 14 mutations all killed, the full build, `openspec validate --all --strict`; the PR waits for uiSmoke
