@@ -305,7 +305,9 @@ public final class BuiltInValidator {
 
     /**
      * Whether {@code validate --all} validates the change on {@code release}: never a hidden folder; before 1.6.0 only a
-     * change with a {@code proposal.md}. An unreadable release counts as the older rule, the laxer one.
+     * change with a {@code proposal.md}. An unreadable release ({@code null}) takes the older rule: skipping a change
+     * reports less, so it is the laxer outcome, as {@link ValidationRelease#has} gives for every release-gated rule
+     * that adds findings.
      */
     public static boolean validatedByAll(Change change, @org.jetbrains.annotations.Nullable String release) {
         if (ChangeService.isHidden(change.getName())) return false;

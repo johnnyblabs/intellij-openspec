@@ -193,4 +193,26 @@ public class GettingStartedPanelTest extends OpenSpecIntegrationTestBase {
         });
         assertEquals(GettingStartedPanel.State.READY, new GettingStartedPanel(getProject()).detectState());
     }
+
+    public void testAFolderNamedArchiveInTheArchiveIsNotAnArchivedChange() {
+        // The reserved name is never a change, so Getting Started and the List action agree.
+        onlyInArchive(archive -> archive.createChildDirectory(this, "archive"));
+        assertEquals(GettingStartedPanel.State.NO_CHANGES, new GettingStartedPanel(getProject()).detectState());
+    }
+
+    public void testAnArchivedChangeInTheLegacyArchiveFolderMakesTheProjectUsed() {
+        // openspec/archive/, read when changes/archive/ is absent (OpenSpecFileUtil.getArchiveDir), as List reads it.
+        com.intellij.openapi.vfs.VirtualFile root = myFixture.findFileInTempDir("openspec");
+        com.intellij.openapi.vfs.VirtualFile changesDir = root.findChild("changes");
+        try {
+            com.intellij.openapi.application.WriteAction.run(() -> {
+                for (com.intellij.openapi.vfs.VirtualFile child : changesDir.getChildren()) child.delete(this);
+                root.createChildDirectory(this, "archive").createChildDirectory(this, "2025-01-01-old");
+            });
+        } catch (java.io.IOException e) {
+            fail(e.getMessage());
+        }
+        OpenSpecSettings.getInstance(getProject()).setPreferredDeliveryMethod("clipboard");
+        assertEquals(GettingStartedPanel.State.READY, new GettingStartedPanel(getProject()).detectState());
+    }
 }

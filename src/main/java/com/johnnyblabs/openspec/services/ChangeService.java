@@ -80,7 +80,7 @@ public final class ChangeService {
     public static boolean hasArchivedChange(@org.jetbrains.annotations.Nullable VirtualFile archiveDir) {
         if (archiveDir == null || !archiveDir.exists()) return false;
         for (VirtualFile child : archiveDir.getChildren()) {
-            if (child.isDirectory() && !isHidden(child.getName())) return true;
+            if (isChangeDir(child) && !isHidden(child.getName())) return true;
         }
         return false;
     }

@@ -548,6 +548,9 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
         validator.followReleaseForTest("1.6.0");
         assertTrue(validator.validateChanges().issues().stream()
                 .anyMatch(i -> "change-proposal-required".equals(i.rule()) && i.message().contains("bad-change")));
+        // A release that can't be read takes the older rule: skipping reports less, the laxer outcome.
+        validator.followReleaseForTest(null);
+        assertFalse(validator.validateChanges().issues().stream().anyMatch(i -> i.message().contains("bad-change")));
     }
 
     public void testProposalLessChangeWithValidDeltaPasses() {

@@ -27,7 +27,7 @@
 
 ### Fixed
 
-- **Hidden change folders are found as OpenSpec finds them.** Without the CLI, List no longer shows a folder whose name starts with `.` (such as `.trash`) under Archive, as `openspec list --archived` drops it, and validating every change skips a hidden active change, as `openspec validate --all` does; validating one by name still checks it. A hidden active change still appears in the tool window and the list, as `openspec list` shows it. When following OpenSpec before 1.6, validating every change also skips a change with no `proposal.md`, as those releases do. Getting Started no longer treats a project as used because of a `.DS_Store` or other hidden entry in the archive.
+- **Hidden change folders are found as OpenSpec finds them.** Without the CLI, List no longer shows a folder whose name starts with `.` (such as `.trash`) under Archive, as OpenSpec drops it (`openspec list --archived` from 1.14), and validating every change skips a hidden active change, as `openspec validate --all` does; validating one by name still checks it. A hidden active change still appears in the tool window and the list, as `openspec list` shows it. With OpenSpec before 1.6 installed, the built-in check of every change also skips a change with no `proposal.md`, as those releases do. Getting Started no longer treats a project as used because of a `.DS_Store` or other hidden entry in the archive.
 
 ## v2.2.0
 
