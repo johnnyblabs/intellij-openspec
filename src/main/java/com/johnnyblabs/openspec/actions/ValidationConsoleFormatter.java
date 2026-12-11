@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Pure, platform-free transform from a {@link ValidationResult} + target label into an
- * ordered, grouped render plan. Because it holds no platform types, the grouping, ordering,
+ * Pure transform from a {@link ValidationResult} + target label into an ordered, grouped render plan; only
+ * {@link #forProject} touches the platform, to read the project's {@code openspec} folder. The grouping, ordering,
  * severity counting, and filesystem-vs-pseudo-path classification are all unit-testable on
  * structural markers; {@link OpenSpecValidateAction} walks the resulting {@link RenderPlan}
  * and prints each element through the console panel's typed print/hyperlink helpers.
@@ -211,15 +211,14 @@ final class ValidationConsoleFormatter {
     /**
      * A file heading: the path from the resolved {@code openspec} folder ({@code openspec/<path inside it>}), else the
      * tail from the path's first whole {@code openspec} segment (never inside a folder name such as
-     * {@code intellij-openspec}), else the path as it is. A CLI pseudo-path ({@code spec/openspec}) passes through.
+     * {@code intellij-openspec}), else the path as it is. A CLI pseudo-path ({@code spec/openspec}) has no such segment,
+     * so it passes through. While the root is still being resolved, {@link #forProject} passes
+     * {@code <project>/openspec}, so a store's file shows its full path until the first resolution finishes.
      * Pure string work, with {@code \} read as {@code /}, so it gives the same heading on every OS.
      */
     static String displayPath(String path, @org.jetbrains.annotations.Nullable String openspecRoot) {
         if (path == null || path.isEmpty()) {
             return "(no file)";
-        }
-        if (!isFilesystemPath(path)) {
-            return path;
         }
         String p = path.replace('\\', '/');
         if (openspecRoot != null && !openspecRoot.isEmpty()) {
@@ -229,7 +228,9 @@ final class ValidationConsoleFormatter {
             if (p.startsWith(root + "/")) return "openspec/" + p.substring(root.length() + 1);
         }
         int idx = p.indexOf("/openspec/");
-        return idx >= 0 ? p.substring(idx + 1) : path;
+        if (idx >= 0) return p.substring(idx + 1);
+        // Only a file path: a pseudo-path type/id such as spec/openspec ends the same way.
+        return isFilesystemPath(path) && p.endsWith("/openspec") ? "openspec" : path;
     }
 
     static String count(int n, String word) {

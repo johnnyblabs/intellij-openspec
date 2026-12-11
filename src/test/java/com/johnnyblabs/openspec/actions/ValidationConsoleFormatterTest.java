@@ -186,6 +186,19 @@ class ValidationConsoleFormatterTest {
         assertEquals("openspec/specs/auth/spec.md", heading("C:\\w\\openspec\\demo\\openspec\\specs\\auth\\spec.md",
                 "C:/w/openspec/demo/openspec"));
         assertEquals("openspec/specs/auth/spec.md", heading("C:\\w\\my-openspec\\openspec\\specs\\auth\\spec.md", null));
+        assertEquals("C:\\tmp\\notes.md", heading("C:\\tmp\\notes.md", null), "no openspec segment: shown as it is");
+    }
+
+    @Test
+    void relativePathsAndATrailingSegment() {
+        assertEquals("openspec/specs/auth/spec.md", heading("./openspec/specs/auth/spec.md", null));
+        assertEquals("openspec/specs/auth/spec.md", heading("openspec/specs/auth/spec.md", null));
+        assertEquals("openspec", heading("/x/openspec", "/p/openspec"));
+    }
+
+    @Test
+    void aRootOfSlashIsNotTrimmedAway() {
+        assertEquals("/x/a.md", heading("/x/a.md", "/"));
     }
 
     @Test

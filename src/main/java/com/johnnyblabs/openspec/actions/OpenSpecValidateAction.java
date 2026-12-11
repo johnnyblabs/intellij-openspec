@@ -89,8 +89,9 @@ public class OpenSpecValidateAction extends OpenSpecBaseAction {
                 }
 
                 ValidationResult result = finalResult;
-                ApplicationManager.getApplication()
-                        .invokeLater(() -> showValidationResults(project, result, target));
+                // Dropped if the project closed while validation ran: the results have nowhere to go.
+                ApplicationManager.getApplication().invokeLater(() -> showValidationResults(project, result, target),
+                        com.intellij.openapi.application.ModalityState.defaultModalityState(), project.getDisposed());
             }
         }.queue();
     }

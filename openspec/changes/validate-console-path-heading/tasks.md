@@ -9,5 +9,12 @@
 
 ## 3. Docs and gates
 
+- [x] 3.0 `OpenSpecValidateAction`: the results callback expires with the project (found by the platform review); `docs/openspec-support.md` onboard rows
+
 - [x] 3.1 `CHANGELOG.md` Unreleased
 - [ ] 3.2 `change-review pr`, the mutations, the full build, `openspec validate --all --strict`; the PR waits for uiSmoke
+
+## Recorded
+
+- Mutation M13 (the Validate action calls `format(result, scope, null)` instead of `forProject`) has no killing test: a light test project can't sit under a folder named `openspec`, the only layout where the root changes the heading. `forProject` itself is covered (M11).
+- While the root resolver's first resolution is pending, `forProject` passes `<project>/openspec`, so a store's file heading shows its full path until it finishes.

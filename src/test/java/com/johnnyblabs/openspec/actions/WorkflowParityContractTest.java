@@ -54,7 +54,7 @@ public class WorkflowParityContractTest extends BasePlatformTestCase {
         return found;
     }
 
-    /** Upstream workflows the plugin deliberately has no action gated on, each with why and where it's tracked. */
+    /** Upstream workflows the plugin deliberately has no action gated on, each with why. */
     static final Map<String, String> NOT_SURFACED = Map.of(
             "onboard", "left to the agent: its onboard skill is the guided tour, and the plugin's Getting Started and Setup Wizard cover setup",
             "sync", "Sync Specs is the built-in merge that writes main specs without the CLI or an agent, deliberately not gated on the agent workflow");

@@ -154,7 +154,7 @@ A version-oriented view of what each OpenSpec CLI line offers and whether the pl
 | archive-change | ✅ | `1.5+` · `delegated` | Archive action runs `openspec archive` on CLI 1.5+; otherwise built-in (applies deltas, moves to `changes/archive/YYYY-MM-DD-<name>/`) + AI skill |
 | bulk-archive | ✅ | `1.5+` · `delegated` | Bulk archive action; one `openspec archive` per change on CLI 1.5+; changes OpenSpec would refuse are held back as Blocked |
 | **verify-change** | 🟡 | `1.3+` · `delegated` | Rebuilt to be schema/mode-aware (drives off `openspec status` — the `actionContext.mode` gate *and* the artifact-level completeness check, which reads the status DAG's own artifact set instead of assuming a fixed spec-driven layout; task-checkbox granularity stays locally parsed from `tasks.md`, and a filesystem fallback covers CLI-less environments) and **language-agnostic**: semantic correctness/coherence is delegated to the AI bridge. Non-default modes (e.g. `workspace-planning`) explain and stop. The old Java-only code heuristic is retired. |
-| onboard | 🟡 | built-in | Plugin's own Setup Wizard, not the OpenSpec `onboard` workflow |
+| onboard | 🟡 | built-in | Left to the agent's `onboard` skill (the guided tour); the plugin's Getting Started and Setup Wizard cover setup |
 | feedback | — | n/a | **Deliberately not surfaced** (decision 2026-07-04): `openspec feedback` reaches the upstream framework maintainers, but an in-IDE button reads as plugin feedback — channel confusion in both directions. Terminal users run `openspec feedback` directly; plugin feedback belongs on the plugin's issue tracker. Do not re-propose without revisiting the recorded decision. |
 
 ## Model & CLI surfaces
@@ -226,7 +226,7 @@ stateDiagram-v2
 The frontier, in dependency order:
 
 1. **Foundation — schema/version awareness.** Make workflow surfaces drive off `openspec status` / `instructions` (the schema + `actionContext.mode`) instead of assuming a `spec-driven` layout. Unblocks faithful Verify and correct behavior on non-default schemas.
-2. **Workflow-surface fidelity.** Rebuild **Verify** as a faithful `verify-change` surface (semantic, language-agnostic, schema-aware); fill remaining workflow gaps (an `onboard`-aligned path; `feedback` was deliberately declined — see its row).
+2. **Workflow-surface fidelity.** Rebuild **Verify** as a faithful `verify-change` surface (semantic, language-agnostic, schema-aware); `onboard` is left to the agent's own skill and `feedback` was deliberately declined — see their rows.
 3. **Coordination layers (1.4).** ✅ Shipped — the Coordination tab surfaces `workspace` / `context-store` / `initiative` for cross-area / multi-repo coordination (read-only without a 1.4 CLI; actions and artifact navigation with one). Remaining polish: per-mode authoring UX and richer initiative editing.
 
 > Each row's "delivered by" history lives in [`CHANGELOG.md`](../CHANGELOG.md) and the archived OpenSpec changes under `openspec/changes/archive/`.
