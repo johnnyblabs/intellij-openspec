@@ -93,7 +93,10 @@ class CliArchiveMergeContractTest {
             Path os = Files.createDirectories(project.resolve("openspec"));
             Files.writeString(os.resolve("config.yaml"), "schema: spec-driven\n");
             Path changeDir = Files.createDirectories(os.resolve("changes").resolve(change));
-            Files.writeString(changeDir.resolve(".openspec.yaml"), "schema: spec-driven\ncreated: 2026-10-17\n");
+            // The capture's change metadata when the case set more than the default (e.g. retire_capabilities).
+            Path meta = c.resolve("change-meta.yaml");
+            Files.writeString(changeDir.resolve(".openspec.yaml"),
+                    Files.exists(meta) ? read(meta) : "schema: spec-driven\ncreated: 2026-10-17\n");
             Files.writeString(changeDir.resolve("proposal.md"), "## Why\n\nA capture case.\n");
             Files.writeString(changeDir.resolve("tasks.md"), "## 1. Work\n\n- [x] 1.1 Done\n");
             List<String> caps = new ArrayList<>();

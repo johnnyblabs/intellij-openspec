@@ -2,7 +2,8 @@
 """Install the OpenSpec CLI releases the `cliMatrix` gate runs against.
 
 `./gradlew cliMatrix` runs every invocation the plugin can make against the real CLI package of each release that
-has a captured `--help` sweep (src/test/resources/fixtures/cli/<version>/help/). This script installs those packages
+has a captured `--help` sweep (src/test/resources/fixtures/cli/<version>/help/), and replays each captured archive
+(fixtures/cli/archive-<version>/) through that release's own archive. This script installs those packages
 into $OSP_CAPTURE_CACHE (default: <tmp>/osp-capture-pkgs) through scripts/lib/openspec_capture.py, the same cache the
 capture scripts use. The Gradle task never installs anything itself.
 
@@ -23,7 +24,9 @@ FIXTURES = REPO / "src/test/resources/fixtures/cli"
 
 
 def swept_releases():
-    return sorted((d.name for d in FIXTURES.iterdir() if (d / "help" / "index.json").is_file()), key=key)
+    swept = {d.name for d in FIXTURES.iterdir() if (d / "help" / "index.json").is_file()}
+    archived = {d.name[len("archive-"):] for d in FIXTURES.iterdir() if d.is_dir() and d.name.startswith("archive-")}
+    return sorted(swept | archived, key=key)
 
 
 def main():

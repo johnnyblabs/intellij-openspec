@@ -75,7 +75,7 @@ The IntelliJ plugin supports OpenSpec CLI 1.3.0 through 2.3.x, targeting 2.3.0, 
 | Secure credential storage (OS keychain) | Yes (PasswordSafe) | No | No | No | No |
 | API connection test | Yes | No | No | No | No |
 | Actionable provider errors | Yes (billing/limit vs retry, request ID) | No | No | No | No |
-| AI tool auto-detection | Yes (every tool your OpenSpec CLI supports, 87 on 2.1 and 2.2, detected as the CLI detects them) | No | No | No | No |
+| AI tool auto-detection | Yes (every tool your OpenSpec CLI supports, 87 on 2.1 through 2.3, detected as the CLI detects them) | No | No | No | No |
 | Tool type classification (CLI/IDE panel) | Yes | No | No | No | No |
 | Tool-aware guidance text | Yes | No | No | No | No |
 | Preferred tool selection | Yes (persisted) | No | No | No | No |
