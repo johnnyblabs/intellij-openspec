@@ -88,7 +88,7 @@ public class LifecycleValidatePlatformTest extends HeavyPlatformTestCase {
     }
 
     private static List<ValidationConsoleFormatter.FileGroup> configGroups(ValidationResult result) {
-        return ValidationConsoleFormatter.format(result, "whole project").groups().stream()
+        return ValidationConsoleFormatter.format(result, "whole project", null).groups().stream()
                 .filter(g -> g.path().endsWith("/config.yaml")).toList();
     }
 
@@ -128,7 +128,7 @@ public class LifecycleValidatePlatformTest extends HeavyPlatformTestCase {
                 .noneMatch(i -> i.filePath().equals(LifecycleConfigLocator.PSEUDO_PATH)));
 
         List<ValidationConsoleFormatter.RenderOp> ops = ValidationConsoleFormatter.toRenderOps(
-                ValidationConsoleFormatter.format(result, "whole project"));
+                ValidationConsoleFormatter.format(result, "whole project", null));
         assertTrue("the row links to the key's line", ops.stream().anyMatch(o -> o.hyperlink()
                 && o.text().equals("L" + line) && o.path().equals(expectedPath) && o.oneBasedLine() == line));
 

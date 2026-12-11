@@ -117,7 +117,17 @@ final class ValidationConsoleFormatter {
      * Builds the render plan. {@code targetLabel} is the human target description
      * ({@code describeTarget(target)} — e.g. {@code Change `foo`} or {@code whole project}).
      */
-    static RenderPlan format(ValidationResult result, String targetLabel) {
+    static RenderPlan forProject(com.intellij.openapi.project.Project project, ValidationResult result,
+                                 String targetLabel) {
+        return format(result, targetLabel, com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project));
+    }
+
+    /**
+     * Builds the render plan. {@code openspecRoot} is the project's resolved {@code openspec} folder, which file
+     * headings are named from ({@link #displayPath}); {@code null} when unknown.
+     */
+    static RenderPlan format(ValidationResult result, String targetLabel,
+                             @org.jetbrains.annotations.Nullable String openspecRoot) {
         int errors = 0, warnings = 0, infos = 0;
         for (ValidationIssue issue : result.issues()) {
             switch (issue.severity()) {
@@ -132,7 +142,7 @@ final class ValidationConsoleFormatter {
         String countLine = count(errors, "error") + ", " + count(warnings, "warning")
                 + ", " + count(infos, "info");
 
-        return new RenderPlan(result.passed(), verdictLine, countLine, groupAndOrder(result.issues()));
+        return new RenderPlan(result.passed(), verdictLine, countLine, groupAndOrder(result.issues(), openspecRoot));
     }
 
     /**
@@ -141,7 +151,8 @@ final class ValidationConsoleFormatter {
      * (error-containing → warning-only → info-only) then path ascending; within a group by
      * line ascending, ties by severity (ERROR &lt; WARNING &lt; INFO).
      */
-    private static List<FileGroup> groupAndOrder(List<ValidationIssue> issues) {
+    private static List<FileGroup> groupAndOrder(List<ValidationIssue> issues,
+                                                 @org.jetbrains.annotations.Nullable String openspecRoot) {
         Map<String, List<ValidationIssue>> byPath = new LinkedHashMap<>();
         for (ValidationIssue issue : issues) {
             byPath.computeIfAbsent(issue.filePath() == null ? "" : issue.filePath(),
@@ -158,7 +169,7 @@ final class ValidationConsoleFormatter {
             for (ValidationIssue issue : groupIssues) {
                 rows.add(new IssueRow(issue.severity(), issue.line(), issue.message(), issue.rule()));
             }
-            groups.add(new FileGroup(path, displayPath(path), isFilesystemPath(path), rows));
+            groups.add(new FileGroup(path, displayPath(path, openspecRoot), isFilesystemPath(path), rows));
         }
 
         groups.sort(Comparator
@@ -197,13 +208,28 @@ final class ValidationConsoleFormatter {
         return path.matches("^[A-Za-z]:[\\\\/].*");
     }
 
-    /** Shortens an absolute path to its {@code openspec/}-anchored tail; pseudo-paths pass through. */
-    static String displayPath(String path) {
+    /**
+     * A file heading: the path from the resolved {@code openspec} folder ({@code openspec/<path inside it>}), else the
+     * tail from the path's first whole {@code openspec} segment (never inside a folder name such as
+     * {@code intellij-openspec}), else the path as it is. A CLI pseudo-path ({@code spec/openspec}) passes through.
+     * Pure string work, with {@code \} read as {@code /}, so it gives the same heading on every OS.
+     */
+    static String displayPath(String path, @org.jetbrains.annotations.Nullable String openspecRoot) {
         if (path == null || path.isEmpty()) {
             return "(no file)";
         }
-        int idx = path.indexOf("openspec/");
-        return idx >= 0 ? path.substring(idx) : path;
+        if (!isFilesystemPath(path)) {
+            return path;
+        }
+        String p = path.replace('\\', '/');
+        if (openspecRoot != null && !openspecRoot.isEmpty()) {
+            String root = openspecRoot.replace('\\', '/');
+            while (root.length() > 1 && root.endsWith("/")) root = root.substring(0, root.length() - 1);
+            if (p.equals(root)) return "openspec";
+            if (p.startsWith(root + "/")) return "openspec/" + p.substring(root.length() + 1);
+        }
+        int idx = p.indexOf("/openspec/");
+        return idx >= 0 ? p.substring(idx + 1) : path;
     }
 
     static String count(int n, String word) {

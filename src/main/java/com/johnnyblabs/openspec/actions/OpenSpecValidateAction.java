@@ -342,7 +342,7 @@ public class OpenSpecValidateAction extends OpenSpecBaseAction {
 
         // The console is the detailed, navigable surface: grouped by file, per-severity
         // colored, with clickable file:line links for resolvable paths.
-        renderToConsole(project, ValidationConsoleFormatter.format(result, scope), target);
+        renderToConsole(project, ValidationConsoleFormatter.forProject(project, result, scope), target);
     }
 
     /**

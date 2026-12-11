@@ -40,7 +40,7 @@ class ValidationConsoleFormatterTest {
                 issue(Severity.INFO, "/b/spec.md", 2)));
 
         ValidationConsoleFormatter.RenderPlan plan =
-                ValidationConsoleFormatter.format(result, "Change `foo`");
+                ValidationConsoleFormatter.format(result, "Change `foo`", null);
 
         assertFalse(plan.passed());
         assertTrue(plan.verdictLine().contains("FAILED"), plan.verdictLine());
@@ -53,7 +53,7 @@ class ValidationConsoleFormatterTest {
     @Test
     void countLinePluralizesOnCountOfOne() {
         ValidationConsoleFormatter.RenderPlan plan = ValidationConsoleFormatter.format(
-                failing(List.of(issue(Severity.ERROR, "/a/spec.md", 1))), "whole project");
+                failing(List.of(issue(Severity.ERROR, "/a/spec.md", 1))), "whole project", null);
         // exactly "1 error" (singular), never "1 errors"
         assertTrue(plan.countLine().matches(".*\\b1 error\\b.*"), plan.countLine());
         assertFalse(plan.countLine().contains("1 errors"), plan.countLine());
@@ -70,7 +70,7 @@ class ValidationConsoleFormatterTest {
                 issue(Severity.ERROR, "/a/also-error.md", 1))); // error tier, sorts before /m
 
         List<ValidationConsoleFormatter.FileGroup> groups =
-                ValidationConsoleFormatter.format(result, "whole project").groups();
+                ValidationConsoleFormatter.format(result, "whole project", null).groups();
 
         assertEquals(3, groups.size());
         assertEquals("/a/also-error.md", groups.get(0).path(), "error tier, path asc");
@@ -87,7 +87,7 @@ class ValidationConsoleFormatterTest {
                 issue(Severity.ERROR, "/a/spec.md", 3)));
 
         List<ValidationConsoleFormatter.IssueRow> rows =
-                ValidationConsoleFormatter.format(result, "x").groups().get(0).rows();
+                ValidationConsoleFormatter.format(result, "x", null).groups().get(0).rows();
 
         assertEquals(3, rows.get(0).line());
         assertEquals(Severity.ERROR, rows.get(0).severity(), "same line: ERROR before WARNING");
@@ -104,7 +104,7 @@ class ValidationConsoleFormatterTest {
                 issue(Severity.WARNING, "/real/spec.md", 4)));    // filesystem, warning-only
 
         List<ValidationConsoleFormatter.FileGroup> groups =
-                ValidationConsoleFormatter.format(result, "x").groups();
+                ValidationConsoleFormatter.format(result, "x", null).groups();
 
         assertEquals(2, groups.size());
         // Even though the pseudo-path group has an ERROR (higher severity tier), it sorts LAST
@@ -127,8 +127,96 @@ class ValidationConsoleFormatterTest {
     @Test
     void displayPathAnchorsAtOpenspecAndPassesPseudoPathsThrough() {
         assertEquals("openspec/specs/auth/spec.md",
-                ValidationConsoleFormatter.displayPath("/home/u/proj/openspec/specs/auth/spec.md"));
-        assertEquals("spec/actions", ValidationConsoleFormatter.displayPath("spec/actions"));
+                ValidationConsoleFormatter.displayPath("/home/u/proj/openspec/specs/auth/spec.md", null));
+        assertEquals("spec/actions", ValidationConsoleFormatter.displayPath("spec/actions", null));
+    }
+
+    // --- File headings name the file from its openspec folder -------------------------------
+
+    private static String heading(String path, String root) {
+        return ValidationConsoleFormatter.displayPath(path, root);
+    }
+
+    @Test
+    void aParentFolderWhoseNameEndsInOpenspecIsNotTheAnchor() {
+        String path = "/w/intellij-openspec/demo/openspec/config.yaml";
+        assertEquals("openspec/config.yaml", heading(path, "/w/intellij-openspec/demo/openspec"));
+        assertEquals("openspec/config.yaml", heading(path, null));
+    }
+
+    @Test
+    void theRootDecidesWhenAParentFolderIsNamedOpenspec() {
+        String path = "/w/openspec/demo/openspec/config.yaml";
+        assertEquals("openspec/config.yaml", heading(path, "/w/openspec/demo/openspec"));
+        assertEquals("openspec/demo/openspec/config.yaml", heading(path, null), "with no root the first segment wins");
+    }
+
+    @Test
+    void aCapabilityNamedOpenspecKeepsItsPath() {
+        String path = "/p/openspec/specs/openspec/spec.md";
+        assertEquals("openspec/specs/openspec/spec.md", heading(path, "/p/openspec"));
+        assertEquals("openspec/specs/openspec/spec.md", heading(path, null));
+    }
+
+    @Test
+    void aStoreRootOutsideTheProject() {
+        assertEquals("openspec/specs/auth/spec.md",
+                heading("/data/stores/acme-plan/specs/auth/spec.md", "/data/stores/acme-plan"));
+    }
+
+    @Test
+    void aPathOutsideTheRoot() {
+        assertEquals("openspec/specs/a.md", heading("/x/openspec/specs/a.md", "/p/openspec"));
+        assertEquals("/tmp/notes.md", heading("/tmp/notes.md", "/p/openspec"));
+        assertEquals("/p/openspec-old/specs/a.md", heading("/p/openspec-old/specs/a.md", "/p/openspec"),
+                "a sibling folder sharing the root's name as a prefix is outside it");
+    }
+
+    @Test
+    void theRootsTrailingSlashAndTheRootItself() {
+        assertEquals("openspec/config.yaml", heading("/p/openspec/config.yaml", "/p/openspec/"));
+        assertEquals("openspec", heading("/p/openspec", "/p/openspec"));
+        assertEquals("/w/demo/config.yaml", heading("/w/demo/config.yaml", ""), "an empty root is no root");
+    }
+
+    @Test
+    void windowsPathsGiveTheSameHeading() {
+        assertEquals("openspec/specs/auth/spec.md", heading("C:\\w\\openspec\\demo\\openspec\\specs\\auth\\spec.md",
+                "C:\\w\\openspec\\demo\\openspec"));
+        assertEquals("openspec/specs/auth/spec.md", heading("C:\\w\\openspec\\demo\\openspec\\specs\\auth\\spec.md",
+                "C:/w/openspec/demo/openspec"));
+        assertEquals("openspec/specs/auth/spec.md", heading("C:\\w\\my-openspec\\openspec\\specs\\auth\\spec.md", null));
+    }
+
+    @Test
+    void pseudoPathsPassThrough() {
+        assertEquals("spec/auth", heading("spec/auth", "/p/openspec"));
+        assertEquals("spec/openspec", heading("spec/openspec", "/p/openspec"));
+        assertEquals("spec/openspec", heading("spec/openspec", null));
+        assertEquals("(no file)", heading("", "/p/openspec"));
+        assertEquals("(no file)", heading(null, null));
+    }
+
+    @Test
+    void theHeadingIsShortButTheLinkOpensTheFullPath() {
+        String path = "/w/openspec/demo/openspec/config.yaml";
+        ValidationResult result = failing(List.of(issue(Severity.ERROR, path, 4)));
+        ValidationConsoleFormatter.RenderPlan plan = ValidationConsoleFormatter.format(result, "whole project",
+                "/w/openspec/demo/openspec");
+        assertEquals(path, plan.groups().get(0).path());
+        ValidationConsoleFormatter.RenderOp header = ValidationConsoleFormatter.toRenderOps(plan).stream()
+                .filter(op -> op.hyperlink() && path.equals(op.path())).findFirst().orElseThrow();
+        assertEquals("openspec/config.yaml", header.text());
+    }
+
+    @Test
+    void theProjectsOpenspecFolderIsTheRoot() {
+        // No IDE in a plain test: openspecPath falls back to <base>/openspec, the path init creates.
+        com.intellij.openapi.project.Project project = org.mockito.Mockito.mock(com.intellij.openapi.project.Project.class);
+        org.mockito.Mockito.when(project.getBasePath()).thenReturn("/w/openspec/demo");
+        ValidationResult result = failing(List.of(issue(Severity.ERROR, "/w/openspec/demo/openspec/config.yaml", 4)));
+        assertEquals("openspec/config.yaml",
+                ValidationConsoleFormatter.forProject(project, result, "whole project").groups().get(0).displayPath());
     }
 
     // --- Clean pass & pass-with-warnings -------------------------------------------------
@@ -136,7 +224,7 @@ class ValidationConsoleFormatterTest {
     @Test
     void cleanPassHasNoGroupsAndAPassVerdict() {
         ValidationConsoleFormatter.RenderPlan plan = ValidationConsoleFormatter.format(
-                new ValidationResult(true, List.of(), "built-in"), "whole project");
+                new ValidationResult(true, List.of(), "built-in"), "whole project", null);
 
         assertTrue(plan.passed());
         assertTrue(plan.verdictLine().contains("PASSED"), plan.verdictLine());
@@ -152,7 +240,7 @@ class ValidationConsoleFormatterTest {
                 issue(Severity.INFO, "/a/spec.md", 6)), "built-in");
 
         ValidationConsoleFormatter.RenderPlan plan =
-                ValidationConsoleFormatter.format(result, "Spec `auth`");
+                ValidationConsoleFormatter.format(result, "Spec `auth`", null);
 
         assertTrue(plan.passed());
         assertTrue(plan.verdictLine().contains("PASSED"), plan.verdictLine());
@@ -181,7 +269,7 @@ class ValidationConsoleFormatterTest {
                 new ValidationResult(false, List.of(builtIn), "built-in"), cli);
 
         List<ValidationConsoleFormatter.FileGroup> groups =
-                ValidationConsoleFormatter.format(merged, "whole project").groups();
+                ValidationConsoleFormatter.format(merged, "whole project", null).groups();
 
         ValidationConsoleFormatter.FileGroup abs = groups.stream()
                 .filter(g -> g.path().equals("/proj/openspec/specs/auth/spec.md")).findFirst().orElseThrow();
@@ -204,7 +292,7 @@ class ValidationConsoleFormatterTest {
                 new ValidationIssue(Severity.ERROR, "/proj/openspec/specs/auth/spec.md", 12,
                         "Requirement must contain SHALL", "spec-format"),
                 new ValidationIssue(Severity.ERROR, "change/broken-change", 0,
-                        "Change must have at least one delta", "cli"))), "whole project");
+                        "Change must have at least one delta", "cli"))), "whole project", null);
 
         List<ValidationConsoleFormatter.RenderOp> ops = ValidationConsoleFormatter.toRenderOps(plan);
 
@@ -237,7 +325,7 @@ class ValidationConsoleFormatterTest {
     @Test
     void renderOpsForCleanPassCarryNoHyperlinksAndANoIssuesLine() {
         ValidationConsoleFormatter.RenderPlan plan = ValidationConsoleFormatter.format(
-                new ValidationResult(true, List.of(), "built-in"), "whole project");
+                new ValidationResult(true, List.of(), "built-in"), "whole project", null);
 
         List<ValidationConsoleFormatter.RenderOp> ops = ValidationConsoleFormatter.toRenderOps(plan);
 
@@ -264,7 +352,7 @@ class ValidationConsoleFormatterTest {
         ValidationResult result = new ValidationResult(false, List.of(
                 new ValidationIssue(Severity.ERROR, "/p/openspec/config.yaml", 0, "bad hook", "cli")), "cli");
         List<ValidationConsoleFormatter.RenderOp> ops =
-                ValidationConsoleFormatter.toRenderOps(ValidationConsoleFormatter.format(result, "whole project"));
+                ValidationConsoleFormatter.toRenderOps(ValidationConsoleFormatter.format(result, "whole project", null));
         assertTrue(ops.stream().anyMatch(o -> o.hyperlink() && o.path().equals("/p/openspec/config.yaml")
                 && o.text().equals("openspec/config.yaml")), ops.toString());
         assertTrue(ops.stream().noneMatch(o -> o.hyperlink() && o.text().startsWith("L")), ops.toString());

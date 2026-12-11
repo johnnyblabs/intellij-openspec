@@ -28,6 +28,7 @@
 ### Fixed
 
 - **Hidden change folders are found as OpenSpec finds them.** Without the CLI, List no longer shows a folder whose name starts with `.` (such as `.trash`) under Archive, as OpenSpec drops it (`openspec list --archived` from 1.14), and validating every change skips a hidden active change, as `openspec validate --all` does; validating one by name still checks it. A hidden active change still appears in the tool window and the list, as `openspec list` shows it. With OpenSpec before 1.6 installed, the built-in check of every change also skips a change with no `proposal.md`, as those releases do. Getting Started no longer treats a project as used because of a `.DS_Store` or other hidden entry in the archive.
+- **Validate's file headings name the file from your `openspec` folder.** A project under a folder whose name ends in `openspec`, such as `intellij-openspec/`, showed headings like `openspec/demo/openspec/config.yaml`. They now read `openspec/config.yaml`, also for a store's folder outside the project. The links already opened the right file.
 
 ## v2.2.0
 

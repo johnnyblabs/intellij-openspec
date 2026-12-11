@@ -1,0 +1,13 @@
+## 1. Headings
+
+- [x] 1.1 `ValidationConsoleFormatter.displayPath(path, openspecRoot)`: inside the root, `openspec/` plus the path inside it; otherwise the tail from the first whole `openspec` segment; otherwise the path unchanged. `format` takes the root; `forProject` passes `OpenSpecFileUtil.openspecPath(project)`, and the Validate action calls it; the segment rule applies only to a file path, so a pseudo-path such as `spec/openspec` passes through
+- [x] 1.2 `ValidationConsoleFormatterTest`: a parent folder ending in `openspec` (with and without the root), a capability named `openspec`, a store root outside the project, a sibling folder sharing the root as a prefix, a trailing slash, an empty root, pseudo-paths (`spec/openspec` too), Windows paths with either root form, the link target staying the full path, and `forProject` taking the project's folder
+
+## 2. Onboard decision
+
+- [x] 2.1 `WorkflowParityContractTest`: the `onboard` not-surfaced reason records the decision (the agent's onboard skill is the tour; Getting Started and the Setup Wizard cover setup)
+
+## 3. Docs and gates
+
+- [x] 3.1 `CHANGELOG.md` Unreleased
+- [ ] 3.2 `change-review pr`, the mutations, the full build, `openspec validate --all --strict`; the PR waits for uiSmoke
