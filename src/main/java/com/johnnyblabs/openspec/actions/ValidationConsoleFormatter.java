@@ -224,7 +224,6 @@ final class ValidationConsoleFormatter {
         if (openspecRoot != null && !openspecRoot.isEmpty()) {
             String root = openspecRoot.replace('\\', '/');
             while (root.length() > 1 && root.endsWith("/")) root = root.substring(0, root.length() - 1);
-            if (p.equals(root)) return "openspec";
             if (p.startsWith(root + "/")) return "openspec/" + p.substring(root.length() + 1);
         }
         int idx = p.indexOf("/openspec/");

@@ -174,7 +174,7 @@ class ValidationConsoleFormatterTest {
 
     @Test
     void theRootsTrailingSlashAndTheRootItself() {
-        assertEquals("openspec/config.yaml", heading("/p/openspec/config.yaml", "/p/openspec/"));
+        assertEquals("openspec/config.yaml", heading("/w/openspec/demo/openspec/config.yaml", "/w/openspec/demo/openspec/"));
         assertEquals("openspec", heading("/p/openspec", "/p/openspec"));
         assertEquals("/w/demo/config.yaml", heading("/w/demo/config.yaml", ""), "an empty root is no root");
     }
