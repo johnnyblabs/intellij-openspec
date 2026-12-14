@@ -1,0 +1,4 @@
+✖ Error: Could not update the skills for this machine: These files are shared across projects. They contain edits or could not be verified:
+  update  ~/.agents/skills/openspec-propose/SKILL.md (unknown)
+  delete  ~/.agents/skills/openspec-propose/notes.md (unknown)
+Global skills were left unchanged. Save your edits outside the listed skill folders before retrying. To review the changes, run again in a terminal without --tools. Use --force to discard them.

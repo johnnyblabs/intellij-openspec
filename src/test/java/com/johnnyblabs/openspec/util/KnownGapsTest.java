@@ -50,7 +50,6 @@ class KnownGapsTest {
                         && FIXED_CASES.get("registry").contains(parts[2]);
                 case "invocation" -> Files.isRegularFile(release.resolve("workflow-invocations.json"))
                         && FIXED_CASES.get("invocation").contains(parts[2]);
-                case "update-global-skills" -> Files.isRegularFile(release.resolve("update-dry-run").resolve(parts[2] + ".json"));
                 case "store-root" -> scenarioNames(release.resolve("store-root/scenarios.json")).contains(parts[2]);
                 // Other families: a case is a folder or file named after it, or a file of it with an extension.
                 default -> caseExists(release.resolve(parts[1]), parts[2]);

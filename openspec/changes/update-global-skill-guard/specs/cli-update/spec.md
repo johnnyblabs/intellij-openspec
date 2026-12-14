@@ -59,16 +59,16 @@ On CLI 1.15.0+, before any plugin-started `openspec update`, the plugin SHALL ru
 On CLI 2.4.1+, the plugin SHALL read the dry run's `globalSkills` and `asks`, and the preview SHALL list every planned global skill change, so it never shows less than the update will do. A `globalSkills` the reader can't read SHALL fail the plan. Whether Apply writes those files SHALL follow `write`, in words the plan supports.
 
 #### Scenario: Global skills the update refreshes
-- **WHEN** the plan's `globalSkills.write` is `definite`
+- **WHEN** the plan has the `global-skills` note and `globalSkills.write` is `definite`
 - **THEN** the preview SHALL list each global change with its path and action in a group for this machine's skills, saying Apply updates them
 
-#### Scenario: Global skills only a terminal run changes
-- **WHEN** `globalSkills.write` is `possible` and every change's `edit` is `clean`
-- **THEN** the preview SHALL list the changes in that group, saying Apply leaves them unchanged and a terminal run can make them, and Apply SHALL stay enabled
+#### Scenario: Global skills a switch would change
+- **WHEN** the plan has `globalSkills` but no `global-skills` note
+- **THEN** the preview SHALL list the changes in that group as what switching to global skills would change, saying Apply leaves the machine-wide skills unchanged, and Apply SHALL stay enabled whatever their edit states
 
 #### Scenario: Tool selection pending
-- **WHEN** `globalSkills.toolSelectionPending` is true
-- **THEN** the group SHALL say the list covers only the shared skills folder until tools are chosen
+- **WHEN** such a plan's `globalSkills.toolSelectionPending` is true
+- **THEN** the group SHALL say it lists what setting up global skills would change, and that only shared files are shown until tools are chosen
 
 #### Scenario: A terminal run would ask
 - **WHEN** `asks` is true and no global change is edited or unverifiable
@@ -84,11 +84,15 @@ On CLI 2.4.1+, the plugin SHALL read the dry run's `globalSkills` and `asks`, an
 
 ### Requirement: An edited or unverifiable global skill gates the update
 
-When a planned global skill change's `edit` is anything other than `clean`, the CLI refuses a non-interactive update, so the preview SHALL NOT offer Apply. It SHALL name each such file and offer Update in Terminal, Discard Edits and Cancel. The plugin SHALL run `openspec update --force` only from the forced preview, after the user confirms discarding the edits.
+When a plan with the `global-skills` note has a global change whose `edit` isn't `clean`, the CLI refuses a non-interactive update, so the preview SHALL NOT offer Apply. It SHALL mark each such file and offer Update in Terminal, Discard Edits and Cancel. The plugin SHALL run `openspec update --force` only from the forced preview, after the user confirms discarding the changes.
 
 #### Scenario: Edited global skill
-- **WHEN** a global change's `edit` is `edited` or `unknown`
-- **THEN** the preview SHALL mark that file with its edit state, explain that the update would leave the global skills unchanged and fail, and offer Update in Terminal, Discard Edits and Cancel instead of Apply
+- **WHEN** the plan has the `global-skills` note and a global change's `edit` is `edited`, `unknown` or any value other than `clean`
+- **THEN** the preview SHALL mark that file as containing edits or as not verified, explain that the update won't change the machine-wide skills without approval, and offer Update in Terminal, Discard Edits and Cancel instead of Apply
+
+#### Scenario: Edited global skill beside a switch
+- **WHEN** the plan has an edited global change but no `global-skills` note
+- **THEN** the preview SHALL NOT be guarded, since the update leaves the machine-wide skills alone
 
 #### Scenario: Update in Terminal
 - **WHEN** the user chooses Update in Terminal
@@ -96,7 +100,7 @@ When a planned global skill change's `edit` is anything other than `clean`, the 
 
 #### Scenario: Discard Edits shows the forced plan
 - **WHEN** the user chooses Discard Edits
-- **THEN** the plugin SHALL run `openspec update --dry-run --force --json`, off the UI thread, and SHALL show that plan in full in the preview, with the files whose edits are lost named, Apply disabled until the user confirms discarding them, and Cancel the default button
+- **THEN** the plugin SHALL run `openspec update --dry-run --force --json`, off the UI thread, and SHALL show that plan in full in the preview, with the files whose changes are discarded marked, Apply disabled until the user confirms discarding them, and Cancel the default button
 
 #### Scenario: Applying the forced plan
 - **WHEN** the user confirms and applies the forced preview

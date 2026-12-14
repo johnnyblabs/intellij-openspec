@@ -1165,13 +1165,38 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 **What differs:**
 - **Skill text.** 2.4.0 rewrites the project-root guard in every workflow skill. 2.4.1 rewrites the router skill and its description, and the explore skill's `context` line. So the skill texts in `explore/`, `skill-2x/`, `tool-list.json` and `update-migration/texts.json` change, and so do the fingerprints in layouts and update plans. `released-2x-skill-fingerprints.txt` gains both releases' texts: 335 fingerprints, from 2.0.0 through 2.4.1.
 - **Router references.** `references/answers.md` is reworded on 2.4.0 and again on 2.4.1, and 2.4.1 adds `references/project-config.md`. `router-reference-fingerprints.txt` gains those three fingerprints.
-- **Update dry run.** The plan gains `asks` from 2.4.0 and `globalSkills` from 2.4.1. The plugin's plan reader ignores both for now. On 2.4.1, seven cases plan machine-wide skill changes under `globalSkills` that the preview doesn't show: `earlier-release`, `global-skills-added`, `global-skills-removed`, `legacy-one-edited`, `legacy-unedited`, `read-only-failure` and `stale-skills`. They are known gaps (`update-global-skill-guard`), replayed by `UpdatePlanContractTest`.
+- **Update dry run.** The plan gains `asks` from 2.4.0 and `globalSkills` from 2.4.1. On 2.4.1, seven cases plan machine-wide skill changes under `globalSkills`: `earlier-release`, `global-skills-added`, `global-skills-removed`, `legacy-one-edited`, `legacy-unedited`, `read-only-failure` and `stale-skills`. `UpdatePlanContractTest` replays every one of them.
 - **Help.** `help/openspec.txt` lists `preset`, and `help/store-bind.txt` and `help/store-unbind.txt` are new. On 2.4.1, `--force` also discards affected global skill edits: "Rewrite current skills and discard affected global skill edits" for `update`, and "Clean up legacy files and discard affected global skill edits" for `init` (2.4.0 keeps 2.3.0's wording).
 - **Store declarations.** A malformed `store:` now reads "…the store key must be a store id, or a map with id and checkout." The plugin still says 2.3's words, so this is a known gap (`store-dedicated-checkouts`).
 - **Retire markers.** A `retire_capabilities` marker with no `schema:` gives "schema: schema or preset is required", because `schema` became optional beside `preset`. The plugin still gives the 2.3 reason, so this is a known gap (`change-metadata-preset`).
 - **Machine lists.** `machine-homes/package.json` records skills 1.9.0 on 2.4.0 and 1.9.1 on 2.4.1, with the same agent table and rules hash as 2.1.0–2.3.0. `machine-skills-folders.txt` and `machine-tool-markers.txt` were rewritten from 2.4.1 and changed only in their header line.
 - **`update-migration/`.** It holds 2.3.0's cases except `shared-2x-edited-from-2.2.0`, which only 2.3.0 captures.
 - The version stamps, and the `dist.integrity` in `store-root/world.json`.
+
+### `2.4.0/update-guard/` and `2.4.1/update-guard/` — the global-skill guard, plan beside real run
+
+From `scripts/capture-update-guard.py 2.4.0 2.4.1`, captured 2026-12-14. Each case runs in a fresh project and isolated HOME, since the real runs write. It records the dry run's plan, then runs the real command non-interactively in the same project and HOME:
+- `<case>.plan.json`: the plan (`update --dry-run --json`, or `--dry-run --force` for `edited-force`);
+- `<case>.stdout`, `<case>.stderr` and `<case>.exit`: what the real run printed, and its exit code;
+- `<case>.global`: `changed` or `unchanged`, whether `~/.agents/skills` and `~/.claude/skills` differ afterwards.
+
+| Case | Setup | Real command | 2.4.1 |
+|---|---|---|---|
+| `definite-clean` | global skills 2.3.0 installed, untouched | `update` | `write: definite`; exit 0, changed |
+| `possible-clean` | a project with its own skills, set up by 1.14.3 | `update` | `write: possible`, no `global-skills` note (a setup preview); exit 0, unchanged |
+| `edited` | a global skill this release installed, then edited | `update` | `edited`, note "need your approval in a terminal"; **exit 1**, unchanged |
+| `unverified` | 2.3.0's install, then edited | `update` | `unknown`; **exit 1**, unchanged |
+| `added-file` | a file added to a 2.3.0 skill folder | `update` | `update`/`unknown` and `delete`/`unknown`; **exit 1**, unchanged |
+| `edited-force` | as `edited` | `update --force` | forced plan `write: definite`, the file still `edited`; exit 0, changed |
+| `switch-edited` | as `edited`, installed from a second folder; the project set up by 2.0.0 keeps its own skills | `update` | `edited`, no note (a switch preview); exit 0, unchanged |
+| `init-machine` | as `edited` | `init --tools claude` | **exit 1**, "Global skills were left unchanged." |
+| `init-project` | as `edited` | `init --tools claude --scope project` | exit 0, unchanged |
+
+On 2.4.0 no plan has `globalSkills`, every run exits 0, and the machine-scope runs overwrite the edit.
+
+`UpdateGuardContractTest` holds the preview's guard to these outcomes: Apply is refused exactly where the real update exited 1 and left the machine's skills unchanged. `InitGuardContractTest` checks that Manage AI Tools recognizes the guard in exactly those failed runs.
+
+Not captured: a guarded direct refresh that also has project changes, since no setup produced one without turning the plan into a switch preview.
 
 ## `<version>/skill-lookup/` — which folders a release counts for a tool's skill, and which copy it reads
 

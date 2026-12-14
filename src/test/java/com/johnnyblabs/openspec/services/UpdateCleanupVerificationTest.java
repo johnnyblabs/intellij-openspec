@@ -106,7 +106,7 @@ public class UpdateCleanupVerificationTest extends BasePlatformTestCase {
             if (answer instanceof CliRunner.CliException e) throw e;
             if (answer == null) throw new AssertionError("unexpected CLI call: " + argv);
             return (CliRunner.CliResult) answer;
-        }, model -> false);
+        }, model -> UpdatePreviewService.Choice.CANCEL);
     }
 
     private List<List<String>> argvs() {
@@ -191,7 +191,7 @@ public class UpdateCleanupVerificationTest extends BasePlatformTestCase {
             String[] args = cliArgs.requested().toArray(String[]::new);
             java.util.Map<String, String> env = cliArgs.env();
             throw new AssertionError("no dry run below 1.15: " + Arrays.toString(args));
-        }, model -> false);
+        }, model -> UpdatePreviewService.Choice.CANCEL);
         cleanup.setUpdateCliForTest((p, cliArgs) -> {
             String[] args = cliArgs.requested().toArray(String[]::new);
             plainCalls.add(List.of(args));

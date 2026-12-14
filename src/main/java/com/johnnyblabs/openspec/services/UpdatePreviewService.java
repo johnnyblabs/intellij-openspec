@@ -31,8 +31,12 @@ import java.util.function.Consumer;
  * and nothing is applied. An empty plan is reported as up to date and not run. Otherwise the plan is shown in
  * {@link UpdatePreviewDialog}; Apply runs the plain {@code update} once and hands its result to the caller. When the
  * applied plan reported legacy artifacts, the files to remove come from the read-only
- * {@code update --dry-run --force --json} and go to {@link UpdateLegacyCleanupService}. The plugin never runs
- * {@code --force} without {@code --dry-run}.
+ * {@code update --dry-run --force --json} and go to {@link UpdateLegacyCleanupService}.
+ *
+ * <p>A plan whose machine-wide skills the CLI won't change without approval ({@link UpdatePreviewModel#guarded()}) is
+ * never applied: the preview offers Update in Terminal, Discard Edits and Cancel instead. Discard Edits shows the forced
+ * plan ({@code update --dry-run --force --json}); only applying that preview, after the user confirms, runs
+ * {@code update --force}. No other path runs {@code --force} without {@code --dry-run}.
  *
  * <p>Below {@link #DRY_RUN_FLOOR} the CLI has no {@code --dry-run}; {@link #supportsPreview()} is false and each caller
  * keeps its own direct path.
@@ -52,10 +56,21 @@ public final class UpdatePreviewService {
         CliRunner.CliResult run(Project project, com.johnnyblabs.openspec.util.CliArgs args) throws CliRunner.CliException;
     }
 
-    /** Shows the preview on the EDT and answers whether the user applied it. */
+    /** What the user chose in the preview. */
+    public enum Choice {APPLY, CANCEL, TERMINAL, DISCARD_EDITS}
+
+    /** Shows the preview on the EDT and answers what the user chose. */
     interface Decider {
-        boolean apply(UpdatePreviewModel model);
+        Choice decide(UpdatePreviewModel model);
     }
+
+    /** Opens the project terminal with a command ready to run (or copies it); a seam for tests. */
+    interface Terminal {
+        void open(Project project, String command);
+    }
+
+    /** The command a terminal hand-off prepares: the CLI's own interactive update. */
+    static final String TERMINAL_COMMAND = "openspec update";
 
     interface Background {
         void run(String title, Runnable task);
@@ -78,10 +93,12 @@ public final class UpdatePreviewService {
     private @Nullable String versionForTest;
     private java.nio.file.@Nullable Path rootForTest;
     private AtRiskReader atRiskReader = UpdateMigration::atRiskFiles;
+    private Terminal terminal = (p, command) ->
+            com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.launchOrCopy(p, command, command);
 
     public UpdatePreviewService(Project project) {
         this.project = project;
-        this.decider = model -> new UpdatePreviewDialog(project, model).showAndGet();
+        this.decider = model -> UpdatePreviewDialog.choose(project, model);
         this.background = (title, task) -> new Task.Backgroundable(project, title, false) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
@@ -170,16 +187,84 @@ public final class UpdatePreviewService {
         }
         LOG.info("Update preview: " + plan.changes().size() + " change(s), " + plan.notes().size() + " note(s), "
                 + plan.failures().size() + " failure(s)" + (focusTool != null ? ", focus " + focusTool : ""));
-        if (!decider.apply(UpdatePreviewModel.of(plan, focusTool, detectedVersion(), atRisk))) {
-            LOG.info("Update preview cancelled");
-            onFinished.run();
-            return;
+        UpdatePreviewModel model = UpdatePreviewModel.of(plan, focusTool, detectedVersion(), atRisk);
+        Choice choice = decider.decide(model);
+        switch (choice) {
+            case APPLY -> {
+                if (!model.canApply(true, false)) {
+                    // The dialog offers no Apply here; a guarded plan's update would fail, so never run it.
+                    LOG.warn("Update preview: Apply refused for a plan that can't be applied");
+                    onFinished.run();
+                    return;
+                }
+                LOG.info("Update preview applied: running openspec update");
+                apply(plan, com.johnnyblabs.openspec.util.CliCommands.updateWithoutPrompts(), onApplied, onFinished,
+                        modality);
+            }
+            case TERMINAL -> {
+                LOG.info("Update preview: handed to the terminal");
+                terminal.open(project, TERMINAL_COMMAND);
+                onFinished.run();
+            }
+            case DISCARD_EDITS -> {
+                if (!model.guarded()) {
+                    LOG.warn("Update preview: Discard Edits refused for a plan that isn't guarded");
+                    onFinished.run();
+                    return;
+                }
+                LOG.info("Update preview: reading the forced plan");
+                previewForced(focusTool, onApplied, onFinished, modality);
+            }
+            case CANCEL -> {
+                LOG.info("Update preview cancelled");
+                onFinished.run();
+            }
         }
-        LOG.info("Update preview applied: running openspec update");
+    }
+
+    /**
+     * Shows the forced plan ({@code update --dry-run --force --json}, read off the EDT) in the preview, and runs
+     * {@code update --force} only when the user confirms and applies that preview.
+     */
+    private void previewForced(@Nullable String focusTool, Consumer<CliRunner.CliResult> onApplied,
+                               Runnable onFinished, ModalityState modality) {
+        background.run("Previewing the forced openspec update", () -> {
+            UpdatePlanParser.Result result = dryRun(true);
+            List<UpdateMigration.AtRisk> atRisk = result instanceof UpdatePlanParser.Plan plan
+                    ? atRiskFiles(plan) : List.of();
+            ui.run(modality, () -> {
+                if (result instanceof UpdatePlanParser.Failed failed) {
+                    LOG.info("Forced update preview failed: " + failed.message());
+                    reportFailure(com.johnnyblabs.openspec.util.CliCommands.updatePlan(true).display(),
+                            "The update preview failed: " + failed.message());
+                    onFinished.run();
+                    return;
+                }
+                UpdatePlanParser.Plan forced = (UpdatePlanParser.Plan) result;
+                UpdatePreviewModel model = UpdatePreviewModel.of(forced, focusTool, detectedVersion(), atRisk, true);
+                Choice choice = decider.decide(model);
+                if (choice == Choice.APPLY && model.applyEnabled()) {
+                    LOG.info("Forced update preview applied: running the forced openspec update");
+                    apply(forced, com.johnnyblabs.openspec.util.CliCommands.updateDiscardingEdits(), onApplied,
+                            onFinished, modality);
+                } else if (choice == Choice.TERMINAL) {
+                    terminal.open(project, TERMINAL_COMMAND);
+                    onFinished.run();
+                } else {
+                    LOG.info("Forced update preview cancelled");
+                    onFinished.run();
+                }
+            });
+        });
+    }
+
+    /** Runs {@code args} (the plain or the forced update) once, off the EDT, and hands its result to the caller. */
+    private void apply(UpdatePlanParser.Plan plan, com.johnnyblabs.openspec.util.CliArgs args,
+                       Consumer<CliRunner.CliResult> onApplied, Runnable onFinished, ModalityState modality) {
         background.run("Running openspec update", () -> {
             CliRunner.CliResult applied;
             try {
-                applied = cli.run(project, com.johnnyblabs.openspec.util.CliCommands.updateWithoutPrompts());
+                applied = cli.run(project, args);
             } catch (CliRunner.CliException e) {
                 LOG.info("openspec update could not run: " + e.getMessage());
                 ui.run(modality, () -> {
@@ -404,6 +489,11 @@ public final class UpdatePreviewService {
     void setThreadingForTest(Background background, Ui ui) {
         this.background = background;
         this.ui = ui;
+    }
+
+    @TestOnly
+    void setTerminalForTest(Terminal terminal) {
+        this.terminal = terminal;
     }
 
     @TestOnly

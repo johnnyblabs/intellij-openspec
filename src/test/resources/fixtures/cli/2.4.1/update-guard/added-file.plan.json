@@ -1,0 +1,66 @@
+{
+  "changes": [],
+  "notes": [
+    {
+      "code": "global-skills",
+      "message": "These global changes need your approval in a terminal:"
+    }
+  ],
+  "failures": [],
+  "asks": true,
+  "globalSkills": {
+    "write": "possible",
+    "changes": [
+      {
+        "path": "~/.agents/skills/openspec-explore/SKILL.md",
+        "action": "update",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec-apply-change/SKILL.md",
+        "action": "update",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec-update-change/SKILL.md",
+        "action": "update",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec-sync-specs/SKILL.md",
+        "action": "update",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec-archive-change/SKILL.md",
+        "action": "update",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec-propose/SKILL.md",
+        "action": "update",
+        "edit": "unknown"
+      },
+      {
+        "path": "~/.agents/skills/openspec-propose/notes.md",
+        "action": "delete",
+        "edit": "unknown"
+      },
+      {
+        "path": "~/.agents/skills/openspec/SKILL.md",
+        "action": "update",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec/references/answers.md",
+        "action": "update",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec/references/project-config.md",
+        "action": "add",
+        "edit": "clean"
+      }
+    ]
+  }
+}

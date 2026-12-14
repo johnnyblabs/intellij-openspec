@@ -165,4 +165,79 @@ public class UpdatePreviewDialogTest extends BasePlatformTestCase {
             assertTrue(note.message(), labels(d).contains(com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(note.message())));
         }
     }
+
+    // ---------- The machine-wide skills and the global-skill guard (2.4.1) ----------
+
+    private static UpdatePreviewModel guard(String name) {
+        var p = (UpdatePlanParser.Plan) UpdatePlanParser.parse(
+                com.johnnyblabs.openspec.util.UpdateGuardCases.plan("2.4.1", name));
+        return UpdatePreviewModel.of(p, null, "2.4.1", List.of(), name.endsWith("-force"));
+    }
+
+    private static List<String> actionNames(UpdatePreviewDialog d) {
+        return java.util.Arrays.stream(d.actionsForTest()).map(a -> String.valueOf(a.getValue(javax.swing.Action.NAME))).toList();
+    }
+
+    private static javax.swing.Action defaultAction(UpdatePreviewDialog d) {
+        return java.util.Arrays.stream(d.actionsForTest())
+                .filter(a -> Boolean.TRUE.equals(a.getValue(com.intellij.openapi.ui.DialogWrapper.DEFAULT_ACTION)))
+                .findFirst().orElse(null);
+    }
+
+    public void testAGuardedPlanOffersTheTerminalDiscardAndCancelButNoApply() {
+        UpdatePreviewDialog d = dialog(guard("edited"));
+        assertEquals(List.of(UpdatePreviewDialog.UPDATE_IN_TERMINAL, UpdatePreviewDialog.DISCARD_EDITS, "Cancel"),
+                actionNames(d));
+        assertEquals(UpdatePreviewDialog.UPDATE_IN_TERMINAL, defaultAction(d).getValue(javax.swing.Action.NAME));
+        assertFalse(d.isApplyEnabledForTest());
+        assertNull("no consent box outside the forced plan", d.discardForTest());
+        List<String> labels = groupLabels(d);
+        assertTrue(labels.toString(), labels.get(labels.size() - 1).startsWith(UpdatePreviewModel.GLOBAL_GROUP));
+        assertTrue(UpdatePreviewDialog.footer(guard("edited")).startsWith("Nothing changes until you choose"));
+    }
+
+    public void testTheForcedPlanAppliesOnlyOnceTheUserConfirms() {
+        UpdatePreviewDialog d = dialog(guard("edited-force"));
+        assertEquals(UpdatePreviewDialog.TITLE_FORCED, d.getTitle());
+        assertEquals(List.of(UpdatePreviewDialog.APPLY_FORCED, "Cancel"), actionNames(d));
+        assertTrue("Cancel is the default", d.isCancelDefaultForTest());
+        assertFalse("not before the confirmation", d.isApplyEnabledForTest());
+        assertNotNull(d.discardForTest());
+        assertEquals(UpdatePreviewModel.DISCARD_CONFIRM, d.discardForTest().getText());
+        d.discardForTest().setSelected(true);
+        assertTrue(d.isApplyEnabledForTest());
+        d.discardForTest().setSelected(false);
+        assertFalse(d.isApplyEnabledForTest());
+    }
+
+    public void testAPlanATerminalWouldAskAboutOffersTheTerminalBesideApply() {
+        UpdatePreviewDialog d = dialog(guard("switch-edited"));
+        assertEquals(List.of(UpdatePreviewDialog.UPDATE_IN_TERMINAL, UpdatePreviewDialog.APPLY, "Cancel"), actionNames(d));
+        assertTrue(d.isApplyEnabledForTest());
+    }
+
+    public void testAMachineWideRowShowsItsEditState() {
+        UpdatePreviewDialog d = dialog(guard("added-file"));
+        JTree tree = d.treeForTest();
+        DefaultMutableTreeNode root = (DefaultMutableTreeNode) tree.getModel().getRoot();
+        DefaultMutableTreeNode global = (DefaultMutableTreeNode) root.getChildAt(root.getChildCount() - 1);
+        List<String> rows = new ArrayList<>();
+        for (int i = 0; i < global.getChildCount(); i++) {
+            ColoredTreeCellRenderer rendered = (ColoredTreeCellRenderer) tree.getCellRenderer()
+                    .getTreeCellRendererComponent(tree, global.getChildAt(i), false, false, true, i, false);
+            rows.add(rendered.getCharSequence(false).toString());
+        }
+        assertTrue(rows.toString(), rows.contains("~/.agents/skills/openspec-propose/notes.md  delete  could not be verified"));
+    }
+
+    public void testExitCodesMapToChoices() {
+        assertEquals(com.johnnyblabs.openspec.services.UpdatePreviewService.Choice.APPLY,
+                UpdatePreviewDialog.choiceFor(com.intellij.openapi.ui.DialogWrapper.OK_EXIT_CODE));
+        assertEquals(com.johnnyblabs.openspec.services.UpdatePreviewService.Choice.TERMINAL,
+                UpdatePreviewDialog.choiceFor(UpdatePreviewDialog.TERMINAL_EXIT));
+        assertEquals(com.johnnyblabs.openspec.services.UpdatePreviewService.Choice.DISCARD_EDITS,
+                UpdatePreviewDialog.choiceFor(UpdatePreviewDialog.DISCARD_EXIT));
+        assertEquals(com.johnnyblabs.openspec.services.UpdatePreviewService.Choice.CANCEL,
+                UpdatePreviewDialog.choiceFor(com.intellij.openapi.ui.DialogWrapper.CANCEL_EXIT_CODE));
+    }
 }

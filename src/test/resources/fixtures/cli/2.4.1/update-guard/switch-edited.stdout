@@ -1,0 +1,9 @@
+Updating 1 tool(s): claude (2.0.0 → 2.4.1)
+
+
+✓ Updated: Claude Code (v2.4.1)
+Note: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).
+Add them with `openspec config profile`.
+Tools: Claude Code
+
+Global skills are out of date. Run openspec update outside this project to update them.

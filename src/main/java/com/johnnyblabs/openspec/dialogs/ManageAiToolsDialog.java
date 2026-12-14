@@ -550,6 +550,45 @@ public class ManageAiToolsDialog extends DialogWrapper {
      * Says a CLI action succeeded: for setting up a tool ({@code setUpTool} non-null), what that did and, without Direct
      * API, a "Set up Direct API…" action; otherwise that {@code title} is done.
      */
+    /**
+     * The line CLI 2.4.1 prints when a machine-scope {@code init} or an {@code update} stops at the global-skill guard: a
+     * machine-wide skill holds edits or can't be verified, and nothing machine-wide was changed.
+     */
+    static final String GLOBAL_SKILL_GUARD = "Global skills were left unchanged.";
+    static final String INIT_IN_TERMINAL = "Run openspec init in Terminal";
+    /** The CLI's own advice for the guard: run again in a terminal without --tools, where init can ask. */
+    static final String INIT_COMMAND = "openspec init";
+
+    /** Whether a failed run's stderr is the global-skill guard. Package-private for tests. */
+    static boolean isGlobalSkillGuard(String stderr) {
+        return stderr != null && stderr.contains(GLOBAL_SKILL_GUARD);
+    }
+
+    /**
+     * Warns that {@code title} failed with the CLI's message. When the CLI stopped at the global-skill guard, the warning
+     * also offers to open the terminal with {@code openspec init}, where the CLI can ask; the plugin never passes
+     * {@code --force} to {@code init}.
+     */
+    static void warnFailed(Project project, String title, String stderr) {
+        String content = title + " failed: " + stderr.trim();
+        if (!isGlobalSkillGuard(stderr)) {
+            OpenSpecNotifier.warn(project, "AI Tools", content);
+            return;
+        }
+        OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_WORKFLOW, "AI Tools", content, NotificationType.WARNING,
+                new com.intellij.notification.NotificationAction(INIT_IN_TERMINAL) {
+                    @Override
+                    public void actionPerformed(@NotNull com.intellij.openapi.actionSystem.AnActionEvent e,
+                                                @NotNull com.intellij.notification.Notification n) {
+                        n.expire();
+                        if (!project.isDisposed()) {
+                            com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.launchOrCopy(project, INIT_COMMAND,
+                                    INIT_COMMAND);
+                        }
+                    }
+                });
+    }
+
     static void notifySucceeded(Project project, String title, @Nullable String setUpTool, boolean directApiConfigured,
                                 boolean cli2x, @Nullable String setupNote) {
         if (setUpTool == null) {
@@ -649,8 +688,7 @@ public class ManageAiToolsDialog extends DialogWrapper {
                         });
                     } else {
                         ApplicationManager.getApplication().invokeLater(() -> {
-                            OpenSpecNotifier.warn(project, "AI Tools",
-                                    title + " failed: " + result.stderr().trim());
+                            warnFailed(project, title, result.stderr());
                             setBusy(sourceButton, false);
                         }, dialogModality, expired);
                     }

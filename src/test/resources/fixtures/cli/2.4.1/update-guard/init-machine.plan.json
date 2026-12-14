@@ -1,0 +1,21 @@
+{
+  "changes": [],
+  "notes": [
+    {
+      "code": "global-skills",
+      "message": "These global changes need your approval in a terminal:"
+    }
+  ],
+  "failures": [],
+  "asks": true,
+  "globalSkills": {
+    "write": "possible",
+    "changes": [
+      {
+        "path": "~/.agents/skills/openspec-propose/SKILL.md",
+        "action": "update",
+        "edit": "edited"
+      }
+    ]
+  }
+}

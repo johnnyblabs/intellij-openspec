@@ -18,6 +18,6 @@ public final class UpdatePreviewTestSupport {
     public static void answer(UpdatePreviewService service, CliRunner.CliResult dryRun, CliRunner.CliResult apply,
                               Predicate<String> decider) {
         service.setSeamsForTest((project, args) -> args.requested().contains("--dry-run") ? dryRun : apply,
-                model -> decider.test(model.summary()));
+                model -> decider.test(model.summary()) ? UpdatePreviewService.Choice.APPLY : UpdatePreviewService.Choice.CANCEL);
     }
 }

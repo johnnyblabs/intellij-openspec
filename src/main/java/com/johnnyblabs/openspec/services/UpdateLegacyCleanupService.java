@@ -92,9 +92,7 @@ public final class UpdateLegacyCleanupService {
         switch (outcome) {
             case REMOVE_SELECTED -> removeAndVerify(pending, dialog.getSelectedFiles());
             case RUN_IN_TERMINAL -> {
-                if (!OpenSpecTerminalLauncher.launchCommand(project, "openspec update", "openspec update")) {
-                    OpenSpecNotifier.info(project, OpenSpecTerminalLauncher.fallbackMessage("openspec update"));
-                }
+                OpenSpecTerminalLauncher.launchOrCopy(project, "openspec update", "openspec update");
             }
             case NOT_NOW -> state.setValue(DISMISSED_SET_KEY, setKey(pending));
         }

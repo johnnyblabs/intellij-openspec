@@ -181,41 +181,116 @@ class UpdatePlanContractTest {
     }
 
     /**
-     * The preview never shows less than the CLI will do: every change 2.4.1's plan lists under {@code globalSkills}
-     * (the machine-wide skills the update writes or removes) must be in what the plugin shows. Each case still fails
-     * as a known gap until the preview reads them.
+     * The preview never shows less than the CLI will do: every change a plan lists under {@code globalSkills} (2.4.1:
+     * the machine-wide skills the update writes, or a switch to them would) is read, in the CLI's order, with its edit
+     * state, alongside {@code write} and {@code toolSelectionPending}; {@code asks} reads as captured, false where absent.
+     * Covers every update-dry-run case and every update-guard plan.
      */
     @TestFactory
-    Stream<DynamicTest> everyGlobalSkillChangeThePlanListsIsShown() throws IOException {
+    Stream<DynamicTest> everyGlobalSkillChangeThePlanListsIsRead() throws IOException {
         List<DynamicTest> tests = new ArrayList<>();
-        int withGlobal = 0;
+        java.util.Set<String> withGlobal = new java.util.TreeSet<>();
         for (String v : FixtureVersions.versionsWith("update-dry-run", RELEASES)) {
             for (String c : cases(v)) {
-                CliRunner.CliResult run = captured(v + "/update-dry-run", c);
-                com.google.gson.JsonElement doc;
-                try {
-                    doc = com.google.gson.JsonParser.parseString(run.stdout());
-                } catch (RuntimeException e) {
-                    continue; // not JSON: no plan to compare
-                }
-                if (!doc.isJsonObject() || !doc.getAsJsonObject().has("globalSkills")) continue;
-                java.util.Set<String> planned = new java.util.TreeSet<>();
-                for (var ch : doc.getAsJsonObject().getAsJsonObject("globalSkills").getAsJsonArray("changes")) {
-                    planned.add(ch.getAsJsonObject().get("action").getAsString() + " " + ch.getAsJsonObject().get("path").getAsString());
-                }
-                if (planned.isEmpty()) continue;
-                withGlobal++;
-                tests.add(DynamicTest.dynamicTest(v + "/" + c, () -> KnownGaps.check(v, "update-global-skills", c, () -> {
-                    Result r = UpdatePlanParser.parse(run);
-                    java.util.Set<String> shown = new java.util.TreeSet<>();
-                    if (r instanceof Plan plan) for (var ch : plan.changes()) shown.add(ch.action() + " " + ch.path());
-                    assertTrue(shown.containsAll(planned), "the preview shows every global skill change the update plans: "
-                            + "missing " + planned.stream().filter(p -> !shown.contains(p)).toList());
-                })));
+                tests.add(globalSkillsRead(v + "/update-dry-run/" + c, captured(v + "/update-dry-run", c), withGlobal));
             }
         }
-        assertEquals(7, withGlobal, "sanity: the captured plans with global skill changes (all 2.4.1 so far)");
+        for (String v : FixtureVersions.versionsWith("update-guard", GUARD_RELEASES)) {
+            for (String c : UpdateGuardCases.NAMES) {
+                tests.add(globalSkillsRead(v + "/update-guard/" + c, UpdateGuardCases.plan(v, c), withGlobal));
+            }
+        }
+        // Exact: a lost capture, or a release that stops listing globalSkills, fails here.
+        assertEquals(new java.util.TreeSet<>(List.of(
+                "2.4.1/update-dry-run/earlier-release", "2.4.1/update-dry-run/global-skills-added",
+                "2.4.1/update-dry-run/global-skills-removed", "2.4.1/update-dry-run/legacy-one-edited",
+                "2.4.1/update-dry-run/legacy-unedited", "2.4.1/update-dry-run/read-only-failure",
+                "2.4.1/update-dry-run/stale-skills", "2.4.1/update-guard/added-file",
+                "2.4.1/update-guard/definite-clean", "2.4.1/update-guard/edited", "2.4.1/update-guard/edited-force",
+                "2.4.1/update-guard/init-machine", "2.4.1/update-guard/init-project",
+                "2.4.1/update-guard/possible-clean", "2.4.1/update-guard/switch-edited",
+                "2.4.1/update-guard/unverified")), withGlobal, "the captured plans that list globalSkills");
         return tests.stream();
+    }
+
+    /** Releases with a captured update-guard family; each must be present. */
+    static final java.util.Set<String> GUARD_RELEASES = java.util.Set.of("2.4.0", "2.4.1");
+
+    private static DynamicTest globalSkillsRead(String name, CliRunner.CliResult run, java.util.Set<String> withGlobal) {
+        com.google.gson.JsonObject doc;
+        try {
+            com.google.gson.JsonElement e = com.google.gson.JsonParser.parseString(run.stdout());
+            doc = e.isJsonObject() ? e.getAsJsonObject() : null;
+        } catch (RuntimeException e) {
+            doc = null; // not JSON: no plan to compare
+        }
+        com.google.gson.JsonObject raw = doc;
+        if (raw != null && raw.has("globalSkills")) withGlobal.add(name);
+        return DynamicTest.dynamicTest(name, () -> {
+            if (raw == null || !raw.has("changes")) return;
+            Result r = UpdatePlanParser.parse(run);
+            if (!(r instanceof Plan plan)) return; // failures are covered by everyCapturedRunParsesAsItsExitSays
+            assertEquals(raw.has("asks") && raw.get("asks").getAsBoolean(), plan.asks(), "asks");
+            if (!raw.has("globalSkills")) {
+                assertNull(plan.globalSkills(), "no globalSkills captured");
+                return;
+            }
+            com.google.gson.JsonObject g = raw.getAsJsonObject("globalSkills");
+            assertNotNull(plan.globalSkills(), "the plan's globalSkills");
+            assertEquals(g.get("write").getAsString(), plan.globalSkills().write(), "write");
+            assertEquals(g.has("toolSelectionPending") && g.get("toolSelectionPending").getAsBoolean(),
+                    plan.globalSkills().toolSelectionPending(), "toolSelectionPending");
+            List<String> planned = new ArrayList<>();
+            for (var ch : g.getAsJsonArray("changes")) {
+                var o = ch.getAsJsonObject();
+                planned.add(o.get("action").getAsString() + " " + o.get("path").getAsString() + " "
+                        + o.get("edit").getAsString());
+            }
+            assertFalse(planned.isEmpty(), "sanity: a captured globalSkills lists changes");
+            assertEquals(planned, plan.globalSkills().changes().stream()
+                            .map(ch -> ch.action() + " " + ch.path() + " " + ch.edit()).toList(),
+                    "the preview shows every global skill change the update plans");
+        });
+    }
+
+    /** A captured 2.4.1 plan with {@code edit} applied to its JSON: malformed variants from real output. */
+    private static CliRunner.CliResult mutated(java.util.function.Consumer<com.google.gson.JsonObject> edit) {
+        com.google.gson.JsonObject doc = com.google.gson.JsonParser.parseString(
+                UpdateGuardCases.plan("2.4.1", "edited").stdout()).getAsJsonObject();
+        edit.accept(doc);
+        return new CliRunner.CliResult(0, doc.toString(), "");
+    }
+
+    @Test
+    void aGlobalSkillsBlockTheReaderCantReadFailsThePlan() {
+        java.util.Map<String, java.util.function.Consumer<com.google.gson.JsonObject>> broken = new java.util.LinkedHashMap<>();
+        broken.put("globalSkills is a list", d -> d.add("globalSkills", new com.google.gson.JsonArray()));
+        broken.put("no changes", d -> d.getAsJsonObject("globalSkills").remove("changes"));
+        broken.put("changes is an object", d -> d.getAsJsonObject("globalSkills").add("changes", new com.google.gson.JsonObject()));
+        broken.put("a change with no edit", d -> d.getAsJsonObject("globalSkills").getAsJsonArray("changes").get(0)
+                .getAsJsonObject().remove("edit"));
+        broken.put("a change that isn't an object", d -> d.getAsJsonObject("globalSkills").getAsJsonArray("changes").add(1));
+        broken.put("no write", d -> d.getAsJsonObject("globalSkills").remove("write"));
+        broken.put("toolSelectionPending a string", d -> d.getAsJsonObject("globalSkills").addProperty("toolSelectionPending", "yes"));
+        broken.put("asks a string", d -> d.addProperty("asks", "yes"));
+        broken.forEach((why, edit) -> {
+            Failed f = assertInstanceOf(Failed.class, UpdatePlanParser.parse(mutated(edit)), why);
+            assertTrue(f.message().startsWith("The update plan couldn't be read: "), why + ": " + f.message());
+        });
+        // The captured plan itself reads.
+        assertInstanceOf(Plan.class, UpdatePlanParser.parse(mutated(d -> { })));
+    }
+
+    @Test
+    void aPlanWithOnlyGlobalSkillChangesIsNotEmpty() {
+        Plan p = assertInstanceOf(Plan.class, UpdatePlanParser.parse(mutated(d -> d.add("notes", new com.google.gson.JsonArray()))));
+        assertTrue(p.changes().isEmpty() && p.notes().isEmpty() && p.failures().isEmpty(), "sanity");
+        assertFalse(p.isEmpty(), "the machine-wide changes are something to update");
+        Plan none = assertInstanceOf(Plan.class, UpdatePlanParser.parse(mutated(d -> {
+            d.add("notes", new com.google.gson.JsonArray());
+            d.getAsJsonObject("globalSkills").add("changes", new com.google.gson.JsonArray());
+        })));
+        assertTrue(none.isEmpty(), "an empty globalSkills list adds nothing");
     }
 
     /** Exit 0 is a plan; anything else is a failure, never an empty plan. Upstream's own exit decides which. */

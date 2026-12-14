@@ -127,4 +127,23 @@ public class ManageAiToolsSetUpNoticeTest extends BasePlatformTestCase {
         String asPrinted = "Setup required for Hermes (CLI name): run hermes skills trust.";
         assertTrue(ManageAiToolsDialog.toolSetUpNotice("Hermes Agent", true, true, asPrinted).endsWith(" " + asPrinted));
     }
+
+    public void testASetupThatStopsAtTheGlobalSkillGuardOffersInitInTheTerminal() {
+        String stderr = com.johnnyblabs.openspec.util.UpdateGuardCases.run("2.4.1", "init-machine").stderr();
+        ManageAiToolsDialog.warnFailed(getProject(), "Adding Claude Code", stderr);
+
+        Notification n = last();
+        assertEquals(com.intellij.notification.NotificationType.WARNING, n.getType());
+        assertTrue(n.getContent(), n.getContent().startsWith("Adding Claude Code failed: "));
+        assertTrue("the CLI's message is kept", n.getContent().contains("Global skills were left unchanged."));
+        assertEquals(List.of(ManageAiToolsDialog.INIT_IN_TERMINAL), actionTexts(n));
+    }
+
+    public void testAnyOtherFailureIsAPlainWarning() {
+        ManageAiToolsDialog.warnFailed(getProject(), "Adding Claude Code", "Error: something else\n");
+
+        Notification n = last();
+        assertEquals("Adding Claude Code failed: Error: something else", n.getContent());
+        assertTrue(n.getActions().isEmpty());
+    }
 }

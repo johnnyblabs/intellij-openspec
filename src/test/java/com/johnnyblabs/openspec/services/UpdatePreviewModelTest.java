@@ -248,4 +248,99 @@ class UpdatePreviewModelTest {
         assertFalse(m.canApply(true));
         assertFalse(m.canApply(false));
     }
+
+    // ---------- The machine-wide skills (2.4.1) ----------
+
+    private static UpdatePreviewModel guard(String name) {
+        Plan p = assertInstanceOf(Plan.class, UpdatePlanParser.parse(
+                com.johnnyblabs.openspec.util.UpdateGuardCases.plan("2.4.1", name)));
+        return UpdatePreviewModel.of(p, null, "2.4.1", java.util.List.of(), name.endsWith("-force"));
+    }
+
+    @Test
+    void aDirectRefreshListsTheMachineWideSkillsAndApplyWritesThem() {
+        UpdatePreviewModel m = guard("definite-clean");
+        assertNotNull(m.global());
+        assertTrue(m.global().direct());
+        assertEquals(UpdatePreviewModel.GLOBAL_APPLY_WRITES, m.global().wording());
+        assertTrue(m.global().label().startsWith(UpdatePreviewModel.GLOBAL_GROUP + " ("));
+        assertFalse(m.guarded());
+        assertFalse(m.offersTerminal(), "nothing to ask about");
+        assertEquals("No file changes in this project", m.summary());
+        assertTrue(m.canApply(false, false));
+    }
+
+    @Test
+    void anEditedOrUnverifiableFileInADirectRefreshGuardsTheUpdate() {
+        for (String c : java.util.List.of("edited", "unverified", "added-file")) {
+            UpdatePreviewModel m = guard(c);
+            assertTrue(m.guarded(), c);
+            assertEquals(UpdatePreviewModel.GUARD_WARNING, m.global().wording(), c);
+            assertTrue(m.offersTerminal(), c);
+            assertNull(m.asksLine(), c + ": the guard banner says it, not the asks line");
+            assertFalse(m.canApply(true, true), c + ": never Apply");
+            assertTrue(m.lostEdits().isEmpty(), c + ": only the forced plan discards");
+        }
+        assertEquals("contains edits", UpdatePreviewModel.editLabel(guard("edited").global().changes().stream()
+                .filter(c -> !c.clean()).findFirst().orElseThrow()));
+        assertEquals(java.util.List.of("update could not be verified", "delete could not be verified"),
+                guard("added-file").global().changes().stream().filter(c -> !c.clean())
+                        .map(c -> c.action() + " " + UpdatePreviewModel.editLabel(c)).toList());
+    }
+
+    @Test
+    void aSwitchListsWhatItWouldChangeAndIsNeverGuarded() {
+        UpdatePreviewModel m = guard("switch-edited");
+        assertFalse(m.global().direct());
+        assertFalse(m.guarded(), "an edited file beside a switch: the update leaves the machine-wide skills alone");
+        assertEquals(UpdatePreviewModel.GLOBAL_IF_SWITCHED, m.global().wording());
+        assertEquals(UpdatePreviewModel.ASKS_LINE, m.asksLine());
+        assertTrue(m.offersTerminal());
+        assertTrue(m.canApply(false, false));
+    }
+
+    @Test
+    void firstTimeSetupSaysOnlySharedFilesAreShown() {
+        UpdatePreviewModel m = UpdatePreviewModel.of(plan("2.4.1", "legacy-one-edited"), null, "2.4.1");
+        assertTrue(m.global() != null && !m.global().direct());
+        assertEquals(UpdatePreviewModel.GLOBAL_IF_SET_UP, m.global().wording());
+    }
+
+    @Test
+    void anUnknownEditValueIsGuardedNotLetThrough() {
+        var p = assertInstanceOf(Plan.class, UpdatePlanParser.parse(
+                com.johnnyblabs.openspec.util.UpdateGuardCases.plan("2.4.1", "definite-clean")));
+        var g = p.globalSkills();
+        var changes = new java.util.ArrayList<>(g.changes());
+        var first = changes.get(0);
+        changes.set(0, new UpdatePlanParser.GlobalChange(first.path(), first.action(), "future-state"));
+        var edited = new Plan(p.changes(), p.notes(), p.failures(), p.asks(),
+                new UpdatePlanParser.GlobalSkills("possible", false, java.util.List.copyOf(changes)));
+        UpdatePreviewModel m = UpdatePreviewModel.of(edited, null, "2.4.1");
+        assertTrue(m.guarded());
+        assertEquals("edit state: future-state", UpdatePreviewModel.editLabel(changes.get(0)));
+    }
+
+    @Test
+    void theForcedPlanWaitsForTheConfirmationAndDefaultsToCancel() {
+        UpdatePreviewModel m = guard("edited-force");
+        assertTrue(m.forced());
+        assertFalse(m.guarded());
+        assertNull(m.asksLine());
+        assertEquals(UpdatePreviewModel.GLOBAL_FORCED_WRITES, m.global().wording());
+        assertTrue(m.cancelIsDefault());
+        assertFalse(m.canApply(true, false));
+        assertTrue(m.canApply(true, true));
+        assertEquals(java.util.List.of("~/.agents/skills/openspec-propose/SKILL.md"),
+                m.lostEdits().stream().map(UpdatePlanParser.GlobalChange::path).toList());
+    }
+
+    @Test
+    void beforeTheGlobalFieldsThereIsNoGroupAndNoAsksLine() {
+        UpdatePreviewModel m = UpdatePreviewModel.of(plan("windsurf-move"), null);
+        assertNull(m.global());
+        assertFalse(m.asks());
+        assertNull(m.asksLine());
+        assertFalse(m.offersTerminal());
+    }
 }

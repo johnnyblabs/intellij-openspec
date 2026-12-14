@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +12,9 @@ import java.util.regex.Pattern;
 
 /**
  * Reads {@code openspec update --dry-run --json} (CLI 1.15.0+): {@code {changes:[{path,action,tool}],
- * notes:[{code,message}], failures:[{tool,error}]}}.
+ * notes:[{code,message}], failures:[{tool,error}]}}, with {@code asks} (2.4.0+) and
+ * {@code globalSkills:{write, toolSelectionPending?, changes:[{path,action,edit}]}} (2.4.1+), the machine-wide skills the
+ * update plans beside the project.
  *
  * <p>The result is a {@link Plan} or {@link Failed}, never an empty plan standing in for a failure: a non-zero exit, an
  * error {@code status} entry, output that isn't JSON, or a plan missing one of its three arrays or holding an entry it
@@ -34,11 +37,21 @@ public final class UpdatePlanParser {
     public sealed interface Result permits Plan, Failed {
     }
 
-    /** What {@code openspec update} would do. Held only for one preview; never persisted. */
-    public record Plan(List<Change> changes, List<Note> notes, List<Failure> failures) implements Result {
-        /** No changes, notes or failures: there is nothing to update. */
+    /**
+     * What {@code openspec update} would do. Held only for one preview; never persisted. {@code asks} is whether a
+     * terminal run would have prompted (false before 2.4.0); {@code globalSkills} is null when the plan has none.
+     */
+    public record Plan(List<Change> changes, List<Note> notes, List<Failure> failures, boolean asks,
+                       @Nullable GlobalSkills globalSkills) implements Result {
+        /** A plan without the 2.4 fields, as releases before 2.4.0 give. */
+        public Plan(List<Change> changes, List<Note> notes, List<Failure> failures) {
+            this(changes, notes, failures, false, null);
+        }
+
+        /** No changes, notes, failures or global skill changes: there is nothing to update. */
         public boolean isEmpty() {
-            return changes.isEmpty() && notes.isEmpty() && failures.isEmpty();
+            return changes.isEmpty() && notes.isEmpty() && failures.isEmpty()
+                    && (globalSkills == null || globalSkills.changes().isEmpty());
         }
 
         public boolean hasNote(String code) {
@@ -52,6 +65,29 @@ public final class UpdatePlanParser {
         public boolean outsideProject() {
             return path.equals("~") || path.startsWith("~/") || path.startsWith("/")
                     || WINDOWS_ABSOLUTE.matcher(path).matches();
+        }
+    }
+
+    /** {@code write} as the CLI gave it: {@code definite} (the update writes these) or {@code possible} (only with approval). */
+    public record GlobalSkills(String write, boolean toolSelectionPending, List<GlobalChange> changes) {
+        public static final String DEFINITE = "definite";
+
+        public boolean definite() {
+            return DEFINITE.equals(write);
+        }
+
+        /** The changes whose files the CLI can't confirm are untouched: edited, unverifiable, or any later value. */
+        public List<GlobalChange> unclean() {
+            return changes.stream().filter(c -> !c.clean()).toList();
+        }
+    }
+
+    /** One planned machine-wide file change. {@code edit} is {@code clean}, {@code edited}, {@code unknown}, or kept as-is. */
+    public record GlobalChange(String path, String action, String edit) {
+        public static final String CLEAN = "clean";
+
+        public boolean clean() {
+            return CLEAN.equals(edit);
         }
     }
 
@@ -87,10 +123,42 @@ public final class UpdatePlanParser {
             for (JsonObject o : objects(root, "failures")) {
                 failures.add(new Failure(required(o, "tool"), required(o, "error")));
             }
-            return new Plan(List.copyOf(changes), List.copyOf(notes), List.copyOf(failures));
+            return new Plan(List.copyOf(changes), List.copyOf(notes), List.copyOf(failures), asks(root),
+                    globalSkills(root));
         } catch (IllegalArgumentException e) {
             return unreadable(e.getMessage());
         }
+    }
+
+    private static boolean asks(JsonObject root) {
+        JsonElement e = root.get("asks");
+        if (e == null) return false;
+        if (!e.isJsonPrimitive() || !e.getAsJsonPrimitive().isBoolean()) {
+            throw new IllegalArgumentException("its \"asks\" is not true or false");
+        }
+        return e.getAsBoolean();
+    }
+
+    private static @Nullable GlobalSkills globalSkills(JsonObject root) {
+        JsonElement e = root.get("globalSkills");
+        if (e == null) return null;
+        if (!e.isJsonObject()) {
+            throw new IllegalArgumentException("its \"globalSkills\" is not an object");
+        }
+        JsonObject g = e.getAsJsonObject();
+        List<GlobalChange> changes = new ArrayList<>();
+        for (JsonObject o : objects(g, "changes")) {
+            changes.add(new GlobalChange(required(o, "path"), required(o, "action"), required(o, "edit")));
+        }
+        JsonElement pending = g.get("toolSelectionPending");
+        if (pending != null && !(pending.isJsonPrimitive() && pending.getAsJsonPrimitive().isBoolean())) {
+            throw new IllegalArgumentException("its \"toolSelectionPending\" is not true or false");
+        }
+        JsonElement write = g.get("write");
+        if (write == null || !write.isJsonPrimitive()) {
+            throw new IllegalArgumentException("its \"globalSkills\" has no \"write\"");
+        }
+        return new GlobalSkills(write.getAsString(), pending != null && pending.getAsBoolean(), List.copyOf(changes));
     }
 
     private static Failed unreadable(String why) {

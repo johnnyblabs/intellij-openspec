@@ -196,10 +196,10 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         List<CliRunner.CliResult> applied = new ArrayList<>();
         assertEquals("nothing to update", 1, finishedCount(cli(captured("up-to-date"), null, null), NEVER, applied));
         assertEquals("dry run failed", 1, finishedCount(cli(captured("no-openspec-dir"), null, null), NEVER, applied));
-        assertEquals("cancelled", 1, finishedCount(cli(captured("windsurf-move"), null, null), model -> false, applied));
+        assertEquals("cancelled", 1, finishedCount(cli(captured("windsurf-move"), null, null), model -> UpdatePreviewService.Choice.CANCEL, applied));
         assertTrue(applied.isEmpty());
 
-        assertEquals("applied", 1, finishedCount(cli(captured("windsurf-move"), OK, null), model -> true, applied));
+        assertEquals("applied", 1, finishedCount(cli(captured("windsurf-move"), OK, null), model -> UpdatePreviewService.Choice.APPLY, applied));
         assertEquals(List.of(OK), applied);
 
         UpdatePreviewService.UpdateCli applyCannotRun = (project, cliArgs) -> {
@@ -208,7 +208,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
             if (List.of(args).equals(DRY)) return captured("windsurf-move");
             throw new CliRunner.CliException("OpenSpec CLI command timed out after 30s");
         };
-        assertEquals("apply could not run", 1, finishedCount(applyCannotRun, model -> true, new ArrayList<>()));
+        assertEquals("apply could not run", 1, finishedCount(applyCannotRun, model -> UpdatePreviewService.Choice.APPLY, new ArrayList<>()));
     }
 
     // ---------- A plan: Apply runs once, Cancel runs nothing more ----------
@@ -217,7 +217,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         AtomicReference<UpdatePreviewModel> shown = new AtomicReference<>();
         service.setSeamsForTest(cli(captured("windsurf-move"), OK, null), model -> {
             shown.set(model);
-            return true;
+            return UpdatePreviewService.Choice.APPLY;
         });
         List<CliRunner.CliResult> applied = new ArrayList<>();
 
@@ -232,7 +232,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
     }
 
     public void testCancelRunsNothingMore() {
-        service.setSeamsForTest(cli(captured("windsurf-move"), null, null), model -> false);
+        service.setSeamsForTest(cli(captured("windsurf-move"), null, null), model -> UpdatePreviewService.Choice.CANCEL);
 
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> fail("must not apply"));
 
@@ -244,7 +244,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         AtomicReference<UpdatePreviewModel> shown = new AtomicReference<>();
         service.setSeamsForTest(cli(captured("stale-skills"), null, null), model -> {
             shown.set(model);
-            return false;
+            return UpdatePreviewService.Choice.CANCEL;
         });
 
         service.previewAndApply(UpdatePreviewService.Origin.MANAGE_TOOLS, "claude", r -> {});
@@ -256,7 +256,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
     // ---------- Legacy cleanup from the forced plan ----------
 
     public void testLegacyArtifactsAreOfferedFromTheForcedPlan() {
-        service.setSeamsForTest(cli(captured("legacy-pending"), OK, captured("legacy-pending-force")), model -> true);
+        service.setSeamsForTest(cli(captured("legacy-pending"), OK, captured("legacy-pending-force")), model -> UpdatePreviewService.Choice.APPLY);
 
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> {});
 
@@ -267,7 +267,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
     }
 
     public void testAFailedForcedPlanOffersNothingAndSaysWhy() {
-        service.setSeamsForTest(cli(captured("legacy-pending"), OK, captured("no-openspec-dir")), model -> true);
+        service.setSeamsForTest(cli(captured("legacy-pending"), OK, captured("no-openspec-dir")), model -> UpdatePreviewService.Choice.APPLY);
 
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> {});
 
@@ -278,7 +278,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
 
     public void testAFailedApplySkipsTheCleanup() {
         CliRunner.CliResult failedApply = new CliRunner.CliResult(1, "", "EACCES");
-        service.setSeamsForTest(cli(captured("legacy-pending"), failedApply, null), model -> true);
+        service.setSeamsForTest(cli(captured("legacy-pending"), failedApply, null), model -> UpdatePreviewService.Choice.APPLY);
         List<CliRunner.CliResult> applied = new ArrayList<>();
 
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, applied::add);
@@ -373,7 +373,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         List<UpdatePreviewModel> shown = new ArrayList<>();
         service.setSeamsForTest(cli(migrationPlan("2.1.1", "edited"), OK, null), model -> {
             shown.add(model);
-            return false;
+            return UpdatePreviewService.Choice.CANCEL;
         });
         service.setCliVersionForTest("2.1.1");
 
@@ -395,7 +395,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         List<UpdatePreviewModel> shown = new ArrayList<>();
         service.setSeamsForTest(cli(migrationPlan("2.0.0", "edited"), OK, null), model -> {
             shown.add(model);
-            return false;
+            return UpdatePreviewService.Choice.CANCEL;
         });
         service.setCliVersionForTest("2.0.0");
 
@@ -411,7 +411,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         List<UpdatePreviewModel> shown = new ArrayList<>();
         service.setSeamsForTest(cli(migrationPlan(version, name), OK, null), model -> {
             shown.add(model);
-            return false;
+            return UpdatePreviewService.Choice.CANCEL;
         });
         service.setCliVersionForTest(version);
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> {});
@@ -470,7 +470,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         projectBefore("2.1.1", "edited");
         boolean[] inBackground = {false};
         List<Boolean> readInBackground = new ArrayList<>();
-        service.setSeamsForTest(cli(migrationPlan("2.1.1", "edited"), OK, null), model -> false);
+        service.setSeamsForTest(cli(migrationPlan("2.1.1", "edited"), OK, null), model -> UpdatePreviewService.Choice.CANCEL);
         service.setCliVersionForTest("2.1.1");
         service.setThreadingForTest((title, task) -> {
             inBackground[0] = true;
@@ -510,7 +510,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
 
     public void testWhatTheUpdateKeptIsReportedOnceWithItsGuidance() throws IOException {
         projectBefore("2.1.1", "edited");
-        service.setSeamsForTest(cli(migrationPlan("2.1.1", "edited"), appliedRun("2.1.1", "edited"), null), model -> true);
+        service.setSeamsForTest(cli(migrationPlan("2.1.1", "edited"), appliedRun("2.1.1", "edited"), null), model -> UpdatePreviewService.Choice.APPLY);
         service.setCliVersionForTest("2.1.1");
 
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> {});
@@ -529,7 +529,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
     /** The notice outlives its balloon: a kept file deleted since then expires the notice instead of opening nothing. */
     public void testOpeningAKeptFileThatIsGoneExpiresTheNotice() throws IOException {
         java.nio.file.Path project = projectBefore("2.1.1", "edited");
-        service.setSeamsForTest(cli(migrationPlan("2.1.1", "edited"), appliedRun("2.1.1", "edited"), null), model -> true);
+        service.setSeamsForTest(cli(migrationPlan("2.1.1", "edited"), appliedRun("2.1.1", "edited"), null), model -> UpdatePreviewService.Choice.APPLY);
         service.setCliVersionForTest("2.1.1");
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> {});
         Notification notice = keptNotices().get(0);
@@ -560,7 +560,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
     public void testReplacedEditsAreReportedAsAWarning() throws IOException {
         projectBefore("2.0.0", "shared-folder");
         service.setSeamsForTest(cli(migrationPlan("2.0.0", "shared-folder"), appliedRun("2.0.0", "shared-folder"), null),
-                model -> true);
+                model -> UpdatePreviewService.Choice.APPLY);
         service.setCliVersionForTest("2.0.0");
 
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> {});
@@ -573,7 +573,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
 
     public void testAnUpdateThatKeptNothingRaisesNoKeptNotice() throws IOException {
         projectBefore("2.1.1", "unedited");
-        service.setSeamsForTest(cli(migrationPlan("2.1.1", "unedited"), appliedRun("2.1.1", "unedited"), null), model -> true);
+        service.setSeamsForTest(cli(migrationPlan("2.1.1", "unedited"), appliedRun("2.1.1", "unedited"), null), model -> UpdatePreviewService.Choice.APPLY);
         service.setCliVersionForTest("2.1.1");
 
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> {});
@@ -583,7 +583,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
 
     public void testA210UpdateWithoutGitNamesGitAndTheNetwork() throws IOException {
         projectBefore("2.1.0", "no-git");
-        service.setSeamsForTest(cli(migrationPlan("2.1.0", "no-git"), appliedRun("2.1.0", "no-git"), null), model -> true);
+        service.setSeamsForTest(cli(migrationPlan("2.1.0", "no-git"), appliedRun("2.1.0", "no-git"), null), model -> UpdatePreviewService.Choice.APPLY);
         service.setCliVersionForTest("2.1.0");
 
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> {});
@@ -614,7 +614,7 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         TestDialogManager.setTestDialog(message -> {
             throw new AssertionError("no Yes/No question on 1.15: " + message);
         });
-        service.setSeamsForTest(cli(captured("stale-skills"), OK, null), model -> true);
+        service.setSeamsForTest(cli(captured("stale-skills"), OK, null), model -> UpdatePreviewService.Choice.APPLY);
 
         getProject().getService(WorkflowProfileSwitchService.class).promptAndRunUpdateIfConfirmed("custom");
 
@@ -642,5 +642,146 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
             assertFalse("--force only ever with --dry-run: " + a, a.contains("--force") && !a.contains("--dry-run"));
         }
         assertEquals(Arrays.asList(DRY, APPLY, FORCED), callArgs());
+    }
+
+    // ---------- The global-skill guard (2.4.1): Apply refused, the terminal, and the consented forced plan ----------
+
+    private static final List<String> FORCE_APPLY = List.of("update", "--force");
+
+    /** A CLI answering from the 2.4.1 update-guard captures: the plan, the forced plan, and the two real runs. */
+    private UpdatePreviewService.UpdateCli guardCli(CliRunner.CliResult dry, CliRunner.CliResult forcedDry) {
+        return (project, cliArgs) -> {
+            List<String> a = List.copyOf(cliArgs.requested());
+            calls.add(new Call(a, Map.copyOf(cliArgs.env())));
+            if (a.equals(DRY)) return dry;
+            if (a.equals(FORCED)) return forcedDry;
+            if (a.equals(APPLY)) return OK;
+            if (a.equals(FORCE_APPLY)) return OK;
+            throw new AssertionError("unexpected CLI call " + a);
+        };
+    }
+
+    private static CliRunner.CliResult guardPlan(String name) {
+        return com.johnnyblabs.openspec.util.UpdateGuardCases.plan("2.4.1", name);
+    }
+
+    /** A decider answering {@code choices} in order and recording every model it is shown. */
+    private static UpdatePreviewService.Decider scripted(List<UpdatePreviewModel> shown, UpdatePreviewService.Choice... choices) {
+        java.util.ArrayDeque<UpdatePreviewService.Choice> queue = new java.util.ArrayDeque<>(List.of(choices));
+        return model -> {
+            shown.add(model);
+            assertFalse("the preview was shown more often than scripted", queue.isEmpty());
+            return queue.poll();
+        };
+    }
+
+    private int[] runGuard(UpdatePreviewService.UpdateCli cli, UpdatePreviewService.Decider decider,
+                           List<String> terminal, List<CliRunner.CliResult> applied) {
+        service.setSeamsForTest(cli, decider);
+        service.setCliVersionForTest("2.4.1");
+        service.setTerminalForTest((project, command) -> terminal.add(command));
+        int[] finished = {0};
+        service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, applied::add, () -> finished[0]++);
+        return finished;
+    }
+
+    public void testAGuardedPlanIsNeverApplied() {
+        List<UpdatePreviewModel> shown = new ArrayList<>();
+        List<CliRunner.CliResult> applied = new ArrayList<>();
+        int[] finished = runGuard(guardCli(guardPlan("edited"), null), scripted(shown, UpdatePreviewService.Choice.APPLY),
+                new ArrayList<>(), applied);
+
+        assertTrue("the captured edited plan is guarded", shown.get(0).guarded());
+        assertEquals("a guarded plan's update would fail: nothing runs", List.of(DRY), callArgs());
+        assertTrue(applied.isEmpty());
+        assertEquals(1, finished[0]);
+    }
+
+    public void testUpdateInTerminalHandsOverAndRunsNothing() {
+        List<String> terminal = new ArrayList<>();
+        int[] finished = runGuard(guardCli(guardPlan("edited"), null),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL), terminal, new ArrayList<>());
+
+        assertEquals(List.of("openspec update"), terminal);
+        assertEquals(List.of(DRY), callArgs());
+        assertEquals(1, finished[0]);
+    }
+
+    public void testDiscardEditsShowsTheForcedPlanAndCancelRunsNothing() {
+        List<UpdatePreviewModel> shown = new ArrayList<>();
+        int[] finished = runGuard(guardCli(guardPlan("edited"), guardPlan("edited-force")),
+                scripted(shown, UpdatePreviewService.Choice.DISCARD_EDITS, UpdatePreviewService.Choice.CANCEL),
+                new ArrayList<>(), new ArrayList<>());
+
+        assertEquals(List.of(DRY, FORCED), callArgs());
+        assertEquals(2, shown.size());
+        UpdatePreviewModel forced = shown.get(1);
+        assertTrue(forced.forced());
+        assertFalse(forced.guarded());
+        assertTrue("Cancel is the forced plan's default", forced.cancelIsDefault());
+        // Built from the forced plan, not the first one: the forced capture lists more files.
+        var forcedPlan = (com.johnnyblabs.openspec.util.UpdatePlanParser.Plan)
+                com.johnnyblabs.openspec.util.UpdatePlanParser.parse(guardPlan("edited-force"));
+        assertEquals(forcedPlan.globalSkills().changes(), forced.global().changes());
+        assertEquals(List.of("~/.agents/skills/openspec-propose/SKILL.md"),
+                forced.lostEdits().stream().map(c -> c.path()).toList());
+        assertFalse("Apply waits for the confirmation", forced.canApply(false, false));
+        assertTrue(forced.canApply(false, true));
+        assertEquals(1, finished[0]);
+    }
+
+    public void testTheConfirmedForcedPlanRunsTheForcedUpdateOnce() {
+        List<CliRunner.CliResult> applied = new ArrayList<>();
+        int[] finished = runGuard(guardCli(guardPlan("edited"), guardPlan("edited-force")),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.DISCARD_EDITS, UpdatePreviewService.Choice.APPLY),
+                new ArrayList<>(), applied);
+
+        assertEquals(List.of(DRY, FORCED, FORCE_APPLY), callArgs());
+        assertEquals("0", calls.get(2).env().get("OPEN_SPEC_INTERACTIVE"));
+        assertEquals(List.of(OK), applied);
+        assertEquals(1, finished[0]);
+    }
+
+    public void testAFailedForcedPlanRunsNothing() {
+        CliRunner.CliResult failure = com.johnnyblabs.openspec.util.UpdateGuardCases.dryRun("2.4.1", "no-openspec-dir");
+        int[] finished = runGuard(guardCli(guardPlan("edited"), failure),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.DISCARD_EDITS), new ArrayList<>(), new ArrayList<>());
+
+        assertEquals(List.of(DRY, FORCED), callArgs());
+        assertTrue(messages(NotificationType.WARNING).get(0).startsWith("The update preview failed"));
+        assertEquals(1, finished[0]);
+    }
+
+    public void testDiscardEditsIsRefusedOnAPlanThatIsNotGuarded() {
+        int[] finished = runGuard(guardCli(guardPlan("definite-clean"), null),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.DISCARD_EDITS), new ArrayList<>(), new ArrayList<>());
+
+        assertEquals(List.of(DRY), callArgs());
+        assertEquals(1, finished[0]);
+    }
+
+    public void testAPlanATerminalWouldAskAboutStillAppliesThePlainUpdate() {
+        List<UpdatePreviewModel> shown = new ArrayList<>();
+        List<CliRunner.CliResult> applied = new ArrayList<>();
+        runGuard(guardCli(guardPlan("switch-edited"), null), scripted(shown, UpdatePreviewService.Choice.APPLY),
+                new ArrayList<>(), applied);
+
+        assertFalse("beside a switch, an edited global skill doesn't guard the update", shown.get(0).guarded());
+        assertTrue(shown.get(0).offersTerminal());
+        assertEquals(List.of(DRY, APPLY), callArgs());
+        assertEquals(List.of(OK), applied);
+    }
+
+    public void testAPlanWithOnlyGlobalChangesIsNotUpToDate() {
+        // No capture gives one (the CLI notes every direct refresh), so the definite-clean plan loses its note here.
+        com.google.gson.JsonObject plan = com.google.gson.JsonParser.parseString(guardPlan("definite-clean").stdout())
+                .getAsJsonObject();
+        plan.add("notes", new com.google.gson.JsonArray());
+        List<UpdatePreviewModel> shown = new ArrayList<>();
+        runGuard(guardCli(new CliRunner.CliResult(0, plan.toString(), ""), null),
+                scripted(shown, UpdatePreviewService.Choice.CANCEL), new ArrayList<>(), new ArrayList<>());
+
+        assertEquals("the preview is shown, not \"already up to date\"", 1, shown.size());
+        assertTrue(messages(NotificationType.INFORMATION).isEmpty());
     }
 }

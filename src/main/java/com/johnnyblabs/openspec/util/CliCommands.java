@@ -64,6 +64,15 @@ public final class CliCommands {
     }
 
 
+    /**
+     * {@code update --force} with prompts turned off: discards edits to the machine-wide skills (CLI 2.4.1) and removes
+     * legacy files without asking. Run only from the update preview's forced plan, after the user confirms.
+     */
+    @OfferedOn
+    public static CliArgs updateDiscardingEdits() {
+        return CliArgs.command("update").flag("--force").env(NON_INTERACTIVE, "0");
+    }
+
     /** Whether {@code args} only plans ({@code --dry-run}), writing nothing. */
     public static boolean isDryRun(CliArgs args) {
         return args.requested().contains("--dry-run");

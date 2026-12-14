@@ -33,6 +33,7 @@ class CliCommandsTest {
         expect("initKeepingScope", CliCommands.initKeepingScope("claude,cursor"), "init", "--tools", "claude,cursor");
         expect("update", CliCommands.update(), "update");
         expect("updateWithoutPrompts", CliCommands.updateWithoutPrompts(), "update");
+        expect("updateDiscardingEdits", CliCommands.updateDiscardingEdits(), "update", "--force");
         expect("updatePlan", CliCommands.updatePlan(false), "update", "--dry-run", "--json");
         expect("updatePlan", CliCommands.updatePlan(true), "update", "--dry-run", "--force", "--json");
         expect("configList", CliCommands.configList(), "config", "list", "--json");
@@ -103,6 +104,7 @@ class CliCommandsTest {
     void theUpdatePreviewRunsWithoutPrompts() {
         assertEquals(Map.of("OPEN_SPEC_INTERACTIVE", "0"), CliCommands.updatePlan(false).env());
         assertEquals(Map.of("OPEN_SPEC_INTERACTIVE", "0"), CliCommands.updateWithoutPrompts().env());
+        assertEquals(Map.of("OPEN_SPEC_INTERACTIVE", "0"), CliCommands.updateDiscardingEdits().env());
         assertEquals(Map.of(), CliCommands.update().env());
     }
 

@@ -48,6 +48,18 @@ public final class OpenSpecTerminalLauncher {
     }
 
     /**
+     * Opens the project terminal with {@code command} ready to run, or, when no terminal can open, copies the command
+     * and says so with {@link #fallbackMessage}. Call on the EDT. Returns whether the terminal opened.
+     */
+    public static boolean launchOrCopy(@NotNull Project project, @NotNull String command, @NotNull String tabName) {
+        if (launchCommand(project, command, tabName)) return true;
+        com.intellij.openapi.ide.CopyPasteManager.getInstance()
+                .setContents(new java.awt.datatransfer.StringSelection(command));
+        OpenSpecNotifier.info(project, fallbackMessage(command));
+        return false;
+    }
+
+    /**
      * Canonical fallback body paired with a clipboard copy of {@code command} when the
      * terminal tool window isn't available.
      */

@@ -25,10 +25,10 @@ public final class KnownGaps {
 
     /**
      * Key to the change that closes the gap, and the fragment its failure must show. The 2.x closers
-     * ({@code skills-layout-2x}, {@code tool-registry-2x}, {@code detection-1x-release-rules}) closed every gap they
-     * owned. The open ones are 2.4's, recorded by {@code cli-2-4-fixtures}: {@code store-dedicated-checkouts} (the
-     * store map form), {@code change-metadata-preset} ({@code preset:} in {@code .openspec.yaml}) and
-     * {@code update-global-skill-guard} (2.4.1's {@code globalSkills} in the update plan).
+     * ({@code skills-layout-2x}, {@code tool-registry-2x}, {@code detection-1x-release-rules}) and
+     * {@code update-global-skill-guard} closed every gap they owned. The open ones are 2.4's, recorded by
+     * {@code cli-2-4-fixtures}: {@code store-dedicated-checkouts} (the store map form) and
+     * {@code change-metadata-preset} ({@code preset:} in {@code .openspec.yaml}).
      */
     public static final Map<String, String> GAPS = new TreeMap<>(Map.ofEntries(
             // 2.4.0 rewords a malformed store declaration for the new map form; the resolver still says 2.3's words.
@@ -38,16 +38,7 @@ public final class KnownGaps {
             storeMapWording("2.4.1", "store-marker-beside-malformed-pointer"),
             // 2.4.0 makes .openspec.yaml's schema optional beside preset, so the no-schema reason is reworded.
             Map.entry("2.4.0/retire/marker-true-no-schema", "change-metadata-preset|(schema: Invalid input: expected string, received undefined).>"),
-            Map.entry("2.4.1/retire/marker-true-no-schema", "change-metadata-preset|(schema: Invalid input: expected string, received undefined).>"),
-            // 2.4.1's dry run lists the machine-wide skill changes under globalSkills; the plan reader drops them.
-            globalSkills("earlier-release"), globalSkills("global-skills-added"), globalSkills("global-skills-removed"),
-            globalSkills("legacy-one-edited"), globalSkills("legacy-unedited"), globalSkills("read-only-failure"),
-            globalSkills("stale-skills")));
-
-    private static Map.Entry<String, String> globalSkills(String caseName) {
-        return Map.entry("2.4.1/update-global-skills/" + caseName,
-                "update-global-skill-guard|the preview shows every global skill change the update plans");
-    }
+            Map.entry("2.4.1/retire/marker-true-no-schema", "change-metadata-preset|(schema: Invalid input: expected string, received undefined).>")));
 
     private static Map.Entry<String, String> storeMapWording(String version, String scenario) {
         return Map.entry(version + "/store-root/" + scenario,
