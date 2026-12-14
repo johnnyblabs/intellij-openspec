@@ -172,7 +172,7 @@ def shared_2x_unedited_from_200_custom(project, home, v):
 
 def shared_2x_unedited_from_210(project, home, v):
     """2.1.0's core texts, unedited: its archive-change differs from 2.1.1's, so a later release plans it."""
-    if v not in ("2.1.1", "2.2.0", "2.3.0"):
+    if v not in ("2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"):
         raise Skip("a later release updating 2.1.0's texts")
     _init_2x(project, home, "2.1.0")
 
@@ -264,21 +264,21 @@ def retired_tool_edited(project, home, v):
 
 def shared_own_skill(project, home, v):
     """A skill of the user's own at an OpenSpec name in .agents/skills: 2.0.0 keeps it as the user's; 2.1 drops that."""
-    if v not in ("2.0.0", "2.1.1", "2.2.0", "2.3.0"):
-        raise Skip("captured on 2.0.0, and on 2.1.1, 2.2.0 and 2.3.0 after the report went")
+    if v not in ("2.0.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"):
+        raise Skip("captured on 2.0.0, and on 2.1.1 through 2.4.1 after the report went")
     seed_init(project, home, ["claude"])
     own = project / ".agents" / "skills" / "openspec-explore" / "SKILL.md"
     own.parent.mkdir(parents=True)
     own.write_text("---\nname: openspec-explore\ndescription: My own explore skill\n---\n\nMine.\n")
 
 
-OLDER_RELEASES = ("2.0.0", "2.1.1", "2.2.0", "2.3.0")  # offline releases; 2.1.1 has 2.1.0's rules and needs no network
+OLDER_RELEASES = ("2.0.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1")  # offline releases; 2.1.1 has 2.1.0's rules and needs no network
 
 
 def _older_command_project(project, home, v, tool, seed, edited):
     """A project last set up by an older 1.x release, whose command files only 1.x legacy cleanup removes."""
     if v not in OLDER_RELEASES:
-        raise Skip("captured on 2.0.0, 2.1.1, 2.2.0 and 2.3.0")
+        raise Skip("captured on 2.0.0 and 2.1.1 through 2.4.1")
     seed_init(project, home, [tool], seed)
     if edited:
         append(project, edited)
@@ -306,7 +306,7 @@ def qwen_160_edited(project, home, v):
 
 def _former_root_links(project, home, v, edited):
     if v not in OLDER_RELEASES:
-        raise Skip("captured on 2.0.0, 2.1.1, 2.2.0 and 2.3.0")
+        raise Skip("captured on 2.0.0 and 2.1.1 through 2.4.1")
     seed_init(project, home, ["codex", "kimi"])
     skills = project / ".kimi" / "skills"
     skills.mkdir(parents=True)

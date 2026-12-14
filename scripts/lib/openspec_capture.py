@@ -113,6 +113,8 @@ def isolated_env(home, **extra):
     env = {k: v for k, v in os.environ.items() if not k.startswith("XDG_")}
     env.update(HOME=str(home), OPENSPEC_TELEMETRY="0", DO_NOT_TRACK="1", NO_COLOR="1", FORCE_COLOR="0",
                OPENSPEC_NO_UPDATE_CHECK="1", OPEN_SPEC_INTERACTIVE="0", CI="1",
+               # No system or user git configuration (credential helpers, URL rewrites) reaches a capture.
+               GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                npm_config_cache=str(CACHE / "_npm-cache"))
     for var, sub in [("XDG_CONFIG_HOME", ".config"), ("XDG_DATA_HOME", ".local/share"),
                      ("XDG_STATE_HOME", ".local/state"), ("XDG_CACHE_HOME", ".cache")]:

@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from openspec_capture import cli, run, sanitize, write_fixture  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent.parent / "src/test/resources/fixtures/cli"
-RELEASES = ["1.17.0", "2.0.0", "2.1.1", "2.2.0", "2.3.0"]
+RELEASES = ["1.17.0", "2.0.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"]
 SCOPE_FROM = (2, 1)  # init takes --scope from 2.1.0
 CASES = {"unsaved": False, "saved-core": True}
 MACHINE_CASE = "machine-unsaved"

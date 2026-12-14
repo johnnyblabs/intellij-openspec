@@ -34,7 +34,7 @@ tracked file other than tasks.md, a glob, no tracking, an artifact named `create
 `ok` and `unconfigured` cases also capture plain artifact reads (`instructions proposal|tasks`), which carry no lifecycle
 keys.
 
-Usage: scripts/capture-lifecycle.py 2.2.0 2.3.0 [later releases ...]
+Usage: scripts/capture-lifecycle.py 2.2.0 2.3.0 2.4.0 2.4.1 [later releases ...]
        scripts/capture-lifecycle.py --apply-only 1.3.0 1.8.0 1.14.0 2.1.1   (the apply cases alone, any release)
 """
 import json

@@ -22,6 +22,7 @@ The run uses an isolated HOME and XDG directories, so the real global OpenSpec s
 Machine paths are replaced with /fixture/demo-project.
 
 Usage: scripts/capture-new-change-fixtures.py   (uses the `openspec` on PATH, or $OPENSPEC_BIN)
+       CAPTURE_VERSION=2.4.1 scripts/capture-new-change-fixtures.py   (a release from the shared scratch cache, never npx)
 """
 import os
 import subprocess
@@ -30,7 +31,12 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-OPENSPEC = os.environ.get("OPENSPEC_BIN", "openspec").split()
+sys.path.insert(0, str(REPO / "scripts" / "lib"))
+if os.environ.get("CAPTURE_VERSION"):
+    from openspec_capture import cli  # noqa: E402
+    OPENSPEC = cli(os.environ["CAPTURE_VERSION"])
+else:
+    OPENSPEC = os.environ.get("OPENSPEC_BIN", "openspec").split()
 
 # An artifact after tasks and outside the apply gate, appended to a fork of spec-driven.
 RETRO_ARTIFACT = """
@@ -57,7 +63,8 @@ ARTIFACT_FILES = [
 
 
 def main():
-    version = subprocess.run([*OPENSPEC, "--version"], capture_output=True, text=True).stdout.strip()
+    version = subprocess.run([*OPENSPEC, "--version"], capture_output=True, text=True,
+                             stdin=subprocess.DEVNULL).stdout.strip()
     out = REPO / "src/test/resources/fixtures/cli" / version / "new-change"
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -74,7 +81,8 @@ def main():
         roots = sorted({str(project), os.path.realpath(project)}, key=len, reverse=True)
 
         def run(*args):
-            p = subprocess.run([*OPENSPEC, *args], cwd=project, env=env, capture_output=True, text=True)
+            p = subprocess.run([*OPENSPEC, *args], cwd=project, env=env, capture_output=True, text=True,
+                               stdin=subprocess.DEVNULL)
             if p.returncode != 0:
                 sys.exit(f"{' '.join(args)} failed ({p.returncode}):\n{p.stdout}{p.stderr}")
             text = p.stdout

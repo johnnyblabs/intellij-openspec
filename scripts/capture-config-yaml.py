@@ -15,7 +15,7 @@ Paths are sanitized to /fixture/demo-project and /fixture/home. Packages come fr
 
 Meta cases also write the change's .openspec.yaml (openspec.yaml) and `status --change demo --json` (status.*).
 
-Usage: scripts/capture-config-yaml.py 1.3.0 1.4.1 1.5.0 1.15.0 1.16.0 2.1.1 2.2.0 2.3.0
+Usage: scripts/capture-config-yaml.py 1.3.0 1.4.1 1.5.0 1.15.0 1.16.0 2.1.1 2.2.0 2.3.0 2.4.0 2.4.1
 """
 import re
 import sys
