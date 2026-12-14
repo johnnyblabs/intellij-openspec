@@ -39,10 +39,11 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class LifecycleConfigLocatorContractTest {
 
+    /** Every captured release from the one the replayed behaviour arrived in. */
+    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")), "2.3.0");
+
     /** Every release that captured the store cases; 2.2.0 reads no store config, 2.3.0 on does. */
     private static final List<String> STORE_RELEASES = FixtureVersions.versionsWith("lifecycle-store", List.of("2.2.0", "2.3.0"));
-    private static final Path STORE_DIR = FixtureVersions.CLI.resolve("2.3.0").resolve("lifecycle-store");
-    private static final Path LIFECYCLE_DIR = FixtureVersions.CLI.resolve("2.3.0").resolve("lifecycle");
 
     /** Every captured store case: an exact guard, so a lost case can't shrink the replay. */
     private static final Set<String> STORE_CASES = Set.of("store-pointer-with-block", "store-with-broken-block",
@@ -73,9 +74,9 @@ class LifecycleConfigLocatorContractTest {
     }
 
     /** Rebuilds a store case's layout under {@code tmp}; returns the directory the CLI ran in. */
-    private static Path buildStore(String name, Path tmp) throws IOException {
+    private static Path buildStore(String version, String name, Path tmp) throws IOException {
         Path project = tmp.resolve("demo-project"), home = tmp.resolve("home");
-        JsonObject layout = JsonParser.parseString(CliFixtures.text("2.3.0/lifecycle-store/" + name + "/layout.json"))
+        JsonObject layout = JsonParser.parseString(CliFixtures.text(version + "/lifecycle-store/" + name + "/layout.json"))
                 .getAsJsonObject();
         Files.createDirectories(project);
         for (JsonElement dir : layout.getAsJsonArray("dirs")) {
@@ -185,7 +186,12 @@ class LifecycleConfigLocatorContractTest {
     @Test
     void theRootIsReadAsTheCaptureCarriesIt() throws IOException {
         List<Path> captures = new ArrayList<>();
-        for (Path dir : List.of(STORE_DIR, LIFECYCLE_DIR, FixtureVersions.CLI.resolve("2.2.0").resolve("lifecycle-store"))) {
+        List<Path> dirs = new ArrayList<>(List.of(FixtureVersions.CLI.resolve("2.2.0").resolve("lifecycle-store")));
+        for (String v : LIFECYCLE) {
+            dirs.add(FixtureVersions.CLI.resolve(v).resolve("lifecycle-store"));
+            dirs.add(FixtureVersions.CLI.resolve(v).resolve("lifecycle"));
+        }
+        for (Path dir : dirs) {
             try (Stream<Path> files = Files.walk(dir)) {
                 captures.addAll(files.filter(f -> f.getFileName().toString().equals("validate-all.json")).toList());
             }
@@ -223,50 +229,56 @@ class LifecycleConfigLocatorContractTest {
 
     @Test
     void aStoreCaseIssueLandsAtTheFileTheCliRead(@TempDir Path tmp) throws IOException {
-        for (String name : STORE_CASES) {
-            if (ENVELOPES.containsKey(name) || VALID_STORE.contains(name)) continue;
-            Path dir = Files.createDirectories(tmp.resolve(name));
-            Path cwd = buildStore(name, dir);
-            assertLocated(name, run("2.3.0", "lifecycle-store", name, dir.resolve("demo-project"), dir.resolve("home")),
-                    cwd, dir);
+        for (String v : LIFECYCLE) {
+            for (String name : STORE_CASES) {
+                if (ENVELOPES.containsKey(name) || VALID_STORE.contains(name)) continue;
+                Path dir = Files.createDirectories(tmp.resolve(v).resolve(name));
+                Path cwd = buildStore(v, name, dir);
+                assertLocated(name, run(v, "lifecycle-store", name, dir.resolve("demo-project"), dir.resolve("home")),
+                        cwd, dir);
+            }
         }
     }
 
     @Test
     void aProjectRootCaseIssueLandsAtItsConfig(@TempDir Path tmp) throws IOException {
-        int checked = 0;
-        try (Stream<Path> cases = Files.list(LIFECYCLE_DIR)) {
-            for (Path c : cases.filter(Files::isDirectory).sorted().toList()) {
-                String name = c.getFileName().toString();
-                Path dir = Files.createDirectories(tmp.resolve(name));
-                Path project = dir.resolve("demo-project");
-                CliRunner.CliResult run = run("2.3.0", "lifecycle", name, project, dir.resolve("home"));
-                ValidationResult parsed;
-                try {
-                    parsed = CliOutputParser.parseJsonOutput(run);
-                } catch (CliOutputParser.CliErrorResponseException e) {
-                    continue; // unparseable config: reported at the config file by configErrorResult (OpenSpecValidateCliErrorFallbackTest)
+        for (String v : LIFECYCLE) {
+            int checked = 0;
+            try (Stream<Path> cases = Files.list(FixtureVersions.CLI.resolve(v).resolve("lifecycle"))) {
+                for (Path c : cases.filter(Files::isDirectory).sorted().toList()) {
+                    String name = c.getFileName().toString();
+                    Path dir = Files.createDirectories(tmp.resolve(v).resolve(name));
+                    Path project = dir.resolve("demo-project");
+                    CliRunner.CliResult run = run(v, "lifecycle", name, project, dir.resolve("home"));
+                    ValidationResult parsed;
+                    try {
+                        parsed = CliOutputParser.parseJsonOutput(run);
+                    } catch (CliOutputParser.CliErrorResponseException e) {
+                        continue; // unparseable config: reported at the config file by configErrorResult (OpenSpecValidateCliErrorFallbackTest)
+                    }
+                    if (parsed.issues().stream().noneMatch(i -> i.filePath().equals(LifecycleConfigLocator.PSEUDO_PATH))) {
+                        continue;
+                    }
+                    Files.createDirectories(project.resolve("openspec"));
+                    Files.writeString(project.resolve("openspec/config.yaml"), CliFixtures.text(v + "/lifecycle/" + name + "/config.yaml"));
+                    assertLocated(name, run, project, dir);
+                    checked++;
                 }
-                if (parsed.issues().stream().noneMatch(i -> i.filePath().equals(LifecycleConfigLocator.PSEUDO_PATH))) {
-                    continue;
-                }
-                Files.createDirectories(project.resolve("openspec"));
-                Files.writeString(project.resolve("openspec/config.yaml"), CliFixtures.text("2.3.0/lifecycle/" + name + "/config.yaml"));
-                assertLocated(name, run, project, dir);
-                checked++;
             }
+            assertTrue(checked >= 20, "replayed " + checked);
         }
-        assertTrue(checked >= 20, "replayed " + checked);
     }
 
     @Test
     void aValidBlockLeavesNothingToLocate(@TempDir Path tmp) {
-        for (String name : VALID) {
-            CliRunner.CliResult run = run("2.3.0", "lifecycle", name, tmp, tmp);
-            ValidationResult parsed = CliOutputParser.parseJsonOutput(run);
-            ValidationResult located = LifecycleConfigLocator.locate(parsed, CliOutputParser.readRoot(run), tmp, null);
-            assertTrue(located.passed(), name);
-            assertEquals(List.of(), located.issues(), name);
+        for (String v : LIFECYCLE) {
+            for (String name : VALID) {
+                CliRunner.CliResult run = run(v, "lifecycle", name, tmp, tmp);
+                ValidationResult parsed = CliOutputParser.parseJsonOutput(run);
+                ValidationResult located = LifecycleConfigLocator.locate(parsed, CliOutputParser.readRoot(run), tmp, null);
+                assertTrue(located.passed(), name);
+                assertEquals(List.of(), located.issues(), name);
+            }
         }
     }
 
@@ -301,34 +313,36 @@ class LifecycleConfigLocatorContractTest {
      */
     @Test
     void theInvalidRowsFileIsTheOneTheClisFixNames(@TempDir Path tmp) throws IOException {
-        Pattern fixFile = Pattern.compile("^Fix lifecycle: in (\\S+), then");
-        int checked = 0;
-        for (String name : STORE_CASES) {
-            if (ENVELOPES.containsKey(name) || VALID_STORE.contains(name)) continue;
-            Path dir = Files.createDirectories(tmp.resolve(name));
-            Path cwd = buildStore(name, dir);
-            Path project = dir.resolve("demo-project"), home = dir.resolve("home");
-            String base = "2.3.0/lifecycle-store/" + name + "/lifecycle-actions.json";
-            JsonObject status = JsonParser.parseString(rewrite(CliFixtures.text(base), project, home)).getAsJsonObject()
-                    .getAsJsonArray("status").get(0).getAsJsonObject();
-            assertEquals("invalid_lifecycle_config", status.get("code").getAsString(), name + ": capture precondition");
-            Matcher m = fixFile.matcher(status.get("fix").getAsString());
-            assertTrue(m.find(), name + ": " + status.get("fix"));
-            // The resolution the tree passes, as the plugin's resolver gives it for this layout: the root, its source
-            // and store id (the resolver matches the CLI's on store layouts, StoreRootContractTest), here taken from
-            // the run's own root. The production conversion (SpecTreeModel.invalidConfigFile) does the rest.
-            CliOutputParser.ValidateRoot cliRoot = CliOutputParser.readRoot(run("2.3.0", "lifecycle-store", name, project, home));
-            assertNotNull(cliRoot, name);
-            RootResolution resolution = new RootResolution(Path.of(cliRoot.path()), switch (cliRoot.source()) {
-                case "declared" -> RootResolution.Source.DECLARED;
-                case "global_default" -> RootResolution.Source.GLOBAL_DEFAULT;
-                default -> RootResolution.Source.NEAREST;
-            }, cliRoot.storeId(), null, null);
-            Path picked = com.johnnyblabs.openspec.toolwindow.SpecTreeModel.invalidConfigFile(resolution, cwd);
-            assertNotNull(picked, name);
-            assertTrue(Files.isSameFile(Path.of(m.group(1)), picked), name + ": " + picked + " vs " + m.group(1));
-            checked++;
+        for (String v : LIFECYCLE) {
+            Pattern fixFile = Pattern.compile("^Fix lifecycle: in (\\S+), then");
+            int checked = 0;
+            for (String name : STORE_CASES) {
+                if (ENVELOPES.containsKey(name) || VALID_STORE.contains(name)) continue;
+                Path dir = Files.createDirectories(tmp.resolve(v).resolve(name));
+                Path cwd = buildStore(v, name, dir);
+                Path project = dir.resolve("demo-project"), home = dir.resolve("home");
+                String base = v + "/lifecycle-store/" + name + "/lifecycle-actions.json";
+                JsonObject status = JsonParser.parseString(rewrite(CliFixtures.text(base), project, home)).getAsJsonObject()
+                        .getAsJsonArray("status").get(0).getAsJsonObject();
+                assertEquals("invalid_lifecycle_config", status.get("code").getAsString(), name + ": capture precondition");
+                Matcher m = fixFile.matcher(status.get("fix").getAsString());
+                assertTrue(m.find(), name + ": " + status.get("fix"));
+                // The resolution the tree passes, as the plugin's resolver gives it for this layout: the root, its source
+                // and store id (the resolver matches the CLI's on store layouts, StoreRootContractTest), here taken from
+                // the run's own root. The production conversion (SpecTreeModel.invalidConfigFile) does the rest.
+                CliOutputParser.ValidateRoot cliRoot = CliOutputParser.readRoot(run(v, "lifecycle-store", name, project, home));
+                assertNotNull(cliRoot, name);
+                RootResolution resolution = new RootResolution(Path.of(cliRoot.path()), switch (cliRoot.source()) {
+                    case "declared" -> RootResolution.Source.DECLARED;
+                    case "global_default" -> RootResolution.Source.GLOBAL_DEFAULT;
+                    default -> RootResolution.Source.NEAREST;
+                }, cliRoot.storeId(), null, null);
+                Path picked = com.johnnyblabs.openspec.toolwindow.SpecTreeModel.invalidConfigFile(resolution, cwd);
+                assertNotNull(picked, name);
+                assertTrue(Files.isSameFile(Path.of(m.group(1)), picked), name + ": " + picked + " vs " + m.group(1));
+                checked++;
+            }
+            assertTrue(checked >= 8, "checked " + checked);
         }
-        assertTrue(checked >= 8, "checked " + checked);
     }
 }

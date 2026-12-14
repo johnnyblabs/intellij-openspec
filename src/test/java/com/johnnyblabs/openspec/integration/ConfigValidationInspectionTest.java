@@ -163,6 +163,7 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
     }
 
     /** 2.3.0 parses a config whose only YAML problem is an alias with no anchor inside the lifecycle: block. */
+        // 2.3.0 here is a sample: the first release with the relaxed lifecycle parse. The test sets the version; it replays no CLI output.
     public void testAnAliasOnlyTheLifecycleBlockHoldsIsNoSyntaxErrorOn230() throws Exception {
         follow("2.3.0");
         PsiFile file = writeOpenspecConfig(fixture("2.3.0/lifecycle/unresolved-alias/config.yaml"));

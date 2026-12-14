@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.services;
 
+import com.johnnyblabs.openspec.CliFixtureSuite;
 import com.johnnyblabs.openspec.util.CliRunner;
 
 import com.intellij.openapi.project.Project;
@@ -32,8 +33,12 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
+@CliFixtureSuite
 @ExtendWith(MockitoExtension.class)
 class VerificationServiceTest {
+
+    /** The newest release that captured task-progress/: a re-capture of a newer release moves the replay to it. */
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("task-progress", java.util.List.of("2.3.0")).getLast();
 
     @Mock Project project;
     @Mock DirectApiService aiService;
@@ -140,7 +145,7 @@ class VerificationServiceTest {
             Path changeDir = createChangeDir("t-nested-glob");
             Files.writeString(changeDir.resolve("proposal.md"), "x");
             Files.writeString(changeDir.resolve("tasks.md"), "- [x] only one, all done\n");
-            CliRunner.CliResult apply = capturedApply("2.3.0/task-progress/tracks/apply/t-nested-glob");
+            CliRunner.CliResult apply = capturedApply(NEWEST + "/task-progress/tracks/apply/t-nested-glob");
             TaskProgress.setForTest((p, args) -> apply, true);
 
             VerificationReport report = service.verify("t-nested-glob");
@@ -152,7 +157,7 @@ class VerificationServiceTest {
         @Test
         void an_unreadable_tracked_file_is_not_verified_with_its_reason() throws IOException {
             createChangeDir("t-unreadable");
-            CliRunner.CliResult apply = capturedApply("2.3.0/task-progress/tracks/apply/t-unreadable");
+            CliRunner.CliResult apply = capturedApply(NEWEST + "/task-progress/tracks/apply/t-unreadable");
             TaskProgress.setForTest((p, args) -> apply, true);
             List<VerificationFinding> tasks = taskFindings(service.verify("t-unreadable"));
             assertEquals(1, tasks.size(), tasks.toString());
@@ -194,7 +199,7 @@ class VerificationServiceTest {
         void with_no_task_tracking_the_task_check_is_not_applicable() throws IOException {
             Path changeDir = createChangeDir("t-no-apply-block");
             Files.writeString(changeDir.resolve("proposal.md"), "x");
-            CliRunner.CliResult apply = capturedApply("2.3.0/task-progress/tracks/apply/t-no-apply-block");
+            CliRunner.CliResult apply = capturedApply(NEWEST + "/task-progress/tracks/apply/t-no-apply-block");
             TaskProgress.setForTest((p, args) -> apply, true);
 
             VerificationReport report = service.verify("t-no-apply-block");

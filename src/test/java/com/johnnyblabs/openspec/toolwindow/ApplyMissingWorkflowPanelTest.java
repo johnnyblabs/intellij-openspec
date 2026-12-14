@@ -114,6 +114,7 @@ public class ApplyMissingWorkflowPanelTest extends ContinueIconButtonTestBase {
         assertNull("no tab was opened", workflowPanel.lastEditorTabPromptForTest());
     }
 
+        // 2.3.0 here is a sample: the first release whose skills carry the lifecycle checkpoints the panel looks for.
     public void testAToolNeverSetUpWhileAnotherHasApplyIsToldToSetItUp() throws Exception {
         project("2.3.0", true); // Claude Code has apply; Cursor, selected, was never set up
         apply(DeliveryMode.CLIPBOARD, "Cursor");

@@ -28,7 +28,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class LifecycleValidateContractTest {
 
-    private static final Path DIR = FixtureVersions.CLI.resolve("2.3.0").resolve("lifecycle");
+    /** Every captured release from the one the replayed behaviour arrived in. */
+    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")), "2.3.0");
+
 
     /** Every captured case: an exact guard, so a lost case can't shrink the replay. */
     private static final Set<String> CASES = Set.of("unconfigured", "ok", "empty-block", "actions-without-triggers",
@@ -91,50 +93,58 @@ class LifecycleValidateContractTest {
 
     @Test
     void theCapturedCasesAreExactlyTheSet() throws IOException {
-        try (Stream<Path> dirs = Files.list(DIR)) {
-            Set<String> found = new TreeSet<>(dirs.filter(Files::isDirectory).map(d -> d.getFileName().toString()).toList());
-            assertEquals(new TreeSet<>(CASES), found);
+        for (String v : LIFECYCLE) {
+            try (Stream<Path> dirs = Files.list(FixtureVersions.CLI.resolve(v).resolve("lifecycle"))) {
+                Set<String> found = new TreeSet<>(dirs.filter(Files::isDirectory).map(d -> d.getFileName().toString()).toList());
+                assertEquals(new TreeSet<>(CASES), found, v);
+            }
         }
     }
 
     @Test
     void aBrokenBlockFailsValidateAllWithOneConfigErrorPerProblem() {
-        int checked = 0;
-        for (String name : CASES) {
-            if (VALID.contains(name) || UNPARSEABLE.contains(name) || NEWLY_REFUSED.contains(name)) continue;
-            CliRunner.CliResult run = run("2.3.0", name, "validate-all");
-            assertEquals(1, run.exitCode(), "capture precondition: " + name + " exits 1");
-            List<String> cli = configIssues(run);
-            assertNotNull(cli, name + ": the capture has a config item");
-            ValidationResult result = CliOutputParser.parseJsonOutput(run);
-            assertFalse(result.passed(), name);
-            List<ValidationIssue> parsed = lifecycleIssues(result);
-            assertEquals(cli, parsed.stream().map(ValidationIssue::message).toList(), name);
-            assertTrue(parsed.stream().allMatch(i -> i.severity() == ValidationIssue.Severity.ERROR), name);
-            checked++;
+        for (String v : LIFECYCLE) {
+            int checked = 0;
+            for (String name : CASES) {
+                if (VALID.contains(name) || UNPARSEABLE.contains(name) || NEWLY_REFUSED.contains(name)) continue;
+                CliRunner.CliResult run = run(v, name, "validate-all");
+                assertEquals(1, run.exitCode(), "capture precondition: " + name + " exits 1");
+                List<String> cli = configIssues(run);
+                assertNotNull(cli, name + ": the capture has a config item");
+                ValidationResult result = CliOutputParser.parseJsonOutput(run);
+                assertFalse(result.passed(), name);
+                List<ValidationIssue> parsed = lifecycleIssues(result);
+                assertEquals(cli, parsed.stream().map(ValidationIssue::message).toList(), name);
+                assertTrue(parsed.stream().allMatch(i -> i.severity() == ValidationIssue.Severity.ERROR), name);
+                checked++;
+            }
+            assertEquals(CASES.size() - VALID.size() - UNPARSEABLE.size() - NEWLY_REFUSED.size(), checked);
         }
-        assertEquals(CASES.size() - VALID.size() - UNPARSEABLE.size() - NEWLY_REFUSED.size(), checked);
     }
 
     @Test
     void aValidBlockPassesWithNoConfigIssue() {
-        for (String name : VALID) {
-            ValidationResult result = CliOutputParser.parseJsonOutput(run("2.3.0", name, "validate-all"));
-            assertTrue(result.passed(), name);
-            assertEquals(List.of(), lifecycleIssues(result), name);
+        for (String v : LIFECYCLE) {
+            for (String name : VALID) {
+                ValidationResult result = CliOutputParser.parseJsonOutput(run(v, name, "validate-all"));
+                assertTrue(result.passed(), name);
+                assertEquals(List.of(), lifecycleIssues(result), name);
+            }
+            assertNull(configIssues(run(v, "unconfigured", "validate-all")), "no block, no config item");
+            assertEquals(List.of(), configIssues(run(v, "ok", "validate-all")), "a valid block is a passing item");
         }
-        assertNull(configIssues(run("2.3.0", "unconfigured", "validate-all")), "no block, no config item");
-        assertEquals(List.of(), configIssues(run("2.3.0", "ok", "validate-all")), "a valid block is a passing item");
     }
 
     @Test
     void onlyValidateAllChecksTheBlock() {
-        for (String name : CASES) {
-            if (UNPARSEABLE.contains(name) || NEWLY_REFUSED.contains(name)) continue;
-            CliRunner.CliResult run = run("2.3.0", name, "validate-changes");
-            assertEquals(0, run.exitCode(), name);
-            assertNull(configIssues(run), name + ": --changes carries no config item");
-            assertTrue(CliOutputParser.parseJsonOutput(run).passed(), name);
+        for (String v : LIFECYCLE) {
+            for (String name : CASES) {
+                if (UNPARSEABLE.contains(name) || NEWLY_REFUSED.contains(name)) continue;
+                CliRunner.CliResult run = run(v, name, "validate-changes");
+                assertEquals(0, run.exitCode(), name);
+                assertNull(configIssues(run), name + ": --changes carries no config item");
+                assertTrue(CliOutputParser.parseJsonOutput(run).passed(), name);
+            }
         }
     }
 
@@ -155,24 +165,26 @@ class LifecycleValidateContractTest {
 
     @Test
     void twoThreeConfinesSomeYamlErrorsToTheBlockWhereTwoTwoRefusedTheFile() {
-        for (String name : RELAXED) {
-            ValidationResult specs = CliOutputParser.parseJsonOutput(run("2.3.0", name, "validate-specs"));
-            assertTrue(specs.passed(), "2.3.0 " + name + ": the rest of the config still parses");
-            CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
-                    () -> CliOutputParser.parseJsonOutput(run("2.2.0", name, "validate-specs")), "2.2.0 " + name);
-            assertEquals("unparseable_config", e.code(), "2.2.0 " + name);
-        }
-        for (String name : NEWLY_REFUSED) {
-            assertTrue(CliOutputParser.parseJsonOutput(run("2.2.0", name, "validate-specs")).passed(), "2.2.0 " + name);
-            CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
-                    () -> CliOutputParser.parseJsonOutput(run("2.3.0", name, "validate-specs")), "2.3.0 " + name);
-            assertEquals("unparseable_config", e.code(), "2.3.0 " + name);
-        }
-        for (String name : UNPARSEABLE) {
-            for (String version : FixtureVersions.versionsWith("lifecycle", List.of("2.2.0", "2.3.0"))) {
+        for (String v : LIFECYCLE) {
+            for (String name : RELAXED) {
+                ValidationResult specs = CliOutputParser.parseJsonOutput(run(v, name, "validate-specs"));
+                assertTrue(specs.passed(), v + " " + name + ": the rest of the config still parses");
                 CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
-                        () -> CliOutputParser.parseJsonOutput(run(version, name, "validate-specs")), version + " " + name);
-                assertEquals("unparseable_config", e.code(), version + " " + name);
+                        () -> CliOutputParser.parseJsonOutput(run("2.2.0", name, "validate-specs")), "2.2.0 " + name);
+                assertEquals("unparseable_config", e.code(), "2.2.0 " + name);
+            }
+            for (String name : NEWLY_REFUSED) {
+                assertTrue(CliOutputParser.parseJsonOutput(run("2.2.0", name, "validate-specs")).passed(), "2.2.0 " + name);
+                CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
+                        () -> CliOutputParser.parseJsonOutput(run(v, name, "validate-specs")), v + " " + name);
+                assertEquals("unparseable_config", e.code(), v + " " + name);
+            }
+            for (String name : UNPARSEABLE) {
+                for (String version : FixtureVersions.versionsWith("lifecycle", List.of("2.2.0", v))) {
+                    CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
+                            () -> CliOutputParser.parseJsonOutput(run(version, name, "validate-specs")), version + " " + name);
+                    assertEquals("unparseable_config", e.code(), version + " " + name);
+                }
             }
         }
     }

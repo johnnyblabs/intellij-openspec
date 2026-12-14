@@ -19,7 +19,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class CliYamlTest {
 
-    private static final Path CAPTURES = FixtureVersions.CLI.resolve("2.3.0/config-yaml");
+    /** The newest release that captured config-yaml/: a re-capture of a newer release moves the replay to it. */
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("config-yaml", java.util.List.of("2.3.0")).getLast();
+
+    private static final Path CAPTURES = FixtureVersions.CLI.resolve(NEWEST + "/config-yaml");
 
     private static String config(String name) throws IOException {
         return Files.readString(CAPTURES.resolve(name).resolve("config.yaml"));

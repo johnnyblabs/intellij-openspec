@@ -35,7 +35,10 @@ import java.util.function.BooleanSupplier;
  */
 public class LifecycleValidatePlatformTest extends HeavyPlatformTestCase {
 
-    private static final String UNKNOWN_HOOK = CliFixtures.text("2.3.0/lifecycle/unknown-hook/config.yaml")
+    /** The newest release that captured lifecycle/: a re-capture of a newer release moves the replay to it. */
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")).getLast();
+
+    private static final String UNKNOWN_HOOK = CliFixtures.text(NEWEST + "/lifecycle/unknown-hook/config.yaml")
             .replace("schema: spec-driven\n", ""); // no schema: the built-in check reports at the same file
 
     private Path machine;
@@ -66,11 +69,11 @@ public class LifecycleValidatePlatformTest extends HeavyPlatformTestCase {
 
     /** A captured 2.3.0 run, its sanitized paths pointed at this test's project and machine directory. */
     private CliRunner.CliResult capture(String path) throws Exception {
-        String stdout = CliFixtures.text("2.3.0/" + path + "/validate-all.json")
+        String stdout = CliFixtures.text(NEWEST + "/" + path + "/validate-all.json")
                 // Forward slashes: this is JSON text, where a Windows backslash would be an escape.
                 .replace("/fixture/demo-project", base.toRealPath().toString().replace('\\', '/'))
                 .replace("/fixture/home", machine.toString().replace('\\', '/'));
-        return new CliRunner.CliResult(Integer.parseInt(CliFixtures.text("2.3.0/" + path + "/validate-all.exit").strip()),
+        return new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(NEWEST + "/" + path + "/validate-all.exit").strip()),
                 stdout, "");
     }
 
@@ -184,7 +187,7 @@ public class LifecycleValidatePlatformTest extends HeavyPlatformTestCase {
     // ---- What the CLI refuses before any item -------------------------------------------------------------------
 
     public void testASyntaxErrorInTheBlockIsAlreadyReportedAtTheConfigFile() throws Exception {
-        write(base.resolve("openspec/config.yaml"), CliFixtures.text("2.3.0/lifecycle/syntax-error-in-block/config.yaml"));
+        write(base.resolve("openspec/config.yaml"), CliFixtures.text(NEWEST + "/lifecycle/syntax-error-in-block/config.yaml"));
         ValidationResult result = route(capture("lifecycle/syntax-error-in-block"));
         assertFalse(result.passed());
         String expected = OpenSpecFileUtil.openspecPath(getProject()) + "/config.yaml";

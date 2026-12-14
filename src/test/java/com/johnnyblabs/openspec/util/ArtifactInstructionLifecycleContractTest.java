@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class ArtifactInstructionLifecycleContractTest {
 
+    /** Every captured release from the one the replayed behaviour arrived in. */
+    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")), "2.3.0");
+
     private static final List<String> VERSIONS = FixtureVersions.versionsWith("lifecycle/ok", List.of("2.2.0", "2.3.0"));
 
     private static JsonObject json(String path) {
@@ -52,25 +55,29 @@ class ArtifactInstructionLifecycleContractTest {
 
     @Test
     void anArtifactNamedCreateReadsAsAnArtifact() {
-        String path = "2.3.0/lifecycle-apply/custom-create-artifact/instructions-create-artifact.json";
-        assertEquals("0", CliFixtures.text("2.3.0/lifecycle-apply/custom-create-artifact/instructions-create-artifact.exit").strip());
-        JsonObject raw = json(path);
-        assertFalse(raw.has("lifecycle") || raw.has("lifecycleError"), "an artifact read, not the create surface");
+        for (String v : LIFECYCLE) {
+            String path = v + "/lifecycle-apply/custom-create-artifact/instructions-create-artifact.json";
+            assertEquals("0", CliFixtures.text(v + "/lifecycle-apply/custom-create-artifact/instructions-create-artifact.exit").strip());
+            JsonObject raw = json(path);
+            assertFalse(raw.has("lifecycle") || raw.has("lifecycleError"), "an artifact read, not the create surface");
 
-        ArtifactInstruction read = parse(path);
-        assertEquals("create", read.artifactId());
-        assertEquals(raw.get("outputPath").getAsString(), read.outputPath());
-        assertEquals(raw.get("instruction").getAsString(), read.instruction());
+            ArtifactInstruction read = parse(path);
+            assertEquals("create", read.artifactId());
+            assertEquals(raw.get("outputPath").getAsString(), read.outputPath());
+            assertEquals(raw.get("instruction").getAsString(), read.instruction());
+        }
     }
 
     @Test
     void theCreateSurfaceIsNotAnArtifactRead() {
-        // The negative control: without --change, `instructions create` is the project check, whose shape has no
-        // artifact. A reader that took it for an artifact read would get no artifact id or instruction.
-        JsonObject surface = json("2.3.0/lifecycle/ok/instructions-create.json");
-        assertTrue(surface.has("root") && surface.has("lifecycle"), "capture precondition");
-        ArtifactInstruction misread = parse("2.3.0/lifecycle/ok/instructions-create.json");
-        assertNull(misread.artifactId());
-        assertNull(misread.instruction());
+        for (String v : LIFECYCLE) {
+            // The negative control: without --change, `instructions create` is the project check, whose shape has no
+            // artifact. A reader that took it for an artifact read would get no artifact id or instruction.
+            JsonObject surface = json(v + "/lifecycle/ok/instructions-create.json");
+            assertTrue(surface.has("root") && surface.has("lifecycle"), "capture precondition");
+            ArtifactInstruction misread = parse(v + "/lifecycle/ok/instructions-create.json");
+            assertNull(misread.artifactId());
+            assertNull(misread.instruction());
+        }
     }
 }

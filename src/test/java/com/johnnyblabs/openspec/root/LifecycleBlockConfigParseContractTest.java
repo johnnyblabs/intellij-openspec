@@ -33,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class LifecycleBlockConfigParseContractTest {
 
+    /** Every captured release from the one the replayed behaviour arrived in. */
+    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")), "2.3.0");
+
     private static final List<String> RELEASES = FixtureVersions.versionsWith("lifecycle", List.of("2.2.0", "2.3.0"));
     private static final int MIN_CASES = 53;
 
@@ -109,43 +112,49 @@ class LifecycleBlockConfigParseContractTest {
     /** What 2.3.0 read from each config it parsed: {@code instructions create} reports its {@code context}. */
     @Test
     void theValuesReadOn230AreTheCliOwn() throws IOException {
-        int checked = 0;
-        for (String name : cases("2.3.0")) {
-            if (!cliParses("2.3.0", name) || DIFFERENT.containsKey("2.3.0/" + name)) continue;
-            JsonObject create = JsonParser.parseString(
-                    Files.readString(dir("2.3.0").resolve(name).resolve("instructions-create.json"))).getAsJsonObject();
-            String context = create.has("context") ? create.get("context").getAsString() : null;
-            assertEquals(context, load("2.3.0", name).config().getContext(), name);
-            checked++;
+        for (String v : LIFECYCLE) {
+            int checked = 0;
+            for (String name : cases(v)) {
+                if (!cliParses(v, name) || DIFFERENT.containsKey(v + "/" + name)) continue;
+                JsonObject create = JsonParser.parseString(
+                        Files.readString(dir(v).resolve(name).resolve("instructions-create.json"))).getAsJsonObject();
+                String context = create.has("context") ? create.get("context").getAsString() : null;
+                assertEquals(context, load(v, name).config().getContext(), name);
+                checked++;
+            }
+            assertTrue(checked >= 30, "most cases parse on 2.3.0: " + checked);
         }
-        assertTrue(checked >= 30, "most cases parse on 2.3.0: " + checked);
     }
 
     /** The cases that decide the rule: the releases disagree, and the plugin follows each. */
     @Test
     void theReleasesDisagreeWhereTheRuleChanged() throws IOException {
-        for (String name : List.of("unresolved-alias", "lifecycle-first", "alias-block-first", "flow-root",
-                "complex-key-before-block", "value-named-lifecycle")) {
-            assertFalse(cliParses("2.2.0", name), name);
-            assertTrue(cliParses("2.3.0", name), name);
-            assertFalse(pluginParses("2.2.0", name), name);
-            assertTrue(pluginParses("2.3.0", name), name);
-        }
-        for (String name : List.of("anchor-in-block-alias-outside", "merge-key-from-block", "anchored-key-used-outside")) {
-            assertTrue(cliParses("2.2.0", name), name + ": 2.3.0 is the stricter release here");
-            assertFalse(cliParses("2.3.0", name), name);
-            assertTrue(pluginParses("2.2.0", name), name);
-            assertFalse(pluginParses("2.3.0", name), name);
+        for (String v : LIFECYCLE) {
+            for (String name : List.of("unresolved-alias", "lifecycle-first", "alias-block-first", "flow-root",
+                    "complex-key-before-block", "value-named-lifecycle")) {
+                assertFalse(cliParses("2.2.0", name), name);
+                assertTrue(cliParses(v, name), name);
+                assertFalse(pluginParses("2.2.0", name), name);
+                assertTrue(pluginParses(v, name), name);
+            }
+            for (String name : List.of("anchor-in-block-alias-outside", "merge-key-from-block", "anchored-key-used-outside")) {
+                assertTrue(cliParses("2.2.0", name), name + ": 2.3.0 is the stricter release here");
+                assertFalse(cliParses(v, name), name);
+                assertTrue(pluginParses("2.2.0", name), name);
+                assertFalse(pluginParses(v, name), name);
+            }
         }
     }
 
     /** A missing release reads as the newest, so the replay's 2.3.0 verdicts are what a version-less read gives. */
     @Test
     void noReleaseReadsAsTheNewest() throws IOException {
-        for (String name : cases("2.3.0")) {
-            Path file = config("2.3.0", name);
-            assertEquals(pluginParses("2.3.0", name),
-                    !"unparseable".equals(RootResolver.readPointer(file, null).malformed()), name);
+        for (String v : LIFECYCLE) {
+            for (String name : cases(v)) {
+                Path file = config(v, name);
+                assertEquals(pluginParses(v, name),
+                        !"unparseable".equals(RootResolver.readPointer(file, null).malformed()), name);
+            }
         }
     }
 }

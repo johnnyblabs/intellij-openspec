@@ -1151,6 +1151,28 @@ Also from `scripts/capture-lifecycle.py`: twelve cases, each a project beside a 
 - **`lifecycle actions`** answers `invalid_lifecycle_config` wherever `validate --all` fails the config item, and the root's envelope where the root can't be resolved. Wherever `instructions apply` answers, it reports the same root as `lifecycle actions`, and carries `lifecycle` or `lifecycleError` to match.
 - On 2.2.0 every case but the envelopes passes with no config item, and `lifecycle` is an unknown command (exit 1, empty stdout).
 
+
+## `2.4.0/` and `2.4.1/` — presets, dedicated store checkouts, the global-skill guard
+
+Real CLI **2.4.0** captures (released 2026-12-11, `dist.integrity` `sha512-FJTFweSS7fTSRQkK3wPkQk7j+QbBqHi4RX30uGQMJpJVtffaPyM/sIdTXOKwyiNAYFZVV6lOeqqWO8fQVT7eRQ==`) and **2.4.1** captures (released 2026-12-12, `sha512-sHQEVw9/o4K4CVLONr8kt2zIAUqruOw8snOz7AS4SdaXuecGLLJgkyO0/GXC5pD6ad2SLltXkm57+Cs4gGlI+A==`), captured 2026-12-14 with every script that captured 2.3.0, from the shared scratch cache (`scripts/lib`), never a pinned `npx`. `archive-2.4.0/`, `archive-2.4.1/`, `bulk-archive-template/2.4.0/` and `2.4.1/` are new, and no older release's capture changed. `scripts/capture-ai-tools-fixtures.py` writes `detect/` only for the newest release it is given, so 2.4.0's was captured by a second run with `CAPTURE_VERSIONS=2.4.0`. `engines.json` is the package's `engines` (`node >=22.20.0`, as 2.3.0).
+
+These captures re-run the families that existed on 2.3.0. The models 2.4 adds (presets, the `store:` map and dedicated checkouts, the global-skill guard on update and init, the saved `skillsScope`) get their own families in the changes that handle them.
+
+**The same as 2.3.0, apart from version stamps and `durationMs`:**
+- the validate parity corpora (default and strict, 1.x and 2x), so validation verdicts are 2.3.0's on both releases;
+- `workflows.json` and `workflow-invocations.json`.
+
+**What differs:**
+- **Skill text.** 2.4.0 rewrites the project-root guard in every workflow skill, and 2.4.1 rewrites the router skill and its description. So the skill texts in `explore/`, `skill-2x/`, `tool-list.json` and `update-migration/texts.json` change, and so do the fingerprints in layouts and update plans. `released-2x-skill-fingerprints.txt` gains both releases' texts: 335 fingerprints, from 2.0.0 through 2.4.1.
+- **Router references.** 2.4.1 adds `references/project-config.md`. `router-reference-fingerprints.txt` gains three fingerprints.
+- **Update dry run.** The plan gains `asks` from 2.4.0 and `globalSkills` from 2.4.1. The plugin's plan reader ignores both for now.
+- **Help.** `help/openspec.txt` lists `preset`, and `help/store-bind.txt` and `help/store-unbind.txt` are new. On 2.4.1, `--force` also discards affected global skill edits: "Rewrite current skills and discard affected global skill edits" for `update`, and "Clean up legacy files and discard affected global skill edits" for `init` (2.4.0 keeps 2.3.0's wording).
+- **Store declarations.** A malformed `store:` now reads "…the store key must be a store id, or a map with id and checkout." The plugin still says 2.3's words, so this is a known gap (`store-dedicated-checkouts`).
+- **Retire markers.** A `retire_capabilities` marker with no `schema:` gives "schema: schema or preset is required", because `schema` became optional beside `preset`. The plugin still gives the 2.3 reason, so this is a known gap (`change-metadata-preset`).
+- **Machine lists.** `machine-homes/package.json` records skills 1.9.0 on 2.4.0 and 1.9.1 on 2.4.1, with the same agent table and rules hash as 2.1.0–2.3.0. `machine-skills-folders.txt` and `machine-tool-markers.txt` were rewritten from 2.4.1 and changed only in their header line.
+- **`update-migration/`.** It holds 2.3.0's cases except `shared-2x-edited-from-2.2.0`, which only 2.3.0 captures.
+- The version stamps, and the `dist.integrity` in `store-root/world.json`.
+
 ## `<version>/skill-lookup/` — which folders a release counts for a tool's skill, and which copy it reads
 
 From `scripts/capture-skill-lookup.py`, on 1.6.0, 1.7.0, 1.8.0, 1.10.0, 1.11.0, 1.14.0, 1.17.0, 2.0.0, 2.1.0, 2.1.1, 2.2.0 and 2.3.0, the releases where the folders, the rules or the shared roots change. One node process per release runs every case through that release's own `dist/core/shared/tool-detection.js`, with HOME and USERPROFILE isolated.

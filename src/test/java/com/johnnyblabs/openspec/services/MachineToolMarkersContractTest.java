@@ -27,8 +27,16 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class MachineToolMarkersContractTest {
 
-    /** The release the shipped table is written from (its header names it): the newest machine-homes capture. */
-    static final String NEWEST = "2.3.0";
+    /** The release the shipped table is written from, as its header names it, so a re-written table moves the replay. */
+    static final String NEWEST = writtenFrom();
+
+    private static String writtenFrom() {
+        try {
+            return MachineHomesContractTest.writtenFrom(MachineHomesContractTest.SHIPPED_LISTS.get(1));
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
 
     @TempDir
     Path tmp;

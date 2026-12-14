@@ -17,6 +17,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
 
+    /** The newest release that captured lifecycle/: a re-capture of a newer release moves the replay to it. */
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")).getLast();
+
     private final AtomicInteger reads = new AtomicInteger();
     private final List<LifecycleGate.Prepared> asked = new ArrayList<>();
     private final List<String> handedOff = new ArrayList<>();
@@ -33,7 +36,7 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
     }
 
     private static LifecycleActions.Result captured(String name) {
-        String base = "2.3.0/lifecycle/" + name + "/lifecycle-actions";
+        String base = NEWEST + "/lifecycle/" + name + "/lifecycle-actions";
         return LifecycleActions.read(new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(base + ".exit").strip()),
                 CliFixtures.text(base + ".json"), ""));
     }
@@ -70,21 +73,21 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testNothingOnTheBypassedHooksNeverAsks() {
-        readsCapture("2.3.0", "create-only");
+        readsCapture(NEWEST, "create-only");
         answers(LifecycleGate.Choice.CANCEL);
         LifecycleGate.Prepared prepared = LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE);
         assertEquals(1, reads.get());
         assertTrue(LifecycleGate.proceed(getProject(), prepared, "demo", null));
         assertTrue(asked.isEmpty());
 
-        readsCapture("2.3.0", "unconfigured");
+        readsCapture(NEWEST, "unconfigured");
         assertTrue(LifecycleGate.proceed(getProject(),
                 LifecycleGate.prepare(getProject(), LifecycleGate.Flow.NEW_CHANGE), "demo", null));
         assertTrue(asked.isEmpty());
     }
 
     public void testConfiguredActionsAskAndEachAnswerDoesWhatItSays() {
-        readsCapture("2.3.0", "archive-only");
+        readsCapture(NEWEST, "archive-only");
         LifecycleGate.Prepared read = LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE);
         assertTrue(read.asks());
         assertEquals(List.of("Validate strictly", "Draft release notes"),
@@ -104,7 +107,7 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testWithNoToolForTheWorkflowThereIsNoHandoff() {
-        readsCapture("2.3.0", "archive-only");
+        readsCapture(NEWEST, "archive-only");
         LifecycleGate.Prepared read = LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE);
         LifecycleGate.Prepared noTool = new LifecycleGate.Prepared(read.flow(), read.notice(), null, DeliveryMode.CLIPBOARD);
         assertFalse(noTool.offersHandoff());
@@ -114,7 +117,7 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testAnInvalidConfigAsksEveryFlowWithoutAHandoff() {
-        readsCapture("2.3.0", "bad-custom-hook");
+        readsCapture(NEWEST, "bad-custom-hook");
         for (LifecycleGate.Flow flow : LifecycleGate.Flow.values()) {
             LifecycleGate.Prepared read = LifecycleGate.prepare(getProject(), flow);
             assertTrue(flow.name(), read.notice() instanceof LifecycleBypass.InvalidConfig);
@@ -134,7 +137,7 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testAFailingReadRunsTheFlowAsBefore() {
-        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), "2.3.0");
+        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), NEWEST);
         LifecycleGate.setReaderForTest(p -> {
             throw new IllegalStateException("boom");
         });
@@ -142,7 +145,7 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testAskNeverReportsAHandoffThatWasntOffered() {
-        readsCapture("2.3.0", "archive-only");
+        readsCapture(NEWEST, "archive-only");
         LifecycleGate.Prepared read = LifecycleGate.prepare(getProject(), LifecycleGate.Flow.ARCHIVE);
         LifecycleGate.Prepared noTool = new LifecycleGate.Prepared(read.flow(), read.notice(), null, DeliveryMode.CLIPBOARD);
         answers(LifecycleGate.Choice.HANDOFF);
@@ -180,7 +183,7 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
         readsCapture("2.2.0", "apply-completed-only");
         assertTrue(LifecycleGate.notice(getProject(), LifecycleBypass.APPLY) instanceof LifecycleBypass.None);
         assertEquals(0, reads.get());
-        readsCapture("2.3.0", "apply-completed-only");
+        readsCapture(NEWEST, "apply-completed-only");
         assertTrue(LifecycleGate.notice(getProject(), LifecycleBypass.APPLY) instanceof LifecycleBypass.Skipped);
         assertEquals(1, reads.get());
     }

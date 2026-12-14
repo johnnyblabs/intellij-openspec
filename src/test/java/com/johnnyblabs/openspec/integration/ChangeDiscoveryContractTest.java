@@ -144,7 +144,7 @@ public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
 
     /** The cases hold what they are meant to, so a re-capture that loses one can't pass on nothing. */
     public void testTheCapturesHoldEachRule() throws IOException {
-        JsonObject newest = cases("2.3.0").getAsJsonObject("mixed");
+        JsonObject newest = cases(RELEASES.getLast()).getAsJsonObject("mixed");
         assertTrue(names(run(newest, "list"), false).contains(".draft"));
         assertEquals(Set.of("2026-01-01-archived"), names(run(newest, "listArchived"), true));
         assertEquals(Set.of("add-visible", "no-proposal"), validatedChanges(run(newest, "validateAll")));
@@ -156,7 +156,7 @@ public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testTheListActionShowsHiddenActiveChangesButNotHiddenArchivedFolders() throws IOException {
-        materialize(cases("2.3.0").getAsJsonObject("mixed").getAsJsonObject("files"));
+        materialize(cases(RELEASES.getLast()).getAsJsonObject("mixed").getAsJsonObject("files"));
         String listing = OpenSpecListAction.listing(getProject());
         String active = listing.substring(listing.indexOf("=== Active Changes ==="), listing.indexOf("=== Archive ==="));
         String archive = listing.substring(listing.indexOf("=== Archive ==="));

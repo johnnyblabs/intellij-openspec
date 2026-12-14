@@ -78,7 +78,17 @@ class MissingWorkflowContractTest {
             "builtin-add-codex-folder-beside-claude", "builtin-add-cursor-beside-claude", "claude", "codex",
             "codex-and-antigravity", "devin-via-windsurf-id", "fx", "github-copilot", "goose", "gsd", "kimi",
             "minimax-global", "minimax-project", "mixed-1.17-and-2x", "openclaw", "qoder", "qoder-cn", "roocode",
-            "rovodev", "scope-default-global", "scope-project", "several", "trae", "trae-cn", "user-skill-kept", "zed");
+            "rovodev", "scope-default-global", "scope-project", "several", "trae", "trae-cn", "user-skill-kept", "zed",
+            "zed-dir-beside-codex");
+
+    /** The init-written layouts a release captured: the detection cases grow, so an older capture holds fewer. */
+    private static Set<String> initWritten(String version) throws IOException {
+        Set<String> out = new TreeSet<>();
+        try (java.util.stream.Stream<Path> dirs = Files.list(FixtureVersions.CLI.resolve(version).resolve("detect"))) {
+            dirs.map(d -> d.getFileName().toString()).filter(INIT_WRITTEN::contains).forEach(out::add);
+        }
+        return out;
+    }
 
     /**
      * Router files no tool of the release counts: an unclaimed shared {@code .agents} folder, or tool links the list
@@ -90,14 +100,18 @@ class MissingWorkflowContractTest {
 
     @Test
     void everyRouterThatInitWroteStopsOn2_3AndCarriesOnOn2_2() throws IOException {
-        var v23 = detectVerdicts("2.3.0");
         var v22 = detectVerdicts("2.2.0");
-
-        Set<String> written23 = new TreeSet<>(v23.get(Verdict.STOP));
-        written23.removeAll(HAND_BUILT);
-        assertEquals(INIT_WRITTEN, written23, "2.3.0 init-written layouts that stop");
-        assertEquals(Set.of(), v23.get(Verdict.CARRY_ON), "every router 2.3.0 counts is its own");
-        assertEquals(UNCOUNTED, v23.get(Verdict.NO_ROUTER), "2.3.0 router files no tool counts");
+        Set<String> written23 = null;
+        // Every release from 2.3.0, whose router the stop rule follows.
+        for (String v : FixtureVersions.atLeast(FixtureVersions.versionsWith("detect", List.of("2.3.0")), "2.3.0")) {
+            var verdicts = detectVerdicts(v);
+            Set<String> written = new TreeSet<>(verdicts.get(Verdict.STOP));
+            written.removeAll(HAND_BUILT);
+            assertEquals(initWritten(v), written, v + " init-written layouts that stop");
+            assertEquals(Set.of(), verdicts.get(Verdict.CARRY_ON), "every router " + v + " counts is its own");
+            assertEquals(UNCOUNTED, verdicts.get(Verdict.NO_ROUTER), v + " router files no tool counts");
+            if (written23 == null) written23 = written;
+        }
 
         // The same init-written cases under 2.2.0 carry on; only the hand-seeded routers, which lack every reference,
         // read as 2.3 there (the documented risk of a router edited or seeded without its references).
@@ -110,16 +124,19 @@ class MissingWorkflowContractTest {
 
     @Test
     void updatingFrom2_2To2_3TurnsCarryingOnIntoAStop() throws IOException {
-        Path dir = FixtureVersions.CLI.resolve("2.3.0/update-migration");
-        JsonObject texts = json(dir.resolve("texts.json"));
-        Path migration = dir.resolve("router-from-2.2.0");
-        JsonObject before = json(migration.resolve("before.json"));
-        JsonObject after = json(migration.resolve("after.json"));
-        assertTrue(before.toString().contains("without-skills.md"), "capture precondition: 2.2's router");
-        assertFalse(after.toString().contains("without-skills.md"), "capture precondition: 2.3 dropped the reference");
+        // Every release from 2.3.0 updating a 2.2.0 project.
+        for (String v : FixtureVersions.versionsWith("update-migration/router-from-2.2.0", List.of("2.3.0"))) {
+            Path dir = FixtureVersions.CLI.resolve(v).resolve("update-migration");
+            JsonObject texts = json(dir.resolve("texts.json"));
+            Path migration = dir.resolve("router-from-2.2.0");
+            JsonObject before = json(migration.resolve("before.json"));
+            JsonObject after = json(migration.resolve("after.json"));
+            assertTrue(before.toString().contains("without-skills.md"), v + " capture precondition: 2.2's router");
+            assertFalse(after.toString().contains("without-skills.md"), v + " capture precondition: the reference dropped");
 
-        assertFalse(stops("2.3.0", before, texts), "2.2's router, before the update");
-        assertTrue(stops("2.3.0", after, texts), "2.3's router, after it");
+            assertFalse(stops(v, before, texts), v + ": 2.2's router, before the update");
+            assertTrue(stops(v, after, texts), v + ": the updated router, after it");
+        }
     }
 
     @Test
