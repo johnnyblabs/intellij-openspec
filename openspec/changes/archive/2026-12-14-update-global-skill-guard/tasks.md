@@ -25,7 +25,7 @@
 
 - [x] 5.1 `docs/cli-parity.md` `UpdatePlanParser` row, the fixtures README, `CHANGELOG.md`
 - [x] 5.2 `change-review pr`, the mutations through `scripts/mutation-check.py`, `./gradlew build`, and `openspec validate --all --strict`
-- [ ] 5.3 The maintainer's uiSmoke run before merge (the dialog changes)
+- [x] 5.3 The maintainer's uiSmoke run before merge (the dialog changes)
 
 ## Review
 
