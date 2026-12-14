@@ -351,16 +351,16 @@ class UpdateOutputParserContractTest {
                 assertEquals(List.of(), UpdateOutputParser.parseKept(applied(v, "unedited")), v);
             }
             int seen = 0;
-            for (String v : FixtureVersions.versionsWith("", List.of("1.6.0", "1.7.0", "1.13.2", "1.14.3"))) {
-                for (String name : List.of("update-clean.txt", "update-legacy-pending.txt",
-                        "update-legacy-pending-regenerated.txt")) {
-                    java.nio.file.Path f = FixtureVersions.CLI.resolve(v).resolve(name);
-                    if (!java.nio.file.Files.exists(f)) continue;
+            List<String> names = List.of("update-clean.txt", "update-legacy-pending.txt", "update-legacy-pending-regenerated.txt");
+            for (String name : names) {
+                // Every captured release with this plain update output, at least the ones it was first replayed on.
+                for (String v : FixtureVersions.versionsWith(name)) {
                     seen++;
-                    assertEquals(List.of(), UpdateOutputParser.parseKept(java.nio.file.Files.readString(f)), v + " " + name);
+                    assertEquals(List.of(), UpdateOutputParser.parseKept(
+                            java.nio.file.Files.readString(FixtureVersions.CLI.resolve(v).resolve(name))), v + " " + name);
                 }
             }
-            assertTrue(seen >= 6, "sanity: 1.x update captures " + seen);
+            assertTrue(seen >= 8, "sanity: the 1.x plain update captures (8 when this was written): " + seen);
         }
 
         /**

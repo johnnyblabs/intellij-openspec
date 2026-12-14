@@ -4,7 +4,7 @@ import com.johnnyblabs.openspec.CliFixtureSuite;
 import com.johnnyblabs.openspec.util.FixtureVersions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -19,13 +19,19 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class LineEndingsContractTest {
 
+    /** Every release whose archive capture holds the CRLF case. */
+    static java.util.List<String> releases() {
+        return FixtureVersions.versionsUnder(FixtureVersions.CLI, "archive-", "main-crlf",
+                java.util.List.of("1.13.1", "1.13.2", "2.1.1", "2.2.0"));
+    }
+
     static String bytes(String v, String file) throws Exception {
         return new String(Files.readAllBytes(FixtureVersions.CLI.resolve("archive-" + v + "/main-crlf/demo/" + file)),
                 StandardCharsets.UTF_8);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"1.13.1", "1.13.2", "2.1.1", "2.2.0"})
+    @MethodSource("releases")
     void aCrlfSpecIsWrittenWithTheLineEndingsTheReleaseKeeps(String v) throws Exception {
         String main = bytes(v, "main-before.md");
         assertTrue(main.contains("\r\n"), "the case's main spec is CRLF");

@@ -31,6 +31,9 @@ class ReleaseListLiteralHygieneTest {
      */
     static final Map<String, String> EXEMPT = Map.ofEntries(
             Map.entry("FixtureVersionsTest|*", "the lookups' own tests: version samples, not captures"),
+            Map.entry("CliVersionAtLeastTest|*", "version-comparison samples, not captures"),
+            Map.entry("VersionSupportTest|*", "config-format version samples, not captures"),
+            Map.entry("CliDetectionServiceTest|1.15.0,1.16.0", "the standalone binary was captured on these two only"),
             Map.entry("CliCommandsTest|1.3.0,1.17.0,2.0.0", "flag-gating samples on each side of --scope, not captures"),
             Map.entry("CliCommandsTest|2.1.0,2.1.1,2.2.0,2.3.0", "flag-gating samples from 2.1.0, not captures"),
             Map.entry("CliCommandsTest|2.0.0,2.1.0,2.1.1,2.2.0,2.3.0", "flag-gating samples across 2.x, not captures"),
@@ -60,7 +63,8 @@ class ReleaseListLiteralHygieneTest {
                     + "1.15.0,1.16.0,1.16.1,1.17.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0", "the required floor of its lookup, compared with it"));
 
     private static final Pattern SITE = Pattern.compile(
-            "(?:java\\.util\\.)?(?:List|Set|Stream)\\.of\\(|(?:java\\.util\\.)?Arrays\\.asList\\(|new String\\[]\\s*\\{");
+            "(?<![\\w.])(?:java\\.util\\.)?(?:List|Set|Stream)\\.of\\(|(?<![\\w.])(?:java\\.util\\.)?Arrays\\.asList\\("
+                    + "|new String\\[]\\s*\\{|@ValueSource\\(\\s*strings\\s*=\\s*\\{");
     private static final Pattern VERSION = Pattern.compile("\"(\\d+\\.\\d+\\.\\d+)\"");
     private static final Set<String> FLOOR_CALLS = Set.of("versionsWith", "versionsUnder", "containsAll");
 
@@ -71,8 +75,10 @@ class ReleaseListLiteralHygieneTest {
     static List<Site> sites(String className, String source) {
         String s = stripComments(source);
         List<Site> out = new ArrayList<>();
+        boolean[] inLiteral = literalMask(s);
         Matcher m = SITE.matcher(s);
         while (m.find()) {
+            if (inLiteral[m.start()]) continue;
             int open = m.end() - 1;
             int close = matching(s, open);
             if (close < 0) continue;
@@ -137,9 +143,16 @@ class ReleaseListLiteralHygieneTest {
                                 "1.7.0")) run(v);
                     }
                     void e() { for (String v : new String[]{"1.3.0", "1.5.0"}) run(v); }
+                    @ParameterizedTest
+                    @ValueSource(strings = {"1.17.0", "2.1.1"})
+                    void f(String v) { run(v); }
+                    char quote = '"'; String path = "C:\\\\"; String url = "http://x";
+                    void g() { for (String v : List.of("2.0.0", "2.2.0")) run(v); }
+                    String esc = "a\\"b"; void h() { for (String v : List.of("2.1.0", "2.3.0")) run(v); }
                 }
                 """;
-        assertEquals(List.of("A|2.1.0,2.2.0", "A|1.3.0,1.4.0", "A|2.0.0,2.1.0", "A|1.6.0,1.7.0", "A|1.3.0,1.5.0"),
+        assertEquals(List.of("A|2.1.0,2.2.0", "A|1.3.0,1.4.0", "A|2.0.0,2.1.0", "A|1.6.0,1.7.0", "A|1.3.0,1.5.0",
+                        "A|1.17.0,2.1.1", "A|2.0.0,2.2.0", "A|2.1.0,2.3.0"),
                 sites("A", flagged).stream().map(Site::key).toList());
     }
 
@@ -154,6 +167,10 @@ class ReleaseListLiteralHygieneTest {
                     static final List<String> C = Captures.versionsUnder(ROOT, "archive-", List.of("2.1.0", "2.2.0"));
                     void d() { assertTrue(found.containsAll(List.of("2.2.0", "2.3.0"))); }
                     void e() { for (String v : List.of("2.3.0")) run(v); }
+                    Object o = EnumSet.of("1.0.0", "2.0.0"); Object p = MyStream.of("1.0.0", "2.0.0");
+                    String block = \"""
+                        for (String v : List.of("9.8.0", "9.8.1")) a text block's content
+                        \"""; String after = "x";
                     // for (String v : List.of("9.9.0", "9.9.1")) is a comment
                 }
                 """;
@@ -222,16 +239,58 @@ class ReleaseListLiteralHygieneTest {
         char o = s.charAt(open), c = o == '(' ? ')' : '}';
         int depth = 0;
         for (int i = open; i < s.length(); i++) {
-            char ch = s.charAt(i);
-            if (ch == '"') {
-                i = s.indexOf('"', i + 1);
-                if (i < 0) return -1;
+            int literalEnd = literalEnd(s, i);
+            if (literalEnd >= 0) {
+                i = literalEnd - 1;
                 continue;
             }
+            char ch = s.charAt(i);
             if (ch == o) depth++;
             else if (ch == c && --depth == 0) return i;
         }
         return -1;
+    }
+
+    /**
+     * Where the string, text block or char literal starting at {@code i} ends (the index after it), or -1 when none
+     * starts there. Escapes are honoured; an unterminated literal runs to the end of the source.
+     */
+    static int literalEnd(String s, int i) {
+        char c = s.charAt(i);
+        if (c == '"' && s.startsWith("\"\"\"", i)) {
+            int end = s.indexOf("\"\"\"", i + 3);
+            while (end > 0 && escaped(s, end)) end = s.indexOf("\"\"\"", end + 1);
+            return end < 0 ? s.length() : end + 3;
+        }
+        if (c != '"' && c != '\'') return -1;
+        for (int k = i + 1; k < s.length(); k++) {
+            char ch = s.charAt(k);
+            if (ch == '\\') k++;
+            else if (ch == c || ch == '\n') return k + 1;
+        }
+        return s.length();
+    }
+
+    /** Which characters of {@code s} sit inside a string, text block or char literal. */
+    private static boolean[] literalMask(String s) {
+        boolean[] mask = new boolean[s.length() + 1];
+        for (int i = 0; i < s.length(); ) {
+            int end = literalEnd(s, i);
+            if (end < 0) {
+                i++;
+                continue;
+            }
+            for (int k = i; k < end; k++) mask[k] = true;
+            i = end;
+        }
+        return mask;
+    }
+
+    /** Whether the character at {@code at} is preceded by an odd run of backslashes. */
+    private static boolean escaped(String s, int at) {
+        int n = 0;
+        for (int k = at - 1; k >= 0 && s.charAt(k) == '\\'; k--) n++;
+        return n % 2 == 1;
     }
 
     /** Comments become spaces, keeping offsets and line numbers. */
@@ -239,11 +298,9 @@ class ReleaseListLiteralHygieneTest {
         StringBuilder out = new StringBuilder(s);
         int i = 0;
         while (i < s.length()) {
-            char c = s.charAt(i);
-            if (c == '"') {
-                int end = s.startsWith("\"\"\"", i) ? s.indexOf("\"\"\"", i + 3) + 2 : s.indexOf('"', i + 1);
-                while (end > 0 && !s.startsWith("\"\"\"", i) && s.charAt(end - 1) == '\\') end = s.indexOf('"', end + 1);
-                i = end < 0 ? s.length() : end + 1;
+            int literalEnd = literalEnd(s, i);
+            if (literalEnd >= 0) {
+                i = literalEnd;
             } else if (s.startsWith("//", i)) {
                 int end = s.indexOf('\n', i);
                 end = end < 0 ? s.length() : end;

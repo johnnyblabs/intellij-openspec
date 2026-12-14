@@ -28,7 +28,9 @@ Once per release it also writes machine-homes/package.json: the bundled skills v
 rules live in, and the bundled agent table, so a release that changes them is seen:
 
     agentTable        getSupportedAgents() as {id, projectSkillsDir, globalSkillsDir, universal}, sorted by id, with the
-                      home folder as "~" and every variable above unset (display names left out: a rename is harmless)
+                      home folder as "~", every variable above unset, an empty home (so a folder chosen by which
+                      folders exist, like openclaw's, reads as its default) and this platform (capture on POSIX:
+                      reasonix's folder differs on Windows); display names are left out, so a rename is harmless
     agentCount        how many agents the table holds
     agentRulesSha256  the sha256 of the source that decides the folders and the installed check, which no JSON shows:
                       remove.mjs from `const home = homedir();` through the `agents` literal, then the functions
@@ -175,7 +177,10 @@ process.stdout.write(JSON.stringify(out));
 
 AGENT_TABLE_PROBE = r"""
 const skills = await import(process.argv[1]);
-const table = skills.getSupportedAgents().map(a => ({ id: a.id, projectSkillsDir: a.projectSkillsDir,
+const raw = skills.getSupportedAgents();
+for (const a of raw) for (const k of ['id', 'projectSkillsDir', 'globalSkillsDir', 'universal'])
+  if (!(k in a)) throw new Error(`agent ${a.id} has no ${k}: the table's shape changed`);
+const table = raw.map(a => ({ id: a.id, projectSkillsDir: a.projectSkillsDir,
   globalSkillsDir: a.globalSkillsDir ?? null, universal: a.universal === true }));
 table.sort((a, b) => a.id.localeCompare(b.id));
 process.stdout.write(JSON.stringify(table));
@@ -204,10 +209,12 @@ def agent_table(skills_dir):
 
 def agent_rules_source(remove_mjs):
     """The source that decides the agents' folders and the installed check (see the module docstring)."""
-    lines = remove_mjs.read_text().splitlines()
+    lines = remove_mjs.read_text(encoding="utf-8").splitlines()
 
     def block(start_marker, end_line):
         start = next(i for i, l in enumerate(lines) if l.startswith(start_marker))
+        if lines[start].rstrip().endswith(end_line):
+            sys.exit(f"{remove_mjs}: {start_marker!r} is one line; the span finder expects a block")
         end = next(i for i in range(start + 1, len(lines)) if lines[i] == end_line)
         return start, end
 

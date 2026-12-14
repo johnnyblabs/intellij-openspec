@@ -19,7 +19,7 @@
 
 ## 4. Integration
 
-- [ ] 4.1 Run `./gradlew build` and `openspec validate --all --strict`; both pass
+- [x] 4.1 Run `./gradlew build` and `openspec validate --all --strict`; both pass
 
 ## Review
 
@@ -27,3 +27,14 @@
 - Releases the old lists skipped now replay and pass: 2.3.0 in `SkipSpecsByReleaseTest`, `RetirementApplyTest`, `ConfigValidationInspectionTest` and `InstallToolListDialogTest`; 2.1.0 in `AiToolRegistryContractTest`; the extra `ConfiguredToolsRulesTest` and `UpdatePreviewServiceTest` releases; 1.17.0's own lists sit in a band (`atLeast 2.0.0`) where the test is about 2.x behaviour.
 - Poisoned trial (a zero-byte copy of `2.3.0`, `archive-2.3.0` and `bulk-archive-template/2.3.0` as `2.99.0`, in a scratch worktree): 65 test classes failed. Every converted class failed except those whose family `2.3.0` never captured (`schema-commands`, `init-hints`), `CliArchiveMergeContractTest` (it needs installed CLIs; its releases feed `CliArchiveMergeReplayTest`, which failed), and `LifecycleActionsContractTest`, whose replay named `"2.3.0"` alone. That replay now runs every release from 2.3.0.
 - Not changed here, for the next CLI bump: a test pinned to the newest release by a single literal (`"2.3.0"`) is invisible to the hygiene test, which looks for lists. 78 test files name `"2.3.0"`; most mean the release a behaviour arrived in, some mean "the newest". The 2.4 capture change reviews them family by family as it re-captures.
+- `change-review pr` findings fixed:
+  - the scanner missed `@ValueSource(strings = {...})`, and two replays used it: `GenerationStopsAtApplyReadyTest` skipped 2.2.0 and 2.3.0, and `LineEndingsContractTest` replayed 4 of the 23 archive captures. Both now read the captures (`versionsUnder` gained a `relative` form for the second), and both pass on every release;
+  - the scanner now honours escapes, char literals and text blocks, ignores a list inside a literal, needs a word boundary before `List`/`Set`/`Stream` (so `EnumSet.of` isn't a site), and can't loop on an unterminated text block. Each fix has a self-test;
+  - `MachineHomesContractTest` refuses a reference release with no rules hash, and the capture probe refuses an agent missing any of the four fields, so a renamed upstream field can't capture a stable column of nulls;
+  - `UpdateOutputParserContractTest`'s plain-update replay reads every capture of each file, and its sanity floor equals today's count (8);
+  - the capture script reads `remove.mjs` as UTF-8, its docstring states the table's assumptions (no moving variable, empty home, POSIX), and the span finder refuses a one-line function instead of over-capturing.
+- Recorded, not changed:
+  - a raised `atLeast` floor drops releases as silently as a list would. `FixtureVersions.atLeast` documents that the floor is where a behaviour arrived and must not exceed the required list's oldest release; nothing checks it mechanically.
+  - a per-release `Map` table isn't a scanner shape. Every current table has an exact "add a row" guard; a new one needs its own.
+  - a constant used across files is checked only in its own file; no live case.
+- Mutations (`scripts/mutation-check.py`), all killed: the lookups' bounds, required check, numeric comparison and folder filter; each band moved by one release (ApplyState, InitHint, LifecycleConfigLocator, MissingWorkflow); each scanner rule (threshold, floor exemption, constant check, stale check, array and `@ValueSource` shapes, escapes, literal mask, word boundary); a changed agent and a changed rules hash in the 2.3.0 capture. Not run: comparing a release's rules hash with itself, which survives alone by construction. The changed-hash fixture mutation shows the comparison bites.

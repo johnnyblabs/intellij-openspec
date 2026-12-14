@@ -31,6 +31,11 @@ public final class FixtureVersions {
         return requireAll(versionsWith(relative), required, relative);
     }
 
+    /** {@link #versionsUnder(Path, String, Collection)}, keeping only the folders that contain {@code relative}. */
+    public static List<String> versionsUnder(Path root, String prefix, String relative, Collection<String> required) {
+        return requireAll(versionsUnder(root, prefix, relative), required, root.resolve(prefix + "<v>").resolve(relative).toString());
+    }
+
     /**
      * The versions of the folders named {@code prefix + version} directly under {@code root}, oldest first, failing
      * unless every version in {@code required} is among them: for the families captured one folder per release in a
@@ -68,7 +73,11 @@ public final class FixtureVersions {
         return found;
     }
 
-    /** {@code versions} from {@code floor} up. */
+    /**
+     * {@code versions} from {@code floor} up. The floor is where a behaviour arrived, so it must not exceed the oldest
+     * release of the {@code required} list it narrows: a raised floor drops captured releases as silently as a
+     * hand-written list would.
+     */
     public static List<String> atLeast(List<String> versions, String floor) {
         return versions.stream().filter(v -> compare(v, floor) >= 0).toList();
     }

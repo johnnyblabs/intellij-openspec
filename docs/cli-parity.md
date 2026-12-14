@@ -74,7 +74,7 @@ Plugin code that parses what the CLI prints. It must match every release's shape
 | `.openspec.yaml` | `ChangeMetadataParser` | `fixtures/cli/1.7.0/` | `ChangeMetadataContractTest` |
 | `validate --json` | validate line, `CliJson` | `fixtures/cli/<v>/` | `ValidationLineContractTest`, `CliJsonReadContractTest`, `OpenSpecValidateStrictTest` |
 | `validate --all --json`'s `config` item for the `lifecycle:` block (2.3.0), its `root`, and the config parse 2.3.0 relaxed | `CliOutputParser.parseJsonOutput`, `CliOutputParser.readRoot`; the item's issues are moved to the config file by `LifecycleConfigLocator` (Ports) | `fixtures/cli/2.2.0/lifecycle/`, `fixtures/cli/2.3.0/lifecycle/`, `fixtures/cli/<v>/lifecycle-store/` on 2.2.0 and 2.3.0 | `LifecycleValidateContractTest`, `LifecycleConfigLocatorContractTest` |
-| `status --json` | apply readiness | `fixtures/cli/<v>/` | `ApplyReadinessContractTest` |
+| `status --json` | apply readiness | `fixtures/cli/<v>/` | `ApplyReadinessContractTest`, `GenerationStopsAtApplyReadyTest` |
 | `list`, `status` for Explore | Explore context | `fixtures/cli/<v>/` | `ExploreContextContractTest` |
 | coordination JSON | coordination parsers | `fixtures/cli/` | `CoordinationContractTest`, `StoreWorksetContractTest`, `StoreWorksetWriteContractTest` |
 | `schema` commands | schema tooling | `fixtures/cli/` | `SchemaToolingContractTest`, `SchemaServiceTest` |

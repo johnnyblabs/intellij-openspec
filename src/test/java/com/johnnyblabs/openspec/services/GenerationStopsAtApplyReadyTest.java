@@ -1,12 +1,14 @@
 package com.johnnyblabs.openspec.services;
 
+import com.johnnyblabs.openspec.CliFixtureSuite;
+import com.johnnyblabs.openspec.util.FixtureVersions;
 import com.intellij.openapi.project.Project;
 import com.johnnyblabs.openspec.ai.DirectApiService;
 import com.johnnyblabs.openspec.model.ChangeArtifactDag;
 import com.johnnyblabs.openspec.util.CliRunner;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -30,7 +32,13 @@ import static org.mockito.Mockito.when;
  * is ready to apply, as upstream's propose and ff do; Generate All goes on to complete it. The status the fake CLI
  * reports follows the files the run has written, so the loop reads the captured status of each step.
  */
+@CliFixtureSuite
 class GenerationStopsAtApplyReadyTest {
+
+    /** Every release that captured the propose run past the apply gate. */
+    static List<String> releases() {
+        return FixtureVersions.versionsWith("new-change-past-apply/status-step4.json", List.of("1.17.0", "2.1.1"));
+    }
 
     private static final String CAPTURED_CHANGE_DIR = "/fixture/demo-project/openspec/changes/retro-demo";
 
@@ -98,20 +106,20 @@ class GenerationStopsAtApplyReadyTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"1.17.0", "2.1.1"})
+    @MethodSource("releases")
     void aProposeRunStopsOnceTheChangeIsReadyToApply(String version) throws Exception {
         assertEquals(List.of("proposal", "specs", "design", "tasks"), run(version, true));
         assertFalse(Files.exists(changeDir.resolve("retro.md")), "the artifact past the apply gate is left");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"1.17.0", "2.1.1"})
+    @MethodSource("releases")
     void generateAllGoesOnToCompleteTheChange(String version) throws Exception {
         assertEquals(List.of("proposal", "specs", "design", "tasks", "retro"), run(version, false));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"1.17.0", "2.1.1"})
+    @MethodSource("releases")
     void theCapturedStatusIsApplyReadyButNotComplete(String version) throws Exception {
         ChangeArtifactDag dag = com.johnnyblabs.openspec.util.CliOutputParser.parseChangeStatus(
                 fixture(version, "status-step4.json"));

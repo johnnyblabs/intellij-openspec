@@ -121,6 +121,7 @@ class MachineHomesContractTest {
         Map<String, JsonElement> referenceAgents = agents(reference);
         assertTrue(reference.get("agentCount").getAsInt() >= 79, "sanity: the table holds every agent");
         assertEquals(referenceAgents.size(), reference.get("agentCount").getAsInt());
+        assertNotNull(reference.get("agentRulesSha256"), "the reference release records its rules hash");
         for (String v : RELEASES) {
             JsonObject meta = json(dir(v).resolve("package.json"));
             Map<String, JsonElement> found = agents(meta);
