@@ -2,6 +2,7 @@ package com.johnnyblabs.openspec.util;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.johnnyblabs.openspec.CliFixtureSuite;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * ({@code fixtures/cli/1.13.2/task-grammar/} and {@code task-markers/}), never from hand-written counts.
  * The task-grammar inputs keep their raw CRLF / BOM / lone-CR bytes ({@code .gitattributes} {@code -text}).
  */
+@CliFixtureSuite
 class TaskLinesContractTest {
 
     private static final String BASE = "/fixtures/cli/1.13.2/";
@@ -113,7 +115,8 @@ class TaskLinesContractTest {
      */
     @Test
     void wrappedTasksCountAsTheTwoXClientCountsThem() throws IOException {
-        for (String v : java.util.List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
+        for (String v : FixtureVersions.versionsWith("instructions/instructions-apply-wrapped.json",
+                java.util.List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0"))) {
             String tasks = read("/fixtures/cli/" + v + "/instructions/apply-wrapped-tasks.md");
             com.google.gson.JsonObject captured = com.google.gson.JsonParser.parseString(
                     read("/fixtures/cli/" + v + "/instructions/instructions-apply-wrapped.json")).getAsJsonObject();

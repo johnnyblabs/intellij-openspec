@@ -76,6 +76,12 @@ class UpdatePlanContractTest {
     }
 
     @Test
+    void everyCapturedReleaseHasACaseCount() {
+        assertEquals(new java.util.TreeSet<>(FixtureVersions.versionsWith("update-dry-run", RELEASES)),
+                new java.util.TreeSet<>(CASE_COUNT.keySet()), "add a CASE_COUNT row for each captured release");
+    }
+
+    @Test
     void upToDateIsAnEmptyPlan() {
         assertTrue(plan("up-to-date").isEmpty());
     }

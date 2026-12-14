@@ -68,7 +68,8 @@ class ApplyStateContractTest {
 
     @Test
     void theNoCliFallbackAgreesWithTheCliOnSpecDriven() {
-        for (String version : List.of("1.3.0", "1.8.0", "1.14.0", "2.1.1", "2.2.0", "2.3.0")) {
+        for (String version : FixtureVersions.versionsWith("lifecycle-apply/ready",
+                List.of("1.3.0", "1.8.0", "1.14.0", "2.1.1", "2.2.0", "2.3.0"))) {
             for (String name : List.of("ready", "all-done", "requires-missing", "tasks-no-checkbox")) {
                 String dir = version + "/lifecycle-apply/" + name + "/";
                 JsonObject layout = JsonParser.parseString(CliFixtures.text(dir + "layout.json")).getAsJsonObject();
@@ -86,10 +87,12 @@ class ApplyStateContractTest {
     @Test
     void aGlobOfTrackedFilesIsReadFrom1140() {
         // Before 1.14.0 the CLI reads `tracks` as one path, so a glob matches no file and the change is blocked.
-        for (String version : List.of("1.3.0", "1.8.0")) {
+        List<String> captured = FixtureVersions.versionsWith("lifecycle-apply/tracks-glob-all-done",
+                List.of("1.3.0", "1.8.0", "1.14.0", "2.1.1", "2.2.0", "2.3.0"));
+        for (String version : FixtureVersions.below(captured, "1.14.0")) {
             assertEquals(ApplyState.State.BLOCKED, state(version, "tracks-glob-all-done"), version);
         }
-        for (String version : List.of("1.14.0", "2.1.1", "2.2.0", "2.3.0")) {
+        for (String version : FixtureVersions.atLeast(captured, "1.14.0")) {
             assertEquals(ApplyState.State.ALL_DONE, state(version, "tracks-glob-all-done"), version);
         }
     }

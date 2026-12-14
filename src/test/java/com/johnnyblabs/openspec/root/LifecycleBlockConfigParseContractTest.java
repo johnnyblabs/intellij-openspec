@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class LifecycleBlockConfigParseContractTest {
 
-    private static final List<String> RELEASES = List.of("2.2.0", "2.3.0");
+    private static final List<String> RELEASES = FixtureVersions.versionsWith("lifecycle", List.of("2.2.0", "2.3.0"));
     private static final int MIN_CASES = 53;
 
     /**
@@ -80,7 +80,7 @@ class LifecycleBlockConfigParseContractTest {
     @Test
     void bothReleasesCapturedTheSameCases() throws IOException {
         Set<String> older = cases("2.2.0");
-        assertEquals(older, cases("2.3.0"));
+        for (String release : RELEASES) assertEquals(older, cases(release), release);
         assertTrue(older.size() >= MIN_CASES, "a lost case can't shrink the replay: " + older.size());
         for (String release : RELEASES) {
             for (String name : older) {

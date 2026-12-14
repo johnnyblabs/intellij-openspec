@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.integration;
 
+import com.johnnyblabs.openspec.util.FixtureVersions;
 import com.intellij.codeInspection.InspectionManager;
 import com.intellij.codeInspection.ProblemDescriptor;
 import com.intellij.codeInspection.ProblemHighlightType;
@@ -9,6 +10,7 @@ import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiManager;
 import com.johnnyblabs.openspec.validation.ConfigValidationInspection;
 
+import java.util.List;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -116,7 +118,7 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
     }
 
     public void testAnInvalidSkillsScopeIsWarnedAboutWithTheCliText() throws Exception {
-        for (String v : new String[] {"2.1.0", "2.1.1", "2.2.0"}) {
+        for (String v : FixtureVersions.versionsWith("skills-scope/team-warning.stderr", List.of("2.1.0", "2.1.1", "2.2.0"))) {
             String warning = fixture(v + "/skills-scope/team-warning.stderr").strip();
             ProblemDescriptor[] problems = check(fixture(v + "/skills-scope/config-team.yaml"));
             assertEquals(v, 1, problems.length);
@@ -127,7 +129,7 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
     }
 
     public void testAnEmptySkillsScopeIsWarnedAboutAsUpstreamDoes() throws Exception {
-        for (String v : new String[] {"2.1.0", "2.1.1", "2.2.0"}) {
+        for (String v : FixtureVersions.versionsWith("skills-scope/config-empty.yaml", List.of("2.1.0", "2.1.1", "2.2.0"))) {
             ProblemDescriptor[] problems = check(fixture(v + "/skills-scope/config-empty.yaml"));
             assertEquals(v, 1, problems.length);
             assertEquals(v, fixture(v + "/skills-scope/empty-warning.stderr").strip(), problems[0].getDescriptionTemplate());
@@ -135,7 +137,7 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
     }
 
     public void testValidOrMissingSkillsScopeIsClean() throws Exception {
-        for (String v : new String[] {"2.1.0", "2.1.1", "2.2.0"}) {
+        for (String v : FixtureVersions.versionsWith("skills-scope/remembered-config.yaml", List.of("2.1.0", "2.1.1", "2.2.0"))) {
             assertEquals(v, 0, check(fixture(v + "/skills-scope/remembered-config.yaml")).length);
         }
         assertEquals(0, check("schema: spec-driven\nskillsScope: global\n").length);

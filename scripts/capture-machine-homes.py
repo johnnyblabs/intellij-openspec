@@ -24,8 +24,15 @@ home folder (only a case with HOME unset reaches it, and that case reads nothing
 os.homedir() stays this machine's), so the Windows branches run, with POSIX paths. `pretend` paths are reported as
 existing to detectAgents alone, for absolute markers a capture can't create (/etc/codex).
 
-Once per release it also writes machine-homes/package.json: the bundled skills version and the sha256 of the files the
-rules live in, so a release that changes them is seen.
+Once per release it also writes machine-homes/package.json: the bundled skills version, the sha256 of the files the
+rules live in, and the bundled agent table, so a release that changes them is seen:
+
+    agentTable        getSupportedAgents() as {id, projectSkillsDir, globalSkillsDir, universal}, sorted by id, with the
+                      home folder as "~" and every variable above unset (display names left out: a rename is harmless)
+    agentCount        how many agents the table holds
+    agentRulesSha256  the sha256 of the source that decides the folders and the installed check, which no JSON shows:
+                      remove.mjs from `const home = homedir();` through the `agents` literal, then the functions
+                      detectInstalledAgents, getUniversalAgents and isUniversalAgent
 
 From the newest release it then writes the plugin's two lists, the only writer of both:
 
@@ -166,6 +173,53 @@ process.stdout.write(JSON.stringify(out));
 """
 
 
+AGENT_TABLE_PROBE = r"""
+const skills = await import(process.argv[1]);
+const table = skills.getSupportedAgents().map(a => ({ id: a.id, projectSkillsDir: a.projectSkillsDir,
+  globalSkillsDir: a.globalSkillsDir ?? null, universal: a.universal === true }));
+table.sort((a, b) => a.id.localeCompare(b.id));
+process.stdout.write(JSON.stringify(table));
+"""
+
+
+def agent_table(skills_dir):
+    """The bundled agent table, under a scratch home with no variable that moves a folder (see AGENT_TABLE_PROBE)."""
+    scratch = Path(tempfile.mkdtemp(prefix="osp-agents-")).resolve()
+    try:
+        env = isolated_env(scratch)
+        for var in MOVERS:
+            env.pop(var, None)
+        result = subprocess.run(["node", "--input-type=module", "-e", AGENT_TABLE_PROBE, "--",
+                                 (skills_dir / "dist/index.mjs").as_uri()],
+                                cwd=scratch, env=env, check=True, capture_output=True, text=True)
+        table = json.loads(result.stdout.replace(str(scratch), "~"))
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    for agent in table:
+        # A misspelled field would hash a stable column of nulls: refuse a table that lost what it is for.
+        if not agent.get("id") or not agent.get("projectSkillsDir"):
+            sys.exit(f"agent table entry without id or projectSkillsDir: {agent}")
+    return table
+
+
+def agent_rules_source(remove_mjs):
+    """The source that decides the agents' folders and the installed check (see the module docstring)."""
+    lines = remove_mjs.read_text().splitlines()
+
+    def block(start_marker, end_line):
+        start = next(i for i, l in enumerate(lines) if l.startswith(start_marker))
+        end = next(i for i in range(start + 1, len(lines)) if lines[i] == end_line)
+        return start, end
+
+    home = next(i for i, l in enumerate(lines) if l.startswith("const home = homedir();"))
+    _, agents_end = block("const agents = {", "};")
+    parts = ["\n".join(lines[home:agents_end + 1])]
+    for fn in ("async function detectInstalledAgents(", "function getUniversalAgents(", "function isUniversalAgent("):
+        start, end = block(fn, "}")
+        parts.append("\n".join(lines[start:end + 1]))
+    return "\n\n".join(parts) + "\n"
+
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -229,6 +283,11 @@ def capture(version):
     meta = {"cliVersion": version,
             "skillsPackage": json.loads((skills_dir / "package.json").read_text())["version"],
             "sha256": {k: sha(p) for k, p in files.items()}}
+    table = agent_table(skills_dir)
+    meta["agentCount"] = len(table)
+    meta["agentRulesSha256"] = hashlib.sha256(
+        agent_rules_source(files["skills/dist/_chunks/remove.mjs"]).encode()).hexdigest()
+    meta["agentTable"] = table
     write_fixture(out / "package.json", json.dumps(meta, indent=2) + "\n")
     for name, case in cases().items():
         record = run_case(pkg, name, case)

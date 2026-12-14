@@ -1174,7 +1174,7 @@ From `scripts/capture-machine-homes.py`, on 2.1.0, 2.1.1, 2.2.0 and 2.3.0. Each 
 - `detected`: `detectAgents({cwd: project})`;
 - `isHomeFolder`: `isHomeFolder(project)`.
 
-Paths use `<scratch>` for the case's scratch folder and `<account-home>` for this account's home folder. Only `home-unset` reaches the account's home, and it reads nothing there. `package.json` records the bundled `skills` version and the sha256 of the files the rules live in.
+Paths use `<scratch>` for the case's scratch folder and `<account-home>` for this account's home folder. Only `home-unset` reaches the account's home, and it reads nothing there. `package.json` records the bundled `skills` version and the sha256 of the files the rules live in. It also records the bundled agent table (`agentTable`: each agent's `id`, `projectSkillsDir`, `globalSkillsDir` with the home folder as `~`, and `universal`, sorted by id, read from `getSupportedAgents()` with every moving variable unset), its `agentCount`, and `agentRulesSha256`, the sha256 of the source that decides the folders and the installed check (`remove.mjs` from `const home = homedir();` through the `agents` literal, then `detectInstalledAgents`, `getUniversalAgents` and `isUniversalAgent`). `MachineHomesContractTest` holds every release to the table of the release the shipped lists were written from. The table and the hash are the same on 2.1.0 through 2.3.0 (skills 1.8.1 and 1.9.0).
 
 | Cases | What they show |
 |---|---|

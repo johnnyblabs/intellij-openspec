@@ -80,7 +80,7 @@ class SkillFolderShapeTest {
     @Test
     void everyCapturedShapeIsReplayed() throws IOException {
         List<Case> all = cases();
-        assertEquals(17 * REQUIRED.size(), all.size(), "17 shapes per captured release");
+        assertEquals(17 * FixtureVersions.versionsWith("skill-spots", REQUIRED).size(), all.size(), "17 shapes per captured release");
         assertTrue(all.stream().anyMatch(Case::hasLinks));
         assertTrue(all.stream().anyMatch(c -> !c.hasLinks()));
     }

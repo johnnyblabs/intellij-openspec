@@ -23,8 +23,9 @@ import java.util.stream.Stream;
  */
 public class ConfiguredToolsContractTest extends BasePlatformTestCase {
 
-    static final List<String> RELEASES = List.of("1.3.1", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.10.0", "1.11.0", "1.13.2",
-            "1.14.0", "1.14.3", "1.16.1", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0");
+    static final List<String> RELEASES = FixtureVersions.versionsWith("detect", List.of("1.3.1", "1.4.0", "1.5.0", "1.6.0",
+            "1.7.0", "1.8.0", "1.10.0", "1.11.0", "1.13.2", "1.14.0", "1.14.3", "1.16.1", "1.17.0", "2.0.0", "2.1.0", "2.1.1",
+            "2.2.0", "2.3.0"));
 
     /**
      * Cases where the plugin's set-up status differs from 2.1's, older than the 2.1 tool registry and out of its scope:
@@ -105,7 +106,7 @@ public class ConfiguredToolsContractTest extends BasePlatformTestCase {
      */
     public void testMachineWideInstallsFollowTheCli() throws Throwable {
         int checked = 0, flagged = 0, notFlagged = 0;
-        for (String v : List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
+        for (String v : FixtureVersions.versionsWith("machine-wide", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0"))) {
             Path dir = FixtureVersions.CLI.resolve(v).resolve("machine-wide");
             assertEquals(v + " no-global-support list", strings(JsonParser.parseString(
                     Files.readString(dir.resolve("global-support.json"))).getAsJsonObject(), "noGlobalSupport"),
@@ -183,7 +184,7 @@ public class ConfiguredToolsContractTest extends BasePlatformTestCase {
                 "router-own-files-dangling-link", "router-own-files-file", "router-own-files-link",
                 "router-released-shared-unlisted", "router-skill-minimax-home", "router-skill-only",
                 "router-skill-shared-only", "router-skills-lock", "router-unlisted-own-skills");
-        for (String v : List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
+        for (String v : FixtureVersions.versionsWith("detect/router-skills-lock", List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0"))) {
             List<Path> cases;
             try (Stream<Path> s = Files.list(FixtureVersions.CLI.resolve(v).resolve("detect"))) {
                 cases = s.filter(d -> d.getFileName().toString().startsWith("router-")).sorted().toList();

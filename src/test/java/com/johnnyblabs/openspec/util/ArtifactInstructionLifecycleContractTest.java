@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class ArtifactInstructionLifecycleContractTest {
 
-    private static final List<String> VERSIONS = List.of("2.2.0", "2.3.0");
+    private static final List<String> VERSIONS = FixtureVersions.versionsWith("lifecycle/ok", List.of("2.2.0", "2.3.0"));
 
     private static JsonObject json(String path) {
         return JsonParser.parseString(CliFixtures.text(path)).getAsJsonObject();

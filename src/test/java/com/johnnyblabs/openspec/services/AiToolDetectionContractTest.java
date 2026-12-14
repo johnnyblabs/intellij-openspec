@@ -56,6 +56,12 @@ class AiToolDetectionContractTest {
         FixtureLayout.writeFiles(files, root);
     }
 
+    @Test
+    void everyCapturedReleaseHasACaseCount() {
+        assertEquals(new java.util.TreeSet<>(FixtureVersions.versionsWith("detect", CASE_COUNT.keySet())),
+                new java.util.TreeSet<>(CASE_COUNT.keySet()), "add a CASE_COUNT row for each captured release");
+    }
+
     @TestFactory
     Stream<DynamicTest> detectsWhatUpstreamDetects() throws IOException {
         List<DynamicTest> tests = new ArrayList<>();

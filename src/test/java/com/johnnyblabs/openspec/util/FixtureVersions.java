@@ -23,11 +23,34 @@ public final class FixtureVersions {
 
     /** Version-named folders under {@code fixtures/cli/} that contain {@code relative}, oldest first. */
     public static List<String> versionsWith(String relative) {
+        return versionsUnder(CLI, "", relative);
+    }
+
+    /** {@link #versionsWith}, failing unless every version in {@code required} is among them. */
+    public static List<String> versionsWith(String relative, Collection<String> required) {
+        return requireAll(versionsWith(relative), required, relative);
+    }
+
+    /**
+     * The versions of the folders named {@code prefix + version} directly under {@code root}, oldest first, failing
+     * unless every version in {@code required} is among them: for the families captured one folder per release in a
+     * folder of their own ({@code archive-<v>/}, {@code bulk-archive-template/<v>/}).
+     */
+    public static List<String> versionsUnder(Path root, String prefix, Collection<String> required) {
+        return requireAll(versionsUnder(root, prefix, ""), required, root.resolve(prefix + "<v>").toString());
+    }
+
+    static List<String> versionsUnder(Path root, String prefix, String relative) {
         List<String> out = new ArrayList<>();
-        try (Stream<Path> dirs = Files.list(CLI)) {
+        try (Stream<Path> dirs = Files.list(root)) {
             for (Path d : dirs.toList()) {
                 String name = d.getFileName().toString();
-                if (name.matches("\\d+\\.\\d+\\.\\d+") && Files.exists(d.resolve(relative))) out.add(name);
+                if (!name.startsWith(prefix)) continue;
+                String version = name.substring(prefix.length());
+                if (version.matches("\\d+\\.\\d+\\.\\d+") && Files.isDirectory(d)
+                        && (relative.isEmpty() || Files.exists(d.resolve(relative)))) {
+                    out.add(version);
+                }
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -36,13 +59,11 @@ public final class FixtureVersions {
         return out;
     }
 
-    /** {@link #versionsWith}, failing unless every version in {@code required} is among them. */
-    public static List<String> versionsWith(String relative, Collection<String> required) {
-        List<String> found = versionsWith(relative);
+    private static List<String> requireAll(List<String> found, Collection<String> required, String what) {
         Set<String> missing = new TreeSet<>(required);
         missing.removeAll(found);
         if (!missing.isEmpty()) {
-            throw new AssertionError("captures missing " + relative + " for " + missing + " (found " + found + ")");
+            throw new AssertionError("captures missing " + what + " for " + missing + " (found " + found + ")");
         }
         return found;
     }
@@ -50,6 +71,11 @@ public final class FixtureVersions {
     /** {@code versions} from {@code floor} up. */
     public static List<String> atLeast(List<String> versions, String floor) {
         return versions.stream().filter(v -> compare(v, floor) >= 0).toList();
+    }
+
+    /** {@code versions} below {@code ceiling}: the releases before a behaviour changed. */
+    public static List<String> below(List<String> versions, String ceiling) {
+        return versions.stream().filter(v -> compare(v, ceiling) < 0).toList();
     }
 
     public static int compare(String a, String b) {

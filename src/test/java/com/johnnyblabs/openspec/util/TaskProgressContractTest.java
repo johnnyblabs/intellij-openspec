@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class TaskProgressContractTest {
 
-    static final List<String> RELEASES = List.of("1.3.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.13.0", "1.13.1",
-            "1.13.2", "1.14.0", "2.3.0");
+    static final List<String> RELEASES = FixtureVersions.versionsWith("task-progress", List.of("1.3.0", "1.5.0", "1.6.0",
+            "1.7.0", "1.8.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "2.3.0"));
     static final Set<String> PROJECTS = Set.of("grammar", "markers", "edges", "tracks");
     /** Made unreadable only while the CLI ran: the captured tree holds its readable bytes, so the port can't replay it. */
     static final String UNREADABLE = "t-unreadable";
@@ -165,7 +165,7 @@ class TaskProgressContractTest {
     /** A tracked file the CLI couldn't read (1.13.2+): its path and reason reach the reader, as Verify reports them. */
     @Test
     void anUnreadableTrackedFileIsReadWithItsReason() throws IOException {
-        for (String v : List.of("1.13.2", "1.14.0", "2.3.0")) {
+        for (String v : FixtureVersions.atLeast(FixtureVersions.versionsWith("task-progress/tracks", List.of("1.13.2", "1.14.0", "2.3.0")), "1.13.2")) {
             ApplyState state = ApplyState.read(result(dir(v, "tracks").resolve("apply/t-unreadable.json")));
             assertNotNull(state, v);
             assertEquals(1, state.unavailableTrackingFiles().size(), v);

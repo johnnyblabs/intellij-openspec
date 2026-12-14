@@ -169,7 +169,7 @@ class LifecycleValidateContractTest {
             assertEquals("unparseable_config", e.code(), "2.3.0 " + name);
         }
         for (String name : UNPARSEABLE) {
-            for (String version : List.of("2.2.0", "2.3.0")) {
+            for (String version : FixtureVersions.versionsWith("lifecycle", List.of("2.2.0", "2.3.0"))) {
                 CliOutputParser.CliConfigErrorException e = assertThrows(CliOutputParser.CliConfigErrorException.class,
                         () -> CliOutputParser.parseJsonOutput(run(version, name, "validate-specs")), version + " " + name);
                 assertEquals("unparseable_config", e.code(), version + " " + name);

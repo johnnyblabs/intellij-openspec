@@ -1,5 +1,7 @@
 package com.johnnyblabs.openspec.services;
 
+import com.johnnyblabs.openspec.CliFixtureSuite;
+import com.johnnyblabs.openspec.util.FixtureVersions;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -22,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * merged as that release merges. For every case the plugin must write the main spec byte for byte as upstream did, or
  * refuse with upstream's message, and report the same warnings. Each case also runs with CRLF input.
  */
+@CliFixtureSuite
 class ArchiveMergeContractTest {
 
     private static final Path CLI = Paths.get("src/test/resources/fixtures/cli");
@@ -32,7 +35,9 @@ class ArchiveMergeContractTest {
      * Every other release's merge is the CLI's own, run on a copy (CliArchiveMerge), checked by
      * CliArchiveMergeContractTest on the real CLI of each.
      */
-    static final List<String> RELEASES = List.of("2.1.1", "2.2.0", "2.3.0");
+    /** From 2.1.1, whose archive reads front matter; 2.1.0's archive capture holds other cases. */
+    static final List<String> RELEASES = FixtureVersions.atLeast(
+            FixtureVersions.versionsUnder(FixtureVersions.CLI, "archive-", List.of("2.1.1", "2.2.0", "2.3.0")), "2.1.1");
 
     /** Cases each release must hold, so a partial re-capture can't quietly shrink the replay. */
     static final List<String> REQUIRED = List.of("new-cap", "new-cap-purpose", "new-cap-short-purpose",

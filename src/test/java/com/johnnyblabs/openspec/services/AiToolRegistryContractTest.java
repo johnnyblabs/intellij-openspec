@@ -58,6 +58,13 @@ class AiToolRegistryContractTest {
                 List.of(TARGET, "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")), TARGET);
     }
 
+    @Test
+    void everyReleaseFrom1170HasAToolCount() {
+        assertEquals(new java.util.TreeSet<>(FixtureVersions.atLeast(FixtureVersions.versionsWith("ai-tools.json"), "1.17.0")),
+                new java.util.TreeSet<>(TOOL_COUNT.keySet()),
+                "add a TOOL_COUNT row for each captured release");
+    }
+
     static Stream<DynamicTest> perRelease(String caseName, ThrowingCheck check) {
         return heldTo().stream().map(v -> DynamicTest.dynamicTest(v,
                 () -> KnownGaps.check(v, "registry", caseName, () -> check.run(v))));
@@ -246,7 +253,7 @@ class AiToolRegistryContractTest {
     @Test
     void amazonQIsRefusedFrom200AsTheCliRefusesIt() throws IOException {
         AiTool amazonQ = AiToolRegistry.byId("amazon-q");
-        for (String v : List.of("2.0.0", "2.1.1", "2.2.0", "2.3.0")) {
+        for (String v : FixtureVersions.versionsWith("errors/init-amazon-q.exit", List.of("2.0.0", "2.1.1", "2.2.0", "2.3.0"))) {
             Path errors = FIXTURES.resolve(v).resolve("errors");
             assertEquals("1", Files.readString(errors.resolve("init-amazon-q.exit")).strip(), v);
             assertTrue(Files.readString(errors.resolve("init-amazon-q.stderr")).contains("Amazon Q Developer is no longer supported"), v);
@@ -259,7 +266,9 @@ class AiToolRegistryContractTest {
     /** The tools sharing a project folder on 2.1 are the groups upstream's installer forms ({@code agentsByProjectFolder}). */
     @TestFactory
     Stream<DynamicTest> theFolderGroupsAreUpstreams() {
-        return Stream.of("2.1.0", "2.1.1", "2.2.0", "2.3.0").map(v -> DynamicTest.dynamicTest(v, () -> {
+        // agentsByProjectFolder arrived with the 2.1 tool registry.
+        return FixtureVersions.atLeast(FixtureVersions.versionsWith("ai-tools.json", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")), "2.1.0")
+                .stream().map(v -> DynamicTest.dynamicTest(v, () -> {
             JsonObject groups = dump(v).getAsJsonObject("agentsByProjectFolder");
             assertNotNull(groups, v + " dump has no agentsByProjectFolder");
             Map<String, List<String>> upstream = new TreeMap<>();

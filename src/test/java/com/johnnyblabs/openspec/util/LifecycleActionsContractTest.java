@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class LifecycleActionsContractTest {
 
-    private static final List<String> VERSIONS = List.of("2.2.0", "2.3.0");
+    private static final List<String> VERSIONS = FixtureVersions.versionsWith("lifecycle", List.of("2.2.0", "2.3.0"));
     private static final List<String> FOLDERS = List.of("lifecycle", "lifecycle-store");
     /** Store cases whose root can't be resolved: the root's envelope, not a lifecycle one. */
     private static final Set<String> ROOT_ERRORS = Set.of("unknown-store", "pointer-syntax-error-with-block");

@@ -145,7 +145,7 @@ class UpdateMigrationTest {
         int deletes = 0;
         for (var s : seeds.entrySet()) {
             Set<String> commands = listedCommandFiles(s.getValue()[0], s.getValue()[1]);
-            for (String v : List.of("2.0.0", "2.1.1", "2.2.0", "2.3.0")) {
+            for (String v : FixtureVersions.versionsWith("update-migration/" + s.getKey(), List.of("2.0.0", "2.1.1", "2.2.0", "2.3.0"))) {
                 for (String name : List.of(s.getKey(), s.getKey() + "-edited")) {
                     Path dir = FixtureVersions.CLI.resolve(v).resolve("update-migration").resolve(name);
                     Plan plain = plan(dir.resolve("plan.json"), dir.resolve("plan.exit"));

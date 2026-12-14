@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 @CliFixtureSuite
 class SkillLookupContractTest {
 
-    static final List<String> RELEASES = List.of("1.6.0", "1.7.0", "1.8.0", "1.10.0", "1.11.0", "1.14.0", "1.17.0",
-            "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0");
+    static final List<String> RELEASES = FixtureVersions.versionsWith("skill-lookup/cases.json", List.of("1.6.0", "1.7.0", "1.8.0",
+            "1.10.0", "1.11.0", "1.14.0", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0"));
     /** The captured cases per release: an exact guard, so a re-capture that loses cases fails. */
     static final Map<String, Integer> CASES = Map.ofEntries(Map.entry("1.6.0", 92), Map.entry("1.7.0", 103),
             Map.entry("1.8.0", 261), Map.entry("1.10.0", 271), Map.entry("1.11.0", 271), Map.entry("1.14.0", 340),
@@ -56,6 +56,8 @@ class SkillLookupContractTest {
 
     @Test
     void everyReleaseIsCaptured() throws IOException {
+        assertEquals(new java.util.TreeSet<>(RELEASES), new java.util.TreeSet<>(CASES.keySet()),
+                "add a CASES row for each captured release");
         for (String v : RELEASES) {
             JsonObject d = doc(v);
             assertEquals(v, d.get("cliVersion").getAsString());

@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class RetireMarkerFixContractTest {
 
-    static final List<String> RELEASES = List.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0", "2.3.0");
+    static final List<String> RELEASES = FixtureVersions.versionsWith("retire", List.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0", "2.3.0"));
     /** Where adding the marker is the whole fix, on every release that retires. */
     static final Set<String> OFFERED = Set.of("without-marker", "marker-not-boolean", "marker-number", "marker-null",
             "marker-yes", "marker-false", "two-capabilities-without-marker");
@@ -145,7 +145,7 @@ class RetireMarkerFixContractTest {
     @Test
     void afterTheEditTheMergeRetiresEveryCapabilityTheCliDeletes() throws IOException {
         int checked = 0;
-        for (String v : RELEASES.subList(1, RELEASES.size())) {
+        for (String v : FixtureVersions.atLeast(RELEASES, "1.8.0")) {
             Map<String, Case> byName = new TreeMap<>();
             for (Case c : cases(v)) byName.put(c.name(), c);
             for (String name : OFFERED) {

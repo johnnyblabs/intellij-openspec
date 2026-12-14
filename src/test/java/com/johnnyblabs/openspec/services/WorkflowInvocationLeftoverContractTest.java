@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.services;
 
+import com.johnnyblabs.openspec.util.FixtureVersions;
 import com.johnnyblabs.openspec.CliFixtureSuite;
 import com.johnnyblabs.openspec.services.AiToolRegistry.AiTool;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class WorkflowInvocationLeftoverContractTest {
 
     private static final Path CLI = Path.of("src/test/resources/fixtures/cli");
+    /** The releases that captured the leftover-commands setup (no 2.1.x capture exists). */
+    static final List<String> RELEASES = FixtureVersions.versionsWith("leftover-commands", List.of("2.0.0", "2.2.0", "2.3.0"));
 
     @TempDir Path root;
 
@@ -41,7 +44,7 @@ class WorkflowInvocationLeftoverContractTest {
 
     @Test
     void twoXKeepsOnlyTheEditedCommandAndNamesTheSkill() throws IOException {
-        for (String v : List.of("2.0.0", "2.2.0", "2.3.0")) {
+        for (String v : RELEASES) {
             List<String> left = after(v, v + " update");
             assertEquals(List.of(".claude/commands/opsx/explore.md"),
                     left.stream().filter(f -> f.contains("/commands/") || f.contains("/prompts/")).toList(),
@@ -70,7 +73,7 @@ class WorkflowInvocationLeftoverContractTest {
     @Test
     void onTwoXTheSkillWinsOverTheLeftoverCommand() throws IOException {
         AiTool claude = AiToolRegistry.byId("claude");
-        for (String v : List.of("2.0.0", "2.2.0", "2.3.0")) {
+        for (String v : RELEASES) {
             Path project = projectAsLeft(v);
             WorkflowInvocation.Found found = WorkflowInvocation.find(project, v, List.of(claude),
                     WorkflowInvocation.EXPLORE, WorkflowInvocation.EXPLORE_SKILL);

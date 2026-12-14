@@ -22,6 +22,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class RetirementApplyTest {
 
+    /** retire's warning and retired list come from 1.8.0 (1.7.0 refuses retire_capabilities, as RetireMarkerFix shows). */
+    static final List<String> RELEASES = FixtureVersions.atLeast(
+            FixtureVersions.versionsWith("retire/clean", List.of("1.8.0", "1.11.0", "1.16.1", "2.2.0")), "1.8.0");
+
     @TempDir
     Path tmp;
 
@@ -57,7 +61,7 @@ class RetirementApplyTest {
     @Test
     void thePluginsRetirementWarningIsTheClis() throws IOException {
         int checked = 0;
-        for (String v : List.of("1.8.0", "1.11.0", "1.16.1", "2.2.0")) {
+        for (String v : RELEASES) {
             Path c = FixtureVersions.CLI.resolve(v).resolve("retire/clean");
             var input = JsonParser.parseString(Files.readString(c.resolve("case.json"))).getAsJsonObject();
             var archive = JsonParser.parseString(Files.readString(c.resolve("json.out"))).getAsJsonObject()
@@ -68,13 +72,13 @@ class RetirementApplyTest {
             assertEquals(cli, SpecSyncService.retiredWarning(r, "/p"), v);
             checked++;
         }
-        assertEquals(4, checked);
+        assertEquals(RELEASES.size(), checked);
     }
 
     /** The CLI path: the retired capabilities are read from {@code archive --json}'s warnings. */
     @Test
     void theRetiredCapabilitiesAreReadFromTheClisArchiveResult() throws Exception {
-        for (String v : List.of("1.8.0", "1.11.0", "1.16.1", "2.2.0")) {
+        for (String v : RELEASES) {
             Path c = FixtureVersions.CLI.resolve(v).resolve("retire");
             assertEquals(List.of("foo"), ArchiveJson.parse(Files.readString(c.resolve("clean/json.out")), "", 0).retired(), v);
             assertEquals(List.of(), ArchiveJson.parse(Files.readString(c.resolve("already-retired/json.out")), "", 0).retired(),

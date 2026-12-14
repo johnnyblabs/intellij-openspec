@@ -33,7 +33,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class ConfigYamlReleaseContractTest {
 
-    static final List<String> RELEASES = List.of("1.3.0", "1.4.1", "1.5.0", "1.15.0", "1.16.0", "2.1.1", "2.2.0", "2.3.0");
+    static final List<String> RELEASES = FixtureVersions.versionsWith("config-yaml",
+            List.of("1.3.0", "1.4.1", "1.5.0", "1.15.0", "1.16.0", "2.1.1", "2.2.0", "2.3.0"));
 
     static final Set<String> CASES = new TreeSet<>(List.of("plain", "bool-words-context", "bool-words-rules",
             "bool-words-store", "duplicate-key", "merge-map", "local-tag", "int-tag", "alias-bomb", "yaml-1-1-directive",

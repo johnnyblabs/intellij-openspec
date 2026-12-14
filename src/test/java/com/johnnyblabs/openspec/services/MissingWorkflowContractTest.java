@@ -8,6 +8,7 @@ import com.johnnyblabs.openspec.util.FixtureVersions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.util.List;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -123,11 +124,13 @@ class MissingWorkflowContractTest {
 
     @Test
     void aMachineWideRouterDecidesWhenTheProjectHasNone() throws IOException {
-        for (String version : new String[] {"2.2.0", "2.3.0"}) {
+        // A machine-wide router exists from 2.2.0; from 2.3.0 the found workflow stops on it.
+        for (String version : FixtureVersions.atLeast(FixtureVersions.versionsWith("skills-scope/machine-only",
+                List.of("2.2.0", "2.3.0")), "2.2.0")) {
             Path file = FixtureVersions.CLI.resolve(version).resolve("skills-scope/machine-only/layout.json");
             JsonObject layout = json(file);
             assertFalse(layout.getAsJsonObject("home").keySet().isEmpty(), "capture precondition: a machine install");
-            assertEquals(version.equals("2.3.0"), stops(version, layout, null), version);
+            assertEquals(FixtureVersions.compare(version, "2.3.0") >= 0, stops(version, layout, null), version);
         }
     }
 
@@ -161,7 +164,8 @@ class MissingWorkflowContractTest {
 
     @Test
     void aProfileIsSavedOnlyWhenTheConfigFileNamesOne() throws IOException {
-        for (String version : new String[] {"2.0.0", "2.1.1", "2.2.0", "2.3.0"}) {
+        for (String version : FixtureVersions.atLeast(FixtureVersions.versionsWith("profile-migration/unsaved",
+                List.of("2.0.0", "2.1.1", "2.2.0", "2.3.0")), "2.0.0")) {
             // The case the notice exists for: no profile saved, and update then saved one without apply.
             assertFalse(MissingWorkflow.profileSaved(config(version, "unsaved", "before")), version);
             String update = Files.readString(FixtureVersions.CLI.resolve(version)
@@ -193,7 +197,7 @@ class MissingWorkflowContractTest {
     @Test
     void machineWideSkillsAreRestoredByUpdateWithNoProfileSaved() throws IOException {
         // Why NO_PROFILE needs the project's own skills: the migration scans only the project's tools.
-        for (String version : new String[] {"2.1.1", "2.2.0", "2.3.0"}) {
+        for (String version : FixtureVersions.versionsWith("profile-migration/machine-unsaved", List.of("2.1.1", "2.2.0", "2.3.0"))) {
             Path dir = FixtureVersions.CLI.resolve(version).resolve("profile-migration/machine-unsaved");
             assertFalse(MissingWorkflow.profileSaved(config(version, "machine-unsaved", "before")), version);
             assertFalse(MissingWorkflow.profileSaved(config(version, "machine-unsaved", "after")), version + ": none saved");

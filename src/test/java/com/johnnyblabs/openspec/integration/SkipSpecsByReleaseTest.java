@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.integration;
 
+import com.johnnyblabs.openspec.util.FixtureVersions;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -64,7 +65,9 @@ public class SkipSpecsByReleaseTest extends BasePlatformTestCase {
     public void testEachReleasesSkipSpecsVerdictIsThePlugins() throws Exception {
         List<String> wrong = new ArrayList<>();
         int run = 0;
-        for (String v : List.of("1.6.0", "1.7.0", "1.8.0", "2.2.0")) {
+        // skip_specs arrived in 1.6.0: every capture from there replays.
+        for (String v : FixtureVersions.atLeast(FixtureVersions.versionsWith("validator-rules/cases.json",
+                List.of("1.6.0", "1.7.0", "1.8.0", "2.2.0")), "1.6.0")) {
             for (String name : CASES) {
                 JsonObject c = capture(v, name);
                 String dir = "case" + (run++);

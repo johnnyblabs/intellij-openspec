@@ -1,0 +1,269 @@
+package com.johnnyblabs.openspec.util;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * A test that replays captured CLI releases reads them from the captures ({@link FixtureVersions}), so a newly captured
+ * release joins every replay without anyone editing a list. A hand-written list of releases would leave the new capture
+ * out while the test stays green.
+ * <p>
+ * A literal holding two or more versions is allowed only as the {@code required} floor of a lookup (a direct argument
+ * of {@code versionsWith}, {@code versionsUnder} or {@code containsAll}, or a constant used only there), or in
+ * {@link #EXEMPT} with the reason it must name its releases.
+ */
+class ReleaseListLiteralHygieneTest {
+
+    static final Path TESTS = Path.of("src/test/java");
+
+    /**
+     * Literals that must name their releases, keyed {@code SimpleClassName|versions} ({@code SimpleClassName|*} for a
+     * whole class), with the reason.
+     */
+    static final Map<String, String> EXEMPT = Map.ofEntries(
+            Map.entry("FixtureVersionsTest|*", "the lookups' own tests: version samples, not captures"),
+            Map.entry("CliCommandsTest|1.3.0,1.17.0,2.0.0", "flag-gating samples on each side of --scope, not captures"),
+            Map.entry("CliCommandsTest|2.1.0,2.1.1,2.2.0,2.3.0", "flag-gating samples from 2.1.0, not captures"),
+            Map.entry("CliCommandsTest|2.0.0,2.1.0,2.1.1,2.2.0,2.3.0", "flag-gating samples across 2.x, not captures"),
+            Map.entry("UpdatePreviewServiceTest|1.14.3,1.14.99,1.3.0", "version-gate samples (1.14.99 was never released)"),
+            Map.entry("UpdatePreviewServiceTest|1.15.0,1.15.2,1.16.0,2.0.0", "version-gate samples, not captures"),
+            Map.entry("RenamedVerdictContractTest|1.14.3,1.3.0", "the two generations the class pins as its references"),
+            Map.entry("LegacyCleanupDialogTest|2.1.0,2.1.1,2.2.0,2.3.0", "gate samples over one 1.14.3 capture"),
+            Map.entry("WorkflowProfileServiceTest|1.6.0,1.9.0,1.15.0,2.0.0", "profile-gate samples, not captures"),
+            Map.entry("SkillToolListReleaseContractTest|1.3.0,1.7.0", "releases before the tool list existed: no capture to read"),
+            Map.entry("AiToolServiceBehaviourTest|2.0.0,2.1.1,2.2.0,2.3.0", "samples over one fixed layout, not captures"),
+            Map.entry("ProjectSkillsScopeContractTest|2.0.0,1.17.0", "the releases before init had a scope: samples"),
+            Map.entry("SkillLookupContractTest|2.1.0,2.1.1", "pins that 2.1.x's tool detection is 2.2.0's file"),
+            Map.entry("ArchiveRulesContractTest|1.3.1,1.4.1,1.5.0,1.6.0,1.7.0,1.8.0,1.14.3",
+                    "1.x: one release on each side of each archive-rule change, not every capture"),
+            Map.entry("CoordinationServiceWindowTest|1.3.0,1.3.9", "version-gate samples, not captures"),
+            Map.entry("CoordinationServiceWindowTest|1.4.0,1.4.9", "version-gate samples, not captures"),
+            Map.entry("CoordinationServiceWindowTest|1.5.0,1.6.0", "version-gate samples, not captures"),
+            Map.entry("FailedInitNoticeContractTest|2.0.0,2.1.1,2.2.0,1.17.0", "releases the 2.1.0-only hint must skip: samples"),
+            Map.entry("LegacyCleanupDialogTest|2.0.0,1.17.0", "releases before the 2.1 prompt: gate samples"),
+            Map.entry("StoreRootContractTest|1.5.0,1.7.0,1.13.0,1.13.1,2.1.1,2.2.0,2.3.0",
+                    "the required floor, checked one release at a time"),
+            Map.entry("HelpSweepContractTest|1.3.1,1.4.1,1.5.0,1.6.0,1.7.0,1.8.0,1.9.0,1.10.0,1.11.0,1.12.0,1.13.2,1.14.3,1.15.0,"
+                    + "1.16.1,1.17.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0", "the required floor, also named in its failure message"),
+            Map.entry("ValidatorVerdictVersionStabilityTest|1.6.0,1.7.0,1.8.0,1.9.0,1.10.0,1.11.0,1.12.0,1.13.2,1.14.3,1.15.0,"
+                    + "1.16.0,1.16.1,1.17.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0", "the required floor, also named in its failure message"),
+            Map.entry("ExplorePathsContractTest|1.3.0,1.4.0,1.6.0,1.7.0,1.8.0,1.9.0,1.10.0,1.11.0,1.12.0,1.13.1,1.13.2,1.14.0,1.14.3,"
+                    + "1.15.0,1.16.0,1.16.1,1.17.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0", "the required floor of its lookup, compared with it"));
+
+    private static final Pattern SITE = Pattern.compile(
+            "(?:java\\.util\\.)?(?:List|Set|Stream)\\.of\\(|(?:java\\.util\\.)?Arrays\\.asList\\(|new String\\[]\\s*\\{");
+    private static final Pattern VERSION = Pattern.compile("\"(\\d+\\.\\d+\\.\\d+)\"");
+    private static final Set<String> FLOOR_CALLS = Set.of("versionsWith", "versionsUnder", "containsAll");
+
+    record Site(String key, int line) {
+    }
+
+    /** The release-list literals in {@code source} that aren't a lookup's floor, as {@code Class|versions} keys. */
+    static List<Site> sites(String className, String source) {
+        String s = stripComments(source);
+        List<Site> out = new ArrayList<>();
+        Matcher m = SITE.matcher(s);
+        while (m.find()) {
+            int open = m.end() - 1;
+            int close = matching(s, open);
+            if (close < 0) continue;
+            List<String> versions = new ArrayList<>();
+            Matcher v = VERSION.matcher(s.substring(open, close));
+            while (v.find()) versions.add(v.group(1));
+            if (new HashSet<>(versions).size() < 2) continue;
+            if (isFloorCall(enclosingCall(s, m.start()))) continue;
+            String constant = assignedTo(s, m.start());
+            if (constant != null && usedOnlyAsFloor(s, constant)) continue;
+            out.add(new Site(className + "|" + String.join(",", versions), lineOf(s, m.start())));
+        }
+        return out;
+    }
+
+    @Test
+    void noTestLoopsOverAHandWrittenReleaseList() throws IOException {
+        List<String> found = new ArrayList<>();
+        for (Path f : javaFiles()) {
+            for (Site site : sites(className(f), Files.readString(f))) {
+                if (!exempt(site.key())) found.add(TESTS.relativize(f) + ":" + site.line() + " " + site.key());
+            }
+        }
+        assertEquals(List.of(), found, "read the releases with FixtureVersions (the list as its required floor), "
+                + "or add the literal to EXEMPT with the reason it must name its releases");
+    }
+
+    @Test
+    void everyExemptionStillExists() throws IOException {
+        Set<String> keys = new HashSet<>();
+        for (Path f : javaFiles()) {
+            for (Site site : sites(className(f), Files.readString(f))) {
+                keys.add(site.key());
+                keys.add(site.key().substring(0, site.key().indexOf('|')) + "|*");
+            }
+        }
+        for (String exempt : EXEMPT.keySet()) assertTrue(keys.contains(exempt), "stale exemption " + exempt);
+    }
+
+    @Test
+    void theScannerFlagsEveryShapeOfAHandWrittenList() {
+        String flagged = """
+                class A {
+                    static final List<String> RELEASES = List.of("2.1.0", "2.2.0");
+                    void a() { for (String v : RELEASES) run(v); }
+                    void b() { for (String v : java.util.List.of("1.3.0", "1.4.0")) run(v); }
+                    Stream<X> c() { return Stream.of("2.0.0", "2.1.0").map(this::t); }
+                    void d() {
+                        for (String v : List.of("1.6.0",
+                                "1.7.0")) run(v);
+                    }
+                    void e() { for (String v : new String[]{"1.3.0", "1.5.0"}) run(v); }
+                }
+                """;
+        assertEquals(List.of("A|2.1.0,2.2.0", "A|1.3.0,1.4.0", "A|2.0.0,2.1.0", "A|1.6.0,1.7.0", "A|1.3.0,1.5.0"),
+                sites("A", flagged).stream().map(Site::key).toList());
+    }
+
+    @Test
+    void theScannerAllowsLookupFloorsAndSingleVersions() {
+        String allowed = """
+                class B {
+                    static final Set<String> REQUIRED = Set.of("2.0.0", "2.1.0");
+                    static final List<String> A = Captures.versionsWith("x", REQUIRED);
+                    static final List<String> B2 = Captures.atLeast(Captures.versionsWith("y",
+                            List.of("1.6.0", "1.7.0")), "1.6.0");
+                    static final List<String> C = Captures.versionsUnder(ROOT, "archive-", List.of("2.1.0", "2.2.0"));
+                    void d() { assertTrue(found.containsAll(List.of("2.2.0", "2.3.0"))); }
+                    void e() { for (String v : List.of("2.3.0")) run(v); }
+                    // for (String v : List.of("9.9.0", "9.9.1")) is a comment
+                }
+                """;
+        assertEquals(List.of(), sites("B", allowed));
+    }
+
+    @Test
+    void aConstantUsedOutsideAFloorIsFlagged() {
+        String mixed = """
+                class C {
+                    static final Set<String> REQUIRED = Set.of("2.0.0", "2.1.0");
+                    static final List<String> A = Captures.versionsWith("x", REQUIRED);
+                    void loop() { for (String v : REQUIRED) run(v); }
+                }
+                """;
+        assertEquals(List.of("C|2.0.0,2.1.0"), sites("C", mixed).stream().map(Site::key).toList());
+    }
+
+    private static boolean exempt(String key) {
+        return EXEMPT.containsKey(key) || EXEMPT.containsKey(key.substring(0, key.indexOf('|')) + "|*");
+    }
+
+    private static boolean isFloorCall(String name) {
+        return name != null && FLOOR_CALLS.contains(name);
+    }
+
+    /** The name of the call whose argument list holds {@code at}, or null at top level. */
+    static String enclosingCall(String s, int at) {
+        int depth = 0;
+        for (int i = at - 1; i >= 0; i--) {
+            char c = s.charAt(i);
+            if (c == ')' || c == ']' || c == '}') depth++;
+            else if (c == '(' || c == '[' || c == '{') {
+                if (depth == 0) {
+                    if (c != '(') return null;
+                    int end = i;
+                    int start = end;
+                    while (start > 0 && Character.isJavaIdentifierPart(s.charAt(start - 1))) start--;
+                    return s.substring(start, end);
+                }
+                depth--;
+            } else if (c == ';' && depth == 0) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** The constant a site initialises ({@code NAME = List.of(...)}), or null. */
+    private static String assignedTo(String s, int at) {
+        Matcher m = Pattern.compile("(\\w+)\\s*=\\s*$").matcher(s.substring(Math.max(0, at - 120), at));
+        return m.find() ? m.group(1) : null;
+    }
+
+    private static boolean usedOnlyAsFloor(String s, String constant) {
+        Matcher use = Pattern.compile("\\b" + Pattern.quote(constant) + "\\b(?!\\s*=[^=])").matcher(s);
+        int uses = 0;
+        while (use.find()) {
+            uses++;
+            if (!isFloorCall(enclosingCall(s, use.start()))) return false;
+        }
+        return uses > 0;
+    }
+
+    private static int matching(String s, int open) {
+        char o = s.charAt(open), c = o == '(' ? ')' : '}';
+        int depth = 0;
+        for (int i = open; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch == '"') {
+                i = s.indexOf('"', i + 1);
+                if (i < 0) return -1;
+                continue;
+            }
+            if (ch == o) depth++;
+            else if (ch == c && --depth == 0) return i;
+        }
+        return -1;
+    }
+
+    /** Comments become spaces, keeping offsets and line numbers. */
+    static String stripComments(String s) {
+        StringBuilder out = new StringBuilder(s);
+        int i = 0;
+        while (i < s.length()) {
+            char c = s.charAt(i);
+            if (c == '"') {
+                int end = s.startsWith("\"\"\"", i) ? s.indexOf("\"\"\"", i + 3) + 2 : s.indexOf('"', i + 1);
+                while (end > 0 && !s.startsWith("\"\"\"", i) && s.charAt(end - 1) == '\\') end = s.indexOf('"', end + 1);
+                i = end < 0 ? s.length() : end + 1;
+            } else if (s.startsWith("//", i)) {
+                int end = s.indexOf('\n', i);
+                end = end < 0 ? s.length() : end;
+                for (int k = i; k < end; k++) out.setCharAt(k, ' ');
+                i = end;
+            } else if (s.startsWith("/*", i)) {
+                int end = s.indexOf("*/", i + 2);
+                end = end < 0 ? s.length() : end + 2;
+                for (int k = i; k < end; k++) if (s.charAt(k) != '\n') out.setCharAt(k, ' ');
+                i = end;
+            } else {
+                i++;
+            }
+        }
+        return out.toString();
+    }
+
+    private static int lineOf(String s, int at) {
+        int line = 1;
+        for (int i = 0; i < at; i++) if (s.charAt(i) == '\n') line++;
+        return line;
+    }
+
+    private static String className(Path f) {
+        String n = f.getFileName().toString();
+        return n.substring(0, n.length() - ".java".length());
+    }
+
+    private static List<Path> javaFiles() throws IOException {
+        try (Stream<Path> all = Files.walk(TESTS)) {
+            return all.filter(p -> p.toString().endsWith(".java"))
+                    .filter(p -> !p.getFileName().toString().equals("ReleaseListLiteralHygieneTest.java")).toList();
+        }
+    }
+}

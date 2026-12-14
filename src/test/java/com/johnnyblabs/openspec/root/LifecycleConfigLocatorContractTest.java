@@ -39,6 +39,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class LifecycleConfigLocatorContractTest {
 
+    /** Every release that captured the store cases; 2.2.0 reads no store config, 2.3.0 on does. */
+    private static final List<String> STORE_RELEASES = FixtureVersions.versionsWith("lifecycle-store", List.of("2.2.0", "2.3.0"));
     private static final Path STORE_DIR = FixtureVersions.CLI.resolve("2.3.0").resolve("lifecycle-store");
     private static final Path LIFECYCLE_DIR = FixtureVersions.CLI.resolve("2.3.0").resolve("lifecycle");
 
@@ -140,7 +142,7 @@ class LifecycleConfigLocatorContractTest {
 
     @Test
     void theCapturedStoreCasesAreExactlyTheSet() throws IOException {
-        for (String version : List.of("2.2.0", "2.3.0")) {
+        for (String version : STORE_RELEASES) {
             try (Stream<Path> dirs = Files.list(FixtureVersions.CLI.resolve(version).resolve("lifecycle-store"))) {
                 assertEquals(new TreeSet<>(STORE_CASES),
                         new TreeSet<>(dirs.filter(Files::isDirectory).map(d -> d.getFileName().toString()).toList()), version);
@@ -152,7 +154,7 @@ class LifecycleConfigLocatorContractTest {
     void eachStoreCaseFailsOnlyThroughOneConfigItemOn230AndPassesOn220() {
         Path project = Path.of("/p"), home = Path.of("/h");
         for (String name : STORE_CASES) {
-            for (String version : List.of("2.2.0", "2.3.0")) {
+            for (String version : STORE_RELEASES) {
                 CliRunner.CliResult run = run(version, "lifecycle-store", name, project, home);
                 String label = version + " " + name;
                 if (ENVELOPES.containsKey(name)) {
@@ -166,7 +168,7 @@ class LifecycleConfigLocatorContractTest {
                 ValidationResult result = CliOutputParser.parseJsonOutput(run);
                 List<ValidationIssue> config = result.issues().stream()
                         .filter(i -> i.filePath().equals(LifecycleConfigLocator.PSEUDO_PATH)).toList();
-                if (version.equals("2.2.0") || VALID_STORE.contains(name)) {
+                if (FixtureVersions.compare(version, "2.3.0") < 0 || VALID_STORE.contains(name)) {
                     assertTrue(result.passed(), label);
                     assertEquals(List.of(), result.issues(), label + ": no config item before 2.3");
                 } else {

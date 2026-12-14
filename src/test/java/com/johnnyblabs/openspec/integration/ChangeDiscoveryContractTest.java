@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.integration;
 
+import com.johnnyblabs.openspec.util.FixtureVersions;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -36,7 +37,8 @@ import java.util.TreeSet;
  */
 public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
 
-    static final List<String> RELEASES = List.of("1.3.0", "1.5.0", "1.6.0", "1.7.0", "1.13.2", "1.14.0", "2.3.0");
+    static final List<String> RELEASES = FixtureVersions.versionsWith("change-discovery",
+            List.of("1.3.0", "1.5.0", "1.6.0", "1.7.0", "1.13.2", "1.14.0", "2.3.0"));
     static final Set<String> CASES = Set.of("mixed", "archive-hidden-only");
     static final String ARCHIVED_FLAG_SINCE = "1.14.0";
 

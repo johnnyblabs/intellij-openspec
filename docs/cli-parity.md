@@ -64,7 +64,7 @@ Plugin code that parses what the CLI prints. It must match every release's shape
 | `init`'s "Setup required for" note | `AiToolRegistry.setupLineFrom` | `fixtures/cli/<v>/setup-notes/` on 1.17.0–2.3.0 | `SetupNoteReaderContractTest` |
 | `lifecycle actions --json` (2.3.0): the configured actions by hook, a refused block's `invalid_lifecycle_config` entries, or a root error | `LifecycleActions` (listed, invalid, unavailable), shown by the tool window's `Lifecycle actions` node; `LifecycleBypass` picks the actions on the hooks a flow bypasses, for `LifecycleGate`'s notice | `fixtures/cli/<v>/lifecycle/` and `fixtures/cli/<v>/lifecycle-store/` on 2.2.0 (no command) and 2.3.0, and their `lifecycle-actions.txt` for the labels | `LifecycleActionsContractTest`, `LifecycleTreeContractTest`, `LifecycleBypassContractTest` |
 | `archive --json` | `ArchiveJson` | `fixtures/cli/1.14.3/` and the floor releases | `ArchiveJsonContractTest` |
-| `update --dry-run --json` | `UpdatePlanParser` | `fixtures/cli/<v>/update-dry-run/` | `UpdatePlanContractTest` |
+| `update --dry-run --json` | `UpdatePlanParser` | `fixtures/cli/<v>/update-dry-run/` | `UpdatePlanContractTest`, `UpdatePreviewModelTest` |
 | `update` legacy cleanup | update output parser | `fixtures/cli/1.4.1/` | `UpdateOutputParserContractTest` |
 | `instructions <artifact> --json` | artifact instructions | `fixtures/cli/<v>/` | `ArtifactInstructionsVersionStabilityTest`; 2.3.0: under a lifecycle config the read carries no `lifecycle` keys, and a custom artifact named `create` read with `--change` is an artifact read (`lifecycle/ok`, `lifecycle-apply/custom-create-artifact`, `ArtifactInstructionLifecycleContractTest`) |
 | `instructions apply --change X --json`: `state` (`blocked`, `ready`, `all_done`), `progress`, `missingArtifacts`, `instruction` (1.3.0+); `lifecycleError` (2.3.0+, in every state: the apply workflow reports it at `all_done` and stops) | the Apply action's gate (`ApplyState`, `ApplyGate`); the all-done notice shows the CLI's `instruction`, and with `lifecycleError` becomes a warning with its message, issues and fix (`ApplyGate.allDoneMessage`); with no CLI, `ApplyState.fromTasks` reads `tasks.md` as spec-driven does | `fixtures/cli/<v>/` wherever `instructions-apply.json` was captured; `<v>/lifecycle-apply/` on 2.2.0 and 2.3.0 (spec-driven, a tracked file other than `tasks.md`, a glob, no tracking); `<v>/lifecycle/*/instructions-apply.json` on 2.2.0 and 2.3.0 (every refused config, each beside its `lifecycle-actions.json`) | `ApplyStateContractTest`, `ApplyGateContractTest`, `ApplyActionStateTest` |
@@ -72,18 +72,18 @@ Plugin code that parses what the CLI prints. It must match every release's shape
 | `show <change> --json` | `ChangeDeltaModel`, change preview | `fixtures/cli/1.6.0/` | `ChangeDeltasContractTest`, `ChangeShowOutcomeContractTest` |
 | `show <spec> --json` structure | `SpecParsingService` | `fixtures/cli/1.6.0/spec-structure/` | `SpecParserCliStructureContractTest` |
 | `.openspec.yaml` | `ChangeMetadataParser` | `fixtures/cli/1.7.0/` | `ChangeMetadataContractTest` |
-| `validate --json` | validate line, `CliJson` | `fixtures/cli/<v>/` | `ValidationLineContractTest`, `CliJsonReadContractTest` |
+| `validate --json` | validate line, `CliJson` | `fixtures/cli/<v>/` | `ValidationLineContractTest`, `CliJsonReadContractTest`, `OpenSpecValidateStrictTest` |
 | `validate --all --json`'s `config` item for the `lifecycle:` block (2.3.0), its `root`, and the config parse 2.3.0 relaxed | `CliOutputParser.parseJsonOutput`, `CliOutputParser.readRoot`; the item's issues are moved to the config file by `LifecycleConfigLocator` (Ports) | `fixtures/cli/2.2.0/lifecycle/`, `fixtures/cli/2.3.0/lifecycle/`, `fixtures/cli/<v>/lifecycle-store/` on 2.2.0 and 2.3.0 | `LifecycleValidateContractTest`, `LifecycleConfigLocatorContractTest` |
 | `status --json` | apply readiness | `fixtures/cli/<v>/` | `ApplyReadinessContractTest` |
 | `list`, `status` for Explore | Explore context | `fixtures/cli/<v>/` | `ExploreContextContractTest` |
 | coordination JSON | coordination parsers | `fixtures/cli/` | `CoordinationContractTest`, `StoreWorksetContractTest`, `StoreWorksetWriteContractTest` |
-| `schema` commands | schema tooling | `fixtures/cli/` | `SchemaToolingContractTest` |
+| `schema` commands | schema tooling | `fixtures/cli/` | `SchemaToolingContractTest`, `SchemaServiceTest` |
 | `skillsScope` in `config.yaml` | `ConfigService` | `fixtures/cli/<v>/` | `SkillsScopeConfigContractTest` |
 | general CLI JSON | CLI parsers | `fixtures/cli/` | `CliContractTest` |
 
 ## Not CLI ports
 
-Contract tests for other sources: Direct API provider responses (`DirectApiErrorsContractTest`, `DirectApiModelsContractTest`, `DirectApiResponseContractTest`), the platform wiring of the skill lookup (`SkillPathResolutionContractTest`; the port itself is `SkillLookupContractTest`'s, and the "via shared .agents skills" note in Manage AI Tools is the plugin's own presentation), the CLI argument catalog itself (`CliArgsVersionMatrixTest`, `CliCommandsTest`), and the known-gap guard (`KnownGapsTest`).
+Contract tests for other sources: Direct API provider responses (`DirectApiErrorsContractTest`, `DirectApiModelsContractTest`, `DirectApiResponseContractTest`), the platform wiring of the skill lookup (`SkillPathResolutionContractTest`; the port itself is `SkillLookupContractTest`'s, and the "via shared .agents skills" note in Manage AI Tools is the plugin's own presentation), the CLI argument catalog itself (`CliArgsVersionMatrixTest`, `CliCommandsTest`), the known-gap guard (`KnownGapsTest`), and the release lookups the contract tests loop over (`FixtureVersionsTest`).
 
 ## Deliberate differences
 

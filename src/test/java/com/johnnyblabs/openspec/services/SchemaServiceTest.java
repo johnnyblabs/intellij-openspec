@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.services;
 
+import com.johnnyblabs.openspec.util.FixtureVersions;
 import static com.johnnyblabs.openspec.util.CliArgsMatchers.argv;
 
 import com.intellij.openapi.project.Project;
@@ -7,6 +8,7 @@ import com.johnnyblabs.openspec.model.SchemaInfo;
 import com.johnnyblabs.openspec.util.CliRunner;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
+import com.johnnyblabs.openspec.CliFixtureSuite;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -18,6 +20,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@CliFixtureSuite
 @ExtendWith(MockitoExtension.class)
 class SchemaServiceTest {
 
@@ -198,7 +201,7 @@ class SchemaServiceTest {
         return com.google.gson.JsonParser.parseString(fixture(fixturePath)).getAsJsonObject().get(key).getAsString();
     }
 
-    private static final List<String> GENERATIONS = List.of("1.3.0", "1.14.3");
+    private static final List<String> GENERATIONS = FixtureVersions.versionsWith("schema-commands", List.of("1.3.0", "1.14.3"));
 
     @Nested
     class ForkSchema {

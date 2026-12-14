@@ -121,7 +121,8 @@ class OpenSpecTargetListContractTest {
         // can't widen without this failing.
         tests.add(DynamicTest.dynamicTest("unlisted set-up tools are only the known older-folder case", () -> {
             Set<String> expected = new TreeSet<>();
-            for (String v : List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
+            for (String v : FixtureVersions.atLeast(FixtureVersions.versionsWith("detect/antigravity-legacy-skill-beside-agents-owner",
+                    List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")), "2.0.0")) {
                 expected.add(v + "/antigravity-legacy-skill-beside-agents-owner:antigravity");
             }
             assertEquals(expected, exemptedUnlisted);

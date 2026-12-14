@@ -1,5 +1,7 @@
 package com.johnnyblabs.openspec.actions;
 
+import com.johnnyblabs.openspec.CliFixtureSuite;
+import com.johnnyblabs.openspec.util.FixtureVersions;
 import com.johnnyblabs.openspec.validation.ValidationIssue;
 import com.johnnyblabs.openspec.validation.ValidationResult;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * vector, the console command echo, the balloon summary disclosure, and the CLI-absent verdict flip.
  * All are package-private static, so no IDE fixture is needed.
  */
+@CliFixtureSuite
 class OpenSpecValidateStrictTest {
 
     private static ValidationIssue warning(String rule) {
@@ -166,8 +169,8 @@ class OpenSpecValidateStrictTest {
                 "spec-requirement-too-long", "len-501",
                 "spec-scenario-steps", "step-missing-when",
                 "delta-modified-too-long", "grow-short");
-        for (String v : java.util.List.of("1.14.0", "1.14.1", "1.14.3", "1.15.0", "1.16.0", "1.16.1", "1.17.0", "2.0.0",
-                "2.1.0", "2.1.1", "2.2.0", "2.3.0")) {
+        for (String v : FixtureVersions.versionsWith("validate-parity-corpus-2x-strict.json", java.util.List.of("1.14.0",
+                "1.14.1", "1.14.3", "1.15.0", "1.16.0", "1.16.1", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0"))) {
             com.google.gson.JsonObject strict = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
                     java.nio.file.Path.of("src/test/resources/fixtures/cli", v, "validate-parity-corpus-2x-strict.json")))
                     .getAsJsonObject();

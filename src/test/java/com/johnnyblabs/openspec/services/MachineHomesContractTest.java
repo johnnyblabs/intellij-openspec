@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 @CliFixtureSuite
 class MachineHomesContractTest {
 
-    static final List<String> RELEASES = List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0");
+    static final List<String> RELEASES = FixtureVersions.versionsWith("machine-homes", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0"));
     /** Every captured case, the same on each release: an exact guard. */
     static final Set<String> CASES = new TreeSet<>(List.of("default",
             "claude-config-dir-moved", "claude-config-dir-default-only", "autohand-home-moved", "autohand-home-default-only",
@@ -74,8 +74,8 @@ class MachineHomesContractTest {
      * One rule set: the files the rules live in are the same on every release that reads machine skills. The skills
      * package's chunk ({@code remove.mjs}) is the same within one package version; 1.9.0 changes it for other reasons
      * (a rename option, a lock-file timeout) and keeps the agent table, as the identical case verdicts show. With one
-     * release per new package, the chunk comparison only bites from that package's second release; until then the case
-     * replay ({@code everyMachineFolderIsTheClis}) and {@code MachineToolMarkersContractTest} hold the table.
+     * release per new package, the chunk comparison only bites from that package's second release; the agent table itself
+     * is held on every release by {@link #everyReleaseBundlesTheAgentTableTheShippedListsWereWrittenFrom}.
      */
     @Test
     void theRulesAreTheSameFilesOnEveryRelease() throws IOException {
@@ -93,6 +93,51 @@ class MachineHomesContractTest {
                 assertEquals(oldest.getAsJsonObject("sha256").get(file), meta.getAsJsonObject("sha256").get(file), v + " " + file);
             }
         }
+    }
+
+    /** The shipped lists, each written from one release, named in its header. */
+    static final List<Path> SHIPPED_LISTS = List.of(Path.of("src/main/resources/openspec/machine-skills-folders.txt"),
+            Path.of("src/main/resources/openspec/machine-tool-markers.txt"));
+
+    /** The release a shipped list says it was written from ({@code ... from CLI 2.3.0 ...}). */
+    static String writtenFrom(Path list) throws IOException {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Written by scripts/capture-machine-homes\\.py from CLI (\\d+\\.\\d+\\.\\d+)")
+                .matcher(Files.readString(list));
+        assertTrue(m.find(), list + " names the release it was written from");
+        return m.group(1);
+    }
+
+    /**
+     * The shipped folder and marker lists come from one release, yet must hold for every release the plugin supports.
+     * They do only while every release bundles the same agent table: the folders and flags it lists, and the source
+     * that decides the folders and the installed check (which no JSON shows). A release whose table differs fails here,
+     * naming the agent, so the lists are re-examined before it is supported.
+     */
+    @Test
+    void everyReleaseBundlesTheAgentTableTheShippedListsWereWrittenFrom() throws IOException {
+        String source = writtenFrom(SHIPPED_LISTS.get(0));
+        for (Path list : SHIPPED_LISTS) assertEquals(source, writtenFrom(list), list + ": both lists come from one release");
+        JsonObject reference = json(dir(source).resolve("package.json"));
+        Map<String, JsonElement> referenceAgents = agents(reference);
+        assertTrue(reference.get("agentCount").getAsInt() >= 79, "sanity: the table holds every agent");
+        assertEquals(referenceAgents.size(), reference.get("agentCount").getAsInt());
+        for (String v : RELEASES) {
+            JsonObject meta = json(dir(v).resolve("package.json"));
+            Map<String, JsonElement> found = agents(meta);
+            Set<String> ids = new TreeSet<>(referenceAgents.keySet());
+            ids.addAll(found.keySet());
+            for (String id : ids) {
+                assertEquals(referenceAgents.get(id), found.get(id), v + ": agent " + id + " differs from CLI " + source + "'s");
+            }
+            assertEquals(reference.get("agentRulesSha256"), meta.get("agentRulesSha256"),
+                    v + ": the source deciding the agents' folders or installed check differs from CLI " + source + "'s");
+        }
+    }
+
+    private static Map<String, JsonElement> agents(JsonObject meta) {
+        Map<String, JsonElement> out = new TreeMap<>();
+        for (JsonElement a : meta.getAsJsonArray("agentTable")) out.put(a.getAsJsonObject().get("id").getAsString(), a);
+        return out;
     }
 
     /** The tool ids each installer agent maps to, from the captured markers (only tickable tools count). */

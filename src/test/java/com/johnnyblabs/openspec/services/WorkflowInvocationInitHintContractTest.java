@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.services;
 
+import com.johnnyblabs.openspec.util.FixtureVersions;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -44,6 +45,14 @@ class WorkflowInvocationInitHintContractTest {
                 .lines().filter(l -> l.startsWith("hint: ")).findFirst().orElseThrow().substring("hint: ".length());
     }
 
+    /** Every release that captured init hints. */
+    static final List<String> RELEASES = FixtureVersions.versionsWith("init-hints", TOOLS.keySet());
+
+    @Test
+    void everyCapturedReleaseHasARow() {
+        assertEquals(new TreeSet<>(RELEASES), new TreeSet<>(TOOLS.keySet()), "add a TOOLS row for each captured release");
+    }
+
     @Test
     void theCapturesAreExactlyTheMatrix() throws IOException {
         for (var e : TOOLS.entrySet()) {
@@ -59,7 +68,7 @@ class WorkflowInvocationInitHintContractTest {
 
     @Test
     void before17EveryToolAndDeliveryGetsTheSameFixedLine() throws IOException {
-        for (String v : List.of("1.3.0", "1.6.0")) {
+        for (String v : FixtureVersions.below(RELEASES, "1.7.0")) {
             for (String tool : TOOLS.get(v)) {
                 for (String d : deliveries(v)) assertEquals(FIXED, hint(v, tool, d), v + " " + tool + "/" + d);
             }
@@ -81,7 +90,7 @@ class WorkflowInvocationInitHintContractTest {
 
     @TestFactory
     Stream<DynamicTest> from17EachToolsPrintedLineIsTheMatrixInvocation() {
-        return Stream.of("1.7.0", "1.14.0", "2.0.0").flatMap(v -> TOOLS.get(v).stream().sorted()
+        return FixtureVersions.atLeast(RELEASES, "1.7.0").stream().flatMap(v -> TOOLS.get(v).stream().sorted()
                 .flatMap(tool -> deliveries(v).stream().map(d -> DynamicTest.dynamicTest(v + " " + tool + "/" + d, () -> {
                     String hint = hint(v, tool, d);
                     String invocation = matrixInvocation(v, tool, d);
