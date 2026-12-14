@@ -36,7 +36,7 @@ import java.util.function.BooleanSupplier;
 public class LifecycleValidatePlatformTest extends HeavyPlatformTestCase {
 
     /** The newest release that captured lifecycle/: a re-capture of a newer release moves the replay to it. */
-    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")).getLast();
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0", "2.4.0", "2.4.1")).getLast();
 
     private static final String UNKNOWN_HOOK = CliFixtures.text(NEWEST + "/lifecycle/unknown-hook/config.yaml")
             .replace("schema: spec-driven\n", ""); // no schema: the built-in check reports at the same file
@@ -67,7 +67,7 @@ public class LifecycleValidatePlatformTest extends HeavyPlatformTestCase {
         }
     }
 
-    /** A captured 2.3.0 run, its sanitized paths pointed at this test's project and machine directory. */
+    /** A captured run of the newest release, its sanitized paths pointed at this test's project and machine directory. */
     private CliRunner.CliResult capture(String path) throws Exception {
         String stdout = CliFixtures.text(NEWEST + "/" + path + "/validate-all.json")
                 // Forward slashes: this is JSON text, where a Windows backslash would be an escape.

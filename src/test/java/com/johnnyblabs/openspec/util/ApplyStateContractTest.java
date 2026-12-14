@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class ApplyStateContractTest {
 
+    /** The newest release that captured lifecycle-apply/: a re-capture of a newer release moves the replay to it. */
+    private static final String NEWEST_APPLY = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle-apply", java.util.List.of("2.3.0", "2.4.0", "2.4.1")).getLast();
+
     private static List<Path> captures() throws IOException {
         try (Stream<Path> files = Files.walk(FixtureVersions.CLI)) {
             return files.filter(f -> f.getFileName().toString().equals("instructions-apply.json")).sorted().toList();
@@ -114,7 +117,7 @@ class ApplyStateContractTest {
     }
 
     private static ApplyState.State state(String name) {
-        String base = "2.3.0/lifecycle-apply/" + name + "/instructions-apply";
+        String base = NEWEST_APPLY + "/lifecycle-apply/" + name + "/instructions-apply";
         return ApplyState.read(new CliRunner.CliResult(0, CliFixtures.text(base + ".json"), "")).state();
     }
 }

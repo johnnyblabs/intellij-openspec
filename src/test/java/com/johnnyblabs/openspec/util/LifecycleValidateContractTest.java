@@ -20,7 +20,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * What the plugin's validate-output parser makes of CLI 2.3.0's lifecycle captures ({@code fixtures/cli/2.3.0/lifecycle/},
+ * What the plugin's validate-output parser makes of the lifecycle captures of CLI 2.3.0 and later ({@code fixtures/cli/<v>/lifecycle/},
  * with 2.2.0 as the baseline): {@code validate --all} adds a {@code config} item with id {@code lifecycle} when the
  * config holds a {@code lifecycle:} block. Until the plugin gives that item a surface of its own, it reaches the user as
  * an ordinary issue at {@code config/lifecycle}; this pins that, and the config parse 2.3.0 relaxed.
@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LifecycleValidateContractTest {
 
     /** Every captured release from the one the replayed behaviour arrived in. */
-    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")), "2.3.0");
+    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0", "2.4.0", "2.4.1")), "2.3.0");
 
 
     /** Every captured case: an exact guard, so a lost case can't shrink the replay. */

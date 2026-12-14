@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LifecycleConfigLocatorContractTest {
 
     /** Every captured release from the one the replayed behaviour arrived in. */
-    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")), "2.3.0");
+    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0", "2.4.0", "2.4.1")), "2.3.0");
 
     /** Every release that captured the store cases; 2.2.0 reads no store config, 2.3.0 on does. */
     private static final List<String> STORE_RELEASES = FixtureVersions.versionsWith("lifecycle-store", List.of("2.2.0", "2.3.0"));

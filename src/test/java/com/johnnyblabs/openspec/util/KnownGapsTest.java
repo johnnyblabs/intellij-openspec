@@ -50,6 +50,7 @@ class KnownGapsTest {
                         && FIXED_CASES.get("registry").contains(parts[2]);
                 case "invocation" -> Files.isRegularFile(release.resolve("workflow-invocations.json"))
                         && FIXED_CASES.get("invocation").contains(parts[2]);
+                case "update-global-skills" -> Files.isRegularFile(release.resolve("update-dry-run").resolve(parts[2] + ".json"));
                 case "store-root" -> scenarioNames(release.resolve("store-root/scenarios.json")).contains(parts[2]);
                 // Other families: a case is a folder or file named after it, or a file of it with an extension.
                 default -> caseExists(release.resolve(parts[1]), parts[2]);
@@ -112,12 +113,23 @@ class KnownGapsTest {
         }
         assertTrue(checked.containsAll(Set.of("update-dry-run", "detect", "machine-wide", "registry", "invocation")),
                 "sanity: the families checked today: " + checked);
+        assertEquals(Set.of(), uncheckedFamilies(KnownGaps.GAPS.keySet(), checked), "pass each gap's family to KnownGaps.check");
+    }
+
+    /** The families of {@code gapKeys} that no {@code KnownGaps.check} call names. */
+    static Set<String> uncheckedFamilies(Set<String> gapKeys, Set<String> checked) {
         Set<String> unchecked = new java.util.TreeSet<>();
-        for (String key : KnownGaps.GAPS.keySet()) {
+        for (String key : gapKeys) {
             String family = key.split("/", 3)[1];
             if (!checked.contains(family)) unchecked.add(family);
         }
-        assertEquals(Set.of(), unchecked, "pass each gap's family to KnownGaps.check");
+        return unchecked;
+    }
+
+    @Test
+    void aGapWhoseFamilyNoCheckNamesIsReported() {
+        assertEquals(Set.of("store-root"), uncheckedFamilies(Set.of("2.4.1/store-root/x", "2.4.1/retire/y"),
+                Set.of("retire", "detect")));
     }
 
     @Test

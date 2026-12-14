@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
 
     /** The newest release that captured lifecycle/: a re-capture of a newer release moves the replay to it. */
-    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")).getLast();
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0", "2.4.0", "2.4.1")).getLast();
 
     private final AtomicInteger reads = new AtomicInteger();
     private final List<LifecycleGate.Prepared> asked = new ArrayList<>();

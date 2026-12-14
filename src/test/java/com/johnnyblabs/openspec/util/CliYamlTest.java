@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CliYamlTest {
 
     /** The newest release that captured config-yaml/: a re-capture of a newer release moves the replay to it. */
-    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("config-yaml", java.util.List.of("2.3.0")).getLast();
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("config-yaml", java.util.List.of("2.3.0", "2.4.0", "2.4.1")).getLast();
 
     private static final Path CAPTURES = FixtureVersions.CLI.resolve(NEWEST + "/config-yaml");
 

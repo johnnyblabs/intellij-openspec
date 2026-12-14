@@ -57,12 +57,12 @@ class UpdateMigrationTest {
     private static final Set<String> LATER_2X = Set.of("shared-2x-edited", "shared-2x-edited-from-2.0.0",
             "shared-2x-unedited-from-2.0.0-custom");
 
-    /** Every captured case, by release: an exact guard, so a missing or extra capture fails instead of going unread. */
     /** The cases from 2.3.0 on, beside the per-release ones: 2.2.0 projects updated by a later release. */
     private static final Set<String> AFTER_ROUTER_2X = Set.of("after-2.0.0-kept", "eve-edited", "router-copy-edited",
             "router-from-2.1.1", "router-reference-edited", "router-unedited", "router-skill-edited", "router-from-2.2.0",
             "router-dropped-reference-edited-from-2.2.0", "shared-2x-unedited-from-2.1.0");
 
+    /** Every captured case, by release: an exact guard, so a missing or extra capture fails instead of going unread. */
     static final Map<String, Set<String>> CASES = Map.of(
             "2.0.0", union(COMMON, OFFLINE, Set.of("shared-2x-edited")),
             "2.1.0", union(COMMON, LATER_2X, Set.of("after-2.0.0-kept", "no-git", "no-network", "read-only-applied")),

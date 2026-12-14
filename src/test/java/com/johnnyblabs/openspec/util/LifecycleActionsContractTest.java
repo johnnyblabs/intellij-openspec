@@ -25,7 +25,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class LifecycleActionsContractTest {
 
-    private static final List<String> VERSIONS = FixtureVersions.versionsWith("lifecycle", List.of("2.2.0", "2.3.0"));
+    /** The newest release that captured lifecycle/: a re-capture of a newer release moves the replay to it. */
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0", "2.4.0", "2.4.1")).getLast();
+
+    private static final List<String> VERSIONS = FixtureVersions.versionsWith("lifecycle", List.of("2.2.0", "2.3.0", "2.4.0", "2.4.1"));
     private static final List<String> FOLDERS = List.of("lifecycle", "lifecycle-store");
     /** Store cases whose root can't be resolved: the root's envelope, not a lifecycle one. */
     private static final Set<String> ROOT_ERRORS = Set.of("unknown-store", "pointer-syntax-error-with-block");
@@ -140,7 +143,7 @@ class LifecycleActionsContractTest {
 
     @Test
     void outputThatCantBeReadIsUnavailable() {
-        String ok = CliFixtures.text("2.3.0/lifecycle/ok/lifecycle-actions.json");
+        String ok = CliFixtures.text(NEWEST + "/lifecycle/ok/lifecycle-actions.json");
         // Malformed shapes derived from the captured run, so they track its real fields.
         JsonObject noSource = JsonParser.parseString(ok).getAsJsonObject();
         noSource.getAsJsonObject("root").remove("source");

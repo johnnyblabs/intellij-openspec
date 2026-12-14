@@ -117,7 +117,7 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
         Path home = Files.createTempDirectory("explore-panel-home");
         com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.setHome(
                 com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(getProject()), () -> home);
-        // 2.3.0 here is a sample release for the detected tool; the layout is the same on every 2.x capture.
+        // 2.3.0 here is a sample release: the test needs only a Claude Code layout without an explore skill, which every 2.x capture has.
         com.johnnyblabs.openspec.util.FixtureLayout.materialize(com.google.gson.JsonParser.parseString(Files.readString(
                         com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.3.0/detect/claude/layout.json")))
                         .getAsJsonObject(), base, home, com.johnnyblabs.openspec.util.FixtureLayout.LinkMode.SYMLINK_OR_COPY);

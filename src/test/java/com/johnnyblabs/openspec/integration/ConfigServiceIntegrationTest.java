@@ -22,7 +22,11 @@ public class ConfigServiceIntegrationTest extends OpenSpecIntegrationTestBase {
         assertEquals("1.2.0", config.getVersion());
     }
 
-    /** The captured config whose only YAML problem is an alias with no anchor inside the {@code lifecycle:} block. */
+    /**
+     * The captured config whose only YAML problem is an alias with no anchor inside the {@code lifecycle:} block. 2.3.0
+     * here is a sample, the first release with the relaxed lifecycle parse: the tests set the version and read the
+     * config as input.
+     */
     private static final String ALIAS_IN_BLOCK =
             com.johnnyblabs.openspec.util.CliFixtures.text("2.3.0/lifecycle/unresolved-alias/config.yaml");
 

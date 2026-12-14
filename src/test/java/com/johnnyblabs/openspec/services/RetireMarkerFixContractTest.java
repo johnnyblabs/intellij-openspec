@@ -27,7 +27,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class RetireMarkerFixContractTest {
 
-    static final List<String> RELEASES = FixtureVersions.versionsWith("retire", List.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0", "2.3.0"));
+    static final List<String> RELEASES = FixtureVersions.versionsWith("retire", List.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0", "2.3.0",
+            "2.4.0", "2.4.1"));
     /** Where adding the marker is the whole fix, on every release that retires. */
     static final Set<String> OFFERED = Set.of("without-marker", "marker-not-boolean", "marker-number", "marker-null",
             "marker-yes", "marker-false", "two-capabilities-without-marker");

@@ -274,8 +274,11 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
                 com.johnnyblabs.openspec.actions.OpenSpecValidateAction.applyStrictFallbackVerdict(result, true).passed());
     }
 
-    /** The captured config whose only YAML problem is an alias with no anchor inside the {@code lifecycle:} block. */
-        // 2.3.0 here is a sample: the first release with the relaxed lifecycle parse. The test sets the version; it replays no CLI output.
+    /**
+     * The captured config whose only YAML problem is an alias with no anchor inside the {@code lifecycle:} block. 2.3.0
+     * here is a sample, the first release with the relaxed lifecycle parse: these tests set the version and read the
+     * config as input, so they replay no CLI output.
+     */
     private static final String ALIAS_IN_BLOCK =
             com.johnnyblabs.openspec.util.CliFixtures.text("2.3.0/lifecycle/unresolved-alias/config.yaml");
 

@@ -58,6 +58,13 @@ class UpdateMigrationAtRiskContractTest {
      * release's text the release under test renders differently. They are the negatives of the 2.x set, so they must
      * plan something. 2.3.0 rewrites every skill, so every older release's text is planned there.
      */
+    /** The cases with files at risk, by release: a row per captured 2.x release. */
+    static final Map<String, Integer> WITH_RISK = Map.of("2.0.0", 3, "2.1.0", 7, "2.1.1", 10, "2.2.0", 14, "2.3.0", 15,
+            "2.4.0", 14, "2.4.1", 14);
+
+    /** The router reference files checked, by release from 2.2.0. */
+    static final Map<String, Integer> ROUTER_REFERENCES = Map.of("2.2.0", 9, "2.3.0", 12, "2.4.0", 12, "2.4.1", 15);
+
     static final Map<String, Set<String>> UNEDITED_2X_PLANNED;
     static {
         Set<String> custom = skills("openspec-explore", "openspec-propose");
@@ -138,7 +145,7 @@ class UpdateMigrationAtRiskContractTest {
     @Test
     void theFilesAtRiskAreTheUsersOwnFilesTheUpdateRemovedOrChanged() throws IOException {
         List<String> wrong = new java.util.ArrayList<>();
-        int withRisk = 0;
+        Map<String, Integer> withRisk = new java.util.TreeMap<>();
         for (Case c : cases()) {
             Set<String> lost = removedOrChanged(json(c.dir().resolve("before.json")), json(c.dir().resolve("after.json")));
             Set<String> expected = new TreeSet<>(SEEDED.getOrDefault(c.name(), Set.of()));
@@ -146,9 +153,9 @@ class UpdateMigrationAtRiskContractTest {
             expected.retainAll(lost);
             Set<String> actual = atRisk(c);
             if (!actual.equals(expected)) wrong.add(c.id() + ": expected " + expected + ", got " + actual);
-            if (!expected.isEmpty()) withRisk++;
+            if (!expected.isEmpty()) withRisk.merge(c.id().substring(0, c.id().indexOf('/')), 1, Integer::sum);
         }
-        assertEquals(77, withRisk, "sanity: cases with files at risk (49 to 2.3.0, 14 more on each 2.4 release), an exact count so a lost case fails");
+        assertEquals(WITH_RISK, withRisk, "sanity: cases with files at risk per release, exact so a lost case fails");
         assertEquals(List.of(), wrong, String.join("\n", wrong));
     }
 
@@ -288,7 +295,7 @@ class UpdateMigrationAtRiskContractTest {
      */
     @Test
     void everyRouterReferenceAReleaseWroteIsKnownAndAnEditedOneIsNot() throws IOException {
-        int checked = 0;
+        Map<String, Integer> checked = new java.util.TreeMap<>();
         for (Case c : routerCases(Set.of("router-unedited", "router-copy-edited", "router-from-2.2.0",
                 "router-dropped-reference-edited-from-2.2.0"))) {
             String name = c.id().substring(c.id().indexOf('/') + 1);
@@ -299,10 +306,10 @@ class UpdateMigrationAtRiskContractTest {
                 String text = texts.get(before.get(path).getAsString().substring(1)).getAsString();
                 boolean edited = SEEDED.getOrDefault(name, Set.of()).contains(path);
                 assertEquals(!edited, ReleasedSkillFingerprints.isReleasedRouterReference(text), c.id() + " " + path);
-                checked++;
+                checked.merge(c.id().substring(0, c.id().indexOf('/')), 1, Integer::sum);
             }
         }
-        assertEquals(48, checked, "sanity: router references checked on 2.2.0 through 2.4.1, an exact count so a lost case fails");
+        assertEquals(ROUTER_REFERENCES, checked, "sanity: router references checked per release, exact so a lost case fails");
     }
 
     @Test

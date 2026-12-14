@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class LifecycleBlockConfigParseContractTest {
 
     /** Every captured release from the one the replayed behaviour arrived in. */
-    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0")), "2.3.0");
+    static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0", "2.4.0", "2.4.1")), "2.3.0");
 
     private static final List<String> RELEASES = FixtureVersions.versionsWith("lifecycle", List.of("2.2.0", "2.3.0"));
     private static final int MIN_CASES = 53;
@@ -122,7 +122,7 @@ class LifecycleBlockConfigParseContractTest {
                 assertEquals(context, load(v, name).config().getContext(), name);
                 checked++;
             }
-            assertTrue(checked >= 30, "most cases parse on 2.3.0: " + checked);
+            assertTrue(checked >= 30, "most cases parse on " + v + ": " + checked);
         }
     }
 

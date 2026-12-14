@@ -225,7 +225,7 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
     /** The project as 2.3.0's init left it for Claude Code, without the explore skill, and no CLI. */
     private void initWithoutExploreOn2_3() throws Exception {
         Path base = Path.of(getProject().getBasePath());
-        // 2.3.0 here is a sample release for the detected tool; the layout is the same on every 2.x capture.
+        // 2.3.0 here is a sample release: the test needs only a Claude Code layout without an explore skill, which every 2.x capture has.
         com.johnnyblabs.openspec.util.FixtureLayout.materialize(com.google.gson.JsonParser.parseString(Files.readString(
                         com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.3.0/detect/claude/layout.json")))
                         .getAsJsonObject(), base, emptyHome.resolve("unused"),

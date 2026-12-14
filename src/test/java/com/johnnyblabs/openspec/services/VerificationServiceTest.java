@@ -38,7 +38,7 @@ import static org.mockito.Mockito.when;
 class VerificationServiceTest {
 
     /** The newest release that captured task-progress/: a re-capture of a newer release moves the replay to it. */
-    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("task-progress", java.util.List.of("2.3.0")).getLast();
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("task-progress", java.util.List.of("2.3.0", "2.4.0", "2.4.1")).getLast();
 
     @Mock Project project;
     @Mock DirectApiService aiService;

@@ -180,6 +180,44 @@ class UpdatePlanContractTest {
         return names;
     }
 
+    /**
+     * The preview never shows less than the CLI will do: every change 2.4.1's plan lists under {@code globalSkills}
+     * (the machine-wide skills the update writes or removes) must be in what the plugin shows. Each case still fails
+     * as a known gap until the preview reads them.
+     */
+    @TestFactory
+    Stream<DynamicTest> everyGlobalSkillChangeThePlanListsIsShown() throws IOException {
+        List<DynamicTest> tests = new ArrayList<>();
+        int withGlobal = 0;
+        for (String v : FixtureVersions.versionsWith("update-dry-run", RELEASES)) {
+            for (String c : cases(v)) {
+                CliRunner.CliResult run = captured(v + "/update-dry-run", c);
+                com.google.gson.JsonElement doc;
+                try {
+                    doc = com.google.gson.JsonParser.parseString(run.stdout());
+                } catch (RuntimeException e) {
+                    continue; // not JSON: no plan to compare
+                }
+                if (!doc.isJsonObject() || !doc.getAsJsonObject().has("globalSkills")) continue;
+                java.util.Set<String> planned = new java.util.TreeSet<>();
+                for (var ch : doc.getAsJsonObject().getAsJsonObject("globalSkills").getAsJsonArray("changes")) {
+                    planned.add(ch.getAsJsonObject().get("action").getAsString() + " " + ch.getAsJsonObject().get("path").getAsString());
+                }
+                if (planned.isEmpty()) continue;
+                withGlobal++;
+                tests.add(DynamicTest.dynamicTest(v + "/" + c, () -> KnownGaps.check(v, "update-global-skills", c, () -> {
+                    Result r = UpdatePlanParser.parse(run);
+                    java.util.Set<String> shown = new java.util.TreeSet<>();
+                    if (r instanceof Plan plan) for (var ch : plan.changes()) shown.add(ch.action() + " " + ch.path());
+                    assertTrue(shown.containsAll(planned), "the preview shows every global skill change the update plans: "
+                            + "missing " + planned.stream().filter(p -> !shown.contains(p)).toList());
+                })));
+            }
+        }
+        assertEquals(7, withGlobal, "sanity: the captured plans with global skill changes (all 2.4.1 so far)");
+        return tests.stream();
+    }
+
     /** Exit 0 is a plan; anything else is a failure, never an empty plan. Upstream's own exit decides which. */
     @TestFactory
     Stream<DynamicTest> everyCapturedRunParsesAsItsExitSays() throws IOException {

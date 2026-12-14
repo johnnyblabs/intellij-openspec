@@ -42,6 +42,9 @@ import static org.mockito.Mockito.when;
  */
 public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
 
+    /** The newest release that captured lifecycle/: a re-capture of a newer release moves the replay to it. */
+    private static final String NEWEST = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0", "2.4.0", "2.4.1")).getLast();
+
     private static final String CHANGE = "retro-demo";
     private static final String REQUEST = "Add a retro step to every change.";
     private static final String CAPTURED_CHANGE_DIR = "/fixture/demo-project/openspec/changes/retro-demo";
@@ -129,8 +132,8 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
     /** A 2.3 CLI whose lifecycle actions are the capture's, a tool with every workflow, and {@code choice} answered. */
     private List<String> gateOn(String capture, com.johnnyblabs.openspec.services.LifecycleGate.Choice choice) {
         List<String> events = new java.util.concurrent.CopyOnWriteArrayList<>();
-        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), "2.3.0");
-        String base = "2.3.0/lifecycle/" + capture + "/lifecycle-actions";
+        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), NEWEST);
+        String base = NEWEST + "/lifecycle/" + capture + "/lifecycle-actions";
         com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(p -> com.johnnyblabs.openspec.util.LifecycleActions.read(
                 new CliRunner.CliResult(0, com.johnnyblabs.openspec.util.CliFixtures.text(base + ".json"), "")));
         com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest((p, flow) ->

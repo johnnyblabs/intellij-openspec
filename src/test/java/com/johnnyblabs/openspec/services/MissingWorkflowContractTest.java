@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.util.List;
+import java.util.Map;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -81,12 +82,13 @@ class MissingWorkflowContractTest {
             "rovodev", "scope-default-global", "scope-project", "several", "trae", "trae-cn", "user-skill-kept", "zed",
             "zed-dir-beside-codex");
 
-    /** The init-written layouts a release captured: the detection cases grow, so an older capture holds fewer. */
-    private static Set<String> initWritten(String version) throws IOException {
-        Set<String> out = new TreeSet<>();
-        try (java.util.stream.Stream<Path> dirs = Files.list(FixtureVersions.CLI.resolve(version).resolve("detect"))) {
-            dirs.map(d -> d.getFileName().toString()).filter(INIT_WRITTEN::contains).forEach(out::add);
-        }
+    /** Init-written layouts the capture script gained after 2.3.0 was captured, by the release they arrive in. */
+    private static final Map<String, String> CAPTURED_FROM = Map.of("zed-dir-beside-codex", "2.4.0");
+
+    /** The init-written layouts a release's capture holds: exact, so a lost case fails. */
+    private static Set<String> initWritten(String version) {
+        Set<String> out = new TreeSet<>(INIT_WRITTEN);
+        out.removeIf(c -> CAPTURED_FROM.containsKey(c) && FixtureVersions.compare(version, CAPTURED_FROM.get(c)) < 0);
         return out;
     }
 
@@ -103,7 +105,7 @@ class MissingWorkflowContractTest {
         var v22 = detectVerdicts("2.2.0");
         Set<String> written23 = null;
         // Every release from 2.3.0, whose router the stop rule follows.
-        for (String v : FixtureVersions.atLeast(FixtureVersions.versionsWith("detect", List.of("2.3.0")), "2.3.0")) {
+        for (String v : FixtureVersions.atLeast(FixtureVersions.versionsWith("detect", List.of("2.3.0", "2.4.0", "2.4.1")), "2.3.0")) {
             var verdicts = detectVerdicts(v);
             Set<String> written = new TreeSet<>(verdicts.get(Verdict.STOP));
             written.removeAll(HAND_BUILT);
@@ -125,7 +127,7 @@ class MissingWorkflowContractTest {
     @Test
     void updatingFrom2_2To2_3TurnsCarryingOnIntoAStop() throws IOException {
         // Every release from 2.3.0 updating a 2.2.0 project.
-        for (String v : FixtureVersions.versionsWith("update-migration/router-from-2.2.0", List.of("2.3.0"))) {
+        for (String v : FixtureVersions.versionsWith("update-migration/router-from-2.2.0", List.of("2.3.0", "2.4.0", "2.4.1"))) {
             Path dir = FixtureVersions.CLI.resolve(v).resolve("update-migration");
             JsonObject texts = json(dir.resolve("texts.json"));
             Path migration = dir.resolve("router-from-2.2.0");

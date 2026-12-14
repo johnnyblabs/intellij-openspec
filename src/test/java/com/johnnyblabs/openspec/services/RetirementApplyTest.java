@@ -24,7 +24,8 @@ class RetirementApplyTest {
 
     /** retire's warning and retired list come from 1.8.0 (1.7.0 refuses retire_capabilities, as RetireMarkerFix shows). */
     static final List<String> RELEASES = FixtureVersions.atLeast(
-            FixtureVersions.versionsWith("retire/clean", List.of("1.8.0", "1.11.0", "1.16.1", "2.2.0")), "1.8.0");
+            FixtureVersions.versionsWith("retire/clean", List.of("1.8.0", "1.11.0", "1.16.1", "2.2.0", "2.3.0", "2.4.0",
+                    "2.4.1")), "1.8.0");
 
     @TempDir
     Path tmp;

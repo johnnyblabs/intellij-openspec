@@ -19,6 +19,9 @@ import java.nio.charset.StandardCharsets;
  */
 public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase {
 
+    /** The newest release that captured config-yaml/: a re-capture of a newer release moves the replay to it. */
+    private static final String NEWEST_CONFIG_YAML = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("config-yaml", java.util.List.of("2.3.0", "2.4.0", "2.4.1")).getLast();
+
     public void testValidConfigHasNoErrors() {
         // The inspection checks parent dir name is "openspec", so we use the fixture file
         PsiFile file = myFixture.configureByFile("openspec/config.yaml");
@@ -162,8 +165,10 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
                 .map(ProblemDescriptor::getDescriptionTemplate).toList();
     }
 
-    /** 2.3.0 parses a config whose only YAML problem is an alias with no anchor inside the lifecycle: block. */
-        // 2.3.0 here is a sample: the first release with the relaxed lifecycle parse. The test sets the version; it replays no CLI output.
+    /**
+     * 2.3.0 parses a config whose only YAML problem is an alias with no anchor inside the lifecycle: block. 2.3.0 is a
+     * sample here, the first release with the relaxed parse: the test sets the version and reads the config as input.
+     */
     public void testAnAliasOnlyTheLifecycleBlockHoldsIsNoSyntaxErrorOn230() throws Exception {
         follow("2.3.0");
         PsiFile file = writeOpenspecConfig(fixture("2.3.0/lifecycle/unresolved-alias/config.yaml"));
@@ -236,7 +241,7 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
      */
     public void testTooManyAliasesIsASyntaxErrorAsTheCliCountsThem() throws Exception {
         follow("2.3.0");
-        java.nio.file.Path captures = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.3.0/config-yaml");
+        java.nio.file.Path captures = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve(NEWEST_CONFIG_YAML + "/config-yaml");
         PsiFile file = writeOpenspecConfig(java.nio.file.Files.readString(captures.resolve("alias-flat-100/config.yaml")));
         java.util.List<String> errors = errors(inspect(file));
         assertEquals(errors.toString(), 1, errors.size());
@@ -247,7 +252,7 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
     /** A duplicate key, as the CLI's parser refuses it, is a syntax error at the repeated key's line and column. */
     public void testADuplicateKeyIsASyntaxErrorWhereTheKeyRepeats() throws Exception {
         follow("2.3.0");
-        java.nio.file.Path captures = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.3.0/config-yaml");
+        java.nio.file.Path captures = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve(NEWEST_CONFIG_YAML + "/config-yaml");
         PsiFile file = writeOpenspecConfig(java.nio.file.Files.readString(captures.resolve("duplicate-key/config.yaml")));
         java.util.List<String> errors = errors(inspect(file));
         assertEquals(errors.toString(), 1, errors.size());
@@ -256,7 +261,7 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
 
     public void testAliasesWithinTheClisLimitAreNoError() throws Exception {
         follow("2.3.0");
-        java.nio.file.Path captures = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.3.0/config-yaml");
+        java.nio.file.Path captures = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve(NEWEST_CONFIG_YAML + "/config-yaml");
         PsiFile file = writeOpenspecConfig(java.nio.file.Files.readString(captures.resolve("alias-collection-60/config.yaml")));
         assertEquals(java.util.List.of(), errors(inspect(file)));
     }
