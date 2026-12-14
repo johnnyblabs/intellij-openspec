@@ -547,15 +547,13 @@ public class ManageAiToolsDialog extends DialogWrapper {
 
 
     /**
-     * Says a CLI action succeeded: for setting up a tool ({@code setUpTool} non-null), what that did and, without Direct
-     * API, a "Set up Direct API…" action; otherwise that {@code title} is done.
-     */
-    /**
      * The line CLI 2.4.1 prints when a machine-scope {@code init} or an {@code update} stops at the global-skill guard: a
      * machine-wide skill holds edits or can't be verified, and nothing machine-wide was changed.
      */
     static final String GLOBAL_SKILL_GUARD = "Global skills were left unchanged.";
     static final String INIT_IN_TERMINAL = "Run openspec init in Terminal";
+    /** What to do after the terminal run, which reviews the machine-wide skills but may not set this tool up. */
+    static final String GUARD_RETRY = "Once you've reviewed the machine-wide skills there, set this tool up again here.";
     /** The CLI's own advice for the guard: run again in a terminal without --tools, where init can ask. */
     static final String INIT_COMMAND = "openspec init";
 
@@ -575,6 +573,7 @@ public class ManageAiToolsDialog extends DialogWrapper {
             OpenSpecNotifier.warn(project, "AI Tools", content);
             return;
         }
+        content += " " + GUARD_RETRY;
         OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_WORKFLOW, "AI Tools", content, NotificationType.WARNING,
                 new com.intellij.notification.NotificationAction(INIT_IN_TERMINAL) {
                     @Override
@@ -589,6 +588,10 @@ public class ManageAiToolsDialog extends DialogWrapper {
                 });
     }
 
+    /**
+     * Says a CLI action succeeded: for setting up a tool ({@code setUpTool} non-null), what that did and, without Direct
+     * API, a "Set up Direct API…" action; otherwise that {@code title} is done.
+     */
     static void notifySucceeded(Project project, String title, @Nullable String setUpTool, boolean directApiConfigured,
                                 boolean cli2x, @Nullable String setupNote) {
         if (setUpTool == null) {

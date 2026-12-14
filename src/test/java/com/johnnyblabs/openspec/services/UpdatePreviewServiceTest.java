@@ -752,6 +752,54 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         assertEquals(1, finished[0]);
     }
 
+    public void testAForcedPlanWithFailuresIsNeverApplied() {
+        com.google.gson.JsonObject forced = com.google.gson.JsonParser.parseString(guardPlan("edited-force").stdout())
+                .getAsJsonObject();
+        com.google.gson.JsonObject failure = new com.google.gson.JsonObject();
+        failure.addProperty("tool", "claude");
+        failure.addProperty("error", "EACCES"); // a captured plan with a failure added: read-only-failure's shape
+        forced.getAsJsonArray("failures").add(failure);
+        List<CliRunner.CliResult> applied = new ArrayList<>();
+        int[] finished = runGuard(guardCli(guardPlan("edited"), new CliRunner.CliResult(0, forced.toString(), "")),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.DISCARD_EDITS, UpdatePreviewService.Choice.APPLY),
+                new ArrayList<>(), applied);
+
+        assertEquals(List.of(DRY, FORCED), callArgs());
+        assertTrue(applied.isEmpty());
+        assertEquals(1, finished[0]);
+    }
+
+    public void testTheForcedPlanIsReadInTheBackground() {
+        boolean[] inBackground = {false};
+        List<Boolean> forcedReadInBackground = new ArrayList<>();
+        UpdatePreviewService.UpdateCli recording = guardCli(guardPlan("edited"), guardPlan("edited-force"));
+        service.setSeamsForTest((project, args) -> {
+            if (args.requested().contains("--force")) forcedReadInBackground.add(inBackground[0]);
+            return recording.run(project, args);
+        }, scripted(new ArrayList<>(), UpdatePreviewService.Choice.DISCARD_EDITS, UpdatePreviewService.Choice.CANCEL));
+        service.setCliVersionForTest("2.4.1");
+        service.setThreadingForTest((title, task) -> {
+            inBackground[0] = true;
+            try {
+                task.run();
+            } finally {
+                inBackground[0] = false;
+            }
+        }, (modality, task) -> {
+            boolean was = inBackground[0];
+            inBackground[0] = false;
+            try {
+                task.run();
+            } finally {
+                inBackground[0] = was;
+            }
+        });
+
+        service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, r -> fail("must not apply"));
+
+        assertEquals(List.of(true), forcedReadInBackground);
+    }
+
     public void testDiscardEditsIsRefusedOnAPlanThatIsNotGuarded() {
         int[] finished = runGuard(guardCli(guardPlan("definite-clean"), null),
                 scripted(new ArrayList<>(), UpdatePreviewService.Choice.DISCARD_EDITS), new ArrayList<>(), new ArrayList<>());
@@ -772,16 +820,22 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         assertEquals(List.of(OK), applied);
     }
 
-    public void testAPlanWithOnlyGlobalChangesIsNotUpToDate() {
-        // No capture gives one (the CLI notes every direct refresh), so the definite-clean plan loses its note here.
-        com.google.gson.JsonObject plan = com.google.gson.JsonParser.parseString(guardPlan("definite-clean").stdout())
-                .getAsJsonObject();
-        plan.add("notes", new com.google.gson.JsonArray());
-        List<UpdatePreviewModel> shown = new ArrayList<>();
-        runGuard(guardCli(new CliRunner.CliResult(0, plan.toString(), ""), null),
-                scripted(shown, UpdatePreviewService.Choice.CANCEL), new ArrayList<>(), new ArrayList<>());
+    public void testTheTerminalFromManageAiToolsSaysToCloseTheDialog() {
+        service.setSeamsForTest(guardCli(guardPlan("edited"), null),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL));
+        service.setCliVersionForTest("2.4.1");
+        List<String> terminal = new ArrayList<>();
+        service.setTerminalForTest((project, command) -> terminal.add(command));
 
-        assertEquals("the preview is shown, not \"already up to date\"", 1, shown.size());
+        service.previewAndApply(UpdatePreviewService.Origin.MANAGE_TOOLS, null, r -> fail("must not apply"));
+
+        assertEquals(List.of("openspec update"), terminal);
+        assertEquals(List.of(UpdatePreviewService.TERMINAL_BEHIND_DIALOG), messages(NotificationType.INFORMATION));
+    }
+
+    public void testFromTheUpdateActionTheTerminalNeedsNoNotice() {
+        runGuard(guardCli(guardPlan("edited"), null), scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL),
+                new ArrayList<>(), new ArrayList<>());
         assertTrue(messages(NotificationType.INFORMATION).isEmpty());
     }
 }

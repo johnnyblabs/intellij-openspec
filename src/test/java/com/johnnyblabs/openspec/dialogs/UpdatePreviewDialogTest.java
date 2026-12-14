@@ -194,6 +194,9 @@ public class UpdatePreviewDialogTest extends BasePlatformTestCase {
         List<String> labels = groupLabels(d);
         assertTrue(labels.toString(), labels.get(labels.size() - 1).startsWith(UpdatePreviewModel.GLOBAL_GROUP));
         assertTrue(UpdatePreviewDialog.footer(guard("edited")).startsWith("Nothing changes until you choose"));
+        List<String> shown = labels(d);
+        assertTrue(shown.toString(), shown.contains(com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(
+                UpdatePreviewModel.GUARD_WARNING)));
     }
 
     public void testTheForcedPlanAppliesOnlyOnceTheUserConfirms() {
@@ -204,6 +207,13 @@ public class UpdatePreviewDialogTest extends BasePlatformTestCase {
         assertFalse("not before the confirmation", d.isApplyEnabledForTest());
         assertNotNull(d.discardForTest());
         assertEquals(UpdatePreviewModel.DISCARD_CONFIRM, d.discardForTest().getText());
+        assertEquals(UpdatePreviewModel.DISCARD_CONFIRM, d.discardForTest().getAccessibleContext().getAccessibleName());
+        List<String> shown = labels(d);
+        assertTrue(shown.toString(), shown.contains(com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(
+                UpdatePreviewModel.FORCED_WARNING)));
+        assertTrue("the file whose edit is lost is named beside the box: " + shown,
+                shown.contains("~/.agents/skills/openspec-propose/SKILL.md  (update, contains edits)"));
+        assertTrue(shown.contains(UpdatePreviewModel.GLOBAL_FORCED_WRITES));
         d.discardForTest().setSelected(true);
         assertTrue(d.isApplyEnabledForTest());
         d.discardForTest().setSelected(false);
@@ -214,6 +224,9 @@ public class UpdatePreviewDialogTest extends BasePlatformTestCase {
         UpdatePreviewDialog d = dialog(guard("switch-edited"));
         assertEquals(List.of(UpdatePreviewDialog.UPDATE_IN_TERMINAL, UpdatePreviewDialog.APPLY, "Cancel"), actionNames(d));
         assertTrue(d.isApplyEnabledForTest());
+        List<String> shown = labels(d);
+        assertTrue(shown.toString(), shown.contains(UpdatePreviewModel.GLOBAL_IF_SWITCHED));
+        assertTrue(shown.toString(), shown.contains(UpdatePreviewModel.ASKS_LINE));
     }
 
     public void testAMachineWideRowShowsItsEditState() {

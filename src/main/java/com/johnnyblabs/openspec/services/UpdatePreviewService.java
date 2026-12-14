@@ -69,6 +69,10 @@ public final class UpdatePreviewService {
         void open(Project project, String command);
     }
 
+    /** Said when the terminal opens behind Manage AI Tools, which is modal. */
+    static final String TERMINAL_BEHIND_DIALOG = "openspec update is ready in the terminal. Close Manage AI Tools to "
+            + "answer its questions, then reopen it to see the result.";
+
     /** The command a terminal hand-off prepares: the CLI's own interactive update. */
     static final String TERMINAL_COMMAND = "openspec update";
 
@@ -89,7 +93,7 @@ public final class UpdatePreviewService {
     private UpdateCli cli = CliRunner::run;
     private Decider decider;
     private Background background;
-    private Ui ui = (modality, task) -> ApplicationManager.getApplication().invokeLater(task, modality);
+    private Ui ui;
     private @Nullable String versionForTest;
     private java.nio.file.@Nullable Path rootForTest;
     private AtRiskReader atRiskReader = UpdateMigration::atRiskFiles;
@@ -99,6 +103,8 @@ public final class UpdatePreviewService {
     public UpdatePreviewService(Project project) {
         this.project = project;
         this.decider = model -> UpdatePreviewDialog.choose(project, model);
+        // A UI hop skips a project closed meanwhile: no preview opens for it.
+        this.ui = (modality, task) -> ApplicationManager.getApplication().invokeLater(task, modality, project.getDisposed());
         this.background = (title, task) -> new Task.Backgroundable(project, title, false) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
@@ -145,7 +151,7 @@ public final class UpdatePreviewService {
             UpdatePlanParser.Result result = dryRun(false);
             List<UpdateMigration.AtRisk> atRisk = result instanceof UpdatePlanParser.Plan plan
                     ? atRiskFiles(plan) : List.of();
-            ui.run(modality, () -> decide(result, atRisk, focusTool, onApplied, onFinished, modality));
+            ui.run(modality, () -> decide(origin, result, atRisk, focusTool, onApplied, onFinished, modality));
         });
     }
 
@@ -169,7 +175,7 @@ public final class UpdatePreviewService {
         return base != null ? java.nio.file.Path.of(base) : null;
     }
 
-    private void decide(UpdatePlanParser.Result result, List<UpdateMigration.AtRisk> atRisk, @Nullable String focusTool,
+    private void decide(Origin origin, UpdatePlanParser.Result result, List<UpdateMigration.AtRisk> atRisk, @Nullable String focusTool,
                         Consumer<CliRunner.CliResult> onApplied, Runnable onFinished, ModalityState modality) {
         if (result instanceof UpdatePlanParser.Failed failed) {
             LOG.info("Update preview failed: " + failed.message());
@@ -204,6 +210,9 @@ public final class UpdatePreviewService {
             case TERMINAL -> {
                 LOG.info("Update preview: handed to the terminal");
                 terminal.open(project, TERMINAL_COMMAND);
+                if (origin == Origin.MANAGE_TOOLS) {
+                    OpenSpecNotifier.info(project, "OpenSpec update", TERMINAL_BEHIND_DIALOG);
+                }
                 onFinished.run();
             }
             case DISCARD_EDITS -> {
@@ -243,13 +252,11 @@ public final class UpdatePreviewService {
                 UpdatePlanParser.Plan forced = (UpdatePlanParser.Plan) result;
                 UpdatePreviewModel model = UpdatePreviewModel.of(forced, focusTool, detectedVersion(), atRisk, true);
                 Choice choice = decider.decide(model);
-                if (choice == Choice.APPLY && model.applyEnabled()) {
+                // The dialog enables Apply only once the user confirms; this repeats every other rule Apply follows.
+                if (choice == Choice.APPLY && model.canApply(true, true)) {
                     LOG.info("Forced update preview applied: running the forced openspec update");
                     apply(forced, com.johnnyblabs.openspec.util.CliCommands.updateDiscardingEdits(), onApplied,
                             onFinished, modality);
-                } else if (choice == Choice.TERMINAL) {
-                    terminal.open(project, TERMINAL_COMMAND);
-                    onFinished.run();
                 } else {
                     LOG.info("Forced update preview cancelled");
                     onFinished.run();

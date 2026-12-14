@@ -91,7 +91,8 @@ public record UpdatePreviewModel(String summary, List<NoteRow> notes, List<Failu
     /** The forced plan's heading. */
     public static final String FORCED_WARNING = "These files are shared across projects. They contain edits or could "
             + "not be verified. openspec update --force discards those changes, and also removes legacy files without "
-            + "asking. Every file it changes is listed here.";
+            + "asking. Save your edits outside the listed skill folders before continuing. Every file it changes is "
+            + "listed here.";
     /** The confirmation the forced plan's Apply waits for (the CLI's own question, as a statement). */
     public static final String DISCARD_CONFIRM = "Discard these changes and update the global skills";
 
@@ -187,8 +188,10 @@ public record UpdatePreviewModel(String summary, List<NoteRow> notes, List<Failu
             groups.add(new Group(OUTSIDE_PROJECT, true, sorted(outside)));
         }
 
-        boolean deletes = plan.changes().stream().anyMatch(c -> c.action().equals("delete"));
         Global global = global(plan, forced);
+        // A direct refresh's machine-wide deletes are real deletes too; a switch preview's are only described.
+        boolean deletes = plan.changes().stream().anyMatch(c -> c.action().equals("delete"))
+                || global != null && global.direct() && global.changes().stream().anyMatch(c -> c.action().equals("delete"));
         String summary = summary(plan.changes());
         if (global != null && plan.changes().isEmpty()) summary = "No file changes in this project";
         return new UpdatePreviewModel(summary, notes, plan.failures(), List.copyOf(groups), focusTool,
@@ -203,9 +206,11 @@ public record UpdatePreviewModel(String summary, List<NoteRow> notes, List<Failu
         GlobalSkills skills = plan.globalSkills();
         if (skills == null || skills.changes().isEmpty()) return null;
         boolean direct = plan.hasNote(GLOBAL_SKILLS_NOTE);
+        // On a direct refresh the edit states decide, as they decide the guard (upstream's write follows them too).
+        boolean unclean = skills.changes().stream().anyMatch(c -> !c.clean());
         String wording = forced ? GLOBAL_FORCED_WRITES
                 : !direct ? (skills.toolSelectionPending() ? GLOBAL_IF_SET_UP : GLOBAL_IF_SWITCHED)
-                : skills.definite() ? GLOBAL_APPLY_WRITES : GUARD_WARNING;
+                : unclean ? GUARD_WARNING : GLOBAL_APPLY_WRITES;
         return new Global(skills.changes(), wording, direct);
     }
 

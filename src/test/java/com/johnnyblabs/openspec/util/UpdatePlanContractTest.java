@@ -282,15 +282,18 @@ class UpdatePlanContractTest {
     }
 
     @Test
-    void aPlanWithOnlyGlobalSkillChangesIsNotEmpty() {
-        Plan p = assertInstanceOf(Plan.class, UpdatePlanParser.parse(mutated(d -> d.add("notes", new com.google.gson.JsonArray()))));
-        assertTrue(p.changes().isEmpty() && p.notes().isEmpty() && p.failures().isEmpty(), "sanity");
-        assertFalse(p.isEmpty(), "the machine-wide changes are something to update");
-        Plan none = assertInstanceOf(Plan.class, UpdatePlanParser.parse(mutated(d -> {
-            d.add("notes", new com.google.gson.JsonArray());
-            d.getAsJsonObject("globalSkills").add("changes", new com.google.gson.JsonArray());
-        })));
-        assertTrue(none.isEmpty(), "an empty globalSkills list adds nothing");
+    void aSwitchPreviewAloneLeavesNothingToUpdate() {
+        // switch-edited, with its project changes and notes taken away: only the machine-wide skills a switch would
+        // change are left, and the update makes none of them.
+        CliRunner.CliResult run = UpdateGuardCases.plan("2.4.1", "switch-edited");
+        com.google.gson.JsonObject doc = com.google.gson.JsonParser.parseString(run.stdout()).getAsJsonObject();
+        assertFalse(doc.getAsJsonArray("notes").asList().stream()
+                .anyMatch(n -> n.getAsJsonObject().get("code").getAsString().equals("global-skills")), "sanity: a switch");
+        doc.add("changes", new com.google.gson.JsonArray());
+        doc.add("notes", new com.google.gson.JsonArray());
+        Plan p = assertInstanceOf(Plan.class, UpdatePlanParser.parse(new CliRunner.CliResult(0, doc.toString(), "")));
+        assertFalse(p.globalSkills().changes().isEmpty(), "sanity");
+        assertTrue(p.isEmpty(), "a switch preview is not something the update does");
     }
 
     /** Exit 0 is a plan; anything else is a failure, never an empty plan. Upstream's own exit decides which. */

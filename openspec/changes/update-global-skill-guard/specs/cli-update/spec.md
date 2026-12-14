@@ -37,7 +37,7 @@ On CLI 1.15.0+, before any plugin-started `openspec update`, the plugin SHALL ru
 - **THEN** the preview SHALL list each failure with its tool and error, disable Apply, and explain that `openspec update` stops at the first failing tool
 
 #### Scenario: Nothing to update
-- **WHEN** the plan's changes, notes and failures are all empty and it lists no global skill change
+- **WHEN** the plan's changes, notes and failures are all empty, whatever `globalSkills` describes a switch would change
 - **THEN** the plugin SHALL report that the project is already up to date, SHALL NOT show the preview, and SHALL NOT run `openspec update`
 
 #### Scenario: Unknown note codes
@@ -60,7 +60,7 @@ On CLI 2.4.1+, the plugin SHALL read the dry run's `globalSkills` and `asks`, an
 
 #### Scenario: Global skills the update refreshes
 - **WHEN** the plan has the `global-skills` note and `globalSkills.write` is `definite`
-- **THEN** the preview SHALL list each global change with its path and action in a group for this machine's skills, saying Apply updates them
+- **THEN** the preview SHALL list each global change with its path and action in a group for this machine's skills, saying Apply updates them, and a `delete` among them SHALL make Cancel the default button
 
 #### Scenario: Global skills a switch would change
 - **WHEN** the plan has `globalSkills` but no `global-skills` note

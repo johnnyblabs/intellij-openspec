@@ -23,7 +23,6 @@ The plugin's update preview reads none of this:
   - The preview lists the planned global files in a group of their own, named as this machine's skills, which every project shares. Each row shows its action, and its edit state when that isn't `clean`.
   - Whether Apply writes them follows `write`. With `definite` it does. With `possible` and every file clean, Apply leaves them unchanged and only a terminal run can make them.
   - `toolSelectionPending` says the list covers only the shared folder.
-  - A plan whose only content is `globalSkills` is no longer reported as up to date.
 - **Gate Apply on an edited or unknown global file in a direct refresh** (the plan with the `global-skills` note; a switch or setup preview lists the global skills only as an alternative, and its update succeeds). Such a plan can't be applied non-interactively, so the preview replaces Apply with three choices:
   - **Update in Terminal** opens the project terminal with `openspec update` ready to run, the CLI's own review;
   - **Discard Edits…** runs the read-only `update --dry-run --force --json` and shows that plan in the same preview. Apply there runs `openspec update --force` only after the user confirms they're discarding their edits to the files named. It is the plugin's first non-dry-run `--force`, and the forced plan is shown in full, legacy cleanup included;
@@ -51,7 +50,7 @@ None.
 
 ### Modified Capabilities
 
-- `cli-update`: the update preview shows the machine-wide skill changes, gates Apply on an edited or unverifiable global skill, and offers the terminal and a consented `--force` path; plans with only global changes aren't "up to date".
+- `cli-update`: the update preview shows the machine-wide skill changes, gates Apply on an edited or unverifiable global skill, and offers the terminal and a consented `--force` path.
 
 ## Impact
 

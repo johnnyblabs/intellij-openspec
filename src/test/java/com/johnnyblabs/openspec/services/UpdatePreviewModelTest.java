@@ -336,6 +336,16 @@ class UpdatePreviewModelTest {
     }
 
     @Test
+    void aRefreshThatDeletesMachineWideSkillsMakesCancelTheDefault() {
+        UpdatePreviewModel m = UpdatePreviewModel.of(plan("2.4.1", "global-skills-removed"), null, "2.4.1");
+        assertTrue(m.global().direct());
+        assertTrue(m.global().changes().stream().allMatch(c -> c.action().equals("delete")), "sanity: the capture");
+        assertTrue(plan("2.4.1", "global-skills-removed").changes().stream().noneMatch(c -> c.action().equals("delete")),
+                "sanity: no project delete");
+        assertTrue(m.cancelIsDefault());
+    }
+
+    @Test
     void beforeTheGlobalFieldsThereIsNoGroupAndNoAsksLine() {
         UpdatePreviewModel m = UpdatePreviewModel.of(plan("windsurf-move"), null);
         assertNull(m.global());

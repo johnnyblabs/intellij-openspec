@@ -52,11 +52,20 @@ public final class OpenSpecTerminalLauncher {
      * and says so with {@link #fallbackMessage}. Call on the EDT. Returns whether the terminal opened.
      */
     public static boolean launchOrCopy(@NotNull Project project, @NotNull String command, @NotNull String tabName) {
-        if (launchCommand(project, command, tabName)) return true;
+        java.util.function.Predicate<String> launch = launchForTest;
+        if (launch != null ? launch.test(command) : launchCommand(project, command, tabName)) return true;
         com.intellij.openapi.ide.CopyPasteManager.getInstance()
                 .setContents(new java.awt.datatransfer.StringSelection(command));
         OpenSpecNotifier.info(project, fallbackMessage(command));
         return false;
+    }
+
+    private static volatile java.util.function.@org.jetbrains.annotations.Nullable Predicate<String> launchForTest;
+
+    /** Replaces the terminal launch in {@link #launchOrCopy} (answering whether it opened); {@code null} restores it. */
+    @org.jetbrains.annotations.TestOnly
+    public static void setLaunchForTest(java.util.function.@org.jetbrains.annotations.Nullable Predicate<String> launch) {
+        launchForTest = launch;
     }
 
     /**

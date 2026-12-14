@@ -131,8 +131,7 @@ public class UpdatePreviewDialog extends DialogWrapper {
             for (var risk : model.atRisk()) {
                 JBLabel row = new JBLabel(risk.path() + "  (" + risk.action() + ")");
                 row.setForeground(JBColor.RED);
-                row.setBorder(JBUI.Borders.emptyLeft(20));
-                top.add(left(row));
+                top.add(indented(row));
             }
             backedUp = new com.intellij.ui.components.JBCheckBox(UpdatePreviewModel.BACKED_UP);
             backedUp.addItemListener(e -> updateApply());
@@ -146,11 +145,10 @@ public class UpdatePreviewDialog extends DialogWrapper {
             for (UpdatePlanParser.GlobalChange c : model.lostEdits()) {
                 JBLabel row = new JBLabel(c.path() + "  (" + c.action() + ", " + UpdatePreviewModel.editLabel(c) + ")");
                 row.setForeground(JBColor.RED);
-                row.setBorder(JBUI.Borders.emptyLeft(20));
-                top.add(left(row));
+                top.add(indented(row));
             }
             discard = new com.intellij.ui.components.JBCheckBox(UpdatePreviewModel.DISCARD_CONFIRM);
-            discard.getAccessibleContext().setAccessibleName("Discard my edits");
+            discard.getAccessibleContext().setAccessibleName(UpdatePreviewModel.DISCARD_CONFIRM);
             discard.addItemListener(e -> updateApply());
             top.add(left(discard));
         }
@@ -255,6 +253,13 @@ public class UpdatePreviewDialog extends DialogWrapper {
                 tree.expandPath(new TreePath(node.getPath()));
             }
         }
+    }
+
+    /** As {@link #left}, indented under the heading above it. */
+    private static JComponent indented(JComponent c) {
+        left(c);
+        c.setBorder(JBUI.Borders.empty(0, 20, 4, 0));
+        return c;
     }
 
     private static JComponent left(JComponent c) {

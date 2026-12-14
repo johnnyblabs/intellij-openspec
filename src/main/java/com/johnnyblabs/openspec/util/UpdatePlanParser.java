@@ -48,10 +48,13 @@ public final class UpdatePlanParser {
             this(changes, notes, failures, false, null);
         }
 
-        /** No changes, notes, failures or global skill changes: there is nothing to update. */
+        /**
+         * No changes, notes or failures: there is nothing to update. {@code globalSkills} doesn't count: the CLI notes
+         * every refresh it makes ({@code global-skills}), and without that note the list only describes what switching
+         * to, or setting up, the machine-wide skills would change, which the update doesn't do.
+         */
         public boolean isEmpty() {
-            return changes.isEmpty() && notes.isEmpty() && failures.isEmpty()
-                    && (globalSkills == null || globalSkills.changes().isEmpty());
+            return changes.isEmpty() && notes.isEmpty() && failures.isEmpty();
         }
 
         public boolean hasNote(String code) {
@@ -70,12 +73,6 @@ public final class UpdatePlanParser {
 
     /** {@code write} as the CLI gave it: {@code definite} (the update writes these) or {@code possible} (only with approval). */
     public record GlobalSkills(String write, boolean toolSelectionPending, List<GlobalChange> changes) {
-        public static final String DEFINITE = "definite";
-
-        public boolean definite() {
-            return DEFINITE.equals(write);
-        }
-
         /** The changes whose files the CLI can't confirm are untouched: edited, unverifiable, or any later value. */
         public List<GlobalChange> unclean() {
             return changes.stream().filter(c -> !c.clean()).toList();

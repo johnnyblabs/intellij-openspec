@@ -137,6 +137,18 @@ public class ManageAiToolsSetUpNoticeTest extends BasePlatformTestCase {
         assertTrue(n.getContent(), n.getContent().startsWith("Adding Claude Code failed: "));
         assertTrue("the CLI's message is kept", n.getContent().contains("Global skills were left unchanged."));
         assertEquals(List.of(ManageAiToolsDialog.INIT_IN_TERMINAL), actionTexts(n));
+        assertTrue(n.getContent().endsWith(" " + ManageAiToolsDialog.GUARD_RETRY));
+
+        // The action opens the terminal with exactly `openspec init`: never --force, never --tools.
+        List<String> launched = new ArrayList<>();
+        com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.setLaunchForTest(launched::add);
+        try {
+            Notification.fire(n, n.getActions().get(0), null);
+        } finally {
+            com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.setLaunchForTest(null);
+        }
+        assertEquals(List.of("openspec init"), launched);
+        assertTrue("the notice expires once used", n.isExpired());
     }
 
     public void testAnyOtherFailureIsAPlainWarning() {
