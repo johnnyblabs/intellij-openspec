@@ -1,0 +1,9 @@
+Lifecycle actions (/fixture/demo-project)
+
+change.create.before
+  1. a (auto): Check overlap
+
+change.create.completed
+  1. b (suggest): b
+
+Show one hook with its instructions: openspec lifecycle actions --at <hook>

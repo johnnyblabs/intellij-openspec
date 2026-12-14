@@ -1,0 +1,4 @@
+schema: spec-driven
+context: |
+  Demo project context.
+notes: !foo Demo.

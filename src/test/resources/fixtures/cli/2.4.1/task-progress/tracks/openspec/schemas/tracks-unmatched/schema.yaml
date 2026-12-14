@@ -1,0 +1,13 @@
+name: tracks-unmatched
+version: 1
+description: Task progress capture
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: The proposal
+    template: proposal.md
+    instruction: Write the proposal.
+apply:
+  requires: [proposal]
+  tracks: todo.md
+  instruction: Work through todo.md.

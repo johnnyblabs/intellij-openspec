@@ -60,7 +60,7 @@ class ReleaseListLiteralHygieneTest {
             Map.entry("ValidatorVerdictVersionStabilityTest|1.6.0,1.7.0,1.8.0,1.9.0,1.10.0,1.11.0,1.12.0,1.13.2,1.14.3,1.15.0,"
                     + "1.16.0,1.16.1,1.17.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0", "the required floor, also named in its failure message"),
             Map.entry("ExplorePathsContractTest|1.3.0,1.4.0,1.6.0,1.7.0,1.8.0,1.9.0,1.10.0,1.11.0,1.12.0,1.13.1,1.13.2,1.14.0,1.14.3,"
-                    + "1.15.0,1.16.0,1.16.1,1.17.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0", "the required floor of its lookup, compared with it"));
+                    + "1.15.0,1.16.0,1.16.1,1.17.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0,2.4.0,2.4.1", "the required floor of its lookup, compared with it"));
 
     private static final Pattern SITE = Pattern.compile(
             "(?<![\\w.])(?:java\\.util\\.)?(?:List|Set|Stream)\\.of\\(|(?<![\\w.])(?:java\\.util\\.)?Arrays\\.asList\\("

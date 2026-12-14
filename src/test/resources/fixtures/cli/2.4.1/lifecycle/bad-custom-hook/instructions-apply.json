@@ -1,0 +1,48 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/demo/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/demo/specs/cap-a/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/demo/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 1,
+    "complete": 1,
+    "remaining": 0
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "1.1 Do the second thing",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/demo/tasks.md",
+      "line": 3
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "all_done",
+  "missingPrerequisites": [
+    "design"
+  ],
+  "instruction": "All tracked tasks are complete.\nReview or verify the change as appropriate before archiving.",
+  "context": "Demo project context.\n",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/demo-project/openspec/config.yaml (1 problem). Lifecycle actions were not loaded.",
+    "issues": [
+      "lifecycle.triggers[0].on: Invalid custom hook 'custom.Bad_Name': each segment after 'custom.' must be kebab-case (for example custom.security-review.completed)."
+    ],
+    "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "Invalid metadata: [\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"skip_specs\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received string\"\n  }\n]"
+    }
+  ]
+}

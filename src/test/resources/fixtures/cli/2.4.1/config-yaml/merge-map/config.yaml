@@ -1,0 +1,6 @@
+schema: spec-driven
+defaults: &d
+  proposal:
+    - From the merge.
+rules:
+  <<: *d

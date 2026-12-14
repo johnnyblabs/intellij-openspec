@@ -1,0 +1,2 @@
+Error: Duplicate key 'actions' in lifecycle.
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

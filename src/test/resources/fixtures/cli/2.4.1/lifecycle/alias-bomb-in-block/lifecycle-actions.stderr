@@ -1,0 +1,2 @@
+Error: Could not load /fixture/demo-project/openspec/config.yaml (Excessive alias count indicates a resource exhaustion attack).
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

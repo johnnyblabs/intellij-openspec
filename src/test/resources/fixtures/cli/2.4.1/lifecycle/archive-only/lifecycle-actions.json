@@ -1,0 +1,30 @@
+{
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "hooks": [
+    {
+      "hook": "change.archive.before",
+      "actions": [
+        {
+          "id": "a",
+          "mode": "auto",
+          "title": "Validate strictly",
+          "instructions": "Do a."
+        }
+      ]
+    },
+    {
+      "hook": "change.archive.completed",
+      "actions": [
+        {
+          "id": "b",
+          "mode": "suggest",
+          "title": "Draft release notes",
+          "instructions": "Do b."
+        }
+      ]
+    }
+  ]
+}

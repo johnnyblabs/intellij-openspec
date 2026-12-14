@@ -1,0 +1,5 @@
+schema: spec-driven
+a: &a x
+b: &b y
+list: [*a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b, *a, *b]
+context: Demo project context.

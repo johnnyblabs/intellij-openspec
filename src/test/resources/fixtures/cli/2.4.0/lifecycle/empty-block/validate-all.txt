@@ -1,0 +1,4 @@
+✓ spec/cap-a
+✓ change/demo
+✓ config/lifecycle
+Totals: 3 passed, 0 failed (3 items)

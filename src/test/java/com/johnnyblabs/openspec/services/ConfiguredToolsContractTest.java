@@ -139,7 +139,7 @@ public class ConfiguredToolsContractTest extends BasePlatformTestCase {
             }
         }
         AiToolDetectionService.setSavedScopeForTest(null);
-        assertEquals(28, checked);  // 7 machine-wide cases on each of 2.1.0, 2.1.1, 2.2.0, 2.3.0
+        assertEquals(7 * FixtureVersions.versionsWith("machine-wide").size(), checked);  // 7 machine-wide cases per release
         assertTrue("sanity: some cases flag a tool and some don't: " + flagged + "/" + notFlagged, flagged >= 9 && notFlagged >= 9);
     }
 
@@ -205,7 +205,7 @@ public class ConfiguredToolsContractTest extends BasePlatformTestCase {
                 checked++;
             }
         }
-        assertEquals("router cases checked", names.size() * 5, checked);
+        assertEquals("router cases checked", names.size() * FixtureVersions.versionsWith("detect/router-skills-lock").size(), checked);
         assertTrue("shown tools that differ from upstream's:\n" + String.join("\n", wrong), wrong.isEmpty());
     }
 }

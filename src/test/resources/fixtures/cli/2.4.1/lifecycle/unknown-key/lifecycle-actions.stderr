@@ -1,0 +1,2 @@
+Error: Unknown key(s) in lifecycle: hooks. Supported keys: actions, triggers.
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

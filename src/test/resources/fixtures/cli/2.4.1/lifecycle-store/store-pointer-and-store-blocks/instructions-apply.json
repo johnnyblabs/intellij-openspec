@@ -1,0 +1,48 @@
+{
+  "changeName": "demo",
+  "changeDir": "/fixture/home/stores/demo/openspec/changes/demo",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/home/stores/demo/openspec/changes/demo/proposal.md"
+    ],
+    "specs": [
+      "/fixture/home/stores/demo/openspec/changes/demo/specs/cap-a/spec.md"
+    ],
+    "tasks": [
+      "/fixture/home/stores/demo/openspec/changes/demo/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 1,
+    "complete": 1,
+    "remaining": 0
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "1.1 Do the second thing",
+      "done": true,
+      "sourcePath": "/fixture/home/stores/demo/openspec/changes/demo/tasks.md",
+      "line": 3
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "all_done",
+  "missingPrerequisites": [
+    "design"
+  ],
+  "instruction": "All tracked tasks are complete.\nReview or verify the change as appropriate before archiving.",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/demo-project/openspec/config.yaml (1 problem). Lifecycle actions were not loaded.",
+    "issues": [
+      "/fixture/demo-project/openspec/config.yaml only points at store 'demo', so its lifecycle: block would be ignored. Move lifecycle: into the store's openspec/config.yaml (/fixture/home/stores/demo)."
+    ],
+    "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions --store demo."
+  },
+  "root": {
+    "path": "/fixture/home/stores/demo",
+    "source": "declared",
+    "store_id": "demo"
+  }
+}

@@ -1,0 +1,17 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions:
+    a:
+      title: Check overlap
+      instructions: Do a.
+    b:
+      instructions: Do b.
+  triggers:
+    - on: change.create.before
+      action: a
+      mode: auto
+    - on: change.create.completed
+      action: b
+      mode: suggest

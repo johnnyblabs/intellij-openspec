@@ -1,0 +1,2 @@
+✖ Error: Invalid store declaration in /fixture/demo-project/openspec/config.yaml: the config file could not be read as YAML.
+Fix: Fix the YAML syntax in /fixture/demo-project/openspec/config.yaml.

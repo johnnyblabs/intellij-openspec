@@ -1,0 +1,21 @@
+Lifecycle actions (/fixture/home/stores/demo)
+
+change.create.before
+  1. overlap-check (auto): Check overlapping changes
+     Look for active changes that touch the same capability.
+
+change.create.completed
+  1. start-issue (suggest): start-issue
+
+change.apply.before
+  1. start-issue (auto): start-issue
+  2. overlap-check (suggest): Check overlapping changes
+     Look for active changes that touch the same capability.
+
+change.archive.completed
+  1. release-notes (suggest): Draft release notes
+
+custom.security-review.completed
+  1. security-review (auto): security-review
+
+Show one hook with its instructions: openspec lifecycle actions --at <hook> --store demo

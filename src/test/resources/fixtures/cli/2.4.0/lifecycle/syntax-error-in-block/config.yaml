@@ -1,0 +1,5 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions: [unclosed

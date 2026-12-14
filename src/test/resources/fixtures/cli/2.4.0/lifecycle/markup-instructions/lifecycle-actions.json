@@ -1,0 +1,20 @@
+{
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "hooks": [
+    {
+      "hook": "change.apply.before",
+      "actions": [
+        {
+          "id": "markup",
+          "mode": "suggest",
+          "title": "Check <b>bold</b> & co",
+          "description": "Uses **markdown** and [a link](https://example.com).",
+          "instructions": "Line one with <i>tags</i> & ampersands.\nLine two: `code` and **bold**."
+        }
+      ]
+    }
+  ]
+}

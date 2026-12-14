@@ -1,0 +1,7 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions:
+    a:
+      instructions: Do a.

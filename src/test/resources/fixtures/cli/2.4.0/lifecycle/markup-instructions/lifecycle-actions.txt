@@ -1,0 +1,7 @@
+Lifecycle actions (/fixture/demo-project)
+
+change.apply.before
+  1. markup (suggest): Check <b>bold</b> & co
+     Uses **markdown** and [a link](https://example.com).
+
+Show one hook with its instructions: openspec lifecycle actions --at <hook>

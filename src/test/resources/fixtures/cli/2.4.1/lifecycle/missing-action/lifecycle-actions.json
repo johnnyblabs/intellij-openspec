@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "lifecycle.triggers[0].action 'b' does not match any action in lifecycle.actions.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    }
+  ]
+}

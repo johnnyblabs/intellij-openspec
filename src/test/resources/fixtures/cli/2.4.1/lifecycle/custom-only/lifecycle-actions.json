@@ -1,0 +1,19 @@
+{
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "hooks": [
+    {
+      "hook": "custom.security-review.completed",
+      "actions": [
+        {
+          "id": "a",
+          "mode": "auto",
+          "title": "a",
+          "instructions": "Do a."
+        }
+      ]
+    }
+  ]
+}

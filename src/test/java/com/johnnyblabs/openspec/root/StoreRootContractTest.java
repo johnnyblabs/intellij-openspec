@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.root;
 
+import com.johnnyblabs.openspec.util.KnownGaps;
 import com.johnnyblabs.openspec.CliFixtureSuite;
 
 import com.google.gson.JsonArray;
@@ -125,7 +126,11 @@ class StoreRootContractTest {
 
     @ParameterizedTest(name = "{0}/{1}")
     @MethodSource("scenarios")
-    void resolvesAsTheCliDid(String version, String name, JsonObject scenario, @TempDir Path tmp) throws IOException {
+    void resolvesAsTheCliDid(String version, String name, JsonObject scenario, @TempDir Path tmp) throws Throwable {
+        KnownGaps.check(version, "store-root", name, () -> replay(version, scenario, tmp));
+    }
+
+    private static void replay(String version, JsonObject scenario, Path tmp) throws IOException {
         Path w = tmp.toRealPath();
         JsonObject world = json(FixtureVersions.CLI.resolve(version).resolve(WORLD)).getAsJsonObject();
         build(world, scenario.get("phase").getAsString(), w);

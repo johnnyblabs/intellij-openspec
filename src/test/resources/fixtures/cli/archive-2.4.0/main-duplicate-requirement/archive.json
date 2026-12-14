@@ -1,0 +1,15 @@
+{
+  "archive": null,
+  "root": {
+    "path": "/fixture",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "archive_spec_update_failed",
+      "message": "demo: target spec is structurally invalid and cannot be updated until fixed:\nline 22: Requirement header \"### Requirement: Works\" duplicates the requirement declared on line 8. Requirement names must be unique so spec updates cannot discard one block while updating another.",
+      "fix": "Fix the change delta specs and rerun. No files were changed."
+    }
+  ]
+}

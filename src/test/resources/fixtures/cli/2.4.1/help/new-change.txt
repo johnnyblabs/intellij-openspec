@@ -1,0 +1,14 @@
+Usage: openspec new change [options] <name>
+
+Create a new change directory
+
+Options:
+  --description <text>  Description to add to README.md
+  --goal <text>         Optional goal metadata to store with the change
+  --preset <name>       Linked preset to use (default: the first linked preset)
+  --schema <name>       Workflow schema to use, with no preset (default:
+                        spec-driven)
+  --json                Output as JSON
+  --store <id>          Store id to use as the OpenSpec root (a store is a
+                        standalone OpenSpec repo you've registered)
+  -h, --help            display help for command

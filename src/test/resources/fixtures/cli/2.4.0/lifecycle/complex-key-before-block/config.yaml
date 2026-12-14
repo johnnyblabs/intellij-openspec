@@ -1,0 +1,6 @@
+schema: spec-driven
+context: |
+  Demo project context.
+? [a, b]
+: 1
+lifecycle: *nope

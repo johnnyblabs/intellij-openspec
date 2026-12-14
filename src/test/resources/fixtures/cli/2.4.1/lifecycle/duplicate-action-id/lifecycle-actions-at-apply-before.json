@@ -1,0 +1,12 @@
+{
+  "hook": "change.apply.before",
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "Duplicate action id 'a' in lifecycle.actions.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    }
+  ]
+}

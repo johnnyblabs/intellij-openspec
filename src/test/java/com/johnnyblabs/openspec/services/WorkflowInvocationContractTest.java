@@ -50,7 +50,8 @@ class WorkflowInvocationContractTest {
             Map.entry("1.13.2", 936), Map.entry("1.14.0", 1176), Map.entry("1.14.1", 1176), Map.entry("1.14.2", 1176),
             Map.entry("1.14.3", 1176), Map.entry("1.15.0", 1176), Map.entry("1.16.0", 1176), Map.entry("1.16.1", 1176),
             Map.entry("1.17.0", 1176), Map.entry("2.0.0", 384), Map.entry("2.1.0", 696), Map.entry("2.1.1", 696),
-            Map.entry("2.2.0", 783), Map.entry("2.3.0", 783));
+            Map.entry("2.2.0", 783), Map.entry("2.3.0", 783),
+            Map.entry("2.4.0", 783), Map.entry("2.4.1", 783));
 
     @TempDir Path root;
 

@@ -26,8 +26,11 @@ class KnownGapsTest {
             "registry", Set.of("tools-in-order", "tool-fields", "aliases", "passed-ids-accepted"),
             "invocation", Set.of("every-row", "registry-paths"));
 
+    /** The changes that may close a gap. A closer with no entry is fine: its change removed them, or records none. */
     static final Set<String> CLOSERS = Set.of("skills-layout-2x", "openspec-target-2x",
-            "init-skills-scope", "update-migration-2x", "detection-1x-release-rules", "skills-scope-parity");
+            "init-skills-scope", "update-migration-2x", "detection-1x-release-rules", "skills-scope-parity",
+            "update-global-skill-guard", "lifecycle-presets", "new-change-presets", "change-metadata-preset",
+            "store-dedicated-checkouts", "init-scope-saved", "archive-merge-presets");
 
     @Test
     void everyKeyNamesACaseThatRuns() {
@@ -47,12 +50,95 @@ class KnownGapsTest {
                         && FIXED_CASES.get("registry").contains(parts[2]);
                 case "invocation" -> Files.isRegularFile(release.resolve("workflow-invocations.json"))
                         && FIXED_CASES.get("invocation").contains(parts[2]);
-                default -> false;
+                case "store-root" -> scenarioNames(release.resolve("store-root/scenarios.json")).contains(parts[2]);
+                // Other families: a case is a folder or file named after it, or a file of it with an extension.
+                default -> caseExists(release.resolve(parts[1]), parts[2]);
             };
             if (!real) bad.add(gap.getKey() + ": no such capture or case");
-            if (!CLOSERS.contains(gap.getValue())) bad.add(gap.getKey() + ": unknown closing change " + gap.getValue());
+            String closer = gap.getValue().contains("|") ? gap.getValue().substring(0, gap.getValue().indexOf('|')) : gap.getValue();
+            if (!CLOSERS.contains(closer)) bad.add(gap.getKey() + ": unknown closing change " + closer);
+            if (!gap.getValue().contains("|") || gap.getValue().endsWith("|")) {
+                bad.add(gap.getKey() + ": no failure-message fragment (<closer>|<fragment>)");
+            }
         }
         assertEquals(List.of(), bad);
+    }
+
+    static Set<String> scenarioNames(Path scenarios) {
+        if (!Files.isRegularFile(scenarios)) return Set.of();
+        try {
+            Set<String> out = new java.util.TreeSet<>();
+            for (var e : com.google.gson.JsonParser.parseString(Files.readString(scenarios)).getAsJsonArray()) {
+                out.add(e.getAsJsonObject().get("name").getAsString());
+            }
+            return out;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    static boolean caseExists(Path family, String name) {
+        if (Files.exists(family.resolve(name))) return true;
+        try (java.util.stream.Stream<Path> files = Files.list(family)) {
+            return files.anyMatch(f -> f.getFileName().toString().startsWith(name + "."));
+        } catch (java.io.IOException e) {
+            return false;
+        }
+    }
+
+    /** The family literals passed to {@code KnownGaps.check(<version>, "<family>", ...)} in {@code sources}. */
+    static Set<String> checkedFamilies(java.util.stream.Stream<String> sources) {
+        java.util.regex.Pattern call = java.util.regex.Pattern.compile("KnownGaps\\.check\\(\\s*[^,()]+,\\s*\"([a-z0-9-]+)\"");
+        Set<String> out = new java.util.TreeSet<>();
+        sources.forEach(src -> {
+            java.util.regex.Matcher m = call.matcher(src);
+            while (m.find()) out.add(m.group(1));
+        });
+        return out;
+    }
+
+    /** A family with a gap that no test passes to {@link KnownGaps#check} would never be checked. */
+    @Test
+    void everyGapFamilyReachesACheck() throws java.io.IOException {
+        Set<String> checked;
+        try (java.util.stream.Stream<Path> all = Files.walk(Path.of("src/test/java"))) {
+            checked = checkedFamilies(all.filter(f -> f.toString().endsWith(".java")).map(f -> {
+                try {
+                    return Files.readString(f);
+                } catch (java.io.IOException e) {
+                    throw new java.io.UncheckedIOException(e);
+                }
+            }).toList().stream());
+        }
+        assertTrue(checked.containsAll(Set.of("update-dry-run", "detect", "machine-wide", "registry", "invocation")),
+                "sanity: the families checked today: " + checked);
+        Set<String> unchecked = new java.util.TreeSet<>();
+        for (String key : KnownGaps.GAPS.keySet()) {
+            String family = key.split("/", 3)[1];
+            if (!checked.contains(family)) unchecked.add(family);
+        }
+        assertEquals(Set.of(), unchecked, "pass each gap's family to KnownGaps.check");
+    }
+
+    @Test
+    void theFamilyScanFindsOnlyCheckCalls() {
+        String source = """
+                KnownGaps.check(v, "update-dry-run", c, () -> {});
+                KnownGaps.check(version,
+                        "lifecycle", name, this::replay);
+                Other.check(v, "not-a-gap", c, () -> {});
+                """;
+        assertEquals(Set.of("update-dry-run", "lifecycle"), checkedFamilies(java.util.stream.Stream.of(source)));
+    }
+
+    @Test
+    void aGapFailingForAnotherReasonIsNotTheGap() {
+        Map<String, String> gaps = Map.of("2.1.1/registry/tools-in-order", "tool-registry-2x|expected: <87>");
+        assertDoesNotThrow(() -> KnownGaps.check(gaps, "2.1.1", "registry", "tools-in-order",
+                () -> assertEquals(87, 86)));
+        AssertionFailedError e = assertThrows(AssertionFailedError.class, () -> KnownGaps.check(gaps, "2.1.1",
+                "registry", "tools-in-order", () -> fail("a different failure")));
+        assertTrue(e.getMessage().contains("failed for another reason"), e.getMessage());
     }
 
     /** A gap to exercise the mechanism with, since none is open. */

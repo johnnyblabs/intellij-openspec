@@ -1,0 +1,3 @@
+⚠ [WARNING] overview: Purpose section is too brief (less than 50 characters)
+✗ config/lifecycle
+  ✗ [ERROR] lifecycle: lifecycle.triggers[0].on: Invalid custom hook 'custom.Bad_Name': each segment after 'custom.' must be kebab-case (for example custom.security-review.completed).

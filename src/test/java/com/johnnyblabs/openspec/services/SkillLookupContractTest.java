@@ -35,7 +35,8 @@ class SkillLookupContractTest {
     static final Map<String, Integer> CASES = Map.ofEntries(Map.entry("1.6.0", 92), Map.entry("1.7.0", 103),
             Map.entry("1.8.0", 261), Map.entry("1.10.0", 271), Map.entry("1.11.0", 271), Map.entry("1.14.0", 340),
             Map.entry("1.17.0", 340), Map.entry("2.0.0", 1041), Map.entry("2.1.0", 1735), Map.entry("2.1.1", 1735),
-            Map.entry("2.2.0", 1735), Map.entry("2.3.0", 1735));
+            Map.entry("2.2.0", 1735), Map.entry("2.3.0", 1735),
+            Map.entry("2.4.0", 1735), Map.entry("2.4.1", 1735));
     /** Upstream tools the plugin doesn't list, whose cases are skipped; a ceiling, so no tool silently goes missing. */
     static final int SKIPPED_TOOLS_CEILING = 2;
 

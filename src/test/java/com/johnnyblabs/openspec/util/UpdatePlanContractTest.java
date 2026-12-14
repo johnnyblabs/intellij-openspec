@@ -34,7 +34,7 @@ class UpdatePlanContractTest {
 
     /** Releases with a captured update-dry-run set, and how many cases each holds; each must be present. */
     static final java.util.Map<String, Integer> CASE_COUNT = java.util.Map.of("1.15.0", 9, "1.16.1", 9, "1.17.0", 13,
-            "2.0.0", 12, "2.1.0", 16, "2.1.1", 16, "2.2.0", 16, "2.3.0", 16);
+            "2.0.0", 12, "2.1.0", 16, "2.1.1", 16, "2.2.0", 16, "2.3.0", 16, "2.4.0", 16, "2.4.1", 16);
     static final java.util.Set<String> RELEASES = CASE_COUNT.keySet();
 
     /** A capture that must exist: a missing file fails rather than reading as empty output. */

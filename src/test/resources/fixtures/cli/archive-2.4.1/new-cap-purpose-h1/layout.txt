@@ -1,0 +1,2 @@
+changes/archive: <LOCAL_DATE>-c1
+openspec/archive exists: False

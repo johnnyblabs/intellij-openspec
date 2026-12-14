@@ -1,0 +1,2 @@
+Error: Invalid action id 'Bad_Id': action ids must be kebab-case (for example requirements-review).
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

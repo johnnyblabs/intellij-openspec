@@ -1,0 +1,14 @@
+{
+  "changeName": "demo",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/demo-project/openspec/config.yaml (1 problem). Lifecycle actions were not loaded.",
+    "issues": [
+      "Could not parse /fixture/demo-project/openspec/config.yaml (Tabs are not allowed as indentation at line 5, column 1:)."
+    ],
+    "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

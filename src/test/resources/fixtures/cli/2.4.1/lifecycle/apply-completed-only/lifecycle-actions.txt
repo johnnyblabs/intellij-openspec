@@ -1,0 +1,6 @@
+Lifecycle actions (/fixture/demo-project)
+
+change.apply.completed
+  1. a (suggest): Run the PR review
+
+Show one hook with its instructions: openspec lifecycle actions --at <hook>

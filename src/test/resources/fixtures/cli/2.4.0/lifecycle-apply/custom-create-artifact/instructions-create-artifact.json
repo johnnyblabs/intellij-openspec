@@ -1,0 +1,34 @@
+{
+  "changeName": "demo",
+  "artifactId": "create",
+  "schemaName": "create-artifact",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo",
+  "planningHome": {
+    "kind": "repo",
+    "root": "/fixture/demo-project",
+    "changesDir": "/fixture/demo-project/openspec/changes",
+    "defaultSchema": "spec-driven"
+  },
+  "outputPath": "create.md",
+  "resolvedOutputPath": "/fixture/demo-project/openspec/changes/demo/create.md",
+  "existingOutputPaths": [
+    "/fixture/demo-project/openspec/changes/demo/create.md"
+  ],
+  "description": "An artifact named create",
+  "instruction": "Write the create artifact.",
+  "context": "Demo project context.",
+  "template": "- [ ] item\n",
+  "dependencies": [
+    {
+      "id": "proposal",
+      "done": true,
+      "path": "proposal.md",
+      "description": "The proposal"
+    }
+  ],
+  "unlocks": [],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

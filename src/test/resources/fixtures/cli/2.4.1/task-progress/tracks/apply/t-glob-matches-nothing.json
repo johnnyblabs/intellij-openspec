@@ -1,0 +1,29 @@
+{
+  "changeName": "t-glob-matches-nothing",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-glob-matches-nothing",
+  "schemaName": "glob-empty",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-glob-matches-nothing/proposal.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "taskTrackingConfigured": true,
+  "state": "blocked",
+  "missingArtifacts": [
+    "tasks"
+  ],
+  "missingPrerequisites": [
+    "tasks"
+  ],
+  "instruction": "Cannot apply this change yet. Missing artifacts: tasks.\nCreate it with `openspec instructions tasks --change t-glob-matches-nothing` (`openspec status --change t-glob-matches-nothing` shows what is left).",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

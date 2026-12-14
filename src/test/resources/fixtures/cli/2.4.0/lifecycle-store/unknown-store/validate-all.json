@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "unknown_store",
+      "message": "Declared in /fixture/demo-project/openspec/config.yaml: Unknown store 'ghost'. Registered stores: demo.",
+      "target": "store.id",
+      "fix": "Register the store (openspec store register <path> --id ghost) or edit /fixture/demo-project/openspec/config.yaml to name a registered store."
+    }
+  ]
+}

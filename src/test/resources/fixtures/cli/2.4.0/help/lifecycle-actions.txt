@@ -1,0 +1,10 @@
+Usage: openspec lifecycle actions [options]
+
+List lifecycle actions by hook (read-only; runs nothing)
+
+Options:
+  --at <hook>   Show the actions for one hook, in trigger order
+  --json        Output as JSON
+  --store <id>  Store id to use as the OpenSpec root (a store is a standalone
+                OpenSpec repo you've registered)
+  -h, --help    display help for command

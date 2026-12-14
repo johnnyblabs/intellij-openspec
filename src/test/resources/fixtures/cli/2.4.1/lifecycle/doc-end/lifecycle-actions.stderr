@@ -1,0 +1,2 @@
+Error: Could not load /fixture/demo-project/openspec/config.yaml (Unresolved alias (the anchor must be set before the alias): nope).
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

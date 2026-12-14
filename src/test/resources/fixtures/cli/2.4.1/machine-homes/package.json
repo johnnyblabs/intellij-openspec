@@ -1,0 +1,488 @@
+{
+  "cliVersion": "2.4.1",
+  "skillsPackage": "1.9.1",
+  "sha256": {
+    "skills/dist/_chunks/remove.mjs": "3b91af81f52dfe2220c060ee6a69db1ee3db8d7e0f4a8e2186a1eabdce37a1e1",
+    "skills/dist/_chunks/libs/xdg-basedir.mjs": "e934c017b98700f3627c13315ed6daf5b4c31d8888439d7245f6cfb5e8c47720",
+    "dist/core/global-skills.js": "9220f8b489c22a267bde1cdd1b761600f8fc3f5f1048ab1a258cc608c56cff89",
+    "dist/core/global-config.js": "83a1ce36c802e89636b9e851bf87c0379e659570517d7db5cb2d56b4ee727996"
+  },
+  "agentCount": 79,
+  "agentRulesSha256": "18e02214775ce2631ca68333f8bed899dc7e6b6cbb00f288c8de5459f666cafe",
+  "agentTable": [
+    {
+      "id": "adal",
+      "projectSkillsDir": ".adal/skills",
+      "globalSkillsDir": "~/.adal/skills",
+      "universal": false
+    },
+    {
+      "id": "aider-desk",
+      "projectSkillsDir": ".aider-desk/skills",
+      "globalSkillsDir": "~/.aider-desk/skills",
+      "universal": false
+    },
+    {
+      "id": "amp",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.config/agents/skills",
+      "universal": true
+    },
+    {
+      "id": "antigravity",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.gemini/config/skills",
+      "universal": true
+    },
+    {
+      "id": "antigravity-cli",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.gemini/config/skills",
+      "universal": true
+    },
+    {
+      "id": "astrbot",
+      "projectSkillsDir": "data/skills",
+      "globalSkillsDir": "~/.astrbot/data/skills",
+      "universal": false
+    },
+    {
+      "id": "augment",
+      "projectSkillsDir": ".augment/skills",
+      "globalSkillsDir": "~/.augment/skills",
+      "universal": false
+    },
+    {
+      "id": "autohand-code",
+      "projectSkillsDir": ".autohand/skills",
+      "globalSkillsDir": "~/.autohand/skills",
+      "universal": false
+    },
+    {
+      "id": "bob",
+      "projectSkillsDir": ".bob/skills",
+      "globalSkillsDir": "~/.bob/skills",
+      "universal": false
+    },
+    {
+      "id": "claude-code",
+      "projectSkillsDir": ".claude/skills",
+      "globalSkillsDir": "~/.claude/skills",
+      "universal": false
+    },
+    {
+      "id": "cline",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "codearts-agent",
+      "projectSkillsDir": ".codeartsdoer/skills",
+      "globalSkillsDir": "~/.codeartsdoer/skills",
+      "universal": false
+    },
+    {
+      "id": "codebuddy",
+      "projectSkillsDir": ".codebuddy/skills",
+      "globalSkillsDir": "~/.codebuddy/skills",
+      "universal": false
+    },
+    {
+      "id": "codemaker",
+      "projectSkillsDir": ".codemaker/skills",
+      "globalSkillsDir": "~/.codemaker/skills",
+      "universal": false
+    },
+    {
+      "id": "codestudio",
+      "projectSkillsDir": ".codestudio/skills",
+      "globalSkillsDir": "~/.codestudio/skills",
+      "universal": false
+    },
+    {
+      "id": "codex",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "command-code",
+      "projectSkillsDir": ".commandcode/skills",
+      "globalSkillsDir": "~/.commandcode/skills",
+      "universal": false
+    },
+    {
+      "id": "continue",
+      "projectSkillsDir": ".continue/skills",
+      "globalSkillsDir": "~/.continue/skills",
+      "universal": false
+    },
+    {
+      "id": "cortex",
+      "projectSkillsDir": ".cortex/skills",
+      "globalSkillsDir": "~/.snowflake/cortex/skills",
+      "universal": false
+    },
+    {
+      "id": "crush",
+      "projectSkillsDir": ".crush/skills",
+      "globalSkillsDir": "~/.config/crush/skills",
+      "universal": false
+    },
+    {
+      "id": "cursor",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.cursor/skills",
+      "universal": true
+    },
+    {
+      "id": "deepagents",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.deepagents/agent/skills",
+      "universal": true
+    },
+    {
+      "id": "devin",
+      "projectSkillsDir": ".devin/skills",
+      "globalSkillsDir": "~/.config/devin/skills",
+      "universal": false
+    },
+    {
+      "id": "dexto",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "droid",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.factory/skills",
+      "universal": true
+    },
+    {
+      "id": "eve",
+      "projectSkillsDir": "agent/skills",
+      "globalSkillsDir": null,
+      "universal": false
+    },
+    {
+      "id": "firebender",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.firebender/skills",
+      "universal": true
+    },
+    {
+      "id": "forgecode",
+      "projectSkillsDir": ".forge/skills",
+      "globalSkillsDir": "~/.forge/skills",
+      "universal": false
+    },
+    {
+      "id": "fx",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "gemini-cli",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.gemini/skills",
+      "universal": true
+    },
+    {
+      "id": "github-copilot",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.copilot/skills",
+      "universal": true
+    },
+    {
+      "id": "goose",
+      "projectSkillsDir": ".goose/skills",
+      "globalSkillsDir": "~/.config/goose/skills",
+      "universal": false
+    },
+    {
+      "id": "grok",
+      "projectSkillsDir": ".grok/skills",
+      "globalSkillsDir": "~/.grok/skills",
+      "universal": false
+    },
+    {
+      "id": "hermes-agent",
+      "projectSkillsDir": ".hermes/skills",
+      "globalSkillsDir": "~/.hermes/skills",
+      "universal": false
+    },
+    {
+      "id": "iflow-cli",
+      "projectSkillsDir": ".iflow/skills",
+      "globalSkillsDir": "~/.iflow/skills",
+      "universal": false
+    },
+    {
+      "id": "inference-sh",
+      "projectSkillsDir": ".inferencesh/skills",
+      "globalSkillsDir": "~/.inferencesh/skills",
+      "universal": false
+    },
+    {
+      "id": "jazz",
+      "projectSkillsDir": ".jazz/skills",
+      "globalSkillsDir": "~/.jazz/skills",
+      "universal": false
+    },
+    {
+      "id": "junie",
+      "projectSkillsDir": ".junie/skills",
+      "globalSkillsDir": "~/.junie/skills",
+      "universal": false
+    },
+    {
+      "id": "kilo",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.kilo/skills",
+      "universal": true
+    },
+    {
+      "id": "kimchi",
+      "projectSkillsDir": ".kimchi/skills",
+      "globalSkillsDir": "~/.config/kimchi/harness/skills",
+      "universal": false
+    },
+    {
+      "id": "kimi-code-cli",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "kiro-cli",
+      "projectSkillsDir": ".kiro/skills",
+      "globalSkillsDir": "~/.kiro/skills",
+      "universal": false
+    },
+    {
+      "id": "kode",
+      "projectSkillsDir": ".kode/skills",
+      "globalSkillsDir": "~/.kode/skills",
+      "universal": false
+    },
+    {
+      "id": "lingma",
+      "projectSkillsDir": ".lingma/skills",
+      "globalSkillsDir": "~/.lingma/skills",
+      "universal": false
+    },
+    {
+      "id": "loaf",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "mcpjam",
+      "projectSkillsDir": ".mcpjam/skills",
+      "globalSkillsDir": "~/.mcpjam/skills",
+      "universal": false
+    },
+    {
+      "id": "minimax-code",
+      "projectSkillsDir": ".minimax/skills",
+      "globalSkillsDir": "~/.minimax/skills",
+      "universal": false
+    },
+    {
+      "id": "mistral-vibe",
+      "projectSkillsDir": ".vibe/skills",
+      "globalSkillsDir": "~/.vibe/skills",
+      "universal": false
+    },
+    {
+      "id": "moxby",
+      "projectSkillsDir": ".moxby/skills",
+      "globalSkillsDir": "~/.moxby/skills",
+      "universal": false
+    },
+    {
+      "id": "mux",
+      "projectSkillsDir": ".mux/skills",
+      "globalSkillsDir": "~/.mux/skills",
+      "universal": false
+    },
+    {
+      "id": "neovate",
+      "projectSkillsDir": ".neovate/skills",
+      "globalSkillsDir": "~/.neovate/skills",
+      "universal": false
+    },
+    {
+      "id": "ona",
+      "projectSkillsDir": ".ona/skills",
+      "globalSkillsDir": "~/.ona/skills",
+      "universal": false
+    },
+    {
+      "id": "openclaw",
+      "projectSkillsDir": "skills",
+      "globalSkillsDir": "~/.openclaw/skills",
+      "universal": false
+    },
+    {
+      "id": "opencode",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.config/opencode/skills",
+      "universal": true
+    },
+    {
+      "id": "openhands",
+      "projectSkillsDir": ".openhands/skills",
+      "globalSkillsDir": "~/.openhands/skills",
+      "universal": false
+    },
+    {
+      "id": "pi",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "pochi",
+      "projectSkillsDir": ".pochi/skills",
+      "globalSkillsDir": "~/.pochi/skills",
+      "universal": false
+    },
+    {
+      "id": "posit-assistant",
+      "projectSkillsDir": ".posit/assistant/skills",
+      "globalSkillsDir": "~/.posit/assistant/skills",
+      "universal": false
+    },
+    {
+      "id": "promptscript",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": null,
+      "universal": true
+    },
+    {
+      "id": "qoder",
+      "projectSkillsDir": ".qoder/skills",
+      "globalSkillsDir": "~/.qoder/skills",
+      "universal": false
+    },
+    {
+      "id": "qoder-cn",
+      "projectSkillsDir": ".qoder/skills",
+      "globalSkillsDir": "~/.qoder-cn/skills",
+      "universal": false
+    },
+    {
+      "id": "qwen-code",
+      "projectSkillsDir": ".qwen/skills",
+      "globalSkillsDir": "~/.qwen/skills",
+      "universal": false
+    },
+    {
+      "id": "reasonix",
+      "projectSkillsDir": ".reasonix/skills",
+      "globalSkillsDir": "~/.reasonix/skills",
+      "universal": false
+    },
+    {
+      "id": "replit",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.config/agents/skills",
+      "universal": true
+    },
+    {
+      "id": "roo",
+      "projectSkillsDir": ".roo/skills",
+      "globalSkillsDir": "~/.roo/skills",
+      "universal": false
+    },
+    {
+      "id": "rovodev",
+      "projectSkillsDir": ".rovodev/skills",
+      "globalSkillsDir": "~/.rovodev/skills",
+      "universal": false
+    },
+    {
+      "id": "sarvam-code",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "tabnine-cli",
+      "projectSkillsDir": ".tabnine/agent/skills",
+      "globalSkillsDir": "~/.tabnine/agent/skills",
+      "universal": false
+    },
+    {
+      "id": "terramind",
+      "projectSkillsDir": ".terramind/skills",
+      "globalSkillsDir": "~/.terramind/skills",
+      "universal": false
+    },
+    {
+      "id": "tinycloud",
+      "projectSkillsDir": ".tinycloud/skills",
+      "globalSkillsDir": "~/.tinycloud/skills",
+      "universal": false
+    },
+    {
+      "id": "trae",
+      "projectSkillsDir": ".trae/skills",
+      "globalSkillsDir": "~/.trae/skills",
+      "universal": false
+    },
+    {
+      "id": "trae-cn",
+      "projectSkillsDir": ".trae/skills",
+      "globalSkillsDir": "~/.trae-cn/skills",
+      "universal": false
+    },
+    {
+      "id": "universal",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.config/agents/skills",
+      "universal": true
+    },
+    {
+      "id": "warp",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "windsurf",
+      "projectSkillsDir": ".windsurf/skills",
+      "globalSkillsDir": "~/.codeium/windsurf/skills",
+      "universal": false
+    },
+    {
+      "id": "zcode",
+      "projectSkillsDir": ".zcode/skills",
+      "globalSkillsDir": "~/.zcode/skills",
+      "universal": false
+    },
+    {
+      "id": "zed",
+      "projectSkillsDir": ".agents/skills",
+      "globalSkillsDir": "~/.agents/skills",
+      "universal": true
+    },
+    {
+      "id": "zencoder",
+      "projectSkillsDir": ".zencoder/skills",
+      "globalSkillsDir": "~/.zencoder/skills",
+      "universal": false
+    },
+    {
+      "id": "zenflow",
+      "projectSkillsDir": ".zencoder/skills",
+      "globalSkillsDir": "~/.zencoder/skills",
+      "universal": false
+    }
+  ]
+}

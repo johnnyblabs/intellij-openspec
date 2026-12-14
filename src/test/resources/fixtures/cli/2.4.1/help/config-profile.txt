@@ -1,0 +1,6 @@
+Usage: openspec config profile [options] [name]
+
+Configure workflow profile (interactive picker, or by name)
+
+Options:
+  -h, --help  display help for command

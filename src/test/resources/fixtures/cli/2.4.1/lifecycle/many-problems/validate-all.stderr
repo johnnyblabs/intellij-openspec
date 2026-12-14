@@ -1,0 +1,8 @@
+⚠ [WARNING] overview: Purpose section is too brief (less than 50 characters)
+✗ config/lifecycle
+  ✗ [ERROR] lifecycle: Invalid action id 'Bad_Id': action ids must be kebab-case (for example requirements-review).
+  ✗ [ERROR] lifecycle: Unknown key(s) in lifecycle.actions.Bad_Id: extra. Supported keys: instructions, title, description.
+  ✗ [ERROR] lifecycle: lifecycle.actions.Bad_Id.instructions is required and must be a non-empty string.
+  ✗ [ERROR] lifecycle: lifecycle.triggers[0].on: Unknown hook 'change.nope'. Use a built-in hook (change.create.before, change.create.completed, change.apply.before, change.apply.completed, change.archive.before, change.archive.completed) or a custom hook starting with 'custom.'.
+  ✗ [ERROR] lifecycle: lifecycle.triggers[0].action 'missing' does not match any action in lifecycle.actions.
+  ✗ [ERROR] lifecycle: lifecycle.triggers[0].mode is required: use suggest or auto.

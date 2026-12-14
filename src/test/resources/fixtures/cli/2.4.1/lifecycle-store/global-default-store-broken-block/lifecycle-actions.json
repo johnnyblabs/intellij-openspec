@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "lifecycle.triggers[0].mode 'always' is not supported: use suggest or auto.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/home/stores/demo/openspec/config.yaml, then check it with openspec lifecycle actions --store demo."
+    }
+  ]
+}

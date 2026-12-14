@@ -1,0 +1,6 @@
+Lifecycle actions (/fixture/demo-project)
+
+custom.security-review.completed
+  1. a (auto): a
+
+Show one hook with its instructions: openspec lifecycle actions --at <hook>

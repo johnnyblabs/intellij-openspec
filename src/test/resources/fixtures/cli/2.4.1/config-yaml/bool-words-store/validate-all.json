@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "no_registered_stores",
+      "message": "Declared in /fixture/demo-project/openspec/config.yaml: Unknown store 'on'. No stores are registered.",
+      "target": "store.id",
+      "fix": "Run openspec store setup on or openspec store register <path> first."
+    }
+  ]
+}

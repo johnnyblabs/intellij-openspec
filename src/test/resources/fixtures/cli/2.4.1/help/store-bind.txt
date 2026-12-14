@@ -1,0 +1,7 @@
+Usage: openspec store bind [options] <path>
+
+Bind a store checkout to this project
+
+Options:
+  --json      Output as JSON
+  -h, --help  display help for command

@@ -1,0 +1,7 @@
+{
+  "changeName": "demo",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

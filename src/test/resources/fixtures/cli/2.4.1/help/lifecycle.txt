@@ -1,0 +1,10 @@
+Usage: openspec lifecycle [options] [command]
+
+Inspect lifecycle actions configured for workflow hooks
+
+Options:
+  -h, --help         display help for command
+
+Commands:
+  actions [options]  List lifecycle actions by hook (read-only; runs nothing)
+  help [command]     display help for command

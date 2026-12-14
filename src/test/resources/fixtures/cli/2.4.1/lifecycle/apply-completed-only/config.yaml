@@ -1,0 +1,12 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions:
+    a:
+      title: Run the PR review
+      instructions: Do a.
+  triggers:
+    - on: change.apply.completed
+      action: a
+      mode: suggest

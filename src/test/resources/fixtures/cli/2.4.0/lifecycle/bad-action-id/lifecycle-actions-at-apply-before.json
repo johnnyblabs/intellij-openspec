@@ -1,0 +1,12 @@
+{
+  "hook": "change.apply.before",
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "Invalid action id 'Bad_Id': action ids must be kebab-case (for example requirements-review).",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    }
+  ]
+}

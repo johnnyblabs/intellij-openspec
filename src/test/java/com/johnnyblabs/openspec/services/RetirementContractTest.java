@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.services;
 
+import com.johnnyblabs.openspec.util.KnownGaps;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.johnnyblabs.openspec.CliFixtureSuite;
@@ -61,7 +62,7 @@ class RetirementContractTest {
                 JsonObject cli = json(c.resolve("json.out"));
                 boolean cliRetired = Files.readString(c.resolve("json.exit")).strip().equals("0");
                 if (cliRetired) retired++; else refused++;
-                tests.add(DynamicTest.dynamicTest(v + "/" + name, () -> {
+                tests.add(DynamicTest.dynamicTest(v + "/" + name, () -> KnownGaps.check(v, "retire", name, () -> {
                     // The case's project files on disk, for the schema lookup; no CLI accepts the captured override.
                     Path root = tmp.resolve(v).resolve(name);
                     Files.createDirectories(root.resolve("openspec"));
@@ -97,7 +98,7 @@ class RetirementContractTest {
                         assertFalse(r.retired(), v + " " + name + " was refused, the plugin retired it");
                         assertEquals(expected, r.refusal(), v + " " + name);
                     }
-                }));
+                })));
             }
         }
         assertTrue(retired >= 14 && refused >= 70, "sanity: retired " + retired + ", refused " + refused);

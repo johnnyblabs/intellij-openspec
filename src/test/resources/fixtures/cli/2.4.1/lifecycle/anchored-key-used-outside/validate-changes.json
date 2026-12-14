@@ -1,0 +1,10 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "unparseable_config",
+      "message": "Could not parse /fixture/demo-project/openspec/config.yaml (Unresolved alias (the anchor must be set before the alias): k).",
+      "fix": "Fix the YAML syntax in /fixture/demo-project/openspec/config.yaml."
+    }
+  ]
+}

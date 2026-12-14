@@ -65,15 +65,19 @@ class UpdateMigrationAtRiskContractTest {
                 "openspec-propose", "openspec-sync-specs", "openspec-update-change");
         Set<String> coreAndRouter = new TreeSet<>(core);
         coreAndRouter.add(".agents/skills/openspec/SKILL.md");
-        UNEDITED_2X_PLANNED = Map.ofEntries(
+        Map<String, Set<String>> planned = new java.util.TreeMap<>(Map.ofEntries(
                 Map.entry("2.1.0/shared-2x-unedited-from-2.0.0-custom", custom),
                 Map.entry("2.1.1/shared-2x-unedited-from-2.0.0-custom", custom),
                 Map.entry("2.2.0/shared-2x-unedited-from-2.0.0-custom", custom),
-                Map.entry("2.3.0/shared-2x-unedited-from-2.0.0-custom", custom),
                 Map.entry("2.1.1/shared-2x-unedited-from-2.1.0", skills("openspec-archive-change")),
-                Map.entry("2.2.0/shared-2x-unedited-from-2.1.0", skills("openspec-archive-change")),
-                Map.entry("2.3.0/shared-2x-unedited-from-2.1.0", core),
-                Map.entry("2.3.0/router-from-2.2.0", coreAndRouter));
+                Map.entry("2.2.0/shared-2x-unedited-from-2.1.0", skills("openspec-archive-change"))));
+        // From 2.3.0, whose lifecycle checkpoints rewrote every core text, each release plans the same updates.
+        for (String v : FixtureVersions.atLeast(UpdateMigrationTest.RELEASES_2X, "2.3.0")) {
+            planned.put(v + "/shared-2x-unedited-from-2.0.0-custom", custom);
+            planned.put(v + "/shared-2x-unedited-from-2.1.0", core);
+            planned.put(v + "/router-from-2.2.0", coreAndRouter);
+        }
+        UNEDITED_2X_PLANNED = java.util.Collections.unmodifiableMap(planned);
     }
 
     private static Set<String> skills(String... names) {
@@ -144,7 +148,7 @@ class UpdateMigrationAtRiskContractTest {
             if (!actual.equals(expected)) wrong.add(c.id() + ": expected " + expected + ", got " + actual);
             if (!expected.isEmpty()) withRisk++;
         }
-        assertEquals(49, withRisk, "sanity: cases with files at risk, an exact count so a lost case fails");
+        assertEquals(77, withRisk, "sanity: cases with files at risk (49 to 2.3.0, 14 more on each 2.4 release), an exact count so a lost case fails");
         assertEquals(List.of(), wrong, String.join("\n", wrong));
     }
 
@@ -165,6 +169,9 @@ class UpdateMigrationAtRiskContractTest {
             checked++;
         }
         assertEquals(UNEDITED_2X_PLANNED.size(), checked, "every listed negative was captured and checked");
+        Set<String> captured = cases().stream().map(Case::id).filter(id -> id.endsWith("/shared-2x-unedited-from-2.0.0-custom")
+                || id.endsWith("/shared-2x-unedited-from-2.1.0") || id.endsWith("/router-from-2.2.0")).collect(Collectors.toSet());
+        assertEquals(new TreeSet<>(captured), new TreeSet<>(UNEDITED_2X_PLANNED.keySet()), "add a row for each captured negative");
     }
 
     /** 2.0.0 keeps edited copies and leaves them out of its plan: nothing to warn about, though the files are edited. */
@@ -218,31 +225,51 @@ class UpdateMigrationAtRiskContractTest {
     /** The router as a release wrote it, or added to an older project, is never at risk. */
     @Test
     void anUneditedOrNewRouterIsNotAtRisk() throws IOException {
-        for (String id : List.of("2.2.0/router-unedited", "2.2.0/router-from-2.1.1", "2.3.0/router-unedited",
-                "2.3.0/router-from-2.1.1", "2.3.0/router-from-2.2.0")) {
-            Case c = cases().stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
+        // Every release from 2.2.0 (the router's): unedited, added to a 2.1.1 project, and (2.3.0 on) a 2.2.0 one.
+        int checked = 0;
+        for (Case c : routerCases(Set.of("router-unedited", "router-from-2.1.1", "router-from-2.2.0"))) {
             assertEquals(Set.of(), atRisk(c), c.id());
+            checked++;
         }
+        assertEquals(2 * routerReleases("2.2.0").size() + routerReleases("2.3.0").size(), checked, "sanity: cases checked");
     }
 
     /**
-     * 2.3.0 no longer generates the router's {@code references/without-skills.md}, so updating a 2.2.0 project deletes
-     * it, edited or not, with no note. The file as 2.2.0 wrote it is not at risk; an edited one is, as a delete.
+     * From 2.3.0 the router has no {@code references/without-skills.md}, so updating a 2.2.0 project deletes it,
+     * edited or not, with no note. The file as 2.2.0 wrote it is not at risk; an edited one is, as a delete.
      */
     @Test
     void theDroppedRouterReferenceIsAtRiskOnlyWhenEdited() throws IOException {
         String dropped = ".agents/skills/openspec/references/without-skills.md";
-        for (String name : List.of("router-from-2.2.0", "router-dropped-reference-edited-from-2.2.0")) {
-            Case c = cases().stream().filter(x -> x.id().equals("2.3.0/" + name)).findFirst().orElseThrow();
-            Plan plan = UpdateMigrationTest.plan(c.dir().resolve("plan.json"), c.dir().resolve("plan.exit"));
-            assertTrue(plan.changes().stream().anyMatch(ch -> ch.path().equals(dropped) && ch.action().equals("delete")),
-                    "sanity: " + c.id() + " deletes the dropped reference");
+        // Every release from 2.3.0, the first without the file, updating a 2.2.0 project.
+        for (String v : routerReleases("2.3.0")) {
+            for (String name : List.of("router-from-2.2.0", "router-dropped-reference-edited-from-2.2.0")) {
+                Case c = byId(v + "/" + name);
+                Plan plan = UpdateMigrationTest.plan(c.dir().resolve("plan.json"), c.dir().resolve("plan.exit"));
+                assertTrue(plan.changes().stream().anyMatch(ch -> ch.path().equals(dropped) && ch.action().equals("delete")),
+                        "sanity: " + c.id() + " deletes the dropped reference");
+            }
+            Case unedited = byId(v + "/router-from-2.2.0");
+            Case edited = byId(v + "/router-dropped-reference-edited-from-2.2.0");
+            assertEquals(List.of(), riskOf(unedited), unedited.id());
+            assertEquals(List.of(new UpdateMigration.AtRisk(dropped, "delete")), riskOf(edited), edited.id());
         }
-        Case unedited = cases().stream().filter(x -> x.id().equals("2.3.0/router-from-2.2.0")).findFirst().orElseThrow();
-        Case edited = cases().stream()
-                .filter(x -> x.id().equals("2.3.0/router-dropped-reference-edited-from-2.2.0")).findFirst().orElseThrow();
-        assertEquals(List.of(), riskOf(unedited), unedited.id());
-        assertEquals(List.of(new UpdateMigration.AtRisk(dropped, "delete")), riskOf(edited), edited.id());
+    }
+
+    /** The captured releases from {@code floor}, the release a router case arrived in. */
+    private static List<String> routerReleases(String floor) {
+        return FixtureVersions.atLeast(UpdateMigrationTest.RELEASES_2X, floor);
+    }
+
+    /** The captured cases named in {@code names} on every release from 2.2.0. */
+    private static List<Case> routerCases(Set<String> names) throws IOException {
+        Set<String> from = new java.util.HashSet<>(routerReleases("2.2.0"));
+        return cases().stream().filter(c -> from.contains(c.id().substring(0, c.id().indexOf('/')))
+                && names.contains(c.id().substring(c.id().indexOf('/') + 1))).toList();
+    }
+
+    private static Case byId(String id) throws IOException {
+        return cases().stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow(() -> new AssertionError("no case " + id));
     }
 
     private List<UpdateMigration.AtRisk> riskOf(Case c) throws IOException {
@@ -255,17 +282,16 @@ class UpdateMigrationAtRiskContractTest {
     }
 
     /**
-     * The shipped router-reference fingerprints hold every reference file 2.2.0 and 2.3.0 wrote, in the shared folder
+     * The shipped router-reference fingerprints hold every reference file each release from 2.2.0 wrote, in the shared folder
      * and in an Eve copy, and not an edited one. Without them an emptied profile, whose update deletes the router, would warn
      * about its untouched references.
      */
     @Test
     void everyRouterReferenceAReleaseWroteIsKnownAndAnEditedOneIsNot() throws IOException {
         int checked = 0;
-        for (String id : List.of("2.2.0/router-unedited", "2.2.0/router-copy-edited", "2.3.0/router-unedited",
-                "2.3.0/router-copy-edited", "2.3.0/router-from-2.2.0", "2.3.0/router-dropped-reference-edited-from-2.2.0")) {
-            String name = id.substring(id.indexOf('/') + 1);
-            Case c = cases().stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
+        for (Case c : routerCases(Set.of("router-unedited", "router-copy-edited", "router-from-2.2.0",
+                "router-dropped-reference-edited-from-2.2.0"))) {
+            String name = c.id().substring(c.id().indexOf('/') + 1);
             JsonObject before = json(c.dir().resolve("before.json")).getAsJsonObject("project");
             JsonObject texts = json(c.dir().getParent().resolve("texts.json"));
             for (String path : before.keySet()) {
@@ -276,7 +302,7 @@ class UpdateMigrationAtRiskContractTest {
                 checked++;
             }
         }
-        assertEquals(21, checked, "sanity: router references checked, an exact count so a lost case fails");
+        assertEquals(48, checked, "sanity: router references checked on 2.2.0 through 2.4.1, an exact count so a lost case fails");
     }
 
     @Test

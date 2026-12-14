@@ -1,0 +1,26 @@
+{
+  "changes": [],
+  "notes": [
+    {
+      "code": "global-skills",
+      "message": "Update will refresh these global skills:"
+    }
+  ],
+  "failures": [],
+  "asks": false,
+  "globalSkills": {
+    "write": "definite",
+    "changes": [
+      {
+        "path": "~/.agents/skills/openspec-new-change/SKILL.md",
+        "action": "add",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.claude/skills/openspec-new-change",
+        "action": "add",
+        "edit": "clean"
+      }
+    ]
+  }
+}

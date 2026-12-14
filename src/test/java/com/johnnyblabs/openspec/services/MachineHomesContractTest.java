@@ -68,7 +68,7 @@ class MachineHomesContractTest {
 
     /** The bundled skills package of each release; 2.3.0 moves to 1.9.0, whose agent table is 1.8.1's. */
     static final Map<String, String> SKILLS_PACKAGE = Map.of("2.1.0", "1.8.1", "2.1.1", "1.8.1", "2.2.0", "1.8.1",
-            "2.3.0", "1.9.0");
+            "2.3.0", "1.9.0", "2.4.0", "1.9.0", "2.4.1", "1.9.1");
 
     /**
      * One rule set: the files the rules live in are the same on every release that reads machine skills. The skills

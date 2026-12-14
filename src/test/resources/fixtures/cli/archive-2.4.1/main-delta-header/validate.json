@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "id": "c1",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "demo/spec.md",
+          "message": "Archive would refuse this delta: demo: target spec is structurally invalid and cannot be updated until fixed:\nline 22: Main spec contains delta header \"## ADDED Requirements\". Delta headers are only valid inside openspec/changes/<name>/specs/<capability-path>/spec.md and truncate the parsed ## Requirements section.\nline 24: Requirement header \"### Requirement: Stray\" appears outside the main ## Requirements section. Main specs only parse requirements inside that section, so this requirement is currently invisible to validate, list, and archive."
+        }
+      ],
+      "durationMs": 10
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 1,
+        "passed": 1,
+        "failed": 0
+      }
+    }
+  },
+  "version": "1.0",
+  "root": {
+    "path": "/fixture",
+    "source": "nearest"
+  }
+}

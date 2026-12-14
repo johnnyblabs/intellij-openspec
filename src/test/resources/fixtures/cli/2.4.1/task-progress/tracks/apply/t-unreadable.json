@@ -1,0 +1,32 @@
+{
+  "changeName": "t-unreadable",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-unreadable",
+  "schemaName": "unreadable",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-unreadable/proposal.md"
+    ],
+    "todo": [
+      "/fixture/demo-project/openspec/changes/t-unreadable/todo.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "taskTrackingConfigured": true,
+  "unavailableTrackingFiles": [
+    {
+      "path": "/fixture/demo-project/openspec/changes/t-unreadable/todo.md",
+      "reason": "EACCES: permission denied, open '/fixture/demo-project/openspec/changes/t-unreadable/todo.md'"
+    }
+  ],
+  "state": "blocked",
+  "instruction": "No readable task descriptions are available.\nTask completion is not verified because tracking evidence was unavailable:\n- /fixture/demo-project/openspec/changes/t-unreadable/todo.md: EACCES: permission denied, open '/fixture/demo-project/openspec/changes/t-unreadable/todo.md'",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

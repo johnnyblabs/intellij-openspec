@@ -129,11 +129,10 @@ class BuiltInAddContractTest {
     }
 
     /** Upstream's own drop on every 2.x capture of an empty AiderDesk skills folder, for each tool whose add writes the list. */
-    private static final Set<String> EXPECTED_EXCUSED = Set.of(
-            "2.1.0/aider-desk-skills/agents:aider-desk", "2.1.0/aider-desk-skills/codex:aider-desk",
-            "2.1.1/aider-desk-skills/agents:aider-desk", "2.1.1/aider-desk-skills/codex:aider-desk",
-            "2.2.0/aider-desk-skills/agents:aider-desk", "2.2.0/aider-desk-skills/codex:aider-desk",
-            "2.3.0/aider-desk-skills/agents:aider-desk", "2.3.0/aider-desk-skills/codex:aider-desk");
+    private static final Set<String> EXPECTED_EXCUSED = FixtureVersions.atLeast(
+            FixtureVersions.versionsWith("detect/aider-desk-skills", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")), "2.1.0").stream()
+            .flatMap(v -> java.util.stream.Stream.of(v + "/aider-desk-skills/agents:aider-desk", v + "/aider-desk-skills/codex:aider-desk"))
+            .collect(java.util.stream.Collectors.toSet());
 
     /**
      * Whether every detection path of {@code tool} is a {@code /skills} folder holding none of release {@code v}'s skills:

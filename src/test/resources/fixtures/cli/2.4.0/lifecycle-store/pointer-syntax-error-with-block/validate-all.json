@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_store_pointer",
+      "message": "Invalid store declaration in /fixture/demo-project/openspec/config.yaml: the config file could not be read as YAML.",
+      "target": "store.pointer",
+      "fix": "Fix the YAML syntax in /fixture/demo-project/openspec/config.yaml."
+    }
+  ]
+}

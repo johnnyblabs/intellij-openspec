@@ -50,7 +50,8 @@ class AiToolRegistryContractTest {
     }
 
     /** Each release's tool count, so a reshaped or truncated dump can't pass as a registry. */
-    static final Map<String, Integer> TOOL_COUNT = Map.of("1.17.0", 50, "2.0.0", 49, "2.1.0", 87, "2.1.1", 87, "2.2.0", 87, "2.3.0", 87);
+    static final Map<String, Integer> TOOL_COUNT = Map.of("1.17.0", 50, "2.0.0", 49, "2.1.0", 87, "2.1.1", 87, "2.2.0", 87, "2.3.0", 87,
+            "2.4.0", 87, "2.4.1", 87);
 
     /** The target and every later captured release: the releases the plugin's registry is held to. */
     static List<String> heldTo() {

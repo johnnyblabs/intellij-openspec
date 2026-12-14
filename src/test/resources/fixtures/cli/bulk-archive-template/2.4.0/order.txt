@@ -1,0 +1,8 @@
+- Allow any number of selections (1+ works, 2+ is the typical use case)
+- If both implemented -> apply in chronological order (older first, newer overwrites)
+- identity/user-auth spec: Will apply add-oauth then add-jwt (both implemented, chronological order)
+Checking add-rest-api (created 2026-01-10):
+Checking add-graphql (created 2026-01-15):
+Resolution: Both implemented. Will apply add-rest-api specs first,
+then add-graphql specs (chronological order, newer takes precedence).
+- When both changes are implemented, apply specs in chronological order

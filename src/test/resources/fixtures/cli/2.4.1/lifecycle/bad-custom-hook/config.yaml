@@ -1,0 +1,11 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions:
+    a:
+      instructions: Do a.
+  triggers:
+    - on: custom.Bad_Name
+      action: a
+      mode: auto

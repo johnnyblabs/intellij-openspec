@@ -1,0 +1,12 @@
+{
+  "hook": "change.apply.before",
+  "status": [
+    {
+      "severity": "error",
+      "code": "invalid_lifecycle_config",
+      "message": "lifecycle.triggers[0] sets 'policy', which is not supported yet. Remove it: triggers support 'mode' (suggest or auto) only.",
+      "target": "lifecycle",
+      "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+    }
+  ]
+}

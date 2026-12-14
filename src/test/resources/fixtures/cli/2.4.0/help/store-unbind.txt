@@ -1,0 +1,7 @@
+Usage: openspec store unbind [options]
+
+Unbind the store checkout without deleting files
+
+Options:
+  --json      Output as JSON
+  -h, --help  display help for command

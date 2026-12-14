@@ -1,0 +1,8 @@
+Task status: ✓ Complete
+
+Specs to update:
+  newcap: create
+⚠️  Warning: newcap - 1 REMOVED requirement(s) ignored for new spec (nothing to remove).
+Totals: + 0, ~ 0, - 0, → 0
+Specs already in sync; no files changed.
+Change 'c1' archived as '<LOCAL_DATE>-c1'.

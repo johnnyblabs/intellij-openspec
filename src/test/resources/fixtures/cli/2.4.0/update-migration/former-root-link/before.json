@@ -1,0 +1,28 @@
+{
+  "home": {},
+  "links": {
+    "project": {
+      ".kimi/skills/openspec-apply-change": "../../.agents/skills/openspec-apply-change",
+      ".kimi/skills/openspec-archive-change": "../../.agents/skills/openspec-archive-change",
+      ".kimi/skills/openspec-explore": "../../.agents/skills/openspec-explore",
+      ".kimi/skills/openspec-propose": "../../.agents/skills/openspec-propose",
+      ".kimi/skills/openspec-sync-specs": "../../.agents/skills/openspec-sync-specs",
+      ".kimi/skills/openspec-update-change": "../../.agents/skills/openspec-update-change"
+    }
+  },
+  "project": {
+    ".agents/skills/.openspec-target": "@243b0dc9b847e66c",
+    ".agents/skills/openspec-apply-change/SKILL.md": "@36d823d54e78261f",
+    ".agents/skills/openspec-archive-change/SKILL.md": "@d36c13d4ecc7d873",
+    ".agents/skills/openspec-explore/SKILL.md": "@eaf2ee24937a1acc",
+    ".agents/skills/openspec-propose/SKILL.md": "@0ef3760007b3795a",
+    ".agents/skills/openspec-sync-specs/SKILL.md": "@d4b97d1ac5560c3f",
+    ".agents/skills/openspec-update-change/SKILL.md": "@be07b96d1a5fb681",
+    ".kimi-code/skills/openspec-apply-change/SKILL.md": "@7a4aa376965f4c02",
+    ".kimi-code/skills/openspec-archive-change/SKILL.md": "@20111ca49fd7d760",
+    ".kimi-code/skills/openspec-explore/SKILL.md": "@270f04054a261b1c",
+    ".kimi-code/skills/openspec-propose/SKILL.md": "@ceced46e46719d50",
+    ".kimi-code/skills/openspec-sync-specs/SKILL.md": "@17f1d71a3c2f3035",
+    ".kimi-code/skills/openspec-update-change/SKILL.md": "@5d326303e9e24ee8"
+  }
+}

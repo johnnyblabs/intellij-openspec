@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The CLI 2.x cases the plugin doesn't handle yet, each named with the change that closes it.
@@ -16,17 +17,32 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * removed in that change. A gap can't be added without a reason, and a fixed one can't linger. Only an assertion
  * failure counts as the gap: any other exception (a reshaped fixture, a parser crash) fails the test as usual.
  * <p>
- * Keys are {@code <version>/<family>/<case>}. {@code KnownGapsTest} checks that every key names a real capture.
+ * Keys are {@code <version>/<family>/<case>}. A value is {@code <closer>|<fragment>}: the change that closes the gap,
+ * and text the case's failure message must contain, so a case that fails for another reason doesn't pass for the gap.
+ * {@code KnownGapsTest} checks that every key names a real capture and every family reaches {@link #check}.
  */
 public final class KnownGaps {
 
     /**
-     * Key to the change that closes the gap. Closers: {@code skills-layout-2x} (skills under {@code .agents/skills/}
-     * with links, and lookup; it closed every detection gap, including 2.0's {@code keep} lines, which detection
-     * ignores), {@code tool-registry-2x} (the 2.x tool list) and {@code detection-1x-release-rules} (1.x detection
-     * by release) closed every gap they owned, so none is open.
+     * Key to the change that closes the gap, and the fragment its failure must show. The 2.x closers
+     * ({@code skills-layout-2x}, {@code tool-registry-2x}, {@code detection-1x-release-rules}) closed every gap they
+     * owned. The open ones are 2.4's, recorded by {@code cli-2-4-fixtures}: {@code store-dedicated-checkouts} (the
+     * store map form) and {@code change-metadata-preset} ({@code preset:} in {@code .openspec.yaml}).
      */
-    public static final Map<String, String> GAPS = new TreeMap<>(Map.ofEntries());
+    public static final Map<String, String> GAPS = new TreeMap<>(Map.ofEntries(
+            // 2.4.0 rewords a malformed store declaration for the new map form; the resolver still says 2.3's words.
+            storeMapWording("2.4.0", "malformed-pointer"), storeMapWording("2.4.1", "malformed-pointer"),
+            storeMapWording("2.4.0", "empty-store-key"), storeMapWording("2.4.1", "empty-store-key"),
+            storeMapWording("2.4.0", "store-marker-beside-malformed-pointer"),
+            storeMapWording("2.4.1", "store-marker-beside-malformed-pointer"),
+            // 2.4.0 makes .openspec.yaml's schema optional beside preset, so the no-schema reason is reworded.
+            Map.entry("2.4.0/retire/marker-true-no-schema", "change-metadata-preset|schema or preset is required"),
+            Map.entry("2.4.1/retire/marker-true-no-schema", "change-metadata-preset|schema or preset is required")));
+
+    private static Map.Entry<String, String> storeMapWording(String version, String scenario) {
+        return Map.entry(version + "/store-root/" + scenario,
+                "store-dedicated-checkouts|must be a store id, or a map with id and checkout");
+    }
 
     private KnownGaps() {
     }
@@ -44,12 +60,18 @@ public final class KnownGaps {
     static void check(Map<String, String> gaps, String version, String family, String caseName, Executable assertion)
             throws Throwable {
         String key = key(version, family, caseName);
-        String closer = gaps.get(key);
-        if (closer == null) {
+        String value = gaps.get(key);
+        if (value == null) {
             assertion.execute();
             return;
         }
-        assertThrows(AssertionFailedError.class, assertion,
+        int bar = value.indexOf('|');
+        String closer = bar < 0 ? value : value.substring(0, bar);
+        String fragment = bar < 0 ? "" : value.substring(bar + 1);
+        AssertionFailedError e = assertThrows(AssertionFailedError.class, assertion,
                 "gap fixed: remove KnownGaps entry " + key + " (closed by " + closer + ")");
+        String message = String.valueOf(e.getMessage());
+        assertTrue(message.contains(fragment), "gap " + key + " (closed by " + closer + ") failed for another reason: "
+                + message + "\n(expected the message to contain: " + fragment + ")");
     }
 }

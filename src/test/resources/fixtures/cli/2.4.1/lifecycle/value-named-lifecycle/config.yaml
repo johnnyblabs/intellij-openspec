@@ -1,0 +1,6 @@
+schema: spec-driven
+context: |
+  Demo project context.
+notes: lifecycle
+lifecycle:
+  actions: *nope

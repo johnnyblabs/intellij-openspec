@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "id": "demo",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 3
+    },
+    {
+      "id": "demo",
+      "type": "change",
+      "valid": false,
+      "issues": [
+        {
+          "level": "ERROR",
+          "path": ".openspec.yaml",
+          "message": "skip_specs is set but .openspec.yaml is not valid change metadata, so the marker is not honored. Fix the metadata (skip_specs: Invalid input: expected boolean, received string)"
+        }
+      ],
+      "durationMs": 10
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 2,
+      "passed": 1,
+      "failed": 1
+    },
+    "byType": {
+      "change": {
+        "items": 1,
+        "passed": 0,
+        "failed": 1
+      },
+      "spec": {
+        "items": 1,
+        "passed": 1,
+        "failed": 0
+      }
+    }
+  },
+  "version": "1.0",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

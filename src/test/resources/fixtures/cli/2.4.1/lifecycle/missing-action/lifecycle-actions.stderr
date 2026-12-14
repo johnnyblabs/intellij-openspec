@@ -1,0 +1,2 @@
+Error: lifecycle.triggers[0].action 'b' does not match any action in lifecycle.actions.
+Fix: Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions.

@@ -166,7 +166,7 @@ class RetireMarkerFixContractTest {
             assertFalse(byName.get("two-capabilities-without-marker").cliRefusal().contains("'zoo'"), v);
             assertEquals(List.of("foo", "zoo"), two.retirableWithMarker(), v);
         }
-        assertEquals(5 * OFFERED.size(), checked);
+        assertEquals(FixtureVersions.atLeast(RELEASES, "1.8.0").size() * OFFERED.size(), checked);
     }
 
     private static JsonObject json(Path p) throws IOException {

@@ -1,0 +1,17 @@
+{
+  "home": {},
+  "project": {
+    ".qwen/commands/opsx-apply.toml": "@2d4b89c92560e615",
+    ".qwen/commands/opsx-archive.toml": "@1de04b39d1c693c5",
+    ".qwen/commands/opsx-explore.toml": "@2732611f65bc8924",
+    ".qwen/commands/opsx-propose.toml": "@acff9a8fb728947d",
+    ".qwen/commands/opsx-sync.toml": "@6f3425d3a45d653e",
+    ".qwen/commands/opsx-update.toml": "@707c4821b422eb2e",
+    ".qwen/skills/openspec-apply-change/SKILL.md": "@83e0d2d4c47674e3",
+    ".qwen/skills/openspec-archive-change/SKILL.md": "@85c8764715a18fbd",
+    ".qwen/skills/openspec-explore/SKILL.md": "@79249f798ad0d69b",
+    ".qwen/skills/openspec-propose/SKILL.md": "@a666b2381a7d5e98",
+    ".qwen/skills/openspec-sync-specs/SKILL.md": "@420e5815eee33ebd",
+    ".qwen/skills/openspec-update-change/SKILL.md": "@82a51ed50b10ac3b"
+  }
+}

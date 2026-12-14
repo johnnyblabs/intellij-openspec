@@ -1,0 +1,60 @@
+{
+  "changes": [],
+  "notes": [
+    {
+      "code": "global-skills",
+      "message": "Update will refresh these global skills:"
+    },
+    {
+      "code": "removed-skills",
+      "message": "Update will remove 4 skills your workflow profile doesn't include: openspec-apply-change, openspec-update-change, openspec-sync-specs, openspec-archive-change. To keep them, add their workflows with: openspec config profile"
+    }
+  ],
+  "failures": [],
+  "asks": false,
+  "globalSkills": {
+    "write": "definite",
+    "changes": [
+      {
+        "path": "~/.agents/skills/openspec-apply-change/SKILL.md",
+        "action": "delete",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.claude/skills/openspec-apply-change",
+        "action": "delete",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec-update-change/SKILL.md",
+        "action": "delete",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.claude/skills/openspec-update-change",
+        "action": "delete",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec-sync-specs/SKILL.md",
+        "action": "delete",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.claude/skills/openspec-sync-specs",
+        "action": "delete",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.agents/skills/openspec-archive-change/SKILL.md",
+        "action": "delete",
+        "edit": "clean"
+      },
+      {
+        "path": "~/.claude/skills/openspec-archive-change",
+        "action": "delete",
+        "edit": "clean"
+      }
+    ]
+  }
+}

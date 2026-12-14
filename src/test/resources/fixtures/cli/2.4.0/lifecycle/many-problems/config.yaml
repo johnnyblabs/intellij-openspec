@@ -1,0 +1,11 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions:
+    Bad_Id:
+      instructions: ''
+      extra: 1
+  triggers:
+    - on: change.nope
+      action: missing

@@ -1,0 +1,18 @@
+schema: spec-driven
+context: |
+  Demo project context.
+lifecycle:
+  actions:
+    a:
+      title: Validate strictly
+      instructions: Do a.
+    b:
+      title: Draft release notes
+      instructions: Do b.
+  triggers:
+    - on: change.archive.before
+      action: a
+      mode: auto
+    - on: change.archive.completed
+      action: b
+      mode: suggest

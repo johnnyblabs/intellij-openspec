@@ -1,0 +1,56 @@
+{
+  "changeName": "t-nested-glob",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-nested-glob",
+  "schemaName": "nested-glob",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-nested-glob/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/t-nested-glob/part/tasks.md",
+      "/fixture/demo-project/openspec/changes/t-nested-glob/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 4,
+    "complete": 2,
+    "remaining": 2
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "nested",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-nested-glob/part/tasks.md",
+      "line": 1
+    },
+    {
+      "id": "2",
+      "description": "nested two",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-nested-glob/part/tasks.md",
+      "line": 2
+    },
+    {
+      "id": "3",
+      "description": "top",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-nested-glob/tasks.md",
+      "line": 1
+    },
+    {
+      "id": "4",
+      "description": "top two",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-nested-glob/tasks.md",
+      "line": 2
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "instruction": "Work through the tasks.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}
