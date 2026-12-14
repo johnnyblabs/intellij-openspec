@@ -77,44 +77,47 @@ class LifecycleActionsContractTest {
 
     @Test
     void eachRunIsReadAsTheCaptureCarriesIt() throws IOException {
-        int listed = 0, invalid = 0, unavailable = 0, actions = 0;
-        for (String folder : FOLDERS) {
-            for (String name : cases("2.3.0", folder)) {
-                CliRunner.CliResult run = run("2.3.0", folder, name);
-                JsonObject json = JsonParser.parseString(run.stdout()).getAsJsonObject();
-                LifecycleActions.Result result = LifecycleActions.read(run);
-                String label = folder + "/" + name;
-                if (json.has("status")) {
-                    List<JsonObject> status = json.getAsJsonArray("status").asList().stream().map(JsonElement::getAsJsonObject).toList();
-                    boolean allInvalid = status.stream().allMatch(s -> s.get("code").getAsString().equals("invalid_lifecycle_config"));
-                    assertEquals(ROOT_ERRORS.contains(name), !allInvalid, label + ": capture precondition");
-                    if (allInvalid) {
-                        LifecycleActions.Invalid read = assertInstanceOf(LifecycleActions.Invalid.class, result, label);
-                        assertEquals(status.stream().map(s -> s.get("message").getAsString()).toList(), read.messages(), label);
-                        assertEquals(status.get(0).get("fix").getAsString(), read.fix(), label);
-                        invalid++;
-                    } else {
-                        assertInstanceOf(LifecycleActions.Unavailable.class, result, label);
-                        unavailable++;
+        // The command arrived in 2.3.0: every release from there replays.
+        for (String version : FixtureVersions.atLeast(VERSIONS, "2.3.0")) {
+            int listed = 0, invalid = 0, unavailable = 0, actions = 0;
+            for (String folder : FOLDERS) {
+                for (String name : cases(version, folder)) {
+                    CliRunner.CliResult run = run(version, folder, name);
+                    JsonObject json = JsonParser.parseString(run.stdout()).getAsJsonObject();
+                    LifecycleActions.Result result = LifecycleActions.read(run);
+                    String label = version + " " + folder + "/" + name;
+                    if (json.has("status")) {
+                        List<JsonObject> status = json.getAsJsonArray("status").asList().stream().map(JsonElement::getAsJsonObject).toList();
+                        boolean allInvalid = status.stream().allMatch(s -> s.get("code").getAsString().equals("invalid_lifecycle_config"));
+                        assertEquals(ROOT_ERRORS.contains(name), !allInvalid, label + ": capture precondition");
+                        if (allInvalid) {
+                            LifecycleActions.Invalid read = assertInstanceOf(LifecycleActions.Invalid.class, result, label);
+                            assertEquals(status.stream().map(s -> s.get("message").getAsString()).toList(), read.messages(), label);
+                            assertEquals(status.get(0).get("fix").getAsString(), read.fix(), label);
+                            invalid++;
+                        } else {
+                            assertInstanceOf(LifecycleActions.Unavailable.class, result, label);
+                            unavailable++;
+                        }
+                        continue;
                     }
-                    continue;
+                    LifecycleActions.Listed read = assertInstanceOf(LifecycleActions.Listed.class, result, label);
+                    JsonObject root = json.getAsJsonObject("root");
+                    assertEquals(root.get("path").getAsString(), read.root().path(), label);
+                    assertEquals(root.get("source").getAsString(), read.root().source(), label);
+                    assertEquals(root.has("store_id") ? root.get("store_id").getAsString() : null, read.root().storeId(), label);
+                    assertEquals(expectedHooks(json), read.hooks(), label);
+                    if (EMPTY.contains(name)) assertEquals(List.of(), read.hooks(), label + ": no action attached to a hook");
+                    if (name.equals("ok")) assertFalse(read.hooks().isEmpty(), label);
+                    actions += read.hooks().stream().mapToInt(h -> h.actions().size()).sum();
+                    listed++;
                 }
-                LifecycleActions.Listed read = assertInstanceOf(LifecycleActions.Listed.class, result, label);
-                JsonObject root = json.getAsJsonObject("root");
-                assertEquals(root.get("path").getAsString(), read.root().path(), label);
-                assertEquals(root.get("source").getAsString(), read.root().source(), label);
-                assertEquals(root.has("store_id") ? root.get("store_id").getAsString() : null, read.root().storeId(), label);
-                assertEquals(expectedHooks(json), read.hooks(), label);
-                if (EMPTY.contains(name)) assertEquals(List.of(), read.hooks(), label + ": no action attached to a hook");
-                if (name.equals("ok")) assertFalse(read.hooks().isEmpty(), label);
-                actions += read.hooks().stream().mapToInt(h -> h.actions().size()).sum();
-                listed++;
             }
+            LifecycleActions.Invalid many = (LifecycleActions.Invalid) LifecycleActions.read(run(version, "lifecycle", "many-problems"));
+            assertTrue(many.messages().size() > 1, version + " many-problems keeps every message: " + many.messages());
+            assertTrue(listed >= 8 && invalid >= 20 && unavailable == ROOT_ERRORS.size() && actions >= 12,
+                    version + " listed " + listed + ", invalid " + invalid + ", unavailable " + unavailable + ", actions " + actions);
         }
-        LifecycleActions.Invalid many = (LifecycleActions.Invalid) LifecycleActions.read(run("2.3.0", "lifecycle", "many-problems"));
-        assertTrue(many.messages().size() > 1, "many-problems keeps every message: " + many.messages());
-        assertTrue(listed >= 8 && invalid >= 20 && unavailable == ROOT_ERRORS.size() && actions >= 12,
-                "listed " + listed + ", invalid " + invalid + ", unavailable " + unavailable + ", actions " + actions);
     }
 
     /** The hooks as the capture's JSON gives them, walked generically. */

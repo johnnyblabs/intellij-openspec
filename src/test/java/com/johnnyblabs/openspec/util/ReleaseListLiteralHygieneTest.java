@@ -109,7 +109,19 @@ class ReleaseListLiteralHygieneTest {
                 keys.add(site.key().substring(0, site.key().indexOf('|')) + "|*");
             }
         }
-        for (String exempt : EXEMPT.keySet()) assertTrue(keys.contains(exempt), "stale exemption " + exempt);
+        assertEquals(Set.of(), stale(EXEMPT.keySet(), keys), "stale exemptions: remove them");
+    }
+
+    /** The exemptions no site uses any more. */
+    static Set<String> stale(Set<String> exempt, Set<String> siteKeys) {
+        Set<String> out = new TreeSet<>(exempt);
+        out.removeAll(siteKeys);
+        return out;
+    }
+
+    @Test
+    void anExemptionNoSiteUsesIsStale() {
+        assertEquals(Set.of("A|1.0.0,2.0.0"), stale(Set.of("A|1.0.0,2.0.0", "B|*"), Set.of("B|1.0.0,1.1.0", "B|*")));
     }
 
     @Test
