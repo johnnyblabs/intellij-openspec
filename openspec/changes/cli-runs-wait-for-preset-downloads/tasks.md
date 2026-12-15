@@ -18,10 +18,25 @@
 - [x] 3.1 Contract test (`cliFixtureTest`): the folder path of every captured link, the download line, refused links make no folder, the catalog's record against the captured commands, nothing on 2.3.0
 - [x] 3.2 Runner tests with a stub child process: a slow download completes; the timeout counts from the folder; a present folder keeps the plain timeout; the bound still stops; two pending wait for both; the message; the progress text
 - [x] 3.3 Platform tests: 2.3.0 keeps the plain timeout, 2.4.0 waits, `doctor` doesn't, a store root's links are read, the preview copy's root is read
-- [ ] 3.4 Mutations through `scripts/mutation-check.py`; record any survivor's reason here
+- [x] 3.4 Mutations through `scripts/mutation-check.py`; record any survivor's reason here. 37 run, 35 killed. Survivors, both equivalent:
+  - `empty-segment` (keep an empty last path segment in `repoName`): Java's `split("/")` drops trailing empty strings, so the last segment it gives is never empty.
+  - `detected-only` (follow the target release when no CLI is detected): the target is 2.3.0, which never waits. Once the target is 2.4.x, `testOlderReleasesAndCommandsThatDownloadNothingDoNotWait`'s no-CLI assertion kills it.
 
 ## 4. Docs and review
 
 - [x] 4.1 `docs/feature-reference.md` (drop the timeout note), `docs/cli-parity.md`, `CHANGELOG.md`
-- [ ] 4.2 `change-review pr`; fix or record each finding here
-- [ ] 4.3 Full build and `openspec validate --all --strict`
+- [x] 4.2 `change-review pr`; fix or record each finding here. Fixed:
+  - A run on the UI thread, or before detection, could wait minutes: no wait on the UI thread, and only for a CLI detection found (an unknown release is the target one for arguments only).
+  - A run without a progress indicator can't be cancelled: a closed project now ends the wait and stops the process.
+  - The bound had no slack for the CLI's start, cleanup and rename: the timeout is added as a margin.
+  - Neither caller was under test: platform tests run `run()` for the project and for a copy against a slow stand-in CLI.
+  - The SSH bound, both progress restores, the home-folder data path and the refused links were untested; tests added, and `.`/`..` and slash-only repo names captured. The contract test reads the config the capture wrote.
+  - `.git` was stripped before a final `\u0085`, unlike JavaScript's `$`: the pattern ends in `\z`.
+  - The docs said the first command after linking downloads (`preset add` does it), that the plugin stops at the Git limits (the CLI stops itself; the plugin's stop is a backstop), and that a terminal has as long as it needs.
+
+  Recorded, not fixed:
+  - A link the CLI refuses for its URL, keys or `use`, or links beside a store pointer, count as pending until the CLI exits at once with its own error; the progress line may show for that moment. The contract test pins which.
+  - Cancelling a waiting run leaves the same partial download as a stopped one, and says nothing: a cancel is the user's own act and has no message.
+  - With several downloads pending, the message names the first still missing, the one the CLI is on, since it downloads in order.
+  - The data folder's edge cases predate this change (`CoordinationPaths`): Windows without `LOCALAPPDATA`, a whitespace-only or relative `XDG_DATA_HOME`.
+- [x] 4.3 Full build and `openspec validate --all --strict`

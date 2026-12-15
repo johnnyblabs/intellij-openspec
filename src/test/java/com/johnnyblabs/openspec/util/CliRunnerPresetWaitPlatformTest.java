@@ -42,6 +42,8 @@ public class CliRunnerPresetWaitPlatformTest extends BasePlatformTestCase {
     protected void tearDown() throws Exception {
         try {
             com.intellij.openapi.util.io.FileUtil.delete(tmp);
+            // The light project is shared by later tests: leave no openspec/ on disk at its base path.
+            com.intellij.openapi.util.io.FileUtil.delete(Path.of(getProject().getBasePath()).resolve("openspec"));
         } finally {
             super.tearDown();
         }
@@ -156,6 +158,7 @@ public class CliRunnerPresetWaitPlatformTest extends BasePlatformTestCase {
     public void testAProjectRunWaitsForTheDownloadOfTheProjectsRoot() throws Exception {
         if (com.intellij.openapi.util.SystemInfo.isWindows) return;
         Path base = Path.of(getProject().getBasePath());
+        assertFalse("no openspec/ of another test's at the base path", Files.exists(base.resolve("openspec")));
         Files.createDirectories(base.resolve("openspec/specs"));
         Files.writeString(base.resolve("openspec/config.yaml"), "schema: spec-driven\n" + LINKS);
         CliDetectionTestSupport.fakeAvailableAt(detection, "2.4.0", slowCli());
