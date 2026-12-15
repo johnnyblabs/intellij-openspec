@@ -1777,4 +1777,105 @@ class OpenSpecUiSmokeTest {
         }
         check(Files.isDirectory(projectPath.resolve("openspec/changes/demo"))) { "Cancel archived the change" }
     }
+
+    // ---- Journey 20 — a linked preset's lifecycle actions (CLI 2.4) ---------------------------------------------
+
+    /**
+     * The newest release that captured `lifecycle-presets/` (2.4.0 or later), from the capture cache: the preset
+     * journeys need presets whatever the target is, and follow each re-capture.
+     */
+    private fun presetCliVersion(): String {
+        val cli = Path.of("src/test/resources/fixtures/cli")
+        fun key(v: String) = v.split(".").map { it.toInt() }.let { it[0] * 1_000_000 + it[1] * 1_000 + it[2] }
+        return Files.list(cli).use { dirs ->
+            dirs.filter { Files.isDirectory(it.resolve("lifecycle-presets")) }.map { it.fileName.toString() }
+                .filter { Regex("\\d+\\.\\d+\\.\\d+").matches(it) && key(it) >= key("2.4.0") }
+                .toList().maxByOrNull(::key)
+        } ?: error("no lifecycle-presets capture from 2.4.0: run scripts/capture-lifecycle.py --presets-only")
+    }
+
+    /** A preset whose archive actions a change that uses it gets ahead of the project's (as the captures' `team`). */
+    private val teamPreset = """
+        schema: spec-driven
+        lifecycle:
+          actions:
+            team-notes:
+              title: Post the team notes
+              instructions: Post the team's archive notes.
+          triggers:
+            - on: change.archive.before
+              action: team-notes
+              mode: auto
+    """.trimIndent() + "\n"
+
+    /**
+     * [lifecycleProject] on [cli] with a preset collection in [home] whose preset `team` is [preset], linked from the
+     * config, and the change `demo` using that preset instead of a schema.
+     */
+    private fun presetProject(cli: Path, home: Path, preset: String): Path {
+        val project = lifecycleProject(cli, home, lifecycleBlock)
+        val collection = home.resolve("collection")
+        Files.createDirectories(collection.resolve("presets"))
+        Files.writeString(collection.resolve("presets/team.yaml"), preset)
+        val config = project.resolve("openspec/config.yaml")
+        Files.writeString(config, Files.readString(config).trimEnd() + "\npresets:\n  - path: $collection\n    use: [team]\n")
+        Files.writeString(project.resolve("openspec/changes/demo/.openspec.yaml"), "preset: team\ncreated: 2026-12-14\n")
+        return project
+    }
+
+    /**
+     * Journey 20 — a linked preset (CLI 2.4): the tree shows `Preset: team` with its action, and Archive's notice names
+     * the preset's action marked with its preset, ahead of the project's; Cancel archives nothing. With the preset's
+     * block invalid (the captured `bad-mode` block), the notice says the preset's actions can't be used.
+     */
+    @Test
+    fun aLinkedPresetsActionsAreNamedInTheTreeAndBeforeArchiving() {
+        val cli = cachedCli(presetCliVersion())
+        val home = Files.createTempDirectory("openspec-ui-smoke-lifecycle-preset-home-")
+        val projectPath = presetProject(cli, home, teamPreset)
+        isolatedHome(newContext(projectPath), home).runIdeWithDriver().useDriverAndCloseIde {
+            waitForIndicators(5.minutes)
+            withContext(OnDispatcher.EDT) { getToolWindow("OpenSpec").show() }
+            ideFrame {
+                waitUntil("the tree shows the lifecycle actions node", timeout = 2.minutes) { hasSubtext("Lifecycle actions \u00b7 ") }
+                val browseTree = tree("//div[@class='Tree']")
+                browseTree.expandPath("OpenSpec", "Lifecycle actions", "Preset: team", "change.archive.before", fullMatch = false)
+                browseTree.clickPath("OpenSpec", "Lifecycle actions", "Preset: team", "change.archive.before",
+                    "team-notes (auto)", fullMatch = false)
+                waitUntil("the preset action's preview") {
+                    x { byAccessibleName("OpenSpec preview lifecycle action") }.present()
+                }
+            }
+            runCatching { execute(CommandChain().takeScreenshot("lifecycle-notice/F-preset-tree")) }
+
+            invokeAction("OpenSpec.Archive", now = false)
+            val preflight = ui.x { byTitle("Verify — demo") }
+            waitUntil("the archive pre-flight", timeout = 3.minutes) { preflight.present() }
+            preflight.x { byAccessibleName("Archive") }.click(null)
+            awaitNotice("Archive Here", "with the preset's action")
+            check(showsText("(preset team)")) { "the notice marks the preset's action" }
+            check(showsText("Validate strictly")) { "the notice names the project's own action too" }
+            shot("G-preset-archive")
+            cancelNotice("Archive Here")
+        }
+        check(Files.isDirectory(projectPath.resolve("openspec/changes/demo"))) { "Cancel archived the change" }
+
+        val badHome = Files.createTempDirectory("openspec-ui-smoke-lifecycle-preset-invalid-home-")
+        val badMode = Files.readString(Path.of("src/test/resources/fixtures/cli/2.3.0/lifecycle/bad-mode/config.yaml"))
+            .substringAfter("lifecycle:").let { "schema: spec-driven\nlifecycle:$it" }
+        val badProject = presetProject(cli, badHome, badMode)
+        isolatedHome(newContext(badProject), badHome).runIdeWithDriver().useDriverAndCloseIde {
+            waitForIndicators(5.minutes)
+            invokeAction("OpenSpec.Archive", now = false)
+            val preflight = ui.x { byTitle("Verify — demo") }
+            waitUntil("the archive pre-flight", timeout = 3.minutes) { preflight.present() }
+            preflight.x { byAccessibleName("Archive") }.click(null)
+            awaitNotice("Archive Here", "for the preset's invalid block")
+            check(showsText("preset team can't be used")) { "the notice names the preset whose actions can't be used" }
+            check(ui.x { byAccessibleName("Archive with Claude Code…") }.notPresent()) { "no handoff to a workflow that stops" }
+            shot("H-preset-invalid")
+            cancelNotice("Archive Here")
+        }
+        check(Files.isDirectory(badProject.resolve("openspec/changes/demo"))) { "Cancel archived the change" }
+    }
 }

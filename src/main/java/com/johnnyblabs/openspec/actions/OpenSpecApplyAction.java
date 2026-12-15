@@ -91,12 +91,9 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
             // At all-done the agent's apply workflow runs change.apply.completed actions as it reports completion;
             // with an invalid lifecycle config (the CLI's lifecycleError) it reports that and stops, so no handoff.
             boolean configError = state != null && state.lifecycleError() != null;
+            // The completed actions come from the same read: the change's own, its preset's included from 2.4.0.
             boolean completedActions = state != null && state.state() == ApplyState.State.ALL_DONE && found != null
-                    && !configError
-                    && com.johnnyblabs.openspec.services.LifecycleGate.notice(project,
-                            com.johnnyblabs.openspec.util.LifecycleBypass.APPLY)
-                    instanceof com.johnnyblabs.openspec.util.LifecycleBypass.Skipped skipped
-                    && skipped.on(COMPLETED_HOOK);
+                    && !configError && state.lifecycle() != null && !state.lifecycle().completed().isEmpty();
             switch (ApplyGate.decide(state, found != null, tasksMd, completedActions)) {
                 case BLOCKED -> OpenSpecNotifier.warn(project, "Apply", ApplyGate.blockedMessage(changeName, state));
                 case ALL_DONE_NOTICE -> {
@@ -116,7 +113,6 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
         });
     }
 
-    static final String COMPLETED_HOOK = "change.apply.completed";
 
     /**
      * The apply state: the CLI's own ({@code instructions apply --change X --json}) when one is available, which follows

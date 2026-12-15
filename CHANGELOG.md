@@ -8,10 +8,12 @@
 
 - **The update preview shows the skills an update changes for the whole machine.** With OpenSpec 2.4.1, the preview lists the skills in `~/.agents/skills` and in tools' own skill folders that `openspec update` would change for every project on this machine, in their own group. It says whether Apply updates them, or whether they're only what switching to, or setting up, machine-wide skills would change.
 - **Edited machine-wide skills stop the update before it fails.** When OpenSpec 2.4.1 would refuse a non-interactive update because a machine-wide skill contains edits or can't be verified, the preview marks those files and offers **Update in Terminal**, which opens the terminal with `openspec update` so OpenSpec can ask you, or **Discard Edits…**, instead of Apply. Discard Edits shows everything `openspec update --force` would do, including removing legacy files, and runs it only after you confirm discarding the changes. When OpenSpec would ask about something else at a terminal, the preview says so and offers Update in Terminal beside Apply.
+- **Lifecycle actions from linked presets.** With OpenSpec 2.4, a project can link presets, and a preset's own lifecycle actions apply to the changes that use it. The tool window's **Lifecycle actions** node now lists each linked preset's actions under **Preset: <name>**, and shows a warning row when a preset's actions can't be used. New Change, Propose and Fast-Forward with Direct API, Archive and Bulk Archive name a preset's actions before they run, marked with the preset's name, and say when a preset's lifecycle is invalid and which changes that stops.
 - **Setting up a tool for the whole machine says what to do when an edited skill stops it.** If Manage AI Tools' machine-wide setup fails because a machine-wide skill contains edits, the warning keeps OpenSpec's message and offers to run `openspec init` in the terminal.
 
 ### Fixed
 
+- **Apply's all-done handoff follows the change's own lifecycle actions.** It reads them from OpenSpec's apply answer for that change, so with OpenSpec 2.4 a preset's `change.apply.completed` actions count, and the plugin no longer runs a second command to read them.
 - **Run in Terminal copies the command when no terminal can open.** The legacy-cleanup review said the command was copied to the clipboard but didn't copy it.
 
 ## v2.3.0

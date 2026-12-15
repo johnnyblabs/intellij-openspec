@@ -77,7 +77,8 @@ public class OpenSpecArchiveAction extends OpenSpecBaseAction {
                 com.johnnyblabs.openspec.services.SyncAssessment syncState = hasDeltaSpecs
                         ? project.getService(SpecSyncService.class).assess(target.getName())
                         : com.johnnyblabs.openspec.services.SyncAssessment.NONE;
-                LifecycleGate.Prepared lifecycle = LifecycleGate.prepare(project, LifecycleGate.Flow.ARCHIVE);
+                LifecycleGate.Prepared lifecycle = LifecycleGate.prepare(project, LifecycleGate.Flow.ARCHIVE,
+                        target.getName());
 
                 ApplicationManager.getApplication().invokeLater(() -> {
                     VerifyDialog dialog = new VerifyDialog(project, result);

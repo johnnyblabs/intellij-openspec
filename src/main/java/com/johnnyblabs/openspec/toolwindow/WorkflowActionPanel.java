@@ -1680,8 +1680,7 @@ public class WorkflowActionPanel extends JPanel {
             // project configures apply actions (or its lifecycle config is invalid).
             String lifecycleLine = com.johnnyblabs.openspec.dialogs.LifecycleNotice.applyGuidanceLine(
                     shortHandoff == null && mode != DeliveryMode.DIRECT_API,
-                    () -> com.johnnyblabs.openspec.services.LifecycleGate.notice(project,
-                            com.johnnyblabs.openspec.util.LifecycleBypass.APPLY));
+                    () -> com.johnnyblabs.openspec.services.LifecycleGate.applyNotice(project, changeName));
 
             lastPrompt = prompt;
 
@@ -2204,7 +2203,7 @@ public class WorkflowActionPanel extends JPanel {
                 ? com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE
                 : com.johnnyblabs.openspec.services.LifecycleGate.ask(project,
                         com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
-                                com.johnnyblabs.openspec.services.LifecycleGate.Flow.FAST_FORWARD),
+                                com.johnnyblabs.openspec.services.LifecycleGate.Flow.FAST_FORWARD, ffSchema),
                         com.johnnyblabs.openspec.services.LifecycleGate.createInput(description,
                                 ffNameOverrideField.getText().isBlank() ? null : changeName, ffSchema), this);
         if (gate == com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL) return;
@@ -2416,7 +2415,7 @@ public class WorkflowActionPanel extends JPanel {
         // Archiving here runs OpenSpec directly, which runs no lifecycle actions: say so first when some are configured.
         com.johnnyblabs.openspec.services.LifecycleGate.Prepared lifecycle =
                 com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
-                        com.johnnyblabs.openspec.services.LifecycleGate.Flow.ARCHIVE);
+                        com.johnnyblabs.openspec.services.LifecycleGate.Flow.ARCHIVE, changeName);
         if (!com.johnnyblabs.openspec.services.LifecycleGate.proceed(project, lifecycle, changeName, this)) return;
 
         // Where the deltas stand (needs sync, blocked, already synced) and what a sync would delete, read for this

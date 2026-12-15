@@ -166,7 +166,8 @@ public class SpecTreeCellRenderer extends ColoredTreeCellRenderer {
             // run icon: the plugin never runs it, and the toolbar's bulbs already mean Explore and Ask the Agent).
             case LIFECYCLE_HOOK -> AllIcons.General.Pin;
             case LIFECYCLE_ACTION -> AllIcons.General.Note;
-            case LIFECYCLE_INVALID -> AllIcons.General.Warning;
+            case LIFECYCLE_INVALID, LIFECYCLE_PRESET_ERROR -> AllIcons.General.Warning;
+            case LIFECYCLE_PRESET -> AllIcons.Nodes.Folder;
         };
     }
 }

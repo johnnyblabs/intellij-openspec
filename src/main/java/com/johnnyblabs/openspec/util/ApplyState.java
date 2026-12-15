@@ -16,7 +16,7 @@ import java.util.List;
  */
 public record ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction,
                          @Nullable LifecycleError lifecycleError, @Nullable Boolean taskTrackingConfigured,
-                         List<String> unavailableTrackingFiles) {
+                         List<String> unavailableTrackingFiles, OperationLifecycle.@Nullable Read lifecycle) {
 
     public enum State { BLOCKED, READY, ALL_DONE }
 
@@ -33,6 +33,13 @@ public record ApplyState(State state, int total, int complete, List<String> miss
     public ApplyState {
         missingArtifacts = List.copyOf(missingArtifacts);
         unavailableTrackingFiles = List.copyOf(unavailableTrackingFiles);
+    }
+
+    public ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction,
+                      @Nullable LifecycleError lifecycleError, @Nullable Boolean taskTrackingConfigured,
+                      List<String> unavailableTrackingFiles) {
+        this(state, total, complete, missingArtifacts, instruction, lifecycleError, taskTrackingConfigured,
+                unavailableTrackingFiles, null);
     }
 
     public ApplyState(State state, int total, int complete, List<String> missingArtifacts, @Nullable String instruction,
@@ -83,8 +90,10 @@ public record ApplyState(State state, int total, int complete, List<String> miss
                 }
             }
         }
-        return new ApplyState(state, total, complete, missing, string(json, "instruction"), lifecycleError(json), tracking,
-                unavailable);
+        // The change's own lifecycle (2.3.0+), its preset's included from 2.4.0: what the apply workflow acts on.
+        OperationLifecycle.Read lifecycle = OperationLifecycle.fromJson(json);
+        return new ApplyState(state, total, complete, missing, string(json, "instruction"),
+                OperationLifecycle.error(json.get("lifecycleError")), tracking, unavailable, lifecycle);
     }
 
     /**
@@ -98,21 +107,6 @@ public record ApplyState(State state, int total, int complete, List<String> miss
         int[] counts = TaskFiles.count(files);
         if (counts == null || counts[1] == 0) return new ApplyState(State.BLOCKED, 0, 0, List.of());
         return new ApplyState(counts[0] == counts[1] ? State.ALL_DONE : State.READY, counts[1], counts[0], List.of());
-    }
-
-    private static @Nullable LifecycleError lifecycleError(JsonObject json) {
-        JsonElement e = json.get("lifecycleError");
-        if (e == null || !e.isJsonObject()) return null;
-        JsonObject o = e.getAsJsonObject();
-        List<String> issues = new ArrayList<>();
-        JsonElement i = o.get("issues");
-        if (i != null && i.isJsonArray()) {
-            for (JsonElement issue : (JsonArray) i) {
-                if (issue.isJsonPrimitive() && issue.getAsJsonPrimitive().isString()) issues.add(issue.getAsString());
-            }
-        }
-        String message = string(o, "message");
-        return new LifecycleError(message == null ? "Invalid lifecycle config." : message, issues, string(o, "fix"));
     }
 
     /**

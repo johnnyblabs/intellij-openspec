@@ -34,7 +34,7 @@ With CLI 2.3.0+, before New Change, Propose or Fast-Forward with Direct API, or 
 
 #### Scenario: An invalid lifecycle config
 - **WHEN** one of these flows starts and the read reports an invalid lifecycle config (`invalid_lifecycle_config` from `lifecycle actions`, or `lifecycleError` from `instructions`), whichever hooks the problems concern
-- **THEN** the notice SHALL list the CLI's problems and fix, say that the agent's workflow stops until the config is fixed and that the flow here goes ahead as the direct `openspec` command does, and offer to continue or cancel
+- **THEN** the notice SHALL list the CLI's problems and fix, say that the agent's workflow stops until the config is fixed, for every change unless the error is a preset's (below), and that the flow here goes ahead as the direct `openspec` command does, and offer to continue or cancel
 
 #### Scenario: The notice doesn't stand in for the agent's read
 - **WHEN** the notice offers the agent's workflow
@@ -53,8 +53,8 @@ With CLI 2.3.0+, before New Change, Propose or Fast-Forward with Direct API, or 
 - **THEN** the notice SHALL name the actions the CLI's archive read for that change lists, the preset's included, and a change with no preset SHALL get only the project's
 
 #### Scenario: A preset the CLI can't use
-- **WHEN** the preset a flow's read uses has an invalid `lifecycle:` block or shares an action id with the project, so the read carries `lifecycleError`
-- **THEN** the notice SHALL treat it as an invalid lifecycle config and say that the agent's workflow stops on it for this change, or for a new change, not for every workflow; a flow whose read uses no preset, or another one, SHALL NOT be stopped by it
+- **WHEN** the flow's read carries `lifecycleError`, and `lifecycle actions` lists an `error` on the preset that read names, because its `lifecycle:` block is invalid or it shares an action id with the project
+- **THEN** the notice SHALL treat it as an invalid lifecycle config and say that the agent's workflow stops on it for changes that use that preset, not for every change; a flow whose read uses no preset, or another one, SHALL NOT be stopped by it; when `lifecycle actions` reports the project's own block invalid, or can't be read, the notice SHALL use the general wording
 
 #### Scenario: Which actions come from a preset
 - **WHEN** CLI 2.4.0+ is installed and the flow's read names the preset it uses and lists actions

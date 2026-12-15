@@ -74,8 +74,41 @@ class LifecycleNoticeTest {
     }
 
     @Test
+    void aPresetsActionIsMarkedWithItsPreset() {
+        LifecycleBypass.Skipped notice = new LifecycleBypass.Skipped(List.of(
+                new LifecycleBypass.Entry("change.archive.before", new LifecycleActions.Action("team-notes", "auto",
+                        "team-notes", null, "Post."), "team"),
+                new LifecycleBypass.Entry("change.archive.completed", new LifecycleActions.Action("release-notes",
+                        "suggest", "Draft release notes", null, "Offer."))));
+        assertTrue(LifecycleNotice.message(prepared(notice, true))
+                .startsWith("Lifecycle actions for archiving: team-notes (preset team), Draft release notes."));
+    }
+
+    @Test
+    void aPresetsErrorStopsOnlyTheChangesThatUseIt() {
+        String text = LifecycleNotice.message(prepared(new LifecycleBypass.InvalidConfig(List.of("one problem"),
+                "Fix it in the preset.", "team"), true));
+        assertTrue(text.startsWith("OpenSpec reports that the lifecycle actions of the preset team can't be used. Your AI"
+                + " agent's OpenSpec workflows stop on it for changes that use that preset, until it's fixed. Archiving"
+                + " this change here goes ahead"), text);
+        assertTrue(text.contains("\n\n• one problem"), text);
+        assertTrue(LifecycleNotice.fullApplyPromptLine(new LifecycleBypass.InvalidConfig(List.of("x"), null, "team"))
+                .contains("the preset team can't be used: your AI tool's apply workflow stops on this change"));
+    }
+
+    @Test
+    void forBulkArchiveAPresetsErrorStopsTheWholeBatch() {
+        LifecycleGate.Prepared bulk = new LifecycleGate.Prepared(LifecycleGate.Flow.BULK_ARCHIVE,
+                new LifecycleBypass.InvalidConfig(List.of("one problem"), null, "team"), null, DeliveryMode.CLIPBOARD);
+        String text = LifecycleNotice.message(bulk);
+        assertTrue(text.contains("bulk-archive workflow reads one selected change's actions for the whole batch, so it"
+                + " stops the batch until it's fixed."), text);
+        assertFalse(text.contains("for changes that use that preset"), text);
+    }
+
+    @Test
     void theFullApplyPromptSaysWhatItLeavesOut() {
-        assertEquals("This prompt doesn't carry the project's lifecycle actions for applying (Run the PR review). "
+        assertEquals("This prompt doesn't carry the lifecycle actions for applying (Run the PR review). "
                 + "Your AI tool's apply workflow does: add it with Update OpenSpec…",
                 LifecycleNotice.fullApplyPromptLine(skipped("Run the PR review")));
         assertTrue(LifecycleNotice.fullApplyPromptLine(new LifecycleBypass.InvalidConfig(List.of("x"), null))

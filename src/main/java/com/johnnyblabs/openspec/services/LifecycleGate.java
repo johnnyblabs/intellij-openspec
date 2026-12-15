@@ -7,11 +7,13 @@ import com.intellij.openapi.project.Project;
 import com.johnnyblabs.openspec.actions.WorkflowHandoffDelivery;
 import com.johnnyblabs.openspec.ai.DeliveryMode;
 import com.johnnyblabs.openspec.dialogs.LifecycleNotice;
+import com.johnnyblabs.openspec.util.CliArgs;
 import com.johnnyblabs.openspec.util.CliCommands;
 import com.johnnyblabs.openspec.util.CliRunner;
 import com.johnnyblabs.openspec.util.CliVersion;
 import com.johnnyblabs.openspec.util.LifecycleActions;
 import com.johnnyblabs.openspec.util.LifecycleBypass;
+import com.johnnyblabs.openspec.util.OperationLifecycle;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.TestOnly;
@@ -21,9 +23,15 @@ import java.util.List;
 
 /**
  * The check a plugin flow makes before it runs OpenSpec directly and so bypasses lifecycle actions: New Change,
- * Propose and Fast-Forward with Direct API, Archive (every button) and Bulk Archive. With CLI 2.3+, it reads
- * {@code lifecycle actions --json} and, when the hooks the flow bypasses have actions or the config is invalid, asks
- * the user to continue, hand off to the agent's workflow, or cancel. It never runs, orders or enforces an action.
+ * Propose and Fast-Forward with Direct API, Archive (every button) and Bulk Archive. When the hooks the flow bypasses
+ * have actions or the config is invalid, it asks the user to continue, hand off to the agent's workflow, or cancel. It
+ * never runs, orders or enforces an action.
+ * <p>
+ * What it reads follows the release. On 2.4.0+ a linked preset can add actions to the changes that use it, so it reads
+ * the operation's own input for the command the flow runs ({@code instructions create [--schema]} or
+ * {@code instructions archive --change}), which names that preset and merges its actions, as upstream's workflows do;
+ * when a preset is named, {@code lifecycle actions} then says which actions are the preset's. On 2.3.x, which has no
+ * presets, it reads {@code lifecycle actions --json}.
  */
 public final class LifecycleGate {
 
@@ -113,10 +121,10 @@ public final class LifecycleGate {
         }
     }
 
-    /** Reads the lifecycle actions from a CLI that has {@code lifecycle actions}; null when it can't. Off the EDT. */
+    /** Runs one CLI command for the gate's reads. Off the EDT. */
     @FunctionalInterface
-    public interface Reader {
-        @Nullable LifecycleActions.Result read(Project project);
+    public interface Runner {
+        CliRunner.CliResult run(Project project, CliArgs args) throws CliRunner.CliException;
     }
 
     /** Asks the user. On the EDT. */
@@ -145,16 +153,16 @@ public final class LifecycleGate {
         finder = testFinder == null ? REAL_FINDER : testFinder;
     }
 
-    private static final Reader REAL_READER = LifecycleGate::readFromCli;
+    private static final Runner REAL_RUNNER = CliRunner::run;
     private static final Chooser REAL_CHOOSER = LifecycleNotice::show;
     private static final Handoff REAL_HANDOFF = LifecycleGate::deliver;
-    private static volatile Reader reader = REAL_READER;
+    private static volatile Runner runner = REAL_RUNNER;
     private static volatile Chooser chooser = REAL_CHOOSER;
     private static volatile Handoff handoff = REAL_HANDOFF;
 
     @TestOnly
-    public static void setReaderForTest(@Nullable Reader testReader) {
-        reader = testReader == null ? REAL_READER : testReader;
+    public static void setRunnerForTest(@Nullable Runner testRunner) {
+        runner = testRunner == null ? REAL_RUNNER : testRunner;
     }
 
     @TestOnly
@@ -168,21 +176,21 @@ public final class LifecycleGate {
     }
 
     /**
-     * Reads what {@code flow} must tell the user. Runs the CLI and reads the disk: call off the EDT. The tool is looked
-     * up only when there is something to say.
+     * Reads what {@code flow} must tell the user. {@code input} is what the flow's own command takes: a create's schema
+     * (null for the project's default) or the change an archive runs on (for Bulk Archive, the first selected). Runs the
+     * CLI and reads the disk: call off the EDT. The tool is looked up only when there is something to say.
      */
-    public static Prepared prepare(@NotNull Project project, @NotNull Flow flow) {
+    public static Prepared prepare(@NotNull Project project, @NotNull Flow flow, @Nullable String input) {
         if (!hasLifecycleActions(project)) return new Prepared(flow, new LifecycleBypass.None(), null, DeliveryMode.CLIPBOARD);
-        LifecycleActions.Result result;
+        LifecycleBypass.Notice notice;
         try {
-            result = reader.read(project);
+            notice = read(project, flow, input);
         } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
             throw e;
         } catch (RuntimeException e) {
-            LOG.debug("lifecycle actions read failed", e);
-            result = null;
+            LOG.debug("lifecycle read failed", e);
+            notice = new LifecycleBypass.None();
         }
-        LifecycleBypass.Notice notice = LifecycleBypass.select(result, flow.prefix());
         if (notice instanceof LifecycleBypass.None) return new Prepared(flow, notice, null, DeliveryMode.CLIPBOARD);
         DeliveryMethodResolver resolver = project.getService(DeliveryMethodResolver.class);
         DeliveryMode mode = resolver != null ? resolver.resolve().mode() : DeliveryMode.CLIPBOARD;
@@ -190,30 +198,58 @@ public final class LifecycleGate {
     }
 
     /**
-     * The notice for the hooks starting with {@code prefix}, for a flow that only tells the user (the panel's full
-     * apply prompt): None without a CLI that has {@code lifecycle actions}. Runs the CLI: call off the EDT.
+     * The notice for applying {@code change}, for a flow that only tells the user (the panel's full apply prompt): the
+     * change's own {@code instructions apply} read, its preset's actions included from 2.4.0, as the apply workflow
+     * reads it. None without a CLI that has lifecycle actions. Runs the CLI: call off the EDT.
      */
-    public static LifecycleBypass.Notice notice(@NotNull Project project, @NotNull String prefix) {
+    public static LifecycleBypass.Notice applyNotice(@NotNull Project project, @NotNull String change) {
         if (!hasLifecycleActions(project)) return new LifecycleBypass.None();
         try {
-            return LifecycleBypass.select(reader.read(project), prefix);
+            return operationNotice(project, CliCommands.instructions("apply", change), LifecycleBypass.APPLY);
         } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
             throw e;
         } catch (RuntimeException e) {
-            LOG.debug("lifecycle actions read failed", e);
+            LOG.debug("apply lifecycle read failed", e);
             return new LifecycleBypass.None();
         }
     }
 
+    /** What {@code flow} reads for {@code input}, by release (see the class comment). */
+    private static LifecycleBypass.Notice read(Project project, Flow flow, @Nullable String input) {
+        boolean create = LifecycleBypass.CREATE.equals(flow.prefix());
+        if (CliVersion.atLeast(detectedVersion(project), OperationLifecycle.PRESET_FLOOR) && (create || input != null)) {
+            CliArgs args = create ? CliCommands.createInstructions(input) : CliCommands.instructions("archive", input);
+            return operationNotice(project, args, flow.prefix());
+        }
+        return LifecycleBypass.select(readActions(project), flow.prefix());
+    }
+
+    /** An operation's own read, with {@code lifecycle actions} for its preset when it names one that matters. */
+    private static LifecycleBypass.Notice operationNotice(Project project, CliArgs args, String prefix) {
+        OperationLifecycle.Result result;
+        try {
+            result = OperationLifecycle.read(runner.run(project, args));
+        } catch (CliRunner.CliException e) {
+            LOG.debug("lifecycle read failed: " + args.display(), e);
+            return new LifecycleBypass.None();
+        }
+        LifecycleActions.Result presets = null;
+        if (result instanceof OperationLifecycle.Read read && read.preset() != null
+                && (read.hasActions() || read.error() != null)) {
+            presets = readActions(project);
+        }
+        return LifecycleBypass.select(result, prefix, presets);
+    }
+
     /** {@link #prepare} from the EDT, under a modal progress, as the panel reads what a sync would retire. */
-    public static Prepared prepareWithProgress(@NotNull Project project, @NotNull Flow flow) {
+    public static Prepared prepareWithProgress(@NotNull Project project, @NotNull Flow flow, @Nullable String input) {
         if (!ApplicationManager.getApplication().isDispatchThread() || !hasLifecycleActions(project)) {
-            return prepare(project, flow);
+            return prepare(project, flow, input);
         }
         try {
             // Cancellable, so a CLI that stalls can't hold the IDE; cancelling stops the flow, as Cancel does.
             return ProgressManager.getInstance().runProcessWithProgressSynchronously(
-                    () -> prepare(project, flow), "Reading lifecycle actions", true, project);
+                    () -> prepare(project, flow, input), "Reading lifecycle actions", true, project);
         } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
             return new Prepared(flow, new LifecycleBypass.None(), null, DeliveryMode.CLIPBOARD, true);
         }
@@ -252,9 +288,14 @@ public final class LifecycleGate {
                 && CliVersion.atLeast(detection.getDetectedVersion(), LifecycleActions.CLI_FLOOR);
     }
 
-    private static @Nullable LifecycleActions.Result readFromCli(Project project) {
+    private static @Nullable String detectedVersion(Project project) {
+        CliDetectionService detection = project.getService(CliDetectionService.class);
+        return detection == null ? null : detection.getDetectedVersion();
+    }
+
+    private static @Nullable LifecycleActions.Result readActions(Project project) {
         try {
-            return LifecycleActions.read(CliRunner.run(project, CliCommands.lifecycleActions()));
+            return LifecycleActions.read(runner.run(project, CliCommands.lifecycleActions()));
         } catch (CliRunner.CliException e) {
             LOG.debug("lifecycle actions failed", e);
             return null;

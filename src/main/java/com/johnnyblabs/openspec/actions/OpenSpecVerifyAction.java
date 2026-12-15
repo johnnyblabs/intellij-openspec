@@ -68,7 +68,7 @@ public class OpenSpecVerifyAction extends OpenSpecBaseAction {
                         : com.johnnyblabs.openspec.services.SyncAssessment.NONE;
                 boolean archiveOffered = VerifyDialog.archiveOffered(project);
                 VerifyHandoff.Target agent = VerifyHandoff.resolve(project);
-                LifecycleGate.Prepared lifecycle = LifecycleGate.prepare(project, LifecycleGate.Flow.ARCHIVE);
+                LifecycleGate.Prepared lifecycle = LifecycleGate.prepare(project, LifecycleGate.Flow.ARCHIVE, changeName);
 
                 ApplicationManager.getApplication().invokeLater(() -> {
                     VerifyDialog dialog = VerifyDialog.report(project, result, archiveOffered, agent.label());

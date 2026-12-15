@@ -516,6 +516,16 @@ public final class SpecPreviewRenderer {
             + " plugin's New Change, Archive and Bulk Archive, and Propose and Fast-Forward with Direct API, say so before"
             + " they run, and go ahead if you continue, as the openspec commands do.";
 
+    /** The group's extra line where the CLI can link presets (2.4.0+). */
+    static final String LIFECYCLE_PRESETS = "Presets the project links can add lifecycle actions of their own. They are"
+            + " listed under Preset rows, and apply to the changes that use that preset.";
+    /** A preset error's consequence: only changes that use the preset are stopped ({@code loadOperationLifecycle}). */
+    static final String LIFECYCLE_PRESET_ERROR_CONSEQUENCE = "Until this is fixed, your agent's OpenSpec workflows stop"
+            + " before creating, applying or archiving a change that uses this preset. Changes that use no preset, or"
+            + " another one, aren't affected, except in a bulk archive, which applies the one change it reads to the whole"
+            + " batch. The preset's file is in its preset collection, which may be a downloaded"
+            + " copy, so this row opens nothing: fix it where the CLI says.";
+
     /** What a mode means, in upstream's words ({@code dist/core/lifecycle.js} handling), or null for a mode it lacks. */
     static String modeMeaning(String mode) {
         return switch (mode) {
@@ -549,16 +559,39 @@ public final class SpecPreviewRenderer {
                             .append("</code> (").append(escape(sourceWords(group.root().source()))).append(").</p>");
                 }
                 html.append("<p>").append(escape(LIFECYCLE_WHO)).append("</p>");
+                if (group.presets()) html.append("<p>").append(escape(LIFECYCLE_PRESETS)).append("</p>");
+            }
+            case SpecTreeModel.LifecycleDetail.PresetDetail preset -> {
+                html.append("<h2>Preset: ").append(escape(preset.preset())).append("</h2><p>");
+                if (preset.actions() > 0) {
+                    html.append(preset.actions()).append(preset.actions() == 1 ? " action" : " actions")
+                            .append(" from this linked preset. A change that uses it gets them on each hook ahead of the")
+                            .append(" project's own.");
+                } else {
+                    html.append("This linked preset's lifecycle actions can't be used.");
+                }
+                html.append("</p>");
+            }
+            case SpecTreeModel.LifecycleDetail.PresetErrorDetail error -> {
+                html.append("<h2>Preset ").append(escape(error.preset())).append(": lifecycle actions can't be used</h2>")
+                        .append("<p>").append(escape(error.message())).append("</p><ul>");
+                for (String issue : error.issues()) html.append("<li>").append(escape(issue)).append("</li>");
+                html.append("</ul>");
+                if (error.fix() != null) html.append("<p><b>The CLI says:</b> ").append(escape(error.fix())).append("</p>");
+                html.append("<p>").append(escape(LIFECYCLE_PRESET_ERROR_CONSEQUENCE)).append("</p>");
             }
             case SpecTreeModel.LifecycleDetail.HookDetail hook -> {
                 html.append("<h2>").append(escape(hook.hook())).append("</h2><p>").append(hook.actions())
-                        .append(hook.actions() == 1 ? " action" : " actions").append(".");
+                        .append(hook.actions() == 1 ? " action" : " actions");
+                if (hook.preset() != null) html.append(" from the preset ").append(escape(hook.preset()));
+                html.append(".");
                 if (hook.hook().startsWith("custom.")) html.append(" A custom hook: handled only when something invokes it.");
                 html.append("</p>");
             }
             case SpecTreeModel.LifecycleDetail.ActionDetail a -> {
                 com.johnnyblabs.openspec.util.LifecycleActions.Action action = a.action();
                 html.append("<h2>").append(escape(action.title())).append("</h2><table>");
+                if (a.preset() != null) row(html, "Preset", escape(a.preset()));
                 row(html, "Hook", escape(a.hook()));
                 row(html, "Id", escape(action.id()));
                 String meaning = modeMeaning(action.mode());

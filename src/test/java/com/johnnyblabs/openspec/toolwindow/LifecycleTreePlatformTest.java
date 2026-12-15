@@ -185,6 +185,53 @@ public class LifecycleTreePlatformTest extends OpenSpecIntegrationTestBase {
         assertTrue("a refusal new to the tree opens", later.treeForTest().isExpanded(lifecyclePath(broken)));
     }
 
+    private static CliRunner.CliResult presetCapture(String name) {
+        String version = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle-presets",
+                java.util.List.of("2.4.0", "2.4.1")).getLast();
+        String base = version + "/lifecycle-presets/" + name + "/lifecycle-actions";
+        return new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(base + ".exit").strip()),
+                CliFixtures.text(base + ".json"), "");
+    }
+
+    /** The {@code Preset: team} node of {@code model}'s lifecycle group. */
+    private static TreePath presetPath(DefaultTreeModel model) {
+        return OpenSpecToolWindowPanel.presetErrorPaths(model).values().iterator().next();
+    }
+
+    /** A preset's error is a problem to see: its preset opens when the error first shows, and a collapse is kept after. */
+    public void testAPresetErrorOpensWhenItFirstShowsAndACollapseIsKept() {
+        DefaultTreeModel valid = modelWith(SpecTreeModel.lifecycleNode(LifecycleActions.read(
+                presetCapture("preset-with-actions")), null, 0, true));
+        DefaultTreeModel broken = modelWith(SpecTreeModel.lifecycleNode(LifecycleActions.read(
+                presetCapture("shared-action-id")), null, 0, true));
+        DefaultTreeModel[] next = {valid};
+        java.util.concurrent.atomic.AtomicInteger builds = new java.util.concurrent.atomic.AtomicInteger();
+        OpenSpecToolWindowPanel panel = new OpenSpecToolWindowPanel(getProject(), () -> {
+            builds.incrementAndGet();
+            return next[0];
+        });
+        Disposer.register(getTestRootDisposable(), panel);
+        waitFor(() -> panel.treeModelForTest() == valid, "the valid presets are shown");
+        assertTrue(OpenSpecToolWindowPanel.presetErrorPaths(valid).isEmpty());
+        assertFalse("a valid list stays collapsed", panel.treeForTest().isExpanded(lifecyclePath(valid)));
+
+        next[0] = broken;
+        panel.refresh();
+        waitFor(() -> panel.treeModelForTest() == broken, "the preset error is shown");
+        settle(200);
+        assertTrue("an error new to the tree opens its preset", panel.treeForTest().isExpanded(presetPath(broken)));
+
+        panel.treeForTest().collapsePath(presetPath(broken));
+        DefaultTreeModel again = modelWith(SpecTreeModel.lifecycleNode(LifecycleActions.read(
+                presetCapture("shared-action-id")), null, 0, true));
+        next[0] = again;
+        int before = builds.get();
+        panel.refresh();
+        waitFor(() -> builds.get() > before && panel.treeModelForTest() == again, "the rebuild ran");
+        settle(300);
+        assertFalse("a collapse survives a rebuild while the error stays", panel.treeForTest().isExpanded(presetPath(again)));
+    }
+
     public void testDoubleClickOnTheInvalidRowOpensTheConfigAtItsLifecycleLine() throws Exception {
         File dir = FileUtil.createTempDirectory("lifecycle-config", null, true);
         Path config = Files.writeString(dir.toPath().resolve("config.yaml"),

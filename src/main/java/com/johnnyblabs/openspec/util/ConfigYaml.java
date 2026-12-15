@@ -27,6 +27,7 @@ public final class ConfigYaml {
 
     /** The root mapping key 2.3.0 leaves out of the config parse. */
     static final String LIFECYCLE = "lifecycle";
+    static final String PRESETS = "presets";
 
     private ConfigYaml() {
     }
@@ -74,6 +75,18 @@ public final class ConfigYaml {
         }
     }
 
+    /**
+     * Whether the root mapping has a {@code presets} key (the linked presets, CLI 2.4.0+), as {@link #hasLifecycleKey}:
+     * {@code null} when the text's events can't be read.
+     */
+    public static Boolean hasPresetsKey(String text) {
+        try {
+            return !rootPairs(events(new StringReader(text)), PRESETS).isEmpty();
+        } catch (RuntimeException | StackOverflowError e) {
+            return null;
+        }
+    }
+
     /** {@code events} without the root mapping's {@code lifecycle} pairs ({@link #lifecyclePairs}). */
     static List<Event> withoutLifecycle(List<Event> events) {
         List<Event> kept = new ArrayList<>(events.size());
@@ -92,6 +105,11 @@ public final class ConfigYaml {
      * collection, so a collection key doesn't shift the count. An alias key isn't the scalar {@code lifecycle}.
      */
     private static List<int[]> lifecyclePairs(List<Event> events) {
+        return rootPairs(events, LIFECYCLE);
+    }
+
+    /** The root mapping's pairs whose key is the scalar {@code key}, as {@link #lifecyclePairs} finds them. */
+    private static List<int[]> rootPairs(List<Event> events, String key) {
         List<int[]> pairs = new ArrayList<>();
         int depth = 0;
         boolean rootIsMapping = false;
@@ -99,7 +117,7 @@ public final class ConfigYaml {
         for (int i = 0; i < events.size(); i++) {
             Event event = events.get(i);
             if (depth == 1 && rootIsMapping && rootNodes % 2 == 0 && event instanceof ScalarEvent scalar
-                    && LIFECYCLE.equals(scalar.getValue())) {
+                    && key.equals(scalar.getValue())) {
                 int end = endOfNode(events, i + 1);
                 pairs.add(new int[]{i, end});
                 i = end;

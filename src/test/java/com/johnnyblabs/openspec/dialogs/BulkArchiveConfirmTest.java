@@ -33,7 +33,7 @@ public class BulkArchiveConfirmTest extends BasePlatformTestCase {
     protected void tearDown() throws Exception {
         try {
             TestDialogManager.setTestDialog(TestDialog.DEFAULT);
-            com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setRunnerForTest(null);
             com.johnnyblabs.openspec.services.LifecycleGate.setChooserForTest(null);
             com.johnnyblabs.openspec.services.LifecycleGate.setHandoffForTest(null);
             com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest(null);
@@ -187,12 +187,11 @@ public class BulkArchiveConfirmTest extends BasePlatformTestCase {
     private void archiveActionsConfigured(String capture, com.johnnyblabs.openspec.services.LifecycleGate.Choice choice) {
         com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(
                 getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class), "2.3.0");
-        String base = "2.3.0/lifecycle/" + capture + "/lifecycle-actions";
-        com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(p -> {
+        com.johnnyblabs.openspec.services.CapturedLifecycleCli cli =
+                new com.johnnyblabs.openspec.services.CapturedLifecycleCli("2.3.0/lifecycle/" + capture);
+        com.johnnyblabs.openspec.services.LifecycleGate.setRunnerForTest((p, args) -> {
             events.add("read");
-            return com.johnnyblabs.openspec.util.LifecycleActions.read(new com.johnnyblabs.openspec.util.CliRunner.CliResult(
-                    Integer.parseInt(com.johnnyblabs.openspec.util.CliFixtures.text(base + ".exit").strip()),
-                    com.johnnyblabs.openspec.util.CliFixtures.text(base + ".json"), ""));
+            return cli.run(p, args);
         });
         com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest((p, flow) ->
                 new com.johnnyblabs.openspec.services.WorkflowInvocation.Found(
@@ -211,6 +210,40 @@ public class BulkArchiveConfirmTest extends BasePlatformTestCase {
             events.add("question");
             return button;
         };
+    }
+
+    /** From 2.4.0 the batch reads one change's archive answer, the first selected, as upstream's bulk-archive does. */
+    public void testOnAPresetReleaseTheFirstSelectedChangesReadSpeaksForTheBatch() throws Exception {
+        List<String> releases = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(
+                com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle-presets", List.of("2.4.0", "2.4.1")),
+                com.johnnyblabs.openspec.util.OperationLifecycle.PRESET_FLOOR);
+        for (String version : releases) {
+            for (String[] order : List.of(new String[]{"demo-preset", "demo"}, new String[]{"demo", "demo-preset"})) {
+                com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(
+                        getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class), version);
+                com.johnnyblabs.openspec.services.CapturedLifecycleCli cli = new com.johnnyblabs.openspec.services
+                        .CapturedLifecycleCli(version + "/lifecycle-presets/preset-with-actions");
+                com.johnnyblabs.openspec.services.LifecycleGate.setRunnerForTest(cli);
+                List<List<String>> shown = new ArrayList<>();
+                com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest((p, flow) -> null);
+                com.johnnyblabs.openspec.services.LifecycleGate.setChooserForTest((p, parent, prepared) -> {
+                    shown.add(((com.johnnyblabs.openspec.util.LifecycleBypass.Skipped) prepared.notice()).titles());
+                    return com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL;
+                });
+                BulkArchiveDialog dialog = dialog(order, new int[][]{{1, 1}, {1, 1}}, status("1.6.0/status-complete.json"));
+                tickAll(dialog);
+                dialog.archiveSelected(recording(), answer(0));
+                String where = version + " " + String.join(",", order);
+                assertEquals(where, "openspec instructions archive --change " + order[0] + " --json", cli.commands().get(0));
+                // What the first change's own archive read lists, computed from its capture.
+                List<String> expected = com.johnnyblabs.openspec.services.CapturedLifecycleCli.expectedTitles(
+                        version + "/lifecycle-presets/preset-with-actions",
+                        order[0].equals("demo") ? "instructions-archive" : "instructions-archive-preset",
+                        com.johnnyblabs.openspec.util.LifecycleBypass.ARCHIVE);
+                assertEquals(where, List.of(expected), shown);
+                assertTrue(where, archived.isEmpty());
+            }
+        }
     }
 
     public void testTheLifecycleNoticeComesFirstAndContinueArchivesAsBefore() throws Exception {

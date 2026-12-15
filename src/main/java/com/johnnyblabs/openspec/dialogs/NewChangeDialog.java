@@ -62,7 +62,9 @@ public class NewChangeDialog extends DialogWrapper {
     @Override
     protected void doOKAction() {
         if (!getOKAction().isEnabled()) return;
-        LifecycleGate.Prepared lifecycle = LifecycleGate.prepareWithProgress(project, LifecycleGate.Flow.NEW_CHANGE);
+        // Read with the schema the change will be created with: from 2.4.0 a schema means no preset, none the default.
+        LifecycleGate.Prepared lifecycle = LifecycleGate.prepareWithProgress(project, LifecycleGate.Flow.NEW_CHANGE,
+                getSelectedSchema());
         switch (LifecycleGate.ask(project, lifecycle, LifecycleGate.createInput(getChangeName(), null, getSelectedSchema()),
                 getContentPanel())) {
             case CONTINUE -> super.doOKAction();

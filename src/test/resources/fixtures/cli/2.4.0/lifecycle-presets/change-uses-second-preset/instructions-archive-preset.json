@@ -1,0 +1,26 @@
+{
+  "changeName": "demo-preset",
+  "preset": "other",
+  "context": "Demo project context.",
+  "lifecycle": {
+    "completed": [
+      {
+        "id": "other-review",
+        "mode": "suggest",
+        "title": "Other review",
+        "instructions": "Review with the other team."
+      },
+      {
+        "id": "release-notes",
+        "mode": "suggest",
+        "title": "Draft release notes",
+        "instructions": "Offer to draft release notes for the archived change."
+      }
+    ],
+    "handling": "Handle `completed` actions once, after the operation finishes. Keep the listed order. `suggest`: offer the action by its title and description, then stop and wait for the user's answer before doing anything else, including later actions and any file changes. Follow its instructions only if the user accepts."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

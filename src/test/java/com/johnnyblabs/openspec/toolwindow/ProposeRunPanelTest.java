@@ -114,7 +114,7 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
     protected void tearDown() throws Exception {
         try {
             WorkflowActionPanel.setNewChangeCliForTest(null);
-            com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setRunnerForTest(null);
             com.johnnyblabs.openspec.services.LifecycleGate.setChooserForTest(null);
             com.johnnyblabs.openspec.services.LifecycleGate.setHandoffForTest(null);
             com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest(null);
@@ -130,12 +130,15 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
     }
 
     /** A 2.3 CLI whose lifecycle actions are the capture's, a tool with every workflow, and {@code choice} answered. */
+    /** The commands the gate ran, as a user would type them. */
+    private com.johnnyblabs.openspec.services.CapturedLifecycleCli gateCli;
+
     private List<String> gateOn(String capture, com.johnnyblabs.openspec.services.LifecycleGate.Choice choice) {
         List<String> events = new java.util.concurrent.CopyOnWriteArrayList<>();
         CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), NEWEST);
-        String base = NEWEST + "/lifecycle/" + capture + "/lifecycle-actions";
-        com.johnnyblabs.openspec.services.LifecycleGate.setReaderForTest(p -> com.johnnyblabs.openspec.util.LifecycleActions.read(
-                new CliRunner.CliResult(0, com.johnnyblabs.openspec.util.CliFixtures.text(base + ".json"), "")));
+        gateCli = new com.johnnyblabs.openspec.services.CapturedLifecycleCli(NEWEST + "/lifecycle/" + capture)
+                .withChange(CHANGE, "demo");
+        com.johnnyblabs.openspec.services.LifecycleGate.setRunnerForTest(gateCli);
         com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest((p, flow) ->
                 new com.johnnyblabs.openspec.services.WorkflowInvocation.Found(
                         com.johnnyblabs.openspec.services.AiToolRegistry.byName("Claude Code"), "/" + flow.skill()));
@@ -162,6 +165,8 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
 
     public void testFastForwardAsksBeforeCreatingAndCancelLeavesTheForm() throws Exception {
         assertEquals(List.of("notice FAST_FORWARD"), ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL));
+        // On a preset release Fast-Forward reads the create answer for the schema it then creates with (none here).
+        assertEquals(List.of("openspec instructions create --json"), gateCli.commands());
         assertTrue("the form still takes input", workflowPanel.ffFormEnabledForTest());
         assertTrue("and is still open", workflowPanel.ffInputActiveForTest());
     }
@@ -184,6 +189,8 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
             workflowPanel.archiveForTest();
             dispatch();
             assertEquals(List.of("notice ARCHIVE"), events);
+            assertEquals("the panel reads its own change's archive answer",
+                    List.of("openspec instructions archive --change " + CHANGE + " --json"), gateCli.commands());
             assertEquals("Cancel archives nothing", List.of(), started);
 
             gateOn("archive-only", com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE);

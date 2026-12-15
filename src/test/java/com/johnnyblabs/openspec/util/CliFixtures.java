@@ -28,6 +28,11 @@ public final class CliFixtures {
         }
     }
 
+    /** Whether {@code fixtures/cli/<path>} exists, for an optional file such as a run's {@code .stderr}. */
+    public static boolean exists(String path) {
+        return CliFixtures.class.getResource("/fixtures/cli/" + path) != null;
+    }
+
     /** The plugin's target CLI, {@code openspecTargetVersion} in gradle.properties, so target-scoped fixtures follow it. */
     public static String targetVersion() {
         try {

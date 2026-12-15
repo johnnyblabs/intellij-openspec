@@ -275,11 +275,15 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
     static final String PREVIEW_LIFECYCLE_NAME = "OpenSpec preview lifecycle actions";
     static final String PREVIEW_LIFECYCLE_ACTION_NAME = "OpenSpec preview lifecycle action";
     static final String PREVIEW_LIFECYCLE_INVALID_NAME = "OpenSpec preview lifecycle invalid";
+    static final String PREVIEW_LIFECYCLE_PRESET_ERROR_NAME = "OpenSpec preview lifecycle preset error";
+    static final String PREVIEW_LIFECYCLE_PRESET_NAME = "OpenSpec preview lifecycle preset";
 
     static String lifecyclePreviewName(SpecTreeModel.LifecycleDetail detail) {
         return switch (detail) {
             case SpecTreeModel.LifecycleDetail.ActionDetail a -> PREVIEW_LIFECYCLE_ACTION_NAME;
             case SpecTreeModel.LifecycleDetail.InvalidDetail i -> PREVIEW_LIFECYCLE_INVALID_NAME;
+            case SpecTreeModel.LifecycleDetail.PresetErrorDetail e -> PREVIEW_LIFECYCLE_PRESET_ERROR_NAME;
+            case SpecTreeModel.LifecycleDetail.PresetDetail p -> PREVIEW_LIFECYCLE_PRESET_NAME;
             default -> PREVIEW_LIFECYCLE_NAME;
         };
     }
@@ -602,6 +606,34 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
         return null;
     }
 
+    /**
+     * Each linked preset under {@code Lifecycle actions} that holds an error row, by its node id: a problem to see, so
+     * each opens when its error first shows, as the invalid-block row does.
+     */
+    static java.util.Map<String, TreePath> presetErrorPaths(DefaultTreeModel model) {
+        java.util.Map<String, TreePath> paths = new java.util.LinkedHashMap<>();
+        if (!(model.getRoot() instanceof DefaultMutableTreeNode root)) return paths;
+        for (int i = 0; i < root.getChildCount(); i++) {
+            if (!(root.getChildAt(i) instanceof DefaultMutableTreeNode group)
+                    || !(group.getUserObject() instanceof SpecTreeModel.TreeNodeData data)
+                    || data.type() != SpecTreeModel.TreeNodeType.LIFECYCLE) {
+                continue;
+            }
+            for (int j = 0; j < group.getChildCount(); j++) {
+                if (group.getChildAt(j) instanceof DefaultMutableTreeNode preset
+                        && preset.getUserObject() instanceof SpecTreeModel.TreeNodeData presetData
+                        && presetData.type() == SpecTreeModel.TreeNodeType.LIFECYCLE_PRESET
+                        && preset.getChildCount() == 1
+                        && preset.getChildAt(0) instanceof DefaultMutableTreeNode child
+                        && child.getUserObject() instanceof SpecTreeModel.TreeNodeData childData
+                        && childData.type() == SpecTreeModel.TreeNodeType.LIFECYCLE_PRESET_ERROR) {
+                    paths.put(presetData.getPathElementId(), new TreePath(preset.getPath()));
+                }
+            }
+        }
+        return paths;
+    }
+
     private static TreePath changesPath(DefaultTreeModel model) {
         DefaultMutableTreeNode changes = changesNode(model);
         return changes == null ? null : new TreePath(changes.getPath());
@@ -627,6 +659,8 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
         // Captured now, not when the refresh started, so anything the user did during the build is kept.
         String selectedId = nodeId(tree.getSelectionPath());
         boolean hadInvalidLifecycle = tree.getModel() instanceof DefaultTreeModel old && invalidLifecyclePath(old) != null;
+        java.util.Set<String> hadPresetErrors = tree.getModel() instanceof DefaultTreeModel old
+                ? presetErrorPaths(old).keySet() : java.util.Set.of();
         TreeState state = TreeState.createOn(tree, new TreePath(tree.getModel().getRoot()));
         state.setScrollToSelection(false);
         restoringTree = true;
@@ -644,6 +678,9 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
             // While the refusal stays, later loads keep whatever the user chose.
             TreePath invalid = invalidLifecyclePath(model);
             if (invalid != null && !hadInvalidLifecycle) tree.expandPath(invalid);
+            presetErrorPaths(model).forEach((id, path) -> {
+                if (!hadPresetErrors.contains(id)) tree.expandPath(path);
+            });
             // TreeState falls back to a sibling or the parent when the selected node is gone; the user didn't
             // choose that node, so clear instead.
             TreePath restored = tree.getSelectionPath();

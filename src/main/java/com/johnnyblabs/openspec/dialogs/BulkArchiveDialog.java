@@ -451,8 +451,10 @@ public class BulkArchiveDialog extends DialogWrapper {
         List<ChangeRow> selected = rows.stream().filter(r -> r.selected).toList();
         if (selected.isEmpty()) return;
         // First, before the incomplete-changes question changes any row: archiving here runs OpenSpec directly, which
-        // runs no lifecycle actions. Read once for the batch, as the agent's bulk-archive workflow does.
-        LifecycleGate.Prepared lifecycle = LifecycleGate.prepareWithProgress(project, LifecycleGate.Flow.BULK_ARCHIVE);
+        // runs no lifecycle actions. Read once for the batch, as the agent's bulk-archive workflow does: from 2.4.0 for
+        // one selected change (the first), whose read it applies to every change.
+        LifecycleGate.Prepared lifecycle = LifecycleGate.prepareWithProgress(project, LifecycleGate.Flow.BULK_ARCHIVE,
+                selected.get(0).change.getName());
         String names = String.join(" ", selected.stream().map(r -> r.change.getName()).toList());
         LifecycleGate.Choice gate = LifecycleGate.ask(project, lifecycle, names, getContentPanel());
         if (gate == LifecycleGate.Choice.HANDOFF) {

@@ -47,7 +47,7 @@ public final class CliFlags {
         // ExploreContextService.LIST_SPECS_FLOOR (1.7.0) routes older releases to its own file walk instead.
         command("list", "1.3.0").flag("--specs").flag("--json");
         command("status", "1.3.0").value("--change").flag("--json");
-        command("instructions", "1.3.0").value("--change").flag("--json");
+        command("instructions", "1.3.0").value("--change").value("--schema").flag("--json");
         command("new change", "1.3.0").value("--schema");
         command("schemas", "1.3.0").flag("--json");
         command("templates", "1.3.0").value("--schema").flag("--json");

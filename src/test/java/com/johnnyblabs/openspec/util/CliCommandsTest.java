@@ -58,6 +58,8 @@ class CliCommandsTest {
         expect("status", CliCommands.status("demo"), "status", "--change", "demo", "--json");
         expect("instructions", CliCommands.instructions("proposal", "demo"),
                 "instructions", "proposal", "--change", "demo", "--json");
+        expect("createInstructions", CliCommands.createInstructions("spec-driven"),
+                "instructions", "create", "--schema", "spec-driven", "--json");
         expect("schemas", CliCommands.schemas(), "schemas", "--json");
         expect("templates", CliCommands.templates("spec-driven"), "templates", "--schema", "spec-driven", "--json");
         expect("schemaFork", CliCommands.schemaFork("spec-driven", "mine"), "schema", "fork", "spec-driven", "mine", "--json");

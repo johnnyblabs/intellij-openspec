@@ -161,7 +161,8 @@ public class SpecTreeModel {
             configFile = invalidConfigFile(resolution, base);
             line = configFile == null ? 0 : com.johnnyblabs.openspec.util.ConfigYaml.lifecycleKeyLine(read(configFile));
         }
-        return lifecycleNode(result, configFile, line);
+        return lifecycleNode(result, configFile, line, com.johnnyblabs.openspec.util.CliVersion.atLeast(cli.version(),
+                com.johnnyblabs.openspec.util.OperationLifecycle.PRESET_FLOOR));
     }
 
     /**
@@ -178,8 +179,8 @@ public class SpecTreeModel {
 
     /**
      * Whether either config the CLI could read the block from (the resolved root's, the project's own) may hold a
-     * {@code lifecycle} key: false only when every such file reads cleanly and has none, so the CLI would list no
-     * hooks and the run can be skipped. A file whose YAML events can't be read counts as "may": the CLI may read it.
+     * {@code lifecycle} or {@code presets} key: false only when every such file reads cleanly and has neither, so the
+     * CLI would list no hooks and no preset and the run can be skipped. A file whose YAML events can't be read counts as "may": the CLI may read it.
      */
     static boolean mayHaveLifecycleBlock(com.johnnyblabs.openspec.root.RootResolution resolution, Path base) {
         List<Path> configs = new ArrayList<>();
@@ -190,6 +191,9 @@ public class SpecTreeModel {
             String text = read(config);
             Boolean key = com.johnnyblabs.openspec.util.ConfigYaml.hasLifecycleKey(text);
             if (key == null || key) return true;
+            // From 2.4.0 a linked preset can add actions with no block in the project's own config.
+            Boolean presets = com.johnnyblabs.openspec.util.ConfigYaml.hasPresetsKey(text);
+            if (presets == null || presets) return true;
         }
         return false;
     }
@@ -213,29 +217,74 @@ public class SpecTreeModel {
         return action.id() + " (" + action.mode() + "): " + action.title();
     }
 
+    /** A preset's label: the CLI's own text-output heading ({@code dist/commands/lifecycle.js} printPresetActions). */
+    static String presetLabel(String preset) {
+        return "Preset: " + preset;
+    }
+
+    /** A preset error's row: the CLI's text-output line for its first problem, and how many more there are. */
+    static String presetErrorLabel(com.johnnyblabs.openspec.util.LifecycleActions.PresetError error) {
+        List<String> issues = error.issues();
+        if (issues.isEmpty()) return "Error: " + error.message();
+        return "Error: " + issues.get(0) + (issues.size() > 1 ? " (and " + (issues.size() - 1) + " more)" : "");
+    }
+
+    /** The hook nodes under {@code parent}, each with its action rows; {@code preset} names whose they are, if a preset's. */
+    private static void addHooks(DefaultMutableTreeNode parent, List<com.johnnyblabs.openspec.util.LifecycleActions.Hook> hooks,
+                                 String preset) {
+        for (com.johnnyblabs.openspec.util.LifecycleActions.Hook hook : hooks) {
+            DefaultMutableTreeNode hookNode = new DefaultMutableTreeNode(new TreeNodeData(hook.hook(),
+                    TreeNodeType.LIFECYCLE_HOOK, null, null, null, hook.hook(), null, null,
+                    new LifecycleDetail.HookDetail(hook.hook(), hook.actions().size(), preset)));
+            for (com.johnnyblabs.openspec.util.LifecycleActions.Action action : hook.actions()) {
+                hookNode.add(new DefaultMutableTreeNode(new TreeNodeData(actionLabel(action),
+                        TreeNodeType.LIFECYCLE_ACTION, null, null, null, action.title(), null, null,
+                        new LifecycleDetail.ActionDetail(hook.hook(), action, preset))));
+            }
+            parent.add(hookNode);
+        }
+    }
+
     /**
      * The {@code Lifecycle actions} subtree for {@code result}, or {@code null} when there is nothing to show. Pure.
      * For an invalid block, {@code configFile} and {@code line} say where the row opens, when a file was found.
      */
     static DefaultMutableTreeNode lifecycleNode(com.johnnyblabs.openspec.util.LifecycleActions.Result result,
                                                 Path configFile, int line) {
+        return lifecycleNode(result, configFile, line, false);
+    }
+
+    /** {@link #lifecycleNode}, saying whether the CLI can link presets (2.4.0+), which the group's preview mentions. */
+    static DefaultMutableTreeNode lifecycleNode(com.johnnyblabs.openspec.util.LifecycleActions.Result result,
+                                                Path configFile, int line, boolean presets) {
         switch (result) {
             case com.johnnyblabs.openspec.util.LifecycleActions.Listed listed -> {
-                if (listed.hooks().isEmpty()) return null;
-                int rows = listed.hooks().stream().mapToInt(h -> h.actions().size()).sum();
-                DefaultMutableTreeNode group = new DefaultMutableTreeNode(new TreeNodeData(LIFECYCLE_LABEL + " \u00b7 " + rows,
+                if (listed.isEmpty()) return null;
+                int rows = listed.hooks().stream().mapToInt(h -> h.actions().size()).sum()
+                        + listed.presets().stream().flatMap(p -> p.hooks().stream()).mapToInt(h -> h.actions().size()).sum();
+                // No count when only a preset's error is listed: "· 0" over a warning row would read as nothing wrong.
+                String label = rows == 0 ? LIFECYCLE_LABEL : LIFECYCLE_LABEL + " \u00b7 " + rows;
+                DefaultMutableTreeNode group = new DefaultMutableTreeNode(new TreeNodeData(label,
                         TreeNodeType.LIFECYCLE, null, null, null, "Lifecycle actions configured for " + listed.root().path(),
-                        null, null, new LifecycleDetail.Group(listed.root())));
-                for (com.johnnyblabs.openspec.util.LifecycleActions.Hook hook : listed.hooks()) {
-                    DefaultMutableTreeNode hookNode = new DefaultMutableTreeNode(new TreeNodeData(hook.hook(),
-                            TreeNodeType.LIFECYCLE_HOOK, null, null, null, hook.hook(), null, null,
-                            new LifecycleDetail.HookDetail(hook.hook(), hook.actions().size())));
-                    for (com.johnnyblabs.openspec.util.LifecycleActions.Action action : hook.actions()) {
-                        hookNode.add(new DefaultMutableTreeNode(new TreeNodeData(actionLabel(action),
-                                TreeNodeType.LIFECYCLE_ACTION, null, null, null, action.title(), null, null,
-                                new LifecycleDetail.ActionDetail(hook.hook(), action))));
+                        null, null, new LifecycleDetail.Group(listed.root(), presets)));
+                addHooks(group, listed.hooks(), null);
+                // After the project's hooks, as the CLI's text output prints them (first when the project has none).
+                for (com.johnnyblabs.openspec.util.LifecycleActions.Preset preset : listed.presets()) {
+                    int actions = preset.hooks().stream().mapToInt(h -> h.actions().size()).sum();
+                    DefaultMutableTreeNode presetNode = new DefaultMutableTreeNode(new TreeNodeData(
+                            presetLabel(preset.name()), TreeNodeType.LIFECYCLE_PRESET, null, null, null,
+                            "Lifecycle actions from the linked preset " + preset.name(), null, null,
+                            new LifecycleDetail.PresetDetail(preset.name(), actions)));
+                    if (preset.error() != null) {
+                        com.johnnyblabs.openspec.util.LifecycleActions.PresetError error = preset.error();
+                        presetNode.add(new DefaultMutableTreeNode(new TreeNodeData(presetErrorLabel(error),
+                                TreeNodeType.LIFECYCLE_PRESET_ERROR, null, null, null, error.message(), null, null,
+                                new LifecycleDetail.PresetErrorDetail(preset.name(), error.message(), error.issues(),
+                                        error.fix()))));
+                    } else {
+                        addHooks(presetNode, preset.hooks(), preset.name());
                     }
-                    group.add(hookNode);
+                    group.add(presetNode);
                 }
                 return group;
             }
@@ -529,12 +578,16 @@ public class SpecTreeModel {
         CHANGES, CHANGE, CHANGE_DONE, CHANGE_ARCHIVE_READY, ARTIFACT, MISSING_ARTIFACT,
         ARTIFACT_DONE, ARTIFACT_READY, ARTIFACT_BLOCKED,
         DELTA_SPEC, HINT,
-        /** The configured lifecycle actions (CLI 2.3+), a hook under them, an action under a hook, an invalid block. */
-        LIFECYCLE, LIFECYCLE_HOOK, LIFECYCLE_ACTION, LIFECYCLE_INVALID;
+        /**
+         * The configured lifecycle actions (CLI 2.3+), a hook under them, an action under a hook, an invalid block; a
+         * linked preset (CLI 2.4+) holding its own hooks, and the error that keeps a preset's actions out.
+         */
+        LIFECYCLE, LIFECYCLE_HOOK, LIFECYCLE_ACTION, LIFECYCLE_INVALID, LIFECYCLE_PRESET, LIFECYCLE_PRESET_ERROR;
 
         /** A node of the {@code Lifecycle actions} subtree. */
         public boolean isLifecycle() {
-            return this == LIFECYCLE || this == LIFECYCLE_HOOK || this == LIFECYCLE_ACTION || this == LIFECYCLE_INVALID;
+            return this == LIFECYCLE || this == LIFECYCLE_HOOK || this == LIFECYCLE_ACTION || this == LIFECYCLE_INVALID
+                    || this == LIFECYCLE_PRESET || this == LIFECYCLE_PRESET_ERROR;
         }
 
         /** A change node in any rollup state (plain, apply-ready, archive-ready). */
@@ -545,14 +598,38 @@ public class SpecTreeModel {
 
     /** What a lifecycle node shows in the preview pane. */
     public sealed interface LifecycleDetail {
-        /** The group node; {@code root} is the CLI's, null when the block was refused. */
-        record Group(com.johnnyblabs.openspec.util.CliOutputParser.ValidateRoot root) implements LifecycleDetail {
+        /**
+         * The group node; {@code root} is the CLI's, null when the block was refused. {@code presets}: the CLI can link
+         * presets (2.4.0+), whose actions the group may hold too.
+         */
+        record Group(com.johnnyblabs.openspec.util.CliOutputParser.ValidateRoot root, boolean presets)
+                implements LifecycleDetail {
+            public Group(com.johnnyblabs.openspec.util.CliOutputParser.ValidateRoot root) {
+                this(root, false);
+            }
         }
 
-        record HookDetail(String hook, int actions) implements LifecycleDetail {
+        /** A hook, the project's or ({@code preset} set) a linked preset's. */
+        record HookDetail(String hook, int actions, String preset) implements LifecycleDetail {
+            public HookDetail(String hook, int actions) {
+                this(hook, actions, null);
+            }
         }
 
-        record ActionDetail(String hook, com.johnnyblabs.openspec.util.LifecycleActions.Action action)
+        /** An action on a hook, the project's or ({@code preset} set) a linked preset's. */
+        record ActionDetail(String hook, com.johnnyblabs.openspec.util.LifecycleActions.Action action, String preset)
+                implements LifecycleDetail {
+            public ActionDetail(String hook, com.johnnyblabs.openspec.util.LifecycleActions.Action action) {
+                this(hook, action, null);
+            }
+        }
+
+        /** A linked preset the CLI lists, with the count of its actions (zero when its error is shown instead). */
+        record PresetDetail(String preset, int actions) implements LifecycleDetail {
+        }
+
+        /** Why a linked preset's actions can't be used: the CLI's message, problems and fix, verbatim. */
+        record PresetErrorDetail(String preset, String message, List<String> issues, String fix)
                 implements LifecycleDetail {
         }
 
@@ -602,9 +679,16 @@ public class SpecTreeModel {
             if (type == TreeNodeType.CHANGES) return "changes";
             if (type.isChange()) return "change:" + changeName;
             // A lifecycle node's id never carries its count, mode or title, which a rebuild can change.
-            if (lifecycle instanceof LifecycleDetail.HookDetail hook) return "lifecycle-hook:" + hook.hook();
+            // A preset's hooks and actions carry its name, so they never share an id with the project's.
+            if (lifecycle instanceof LifecycleDetail.HookDetail hook) {
+                return "lifecycle-hook:" + presetPrefix(hook.preset()) + hook.hook();
+            }
             if (lifecycle instanceof LifecycleDetail.ActionDetail action) {
-                return "lifecycle-action:" + action.hook() + "/" + action.action().id();
+                return "lifecycle-action:" + presetPrefix(action.preset()) + action.hook() + "/" + action.action().id();
+            }
+            if (lifecycle instanceof LifecycleDetail.PresetDetail preset) return "lifecycle-preset:" + preset.preset();
+            if (lifecycle instanceof LifecycleDetail.PresetErrorDetail error) {
+                return "lifecycle-preset-error:" + error.preset();
             }
             return switch (type) {
                 case LIFECYCLE -> "lifecycle";
@@ -615,6 +699,10 @@ public class SpecTreeModel {
                 // file name, which is stable within that mode.
                 default -> "artifact:" + (artifactId != null ? artifactId : label);
             };
+        }
+
+        private static String presetPrefix(String preset) {
+            return preset == null ? "" : preset + "|";
         }
 
         /**

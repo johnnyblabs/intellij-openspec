@@ -10,12 +10,10 @@ import com.johnnyblabs.openspec.services.AiToolRegistry;
 import com.johnnyblabs.openspec.services.ArtifactOrchestrationService;
 import com.johnnyblabs.openspec.services.CliDetectionService;
 import com.johnnyblabs.openspec.services.CliDetectionTestSupport;
-import com.johnnyblabs.openspec.services.LifecycleGate;
 import com.johnnyblabs.openspec.services.MissingWorkflow;
 import com.johnnyblabs.openspec.services.WorkflowInvocation;
 import com.johnnyblabs.openspec.util.CliFixtures;
 import com.johnnyblabs.openspec.util.CliRunner;
-import com.johnnyblabs.openspec.util.LifecycleActions;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Files;
@@ -58,7 +56,6 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
                 buttons.add(n.getActions().stream().map(a -> a.getTemplatePresentation().getText()).toList());
             }
         });
-        lifecycle("unconfigured");
         MissingWorkflow.setProfileSavedForTest(() -> profileSaved); // never the machine's real config
     }
 
@@ -69,17 +66,10 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
         try {
             OpenSpecApplyAction.setForTest(null, null, null);
             OpenSpecApplyAction.setHandoffForTest(null);
-            LifecycleGate.setReaderForTest(null);
             MissingWorkflow.setProfileSavedForTest(null);
         } finally {
             super.tearDown();
         }
-    }
-
-    private static void lifecycle(String capture) {
-        String base = "2.3.0/lifecycle/" + capture + "/lifecycle-actions";
-        LifecycleGate.setReaderForTest(p -> LifecycleActions.read(new CliRunner.CliResult(
-                Integer.parseInt(CliFixtures.text(base + ".exit").strip()), CliFixtures.text(base + ".json"), "")));
     }
 
     private void tasksMd(String text) throws Exception {
@@ -87,7 +77,18 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
     }
 
     private void apply(String capture, boolean workflowThere) throws Exception {
-        String base = "2.3.0/lifecycle-apply/" + capture + "/instructions-apply";
+        replay("2.3.0/lifecycle-apply/" + capture + "/instructions-apply", workflowThere);
+    }
+
+    /**
+     * The apply answer of a {@code 2.3.0/lifecycle/} case: its change's tasks are all done, and the answer carries
+     * that case's apply actions, which the all-done check reads from the same answer.
+     */
+    private void applyWithLifecycle(String capture, boolean workflowThere) throws Exception {
+        replay("2.3.0/lifecycle/" + capture + "/instructions-apply", workflowThere);
+    }
+
+    private void replay(String base, boolean workflowThere) throws Exception {
         apply(() -> new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(base + ".exit").strip()),
                 CliFixtures.text(base + ".json"), ""), workflowThere);
     }
@@ -114,28 +115,55 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testAllDoneWithCompletionActionsHandsOffToTheToolWithTheWorkflow() throws Exception {
-        lifecycle("apply-completed-only");
         tasksMd("- [x] 1.1 Do it\n");
-        apply("all-done", true);
+        applyWithLifecycle("apply-completed-only", true);
         assertEquals(List.of("demo /openspec-apply-change"), handedOff);
+        assertEquals("one read: no lifecycle actions run", 1, runs.size());
         assertTrue("not through the panel, whose tool may differ", delivered.isEmpty());
         assertTrue(runs.getFirst().containsAll(List.of("instructions", "apply", "--change", "demo", "--json")));
     }
 
     public void testAllDoneWithoutCompletionActionsSaysItCanBeArchived() throws Exception {
-        lifecycle("markup-instructions"); // apply.before only: nothing runs at all-done
         tasksMd("- [x] 1.1 Do it\n");
-        apply("all-done", true);
+        applyWithLifecycle("markup-instructions", true); // apply.before only: nothing runs at all-done
         assertTrue(handedOff.isEmpty() && delivered.isEmpty());
         assertEquals(List.of("\"demo\": All tracked tasks are complete. Review or verify the change as appropriate before archiving."), notices);
         assertEquals(List.of(com.intellij.notification.NotificationType.INFORMATION), types);
     }
 
     public void testAllDoneWithoutTheWorkflowSaysItCanBeArchived() throws Exception {
-        lifecycle("apply-completed-only");
-        apply("all-done", false);
+        applyWithLifecycle("apply-completed-only", false);
         assertEquals(List.of("\"demo\": All tracked tasks are complete. Review or verify the change as appropriate before archiving."), notices);
         assertEquals(List.of(com.intellij.notification.NotificationType.INFORMATION), types);
+    }
+
+    /** An answer with completed actions and a lifecycle error never hands off: the agent would report the error and stop. */
+    public void testAnErrorBesideCompletedActionsNeverHandsOff() throws Exception {
+        com.google.gson.JsonObject answer = com.google.gson.JsonParser.parseString(
+                CliFixtures.text("2.3.0/lifecycle/apply-completed-only/instructions-apply.json")).getAsJsonObject();
+        answer.add("lifecycleError", com.google.gson.JsonParser.parseString(
+                CliFixtures.text("2.3.0/lifecycle/bad-mode/instructions-apply.json")).getAsJsonObject().get("lifecycleError"));
+        tasksMd("- [x] 1.1 Do it\n");
+        apply(() -> new CliRunner.CliResult(0, answer.toString(), ""), true);
+        assertTrue("the agent would only report it and stop", handedOff.isEmpty() && delivered.isEmpty());
+    }
+
+    /** From 2.4.0 the answer carries the change's preset's actions too: a preset change with an apply.completed one. */
+    public void testAPresetsCompletedActionHandsOffOnlyTheChangeThatUsesIt() throws Exception {
+        List<String> releases = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(
+                com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle-presets",
+                        List.of("2.4.0", "2.4.1")), com.johnnyblabs.openspec.util.OperationLifecycle.PRESET_FLOOR);
+        for (String version : releases) {
+            String folder = version + "/lifecycle-presets/preset-apply-completed/";
+            handedOff.clear();
+            notices.clear();
+            replay(folder + "instructions-apply-preset", true);
+            assertEquals(version, List.of("demo /openspec-apply-change"), handedOff);
+            handedOff.clear();
+            notices.clear();
+            replay(folder + "instructions-apply", true);
+            assertTrue(version + ": the schema change has no completed action", handedOff.isEmpty());
+        }
     }
 
     /** OpenSpec 2.3.0's own answer for a change whose tasks are done in a project whose lifecycle config it refuses. */
@@ -159,24 +187,14 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
     }
 
     public void testAllDoneWithARefusedConfigWarnsWithTheWorkflow() throws Exception {
-        lifecycle("bad-mode");
         tasksMd("- [x] 1.1 Do it\n");
         applyWithRefusedConfig("2.3.0", true);
         assertRefusedConfigWarning();
     }
 
     public void testAllDoneWithARefusedConfigWarnsWithoutTheWorkflow() throws Exception {
-        lifecycle("bad-mode");
         tasksMd("- [x] 1.1 Do it\n");
         applyWithRefusedConfig("2.3.0", false);
-        assertRefusedConfigWarning();
-    }
-
-    /** The apply state's error decides, even if the lifecycle reader lists completion actions: the agent would stop. */
-    public void testAnErrorInTheApplyStateNeverHandsOff() throws Exception {
-        lifecycle("apply-completed-only");
-        tasksMd("- [x] 1.1 Do it\n");
-        applyWithRefusedConfig("2.3.0", true);
         assertRefusedConfigWarning();
     }
 

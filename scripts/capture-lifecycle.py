@@ -37,8 +37,10 @@ keys.
 Usage: scripts/capture-lifecycle.py 2.2.0 2.3.0 2.4.0 2.4.1 [later releases ...]
        scripts/capture-lifecycle.py --apply-only 1.3.0 1.8.0 1.14.0 2.1.1   (the apply cases alone, any release)
        scripts/capture-lifecycle.py --presets-only 2.3.0 2.4.0 2.4.1   (the preset cases alone, 2.3.0+)
+       CAPTURE_CASES=<case>,<case> with --presets-only re-captures only those preset cases
 """
 import json
+import os
 import re
 import shutil
 import sys
@@ -542,6 +544,9 @@ PRESET_CASES = {
     # A preset whose actions no trigger attaches to a hook: left out of `presets`, as one with no block.
     "preset-actions-without-triggers": (OK, {"team": PRESET_SCHEMA + "lifecycle:\n  actions:\n    a:\n"
                                                                      "      instructions: Do a.\n"}, links(["team"])),
+    # The preset change uses the second linked preset: its actions are that preset's, not the first's.
+    "change-uses-second-preset": (OK, {"team": PRESET_SCHEMA + TEAM_LIFECYCLE, "other": PRESET_SCHEMA + OTHER_LIFECYCLE},
+                                  links(["team"], ["other"]), "other"),
     # A link to a collection that isn't on this machine.
     "missing-collection": (OK, {}, "presets:\n  - path: /fixture/nowhere\n    use: [team]\n"),
 }
@@ -569,7 +574,8 @@ PRESET_DIRECT_COMMANDS = [
 
 
 def capture_presets(version, name, case):
-    lifecycle, presets, linked = case
+    lifecycle, presets, linked = case[:3]
+    used = case[3] if len(case) > 3 else "team"  # the preset `demo-preset` uses
     argv = cli(version)
     out_dir = FIXTURES / version / "lifecycle-presets" / name
     tmp = Path(tempfile.mkdtemp(prefix="osp-lifecycle-presets-"))
@@ -582,7 +588,7 @@ def capture_presets(version, name, case):
         config = BASE + lifecycle + linked.replace("{collection}", str(collection))
         write(project, "openspec/config.yaml", config)
         write_planning(project)
-        write(project, "openspec/changes/demo-preset/.openspec.yaml", "preset: team\ncreated: 2026-12-02\n")
+        write(project, "openspec/changes/demo-preset/.openspec.yaml", f"preset: {used}\ncreated: 2026-12-02\n")
         write(project, "openspec/changes/demo-preset/proposal.md", PROPOSAL)
         write(project, "openspec/changes/demo-preset/specs/cap-a/spec.md", DELTA)
         write(project, "openspec/changes/demo-preset/tasks.md", TASKS)
@@ -640,6 +646,14 @@ def capture_preset_add_refusal(version):
 
 
 def capture_all_presets(v):
+    only = [c for c in os.environ.get("CAPTURE_CASES", "").split(",") if c]
+    if only:
+        # Re-capture the named cases alone, leaving the others (and their timings) as they are.
+        for name in only:
+            shutil.rmtree(FIXTURES / v / "lifecycle-presets" / name, ignore_errors=True)
+            capture_presets(v, name, PRESET_CASES[name])
+        print(f"{v}: {len(only)} preset cases re-captured")
+        return
     shutil.rmtree(FIXTURES / v / "lifecycle-presets", ignore_errors=True)
     for name, case in PRESET_CASES.items():
         capture_presets(v, name, case)

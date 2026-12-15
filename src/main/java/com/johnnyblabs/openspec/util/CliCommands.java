@@ -171,6 +171,18 @@ public final class CliCommands {
         return CliArgs.command("instructions").arg(artifact).flag("--change", change).flag("--json");
     }
 
+    /**
+     * {@code instructions create [--schema <schema>] --json}: the inputs, lifecycle actions included, for creating a
+     * change as {@code new change} with the same schema would (a blank schema: the project's default, which from 2.4.0
+     * is the first linked preset). From 2.4.0 only: 2.3.0 reads {@code create} with {@code --schema} as an artifact.
+     */
+    @OfferedOn(since = OperationLifecycle.PRESET_FLOOR)
+    public static CliArgs createInstructions(@Nullable String schema) {
+        CliArgs args = CliArgs.command("instructions").arg("create");
+        if (schema != null && !schema.isBlank()) args.flag("--schema", schema);
+        return args.flag("--json");
+    }
+
     // ---- schemas ------------------------------------------------------------------------------------------------
 
     @OfferedOn

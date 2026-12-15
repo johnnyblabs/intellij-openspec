@@ -12,7 +12,9 @@ import java.util.List;
  * Reads {@code openspec lifecycle actions --json} (CLI 2.3+): the lifecycle actions configured in the root's
  * {@code openspec/config.yaml}, by hook. The CLI only reports them ({@code dist/core/lifecycle.js}: "It runs nothing");
  * an agent handles them. Hooks are listed in the order of their first trigger and actions in trigger order
- * ({@code dist/commands/lifecycle.js}), and this keeps that order. Pure: no disk, no platform.
+ * ({@code dist/commands/lifecycle.js}), and this keeps that order. From 2.4.0, {@code presets} lists each linked
+ * preset's own actions, or the error that stops them ({@code listPresetActions}): absent when no preset is linked, and
+ * a preset with no actions is left out. Pure: no disk, no platform.
  */
 public final class LifecycleActions {
 
@@ -29,8 +31,28 @@ public final class LifecycleActions {
     public sealed interface Result permits Listed, Invalid, Unavailable {
     }
 
-    /** The configured actions, for the root the CLI reports; {@code hooks} is empty when no trigger attaches one. */
-    public record Listed(CliOutputParser.ValidateRoot root, List<Hook> hooks) implements Result {
+    /**
+     * The configured actions, for the root the CLI reports; {@code hooks} is empty when no trigger attaches one.
+     * {@code presets} are the linked presets the CLI lists (2.4.0+), in link order; empty before 2.4.0 or with none.
+     */
+    public record Listed(CliOutputParser.ValidateRoot root, List<Hook> hooks, List<Preset> presets) implements Result {
+
+        public Listed(CliOutputParser.ValidateRoot root, List<Hook> hooks) {
+            this(root, hooks, List.of());
+        }
+
+        /** Whether there is anything to show: a hook of the project's, or a listed preset. */
+        public boolean isEmpty() {
+            return hooks.isEmpty() && presets.isEmpty();
+        }
+    }
+
+    /** A linked preset the CLI lists: its hooks, or (with {@code hooks} empty) the error that keeps them out. */
+    public record Preset(String name, List<Hook> hooks, @Nullable PresetError error) {
+    }
+
+    /** Why a preset's actions can't be used: the CLI's message, each problem, and its fix (null when none). */
+    public record PresetError(String message, List<String> issues, @Nullable String fix) {
     }
 
     /**
@@ -83,25 +105,68 @@ public final class LifecycleActions {
         CliOutputParser.ValidateRoot root = root(report.get("root"));
         JsonElement hooks = report.get("hooks");
         if (root == null || hooks == null || !hooks.isJsonArray()) return new Unavailable("no root or hooks");
+        List<Hook> read = hooks(hooks);
+        if (read == null) return new Unavailable("a hook is incomplete");
+        JsonElement presets = report.get("presets");
+        if (presets == null) return new Listed(root, read, List.of());
+        if (!presets.isJsonArray()) return new Unavailable("presets isn't a list");
+        List<Preset> linked = new ArrayList<>();
+        for (JsonElement p : presets.getAsJsonArray()) {
+            Preset preset = p.isJsonObject() ? preset(p.getAsJsonObject()) : null;
+            if (preset == null) return new Unavailable("a preset is incomplete");
+            linked.add(preset);
+        }
+        return new Listed(root, read, List.copyOf(linked));
+    }
+
+    /** A preset entry: {@code {name, hooks}} or {@code {name, error}}; null when it's neither. */
+    private static @Nullable Preset preset(JsonObject p) {
+        String name = string(p, "name");
+        if (name == null) return null;
+        JsonElement error = p.get("error");
+        if (error != null) {
+            PresetError e = error.isJsonObject() ? presetError(error.getAsJsonObject()) : null;
+            return e == null ? null : new Preset(name, List.of(), e);
+        }
+        JsonElement hooks = p.get("hooks");
+        List<Hook> read = hooks == null || !hooks.isJsonArray() ? null : hooks(hooks);
+        return read == null ? null : new Preset(name, read, null);
+    }
+
+    private static @Nullable PresetError presetError(JsonObject e) {
+        String message = string(e, "message");
+        JsonElement issues = e.get("issues");
+        if (message == null || issues == null || !issues.isJsonArray()) return null;
+        List<String> list = new ArrayList<>();
+        for (JsonElement i : issues.getAsJsonArray()) {
+            if (!i.isJsonPrimitive() || !i.getAsJsonPrimitive().isString()) return null;
+            list.add(i.getAsString());
+        }
+        return new PresetError(message, List.copyOf(list), string(e, "fix"));
+    }
+
+    /** The hooks of a {@code hooks} array, in order; null when any hook or action is incomplete. */
+    private static @Nullable List<Hook> hooks(JsonElement hooks) {
         List<Hook> read = new ArrayList<>();
         for (JsonElement h : hooks.getAsJsonArray()) {
-            if (!h.isJsonObject()) return new Unavailable("a hook isn't an object");
+            if (!h.isJsonObject()) return null;
             JsonObject hook = h.getAsJsonObject();
             String name = string(hook, "hook");
             JsonElement actions = hook.get("actions");
-            if (name == null || actions == null || !actions.isJsonArray()) return new Unavailable("a hook has no name or actions");
+            if (name == null || actions == null || !actions.isJsonArray()) return null;
             List<Action> list = new ArrayList<>();
             for (JsonElement a : actions.getAsJsonArray()) {
                 Action action = a.isJsonObject() ? action(a.getAsJsonObject()) : null;
-                if (action == null) return new Unavailable("an action is incomplete");
+                if (action == null) return null;
                 list.add(action);
             }
             read.add(new Hook(name, List.copyOf(list)));
         }
-        return new Listed(root, List.copyOf(read));
+        return List.copyOf(read);
     }
 
-    private static @Nullable Action action(JsonObject a) {
+    /** One action of the CLI's shape; null when a required field is missing. Shared with {@link OperationLifecycle}. */
+    static @Nullable Action action(JsonObject a) {
         String id = string(a, "id"), mode = string(a, "mode"), title = string(a, "title"),
                 instructions = string(a, "instructions");
         if (id == null || mode == null || title == null || instructions == null) return null;

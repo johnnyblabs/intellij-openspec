@@ -58,9 +58,13 @@ Every action shown was added by the user's own config or by a preset they linked
 
 Ids are unique across a preset and the project, since a shared id is an error, so the match is exact. If that second read fails, the titles show unmarked. This costs one extra CLI run, and only in a project with a preset in use.
 
-### An invalid config, worded for the flow
+### An invalid config, worded for its source
 
-On 2.4, a `lifecycleError` from the per-operation read stops the agent's workflow for changes that use the same preset or the same project config, not every workflow. So the notice says the agent's workflow stops on it "for this change" (archive) or "for a new change" (create). The 2.3 wording, where any invalid block stops every workflow, is kept for 2.3.
+A `lifecycleError` on 2.4 has one of two sources, and its message alone doesn't tell them apart: the shared-id error also names the project's `config.yaml`. So on a `lifecycleError` the gate also reads `lifecycle actions` (the same read the preset marks use):
+- **an `error` on the preset the per-operation read names** stops only the changes that use that preset, and the notice says so. Bulk Archive is the exception: upstream's bulk-archive applies the one change it reads to the whole batch, so its notice says the batch stops;
+- **an `invalid_lifecycle_config` answer** means the project's own block, which stops every workflow (every per-operation read loads it). It keeps the general wording, as does a second read that fails.
+
+2.3 has no presets, so it always uses the general wording.
 
 ### Bulk Archive reads one change, as upstream does
 
@@ -70,7 +74,7 @@ With mixed presets in a batch, that can name another change's preset actions. Th
 
 ### 2.3.x keeps `lifecycle actions`
 
-2.3 has no presets, and `instructions create --schema` doesn't reach the create read there. The gate's 2.3 path is unchanged. The split sits on `CliVersion.atLeast(…, "2.4.0")` in `LifecycleGate`, and `CliFlags` records `--schema` on `instructions create` as 2.4.0.
+2.3 has no presets, and `instructions create --schema` doesn't reach the create read there. The gate's 2.3 path is unchanged. The split sits on `CliVersion.atLeast(…, "2.4.0")` in `LifecycleGate`. `CliFlags` records `--schema` on `instructions` from 1.3.0, as every release's help shows; the create builder itself is offered from 2.4.0 (`@OfferedOn`).
 
 ### Apply reads `instructions apply`
 
@@ -107,4 +111,5 @@ The node shows what is configured, not what one flow skips, so it uses `lifecycl
 ## Risks
 
 - **An `instructions archive` read can fail for reasons outside the lifecycle**, such as a change metadata error, where `lifecycle actions` would have answered. On 2.4+, such a change then gets no notice. That matches upstream's workflows, which proceed without actions on a failed lookup.
-- **A preset project pays one extra CLI run per gated flow** for the origin marks.
+- **A preset project pays one extra CLI run per gated flow** for the origin marks, or for the wording of an invalid config.
+- **With a schema picked, a create handoff isn't exact.** The agent's create workflows read `instructions create` with no `--schema`, so after a handoff the agent may handle, or stop on, the first preset's create actions, which the plugin's notice didn't name. That is the first upstream defect note above.

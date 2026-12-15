@@ -89,9 +89,17 @@ public final class LifecycleNotice {
 
     private static String invalidMessage(LifecycleGate.Flow flow, LifecycleBypass.InvalidConfig invalid) {
         // The consequence first: the CLI's fix can be long (it names the config file's full path).
-        StringBuilder text = new StringBuilder("OpenSpec reports an invalid lifecycle config. Your AI agent's OpenSpec ")
-                .append("workflows stop until it's fixed. ").append(flow.doing())
-                .append(" here goes ahead, as the openspec command does.\n");
+        // A preset's error stops only the changes that use that preset (2.4.0+); the project's own stops every one.
+        // Upstream's bulk-archive applies the one change it reads to the whole batch, so a preset's error stops it all.
+        StringBuilder text = new StringBuilder(invalid.preset() == null
+                ? "OpenSpec reports an invalid lifecycle config. Your AI agent's OpenSpec workflows stop until it's fixed. "
+                : flow == LifecycleGate.Flow.BULK_ARCHIVE
+                ? "OpenSpec reports that the lifecycle actions of the preset " + invalid.preset() + " can't be used. Your AI"
+                        + " agent's bulk-archive workflow reads one selected change's actions for the whole batch, so it"
+                        + " stops the batch until it's fixed. "
+                : "OpenSpec reports that the lifecycle actions of the preset " + invalid.preset() + " can't be used. Your AI"
+                        + " agent's OpenSpec workflows stop on it for changes that use that preset, until it's fixed. ")
+                .append(flow.doing()).append(" here goes ahead, as the openspec command does.\n");
         for (String message : invalid.messages()) text.append("\n\u2022 ").append(message);
         if (invalid.fix() != null && !invalid.fix().isBlank()) text.append("\n\nFix: ").append(invalid.fix());
         return text.toString();
@@ -112,10 +120,12 @@ public final class LifecycleNotice {
      */
     public static @Nullable String fullApplyPromptLine(LifecycleBypass.Notice notice) {
         return switch (notice) {
-            case LifecycleBypass.Skipped skipped -> "This prompt doesn't carry the project's lifecycle actions for applying ("
+            case LifecycleBypass.Skipped skipped -> "This prompt doesn't carry the lifecycle actions for applying ("
                     + titles(skipped.titles()) + "). Your AI tool's apply workflow does: add it with Update OpenSpec…";
-            case LifecycleBypass.InvalidConfig invalid ->
-                    "OpenSpec reports an invalid lifecycle config: your AI tool's apply workflow stops until it's fixed.";
+            case LifecycleBypass.InvalidConfig invalid -> invalid.preset() == null
+                    ? "OpenSpec reports an invalid lifecycle config: your AI tool's apply workflow stops until it's fixed."
+                    : "OpenSpec reports that the lifecycle actions of the preset " + invalid.preset() + " can't be used:"
+                            + " your AI tool's apply workflow stops on this change until it's fixed.";
             case LifecycleBypass.None none -> null;
         };
     }
