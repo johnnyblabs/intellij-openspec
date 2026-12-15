@@ -34,5 +34,24 @@
     - the advisory is recorded as a plugin-only difference.
   - Left out, with the reason: a missing `path:` folder or preset file, which the CLI refuses whole (`preset_collection_missing`, `preset_not_found`), and a preset file that exists but is invalid (`preset_invalid`), aren't captured on this flow. The plugin fails the marker closed there and gives no refusal of its own.
   - Not applicable: plugin-ui-specialist (no new surface), jetbrains-platform-guru (no new platform API), the workflow ↔ UI parity audit (no gating, name or description changes).
-- [ ] 5.2 `change-review pr`, mutations through `scripts/mutation-check.py`
+- [ ] 5.2 `change-review pr`, mutations through `scripts/mutation-check.py`. Findings fixed:
+  - code review:
+    - the validator's lax wrapper now reads a preset it can't check as loading, as it does a schema, so a `repo:`-linked preset change's `skip_specs` isn't a false ERROR;
+    - from 2.4 the validator refuses an unlinked or unreadable preset in the CLI's words (`change-preset-unusable`), as `openspec validate` does;
+    - an empty `preset:` doesn't skip the schema cross-check;
+    - the advisory reads the config file `validateConfig` resolved;
+    - the kebab check matches the whole name, as JavaScript's `$` does.
+
+  - openspec-guru (code):
+    - the preset check reads the links as `parsePresetLinks` checks their shape, and the preset file as `readPreset` reads it, matching the exact file name and checking the fields and the schema;
+    - `inline` trims as JavaScript's `trim()` does;
+    - the parity rows are corrected;
+    - a known-gap row covers the whole-command refusals the plugin doesn't give.
+  - test-engineer AUDIT:
+    - `PresetVerdictTest` covers every branch of the preset check, a marker on an uncheckable preset, and Sync Specs' whole-change refusal;
+    - `ChangeMetadataPresetContractTest` holds the validator's text to the captured `validate`;
+    - captures `m-non-kebab` and `m-unparseable` replace two hand-written oracles;
+    - `RetirementContractTest` requires 2.4.0 and 2.4.1 and pins the preset cases;
+    - Explore's caller follows the release.
+  Kept, with the reason: a marker on a preset the plugin can't check (a `repo:` link, a missing file) is declined with no reason, as a schema override it can't check is (`marker-invalid-project-schema`). The CLI would either honor it once the collection loads, or refuse the change in words not captured on this flow.
 - [ ] 5.3 Full build and `openspec validate --all --strict`

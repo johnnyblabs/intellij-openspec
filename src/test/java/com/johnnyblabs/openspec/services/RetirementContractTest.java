@@ -28,7 +28,21 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class RetirementContractTest {
 
-    static final Set<String> REQUIRED = Set.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0", "2.3.0");
+    static final Set<String> REQUIRED = Set.of("1.7.0", "1.8.0", "1.11.0", "1.16.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1");
+    /** The preset cases, captured on 2.3.0 and the 2.4 releases: none may go missing unnoticed. */
+    static final Set<String> PRESET_CASES = Set.of("marker-preset", "marker-preset-unlinked", "marker-preset-empty",
+            "marker-preset-not-string", "marker-preset-over-unknown-schema", "marker-preset-no-links",
+            "marker-true-no-schema-bad-created");
+
+    @org.junit.jupiter.api.Test
+    void everyPresetCaseIsCapturedOnEachReleaseFrom230() throws IOException {
+        for (String v : FixtureVersions.atLeast(FixtureVersions.versionsWith("retire", REQUIRED), "2.3.0")) {
+            for (String c : PRESET_CASES) {
+                assertTrue(Files.isRegularFile(FixtureVersions.CLI.resolve(v).resolve("retire").resolve(c).resolve("json.out")),
+                        v + "/" + c);
+            }
+        }
+    }
     /**
      * The one case whose refusal can't be matched word for word: the CLI's reason quotes its own schema validator on an
      * invalid project override, which the plugin doesn't port. It refuses the same way, leaving that reason out.

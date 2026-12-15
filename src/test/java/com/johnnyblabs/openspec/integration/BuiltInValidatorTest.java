@@ -768,6 +768,34 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
     }
 
     /**
+     * From 2.4.0 `openspec validate` refuses a change whose preset isn't linked (captured:
+     * new-change-presets/change-metadata/m-unlinked, exit 1, preset_not_linked) or can't be read (m-empty): an ERROR in
+     * the CLI's words. This project's config links no presets. Before 2.4 there is no such refusal.
+     */
+    public void testAnUnusablePresetIsRefusedFrom24() throws Exception {
+        myFixture.addFileToProject("openspec/changes/unlinked/.openspec.yaml", "preset: nope\ncreated: 2026-12-15\n");
+        myFixture.addFileToProject("openspec/changes/unlinked/proposal.md", "## Why\n\nTest\n");
+        myFixture.addFileToProject("openspec/changes/empty-preset/.openspec.yaml", "preset: \"\"\ncreated: 2026-12-15\n");
+        myFixture.addFileToProject("openspec/changes/empty-preset/proposal.md", "## Why\n\nTest\n");
+        refreshVfs();
+        try {
+            validator.followReleaseForTest("2.4.1");
+            List<ValidationIssue> unlinked = validator.validateChange("unlinked").issues().stream()
+                    .filter(i -> "change-preset-unusable".equals(i.rule())).toList();
+            assertEquals(1, unlinked.size());
+            assertEquals(ValidationIssue.Severity.ERROR, unlinked.getFirst().severity());
+            assertTrue(unlinked.getFirst().message(), unlinked.getFirst().message().startsWith(
+                    "Change 'unlinked' uses the preset 'nope', which isn't linked. This project doesn't link any presets."));
+            assertTrue(validator.validateChange("empty-preset").issues().stream().anyMatch(i ->
+                    "change-preset-unusable".equals(i.rule()) && i.message().startsWith("Can't tell which preset the change 'empty-preset' uses.")));
+            validator.followReleaseForTest("2.3.0");
+            assertTrue(validator.validateChange("unlinked").issues().stream().noneMatch(i -> "change-preset-unusable".equals(i.rule())));
+        } finally {
+            validator.clearReleaseForTest();
+        }
+    }
+
+    /**
      * A config that links presets and sets no schema (captured: new-change-presets/presets-no-schema): from 2.4.0 a new
      * change gets the first preset's schema, so the "defaults to spec-driven" advisory isn't shown; before 2.4 it is.
      * An empty presets list links nothing, so it shows.

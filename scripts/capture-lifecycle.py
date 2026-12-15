@@ -777,7 +777,9 @@ def capture_new_change_presets(version):
                                  ("m-unlinked", "preset: nope\ncreated: 2026-12-15\n"),
                                  ("m-empty", 'preset: ""\ncreated: 2026-12-15\n'),
                                  ("m-neither", "created: 2026-12-15\n"),
-                                 ("m-preset-unknown-schema", "preset: other\nschema: no-such-schema\ncreated: 2026-12-15\n")):
+                                 ("m-preset-unknown-schema", "preset: other\nschema: no-such-schema\ncreated: 2026-12-15\n"),
+                                 ("m-non-kebab", "preset: Team X\ncreated: 2026-12-15\n"),
+                                 ("m-unparseable", "preset: [team\ncreated: 2026-12-15\n")):
             write(project, f"openspec/changes/{change}/.openspec.yaml", metadata)
             write(project, f"openspec/changes/{change}/proposal.md", PROPOSAL)
             write(project, f"openspec/changes/{change}/specs/cap-a/spec.md", DELTA)

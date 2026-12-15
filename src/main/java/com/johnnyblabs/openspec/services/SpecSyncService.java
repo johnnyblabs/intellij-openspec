@@ -470,32 +470,87 @@ public final class SpecSyncService {
         Object presets = root instanceof Map<?, ?> map ? map.get("presets") : null;
         if (presets == null) return notLinked(List.of());
         if (!(presets instanceof List<?> links)) return RetirementMarkers.PresetVerdict.UNCHECKED;
+        // parsePresetLinks: every link is checked before any is used; one it would refuse stops every command.
         List<String> linked = new ArrayList<>();
         Map<?, ?> owner = null;
         for (Object link : links) {
-            if (!(link instanceof Map<?, ?> entry) || !(entry.get("use") instanceof List<?> use)) {
-                return RetirementMarkers.PresetVerdict.UNCHECKED;
-            }
-            for (Object used : use) {
-                if (!(used instanceof String n)) return RetirementMarkers.PresetVerdict.UNCHECKED;
+            List<String> use = validLink(link);
+            if (use == null) return RetirementMarkers.PresetVerdict.UNCHECKED;
+            for (String n : use) {
+                if (linked.contains(n)) return RetirementMarkers.PresetVerdict.UNCHECKED; // preset_name_conflict
                 linked.add(n);
-                if (n.equals(name) && owner == null) owner = entry;
+                if (n.equals(name)) owner = (Map<?, ?>) link;
             }
         }
         if (owner == null) return notLinked(linked);
-        if (!(owner.get("path") instanceof String folder) || owner.containsKey("repo")) {
-            return RetirementMarkers.PresetVerdict.UNCHECKED;
-        }
+        // A repo link's collection is a checkout only the CLI downloads.
+        if (!(owner.get("path") instanceof String folder)) return RetirementMarkers.PresetVerdict.UNCHECKED;
         Path collection;
         try {
-            Path given = Path.of(folder.replace('\\', '/'));
-            collection = given.isAbsolute() ? given : config.getParent().resolve(given).normalize();
+            collection = config.getParent().resolve(Path.of(folder.replace('\\', '/'))).normalize();
         } catch (java.nio.file.InvalidPathException e) {
             return RetirementMarkers.PresetVerdict.UNCHECKED;
         }
-        return Files.isRegularFile(collection.resolve("presets").resolve(name + ".yaml"))
+        return presetLoads(collection, name)
                 ? new RetirementMarkers.PresetVerdict(RetirementMarkers.PresetKind.LOADS, linked)
                 : RetirementMarkers.PresetVerdict.UNCHECKED;
+    }
+
+    private static final java.util.Set<String> LINK_KEYS = java.util.Set.of("repo", "sha", "path", "use");
+    private static final java.util.regex.Pattern KEBAB = java.util.regex.Pattern.compile("[a-z0-9]+(?:-[a-z0-9]+)*");
+    /** {@code ~} needs a shell, and {@code C:x} is relative to the current folder on that drive. */
+    private static final java.util.regex.Pattern UNUSABLE_PATH = java.util.regex.Pattern.compile("^~|^[A-Za-z]:(?![\\\\/])");
+
+    /**
+     * A link's {@code use} names when {@code parsePresetLink} would accept its shape ({@code links.js}): known keys only,
+     * {@code repo} or a usable {@code path} (not both, no {@code sha} with a path), and kebab-case names listed once;
+     * {@code null} otherwise. A repo's URL and commit hash are left to the CLI.
+     */
+    static @org.jetbrains.annotations.Nullable List<String> validLink(Object link) {
+        if (!(link instanceof Map<?, ?> entry) || !LINK_KEYS.containsAll(entry.keySet())) return null;
+        boolean repo = entry.containsKey("repo"), path = entry.containsKey("path");
+        if (repo == path) return null;
+        if (path && (!(entry.get("path") instanceof String p) || p.strip().isEmpty() || entry.containsKey("sha")
+                || UNUSABLE_PATH.matcher(p).find())) {
+            return null;
+        }
+        if (!(entry.get("use") instanceof List<?> use) || use.isEmpty()) return null;
+        List<String> names = new ArrayList<>();
+        for (Object n : use) {
+            if (!(n instanceof String s) || !KEBAB.matcher(s).matches() || names.contains(s)) return null;
+            names.add(s);
+        }
+        return names;
+    }
+
+    /** The preset fields {@code readPreset} accepts ({@code preset.js} {@code PRESET_FIELDS}). */
+    private static final java.util.Set<String> PRESET_FIELDS = java.util.Set.of("schema", "context", "rules", "operations", "lifecycle");
+
+    /**
+     * Whether {@code readPreset} would load {@code name} from {@code collection}: the file is listed under that exact
+     * name (not one that differs only in case), parses to a map of known fields with a non-blank {@code schema}, and
+     * that schema is the collection's own ({@code schemas/<name>/schema.yaml}) or built in. The preset's settings
+     * aren't checked.
+     */
+    static boolean presetLoads(Path collection, String name) {
+        Path presetsDir = collection.resolve("presets");
+        String file = name + ".yaml";
+        try (var listed = Files.list(presetsDir)) {
+            if (listed.noneMatch(p -> p.getFileName().toString().equals(file))) return false;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+        Object raw;
+        try {
+            raw = com.johnnyblabs.openspec.util.ConfigYaml.load(Files.readString(presetsDir.resolve(file),
+                    java.nio.charset.StandardCharsets.UTF_8), false);
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+        if (!(raw instanceof Map<?, ?> fields) || !PRESET_FIELDS.containsAll(fields.keySet())) return false;
+        if (!(fields.get("schema") instanceof String schema) || schema.isBlank()) return false;
+        return Files.isRegularFile(collection.resolve("schemas").resolve(schema).resolve("schema.yaml"))
+                || BUILT_IN_SCHEMAS.contains(schema);
     }
 
     /** The only schema built into every release that retires (1.8.0 through 2.2.0). */

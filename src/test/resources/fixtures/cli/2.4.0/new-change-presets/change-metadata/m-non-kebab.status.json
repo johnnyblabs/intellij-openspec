@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_not_linked",
+      "message": "Change 'm-non-kebab' uses the preset 'Team X', which isn't linked. Linked presets: team, other.",
+      "target": "preset",
+      "fix": "Link it again with: openspec preset add <preset> <repo-or-path>"
+    }
+  ]
+}

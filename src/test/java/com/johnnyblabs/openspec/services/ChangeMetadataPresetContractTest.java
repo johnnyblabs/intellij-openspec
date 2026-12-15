@@ -29,7 +29,7 @@ class ChangeMetadataPresetContractTest {
     static final List<String> CAPTURED = FixtureVersions.versionsWith("new-change-presets/change-metadata",
             List.of("2.3.0", "2.4.0", "2.4.1"));
     static final List<String> CHANGES = List.of("m-preset", "m-both", "m-unlinked", "m-empty", "m-neither",
-            "m-preset-unknown-schema");
+            "m-preset-unknown-schema", "m-non-kebab", "m-unparseable");
 
     @TempDir
     Path tmp;
@@ -59,6 +59,7 @@ class ChangeMetadataPresetContractTest {
     void theMetadataCarriesThePresetAsWritten() {
         for (String v : CAPTURED) {
             for (String c : CHANGES) {
+                if (c.equals("m-unparseable")) continue; // not YAML: the metadata parser reports it, as before
                 String raw = text(v, "change-metadata/" + c + ".openspec.yaml");
                 Object written = ((Map<?, ?>) CliYaml.load(raw)).get("preset");
                 assertEquals(written instanceof String s ? s : null, metadata(v, c).getPreset(), v + " " + c);
@@ -112,20 +113,22 @@ class ChangeMetadataPresetContractTest {
         }
     }
 
-    /** An unparseable file that mentions a preset is unreadable, as upstream's loadChangePreset tests it. */
+    /** The validator's half: 2.4's validate refuses the same changes with the same text (captured: m-*.validate.json). */
     @Test
-    void anUnparseableFileMentioningAPresetIsUnreadable() throws Exception {
-        String refusal = RetirementMarkers.presetRefusal("preset: [team\n", check("2.4.1"), "c", "/p/.openspec.yaml", "2.4.1");
-        assertEquals("Can't tell which preset the change 'c' uses. Fix preset in /p/.openspec.yaml.", refusal);
-        assertNull(RetirementMarkers.presetRefusal("schema: [x\n", check("2.4.1"), "c", "/p", "2.4.1"));
-    }
-
-    /** A name that isn't kebab-case shows as <preset> in the fix, as upstream's isKebabId decides. */
-    @Test
-    void aNonKebabNameIsNotRepeatedInTheFix() throws Exception {
-        String refusal = RetirementMarkers.presetRefusal("preset: Team X\n", check("2.4.1"), "c", "/p", "2.4.1");
-        assertTrue(refusal.endsWith("Link it again with: openspec preset add <preset> <repo-or-path>"), refusal);
-        assertTrue(refusal.startsWith("Change 'c' uses the preset 'Team X', which isn't linked. Linked presets: team, other."),
-                refusal);
+    void validateRefusesTheSameChangesInTheSameWords() throws Exception {
+        for (String v : FixtureVersions.atLeast(CAPTURED, OperationLifecycle.PRESET_FLOOR)) {
+            RetirementMarkers.SchemaCheck check = check(v);
+            for (String c : CHANGES) {
+                JsonObject validate = JsonParser.parseString(text(v, "change-metadata/" + c + ".validate.json")).getAsJsonObject();
+                String refusal = RetirementMarkers.presetRefusal(text(v, "change-metadata/" + c + ".openspec.yaml"), check, c,
+                        "/fixture/demo-project/openspec/changes/" + c + "/.openspec.yaml", v);
+                if (validate.has("status") && validate.get("status").isJsonArray() && !validate.getAsJsonArray("status").isEmpty()) {
+                    JsonObject first = validate.getAsJsonArray("status").get(0).getAsJsonObject();
+                    assertEquals(first.get("message").getAsString() + " " + first.get("fix").getAsString(), refusal, v + " " + c);
+                } else {
+                    assertNull(refusal, v + " " + c + ": validate didn't refuse it");
+                }
+            }
+        }
     }
 }

@@ -12,17 +12,17 @@ The first issue decides a marker's reason, and the refinement's comes after ever
 
 `readBooleanMarker` (`dist/utils/change-metadata.js`) honors a valid marker only when its schema loads: with `preset:`, `loadLinkedPreset`, else the schema check as before. The preset wins over `schema:` (captured: `marker-preset-over-unknown-schema` deletes the spec).
 
-Every 2.4 command first prepares every linked preset and fails on a missing collection (`prepareLinkedPresets`). So for a marker, the question left is whether the change's preset is linked.
+Every 2.4 command first prepares every linked preset and fails on a missing collection (`prepareLinkedPresets`). So for a marker, the question left is whether the change's preset is linked and loads.
 
 ## Decisions
 
 ### A preset check beside the schema check
 
 `RetirementMarkers.SchemaCheck` gains a default `preset(String name)`: a verdict on the preset as `loadLinkedPreset` would reach it.
-- **LOADS:** the name is linked by a `path:` link whose folder holds `presets/<name>.yaml`.
+- **LOADS:** the name is linked by a `path:` link whose folder lists `presets/<name>.yaml` under that exact name, and that file has only a preset's fields and a schema that is the collection's own or built in (`readPreset`).
 - **NOT_LINKED:** the links parse and don't name it.
 - **CANNOT_LOAD:** in every other case:
-  - the config can't be read, or its links don't parse;
+  - a config with a `presets` key that doesn't parse, or links whose shape `parsePresetLinks` refuses (unknown keys, `sha` with `path`, a `~` path, non-kebab or repeated names);
   - a `repo:` link, whose checkout only the CLI downloads;
   - a missing folder or preset file.
 
@@ -32,7 +32,7 @@ Every 2.4 command first prepares every linked preset and fails on a missing coll
 
 On 2.4 `archive` and `validate` call `loadChangePreset` before anything else (`dist/core/archive.js`, `dist/commands/validate.js`). So a change whose preset isn't linked, or is empty or not a string, is refused whole, marker or not (captured: `retire/marker-preset-unlinked`, `marker-preset-empty`, `marker-preset-not-string`, `marker-preset-no-links`).
 
-`RetirementMarkers.presetRefusal(raw, check, changeName, metadataPath)` gives that refusal as the CLI prints it, message then fix:
+`RetirementMarkers.presetRefusal(raw, check, changeName, metadataPath, release)` gives that refusal in the CLI's words, the message and fix joined with a space as the plugin reports every CLI refusal (the CLI prints `Fix:` on a line of its own):
 - **Not linked:** "Change '<c>' uses the preset '<p>', which isn't linked. Linked presets: <names>." (or "This project doesn't link any presets.") with "Link it again with: openspec preset add <p> <repo-or-path>";
 - **Unreadable:** "Can't tell which preset the change '<c>' uses." with "Fix preset in <metadata path>.".
 
@@ -59,7 +59,7 @@ These follow zod 4's first issue, confirmed by running the cached package:
 
 ### Not in this change
 
-- **The sync preview's copied root breaks a relative preset link** (`CliArchiveMerge` copies `config.yaml` verbatim). That is #884's scope: the copy must keep a relative `path:` working.
+- **The sync preview's copied root breaks a relative preset link** (`CliArchiveMerge` copies `config.yaml` verbatim). A separate tracked change owns that: the copy must keep a relative `path:` working.
 - **`TaskFiles` resolves a change's schema from `schema:` for `apply.tracks`**, where 2.4 takes the preset's schema. This is tracked separately.
 - **The "no schema" advisory has no upstream counterpart:** `validate` prints nothing about a config without a schema on any release (captured: `presets-no-schema/`). It stays a plugin advisory, recorded in `docs/cli-parity.md`, and stands down where its text would be wrong.
 

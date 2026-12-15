@@ -364,7 +364,9 @@ public final class BuiltInValidator {
         // than the CLI: a genuine typo still warns when the CLI is present to supply the real set.
         // From 2.4.0 a change's preset decides its schema, and the CLI checks no `schema:` beside it.
         boolean usesPreset = change.getMetadata() != null && change.getMetadata().getPreset() != null
+                && !change.getMetadata().getPreset().isEmpty()
                 && com.johnnyblabs.openspec.services.RetirementMarkers.presetRules(release());
+        presetRefusal(changePath, issues);
         if (knownSetIsAuthoritative() && !usesPreset
                 && change.getMetadata() != null && change.getMetadata().getSchema() != null) {
             String changeSchema = change.getMetadata().getSchema();
@@ -463,18 +465,36 @@ public final class BuiltInValidator {
 
             @Override
             public com.johnnyblabs.openspec.services.RetirementMarkers.PresetVerdict preset(String name) {
-                return check.preset(name);
+                var v = check.preset(name);
+                return v.kind() == com.johnnyblabs.openspec.services.RetirementMarkers.PresetKind.CANNOT_LOAD
+                        ? new com.johnnyblabs.openspec.services.RetirementMarkers.PresetVerdict(
+                                com.johnnyblabs.openspec.services.RetirementMarkers.PresetKind.LOADS, v.linked()) : v;
             }
         };
     }
 
-    /** Whether the project's config links presets and the followed release reads them (2.4.0+). */
-    private boolean linksPresetsOnThisRelease() {
-        if (!com.johnnyblabs.openspec.services.RetirementMarkers.presetRules(release())) return false;
-        VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
-        VirtualFile file = root == null ? null : root.findChild("config.yaml");
-        if (file == null && root != null) file = root.findChild("config.yml");
-        String text = file == null ? null : readFile(file);
+    /**
+     * From 2.4.0 {@code openspec validate} refuses a change whose preset isn't linked or can't be read before anything
+     * else ({@code loadChangePreset}): an ERROR in the CLI's words and fix ({@code change-preset-unusable}).
+     */
+    private void presetRefusal(String changePath, List<ValidationIssue> issues) {
+        if (!com.johnnyblabs.openspec.services.RetirementMarkers.presetRules(release())) return;
+        VirtualFile changeDir = changeDir(changePath);
+        VirtualFile yaml = changeDir == null ? null : changeDir.findChild(".openspec.yaml");
+        String raw = yaml == null ? null : readFile(yaml);
+        if (raw == null) return;
+        String refusal = com.johnnyblabs.openspec.services.RetirementMarkers.presetRefusal(raw,
+                project.getService(com.johnnyblabs.openspec.services.SpecSyncService.class).schemaCheck(),
+                changeDir.getName(), yaml.getPath(), release());
+        if (refusal != null) {
+            issues.add(new ValidationIssue(ValidationIssue.Severity.ERROR, yaml.getPath(), 1, refusal, "change-preset-unusable"));
+        }
+    }
+
+    /** Whether {@code configFile} links presets and the followed release reads them (2.4.0+). */
+    private boolean linksPresetsOnThisRelease(@org.jetbrains.annotations.Nullable VirtualFile configFile) {
+        if (configFile == null || !com.johnnyblabs.openspec.services.RetirementMarkers.presetRules(release())) return false;
+        String text = readFile(configFile);
         return text != null && com.johnnyblabs.openspec.util.ConfigYaml.linksPresets(text);
     }
 
@@ -630,7 +650,7 @@ public final class BuiltInValidator {
 
         // From 2.4.0 a config that links presets gives a new change the first preset's schema, not spec-driven, so the
         // advisory's text would be wrong: no advisory then. (Upstream has none: validate prints nothing on a config.)
-        if ((config.getSchema() == null || config.getSchema().isEmpty()) && !linksPresetsOnThisRelease()) {
+        if ((config.getSchema() == null || config.getSchema().isEmpty()) && !linksPresetsOnThisRelease(configFile)) {
             // INFO, not WARNING/ERROR. `openspec validate` reports no config.yaml content issues and is clean for a
             // missing schema — upstream tolerates its absence and defaults to `spec-driven`. A WARNING
             // squiggle on a file the CLI accepts would be stricter than the client the plugin wraps, so

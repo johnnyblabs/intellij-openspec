@@ -298,4 +298,29 @@ class ExploreContextServiceTest {
                     ExploreContextService.capabilitiesFromWalk(specs));
         }
     }
+
+    /**
+     * A change naming a preset beside a schema: from 2.4.0 its heading names the preset, before it the schema. With no
+     * CLI the context follows the plugin's target release, as the rest of the plugin does.
+     */
+    @Test
+    void theHeadingFollowsTheFollowedRelease(@org.junit.jupiter.api.io.TempDir Path dir) throws IOException {
+        CliDetectionService detection = org.mockito.Mockito.mock(CliDetectionService.class);
+        when(project.getService(ConfigService.class)).thenReturn(configService);
+        when(project.getService(ChangeService.class)).thenReturn(changeService);
+        when(project.getService(AiToolDetectionService.class)).thenReturn(aiToolDetectionService);
+        org.mockito.Mockito.lenient().when(project.getService(CliDetectionService.class)).thenReturn(detection);
+        org.mockito.Mockito.lenient().when(project.getBasePath()).thenReturn(dir.toString());
+        when(configService.getConfig()).thenReturn(null);
+        when(aiToolDetectionService.getDetectedTools()).thenReturn(List.of());
+        Change change = new Change("m-both", dir.resolve("openspec/changes/m-both").toString());
+        change.setMetadata(ChangeMetadata.fromMap(java.util.Map.of("preset", "other", "schema", "local-flow")));
+        Files.createDirectories(dir.resolve("openspec/changes/m-both"));
+        when(changeService.getActiveChanges()).thenReturn(List.of(change));
+        org.mockito.Mockito.lenient().when(detection.isAvailable()).thenReturn(false);
+
+        String target = com.johnnyblabs.openspec.util.PluginVersions.targetCliVersion();
+        String expected = RetirementMarkers.presetRules(target) ? "(preset other)" : "(local-flow)";
+        assertTrue(service.assembleContext().contains("### m-both " + expected), "following " + target);
+    }
 }

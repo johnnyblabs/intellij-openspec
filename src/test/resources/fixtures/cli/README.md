@@ -1230,6 +1230,8 @@ The steps run in order, each with `.exit`, any `.stderr`, and for a created chan
 - `m-unlinked` (`preset: nope`): on 2.4.x all three exit 1, `preset_not_linked` "Change 'm-unlinked' uses the preset 'nope', which isn't linked. Linked presets: team, other."
 - `m-empty` (`preset: ""`): on 2.4.x all three exit 1, `preset_unreadable`.
 - `m-preset-unknown-schema` (`preset: other` beside `schema: no-such-schema`): on 2.4.x `validate` passes with no issue, since the schema beside a preset isn't checked.
+- `m-non-kebab` (`preset: Team X`): on 2.4.x `preset_not_linked`, whose fix names `<preset>` rather than a name that isn't kebab-case.
+- `m-unparseable` (`preset: [team`, not valid YAML): on 2.4.x `preset_unreadable`, as upstream tests the text for a `preset:` key; on 2.3.0 "Invalid YAML in metadata file".
 - `m-neither` (`created:` only): `status` and `instructions` exit 1, "Invalid metadata", whose issue on 2.4.x is the custom `schema or preset is required` and on 2.3.0 `expected string`. `validate` passes on both.
 - On 2.3.0 every preset-only change fails `status` and `instructions` the same way, and `validate` passes with the unrecognized-key warning.
 

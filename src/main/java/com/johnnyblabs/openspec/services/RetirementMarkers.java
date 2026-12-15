@@ -234,7 +234,7 @@ public final class RetirementMarkers {
         PresetVerdict verdict = schemas.preset(preset);
         if (verdict.kind() != PresetKind.NOT_LINKED) return null;
         return notLinked(changeName, preset, verdict.linked()) + " Link it again with: openspec preset add "
-                + (KEBAB.matcher(preset).find() ? preset : "<preset>") + " <repo-or-path>";
+                + (KEBAB.matcher(preset).matches() ? preset : "<preset>") + " <repo-or-path>";
     }
 
     /** Captured: change-metadata/m-empty, retire/marker-preset-empty. */
@@ -250,8 +250,20 @@ public final class RetirementMarkers {
 
     /** Upstream's {@code sanitizeInline(text, 100)}: control and bidi runs become a space, trimmed, cut at 100 with "…". */
     static String inline(String text) {
-        String flat = text.replaceAll("[\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u206f]+", " ").strip();
+        String flat = jsTrim(text.replaceAll("[\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u206f]+", " "));
         return flat.length() > 100 ? flat.substring(0, 100) + "…" : flat;
+    }
+
+    /** JavaScript's {@code trim()}: its whitespace includes U+00A0 and U+FEFF, which Java's {@code strip()} keeps. */
+    static String jsTrim(String text) {
+        int start = 0, end = text.length();
+        while (start < end && jsSpace(text.charAt(start))) start++;
+        while (end > start && jsSpace(text.charAt(end - 1))) end--;
+        return text.substring(start, end);
+    }
+
+    private static boolean jsSpace(char c) {
+        return Character.isWhitespace(c) || Character.isSpaceChar(c) || c == '\uFEFF';
     }
 
     private static Failure typeFailure(String field, String expected, @Nullable Object value, boolean present) {
