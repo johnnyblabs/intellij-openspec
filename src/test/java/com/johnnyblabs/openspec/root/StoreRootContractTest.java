@@ -120,7 +120,7 @@ class StoreRootContractTest {
             "store-flag-other-store-in-a-dedicated-project", "unbound-hint-with-registry-remote",
             "unbound-hint-with-metadata-remote", "binding-checkout-metadata-unreadable", "binding-checkout-is-a-file",
             "binding-empty", "binding-non-string-store", "binding-non-string-path", "binding-empty-project",
-            "binding-relative-path", "dedicated-bound-through-a-link", "unbound-hint-with-unreadable-registry",
+            "binding-relative-path", "dedicated-bound-through-a-link", "binding-folder-unreadable", "unbound-hint-with-unreadable-registry",
             "bound-with-unreadable-registry");
 
     /** Every release before 2.4.0 has one name set holding the map layouts; from 2.4.0 it gains exactly the dedicated ones. */
@@ -241,7 +241,24 @@ class StoreRootContractTest {
                 CoordinationPaths.resolve(Map.of("XDG_DATA_HOME", dataHome.toString())::get, false, null),
                 version);
 
-        RootResolution actual = RootResolver.resolve(w.resolve(scenario.get("cwd").getAsString()), inputs);
+        RootResolution actual;
+        JsonElement unreadable = scenario.get("local_unreadable");
+        if (unreadable != null && unreadable.getAsBoolean()) {
+            // The capture ran with openspec/.local unreadable; replay it so, where the file system has permissions.
+            Path local = w.resolve(cwd).resolve("openspec/.local");
+            org.junit.jupiter.api.Assumptions.assumeTrue(
+                    Files.getFileStore(local).supportsFileAttributeView(java.nio.file.attribute.PosixFileAttributeView.class),
+                    "no POSIX permissions here");
+            Files.setPosixFilePermissions(local, java.util.Set.of());
+            try {
+                org.junit.jupiter.api.Assumptions.assumeFalse(Files.isReadable(local), "this user reads it anyway");
+                actual = RootResolver.resolve(w.resolve(cwd), inputs);
+            } finally {
+                Files.setPosixFilePermissions(local, java.nio.file.attribute.PosixFilePermissions.fromString("rwxr-xr-x"));
+            }
+        } else {
+            actual = RootResolver.resolve(w.resolve(cwd), inputs);
+        }
 
         JsonObject context = scenario.getAsJsonObject("context");
         JsonElement root = context.get("root");
@@ -275,6 +292,12 @@ class StoreRootContractTest {
                     String ours = norm(actual.problem().message());
                     assertTrue(ours.startsWith(prefix), ours + "\n(expected it to start with: " + prefix + ")");
                     assertFalse(ours.substring(prefix.length()).isBlank(), "the parser's detail is missing: " + ours);
+                    if (!message.contains("\n")) {
+                        // A one-line message (the binding's) stays one line, closed as the CLI closes it.
+                        assertFalse(ours.contains("\n"), "the parser's detail runs past one line: " + ours);
+                        String close = message.substring(message.length() - 2);
+                        assertTrue(ours.endsWith(close), ours + "\n(expected it to end with: " + close + ")");
+                    }
                 } else {
                     assertEquals(message, norm(actual.problem().message()), "problem message");
                 }

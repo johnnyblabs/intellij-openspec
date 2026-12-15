@@ -53,7 +53,7 @@ class ReleaseListLiteralHygieneTest {
             Map.entry("CoordinationServiceWindowTest|1.5.0,1.6.0", "version-gate samples, not captures"),
             Map.entry("FailedInitNoticeContractTest|2.0.0,2.1.1,2.2.0,1.17.0", "releases the 2.1.0-only hint must skip: samples"),
             Map.entry("LegacyCleanupDialogTest|2.0.0,1.17.0", "releases before the 2.1 prompt: gate samples"),
-            Map.entry("StoreRootContractTest|1.5.0,1.7.0,1.13.0,1.13.1,2.1.1,2.2.0,2.3.0",
+            Map.entry("StoreRootContractTest|1.5.0,1.7.0,1.13.0,1.13.1,2.1.1,2.2.0,2.3.0,2.4.0,2.4.1",
                     "the required floor, checked one release at a time"),
             Map.entry("HelpSweepContractTest|1.3.1,1.4.1,1.5.0,1.6.0,1.7.0,1.8.0,1.9.0,1.10.0,1.11.0,1.12.0,1.13.2,1.14.3,1.15.0,"
                     + "1.16.1,1.17.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0", "the required floor, also named in its failure message"),

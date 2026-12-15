@@ -273,10 +273,11 @@ public final class RootResolver {
     }
 
     static Binding readBinding(Path file) {
-        // ENOENT and ENOTDIR (openspec/.local is a file) are "no binding"; any other failure is unreadable.
+        // ENOENT and ENOTDIR (openspec/.local is a file) are "no binding"; anything else, such as a .local the user
+        // can't read, is unreadable, as the CLI's read fails with EACCES. notExists is false when access is denied.
         Path local = file.getParent();
-        if (Files.exists(local) && !Files.isDirectory(local)) return Binding.NONE;
-        if (!Files.exists(file)) return Binding.NONE;
+        if (Files.isRegularFile(local)) return Binding.NONE;
+        if (Files.notExists(file)) return Binding.NONE;
         if (Files.isDirectory(file)) return Binding.unreadable("EISDIR: illegal operation on a directory, read");
         String text;
         try {
@@ -304,6 +305,14 @@ public final class RootResolver {
                 nonEmpty(map.get("project")));
     }
 
+    private static String normalizedJoin(String written) {
+        try {
+            return Path.of(written).resolve(".openspec-store").resolve("store.yaml").normalize().toString();
+        } catch (InvalidPathException e) {
+            return written + java.io.File.separator + ".openspec-store" + java.io.File.separator + "store.yaml";
+        }
+    }
+
     private static @Nullable String nonEmpty(@Nullable Object value) {
         return value instanceof String s && !s.isEmpty() ? s : null;
     }
@@ -324,7 +333,8 @@ public final class RootResolver {
             return new Checkout(null, written + " does not exist.");
         }
         if (!Files.exists(checkout)) return new Checkout(null, written + " does not exist.");
-        String metadataPath = written + java.io.File.separator + ".openspec-store" + java.io.File.separator + "store.yaml";
+        // path.join: normalized, so "x/" and "./x" read as the CLI writes them.
+        String metadataPath = normalizedJoin(written);
         if (!Files.isDirectory(checkout)) {
             return new Checkout(null, written + " has unreadable store metadata: ENOTDIR: not a directory, open '"
                     + metadataPath + "'");

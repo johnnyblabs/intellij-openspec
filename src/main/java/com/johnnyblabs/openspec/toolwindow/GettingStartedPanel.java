@@ -235,10 +235,11 @@ public class GettingStartedPanel extends JPanel implements Disposable {
         return com.johnnyblabs.openspec.root.RootProvenance.problemText(problem);
     }
 
-    /** "Copy fix", for a problem whose fix the CLI gives with a recovery: the CLI's fix, verbatim, to paste into an agent. */
+    /** "Copy Fix", for a problem the CLI leaves to an agent: the CLI's fix, verbatim, to paste into the agent. */
     static @org.jetbrains.annotations.Nullable JButton copyFixButton(RootResolution.Problem problem) {
         String fix = problem.fix();
-        if (problem.recovery() == null || fix == null || fix.isBlank()) return null;
+        // Only an agent's fix is worth pasting: the others tell an agent to stop and ask the user, who is reading.
+        if (!problem.agentRecovery() || fix == null || fix.isBlank()) return null;
         JButton button = new JButton("Copy Fix");
         button.setToolTipText(fix);
         button.addActionListener(e -> com.intellij.openapi.ide.CopyPasteManager.getInstance()

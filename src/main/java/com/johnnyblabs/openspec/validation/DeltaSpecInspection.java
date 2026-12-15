@@ -37,7 +37,8 @@ public class DeltaSpecInspection extends LocalInspectionTool {
     public ProblemDescriptor @NotNull [] checkFile(@NotNull PsiFile file,
                                                      @NotNull InspectionManager manager,
                                                      boolean isOnTheFly) {
-        if (!OpenSpecFileUtil.isDeltaSpecFile(file.getVirtualFile())) {
+        if (!OpenSpecFileUtil.isDeltaSpecFile(file.getVirtualFile())
+                || OpenSpecFileUtil.isLocalState(file.getVirtualFile(), file.getProject())) {
             return ProblemDescriptor.EMPTY_ARRAY;
         }
 

@@ -485,9 +485,28 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
         assertTrue(OpenSpecFileUtil.isUnderOpenSpec(own, getProject()));
         assertFalse("the CLI never reads openspec/.local/", OpenSpecFileUtil.isUnderOpenSpec(clone, getProject()));
         assertFalse(OpenSpecFileUtil.isUnderOpenSpec(clone.getParent(), getProject()));
+
+        // The inspections ask the same: a malformed spec is flagged beside the planning tree, not in the clone.
+        String malformed = "# Broken\n\n## Requirements\n\n### Requirement: No keyword\nIt has no keyword.\n";
+        Files.writeString(base.resolve("openspec/specs/own/spec.md"), malformed);
+        Files.writeString(base.resolve("openspec/.local/demo/openspec/specs/cap-a/spec.md"), malformed);
+        VfsUtil.markDirtyAndRefresh(false, false, false, own, clone);
+        assertTrue("the planning tree's spec is inspected", inspect(own) > 0);
+        assertEquals("the clone's spec is not", 0, inspect(clone));
+        assertFalse(OpenSpecFileUtil.isLocalState(own, getProject()));
+        assertTrue(OpenSpecFileUtil.isLocalState(clone, getProject()));
     }
 
     // ---- Helpers ----------------------------------------------------------------------------------------------------
+
+    private int inspect(VirtualFile file) {
+        return com.intellij.openapi.application.ReadAction.compute(() -> {
+            var psi = com.intellij.psi.PsiManager.getInstance(getProject()).findFile(file);
+            var problems = new com.johnnyblabs.openspec.validation.SpecFormatInspection().checkFile(psi,
+                    com.intellij.codeInspection.InspectionManager.getInstance(getProject()), false);
+            return problems == null ? 0 : problems.length;
+        });
+    }
 
     /** A healthy store at {@code <machine>/stores/<dir>}, registered as {@code id}, with one main spec. */
     private Path store(String id, String dir) throws Exception {

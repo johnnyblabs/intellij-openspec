@@ -19,7 +19,8 @@ public class OpenSpecLineMarkerProvider implements LineMarkerProvider {
     @Override
     public @Nullable LineMarkerInfo<?> getLineMarkerInfo(@NotNull PsiElement element) {
         if (element.getContainingFile() == null
-                || !OpenSpecFileUtil.isSpecFile(element.getContainingFile().getVirtualFile())) {
+                || !OpenSpecFileUtil.isSpecFile(element.getContainingFile().getVirtualFile())
+                || OpenSpecFileUtil.isLocalState(element.getContainingFile().getVirtualFile(), element.getProject())) {
             return null;
         }
 

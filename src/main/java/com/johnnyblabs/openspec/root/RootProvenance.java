@@ -41,9 +41,12 @@ public final class RootProvenance {
     public static @Nullable String treeTooltip(RootResolution r, @Nullable Path projectBase) {
         if (isLocal(r, projectBase)) return null;
         if (r.binding() != null) {
+            // Only a checkout in openspec/.local is certainly untracked: bind writes that folder's .gitignore. A
+            // checkout bound elsewhere may be anything, a submodule included.
+            boolean inLocalState = r.root().startsWith(r.binding().getParent());
             return "Specs live in " + r.openspecDir() + ", this project's own checkout of store '" + r.storeId()
-                    + "' (bound in " + r.binding() + "), not tracked by this project's version control. "
-                    + commitAdvice(r);
+                    + "' (bound in " + r.binding() + ")" + (inLocalState ? ", not tracked by this project's version control"
+                    : "") + ". " + commitAdvice(r);
         }
         return "Specs live in " + r.openspecDir() + ", outside this project. " + commitAdvice(r);
     }
@@ -88,6 +91,8 @@ public final class RootProvenance {
      */
     public static String problemText(RootResolution.Problem problem) {
         if (problem.agentRecovery()) return problem.message() + " " + AGENT_ADVICE;
+        // The CLI words this fix for an agent ("Stop and tell the user"); the card speaks to the user.
+        if (RootResolver.BINDING_INVALID_FIX.equals(problem.fix())) return problem.message() + " " + USER_BINDING_ADVICE;
         String fix = problem.fix();
         return fix == null || fix.isBlank() || problem.message().contains(fix)
                 ? problem.message() : problem.message() + " " + fix;
@@ -95,19 +100,28 @@ public final class RootProvenance {
 
     /** What the card says for an agent's fix, in the CLI's terms: it names {@code openspec store bind}, nothing more. */
     public static final String AGENT_ADVICE = "Ask your AI agent to create the checkout and run openspec store bind"
-            + " <path>. Copy its instructions below.";
+            + " <path>, or bind a separate checkout you already have (not the registered one). Copy the agent's"
+            + " instructions below.";
 
-    /** The tree's one-line hint: the title and the CLI's message; a problem with a recovery keeps its fix for the tooltip. */
+    /** The binding fix, for the user it asks the agent to stop for. */
+    public static final String USER_BINDING_ADVICE = "The old checkout may hold uncommitted planning work, so nothing"
+            + " replaces it on its own. Once you've checked it, run openspec store unbind, then openspec store bind <path>.";
+
+    /**
+     * The tree's one-line hint. An agent's problem is its title alone (the CLI's message says the same); another with a
+     * recovery is the title and the CLI's message, its next step kept for the tooltip; any other is the title and text.
+     */
     public static String problemHint(RootResolution.Problem problem) {
         String title = problemTitle(problem);
+        if (problem.agentRecovery()) return title;
         return problem.recovery() != null ? title + ": " + problem.message() : title + ": " + problemText(problem);
     }
 
-    /** The hint's tooltip: the CLI's message and fix, word for word. */
+    /** The hint's tooltip: an agent's problem gives the CLI's message and fix word for word; another, the card's text. */
     public static String problemHintTooltip(RootResolution.Problem problem) {
         String fix = problem.fix();
-        return problem.recovery() == null || fix == null || fix.isBlank() ? problemHint(problem)
-                : problem.message() + " " + fix;
+        if (problem.agentRecovery() && fix != null && !fix.isBlank()) return problem.message() + " " + fix;
+        return problem.recovery() == null ? problemHint(problem) : problemText(problem);
     }
 
     private static String where(RootResolution r) {

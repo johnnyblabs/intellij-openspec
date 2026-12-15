@@ -38,7 +38,7 @@
 
 ## 5. Review
 
-- [ ] 5.1 `change-review plan` findings folded in.
+- [x] 5.1 `change-review plan` findings folded in.
   - openspec-guru, the CLI-fidelity audit of the proposal:
     - the `.local/` exclusion isn't gated, since no release reads it (captured on every release);
     - the hint's remote and an unreadable registry, both captured;
@@ -56,4 +56,17 @@
     - Direct API provider check: no provider;
     - the workflow ↔ UI parity audit: no workflow-bound action.
 - [ ] 5.2 `change-review pr`, mutations through `scripts/mutation-check.py`
+  - openspec-guru, the CLI-fidelity audit of the code:
+    - fixed: inspections, annotators and line markers didn't consult `.local/` (they check file names only), so the CHANGELOG's claim was false. They now share `OpenSpecFileUtil.isLocalState`, and a platform test runs the spec inspection on both sides;
+    - fixed: a `.local/` the user can't read was read as no binding, which tells the agent to create a checkout. The CLI reports it unreadable (recovery `user`); captured as `binding-folder-unreadable` and replayed with the same permission;
+    - fixed: a `recovery: user` fix is written for an agent ("Stop and tell the user"). The card and tooltip now give the user the next step, and Copy Fix is offered only for an agent's problem;
+    - fixed: the tooltip says "not tracked by this project's version control" only for a checkout in `.local/`, where bind writes the `.gitignore`; the docs say Git ignores `.local/<id>` once bound; the unbound hint no longer repeats itself; the advice mentions binding an existing checkout (not the registered one);
+    - fixed: the metadata path in a checkout problem is joined and normalized, as `path.join` does;
+    - not fixed, recorded: the unbound hint reads the registry leniently, where upstream validates the whole registry and drops the hint on any schema error (an empty or non-string `remote`, an id that isn't kebab-case). Only the Copy Fix text differs, and only for a registry the CLI itself wouldn't write.
+  - generic code review:
+    - fixed: a project opened through a link (or `/tmp` for `/private/tmp`) missed binding events, because the watched `.local` was canonical; the project's own `.local` now keeps the IDE's spelling (`localStateFolder`);
+    - fixed: with a parent folder declaring the checkout and no `.local` yet, that folder's children weren't loaded, so its creation raised no event;
+    - the `.local/` inspection finding, as above.
+  - intellij-code-reviewer: no platform findings. Not covered by a test: an external `openspec store bind` creating `.local/` (the platform test writes through the VFS); left to the manual run with uiSmoke.
+  - test-engineer AUDIT: the card's Copy Fix and the hint's tooltip now tested from a real resolution; the parent-folder watch roots and the `.local` boundary unit-tested; the binding's one-line YAML error checked to its closing `).`; the fixtures README's stale known-gap line fixed. `bind.json` stays evidence only.
 - [ ] 5.3 The full build and `openspec validate --all --strict`

@@ -411,10 +411,11 @@ class World:
         self.write("stores/demo-garbled/.openspec-store/store.yaml", "id: [unclosed\n")
         self.write("notadir.txt", "a file, not a checkout\n")
         for project in ("dgarbledmeta", "dfilepath", "dempty", "dnumstore", "dlistpath", "demptyproject",
-                        "drelative"):
+                        "drelative", "dnoaccess"):
             self.write(f"{project}/openspec/config.yaml", dedicated)
         self.write_binding("dgarbledmeta", "demo", "stores/demo-garbled")
         self.write_binding("dfilepath", "demo", "notadir.txt")
+        self.write_binding("dnoaccess", "demo", "stores/demo-two")
         self.write("dempty/openspec/.local/store-checkout.yaml", "")
         self.write("dnumstore/openspec/.local/store-checkout.yaml",
                    f"version: 1\nstore: 7\npath: {self.w / 'stores/demo-two'}\nproject: {self.w / 'dnumstore'}\n")
@@ -440,6 +441,15 @@ class World:
         self.context("binding-empty-project", "demptyproject", phase)
         self.context("binding-relative-path", "drelative", phase)
         self.context("dedicated-bound-through-a-link", "dlink", phase)
+        # A .local the user can't read: the binding is unreadable, not missing. Readable again straight after, so the
+        # world listing and clean-up see it.
+        local = self.w / "dnoaccess/openspec/.local"
+        local.chmod(0)
+        try:
+            self.context("binding-folder-unreadable", "dnoaccess", phase)
+        finally:
+            local.chmod(0o755)
+        self.scenarios[-1]["local_unreadable"] = True
 
         # An unreadable registry drops the unbound fix's hint.
         self.registry.write_text("stores: [unclosed\n")

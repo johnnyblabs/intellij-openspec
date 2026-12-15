@@ -24,7 +24,8 @@ public class SpecFormatInspection extends LocalInspectionTool {
     public ProblemDescriptor @NotNull [] checkFile(@NotNull PsiFile file,
                                                      @NotNull InspectionManager manager,
                                                      boolean isOnTheFly) {
-        if (!OpenSpecFileUtil.isSpecFile(file.getVirtualFile())) {
+        if (!OpenSpecFileUtil.isSpecFile(file.getVirtualFile())
+                || OpenSpecFileUtil.isLocalState(file.getVirtualFile(), file.getProject())) {
             return ProblemDescriptor.EMPTY_ARRAY;
         }
 

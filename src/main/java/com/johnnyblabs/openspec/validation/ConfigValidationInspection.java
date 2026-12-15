@@ -7,6 +7,7 @@ import com.intellij.psi.PsiFile;
 import org.jetbrains.annotations.NotNull;
 import com.johnnyblabs.openspec.util.ConfigYaml;
 import com.johnnyblabs.openspec.util.CliYaml;
+import com.johnnyblabs.openspec.util.OpenSpecFileUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +18,8 @@ public class ConfigValidationInspection extends LocalInspectionTool {
     public ProblemDescriptor @NotNull [] checkFile(@NotNull PsiFile file,
                                                      @NotNull InspectionManager manager,
                                                      boolean isOnTheFly) {
-        if (file.getVirtualFile() == null) return ProblemDescriptor.EMPTY_ARRAY;
+        if (file.getVirtualFile() == null
+                || OpenSpecFileUtil.isLocalState(file.getVirtualFile(), file.getProject())) return ProblemDescriptor.EMPTY_ARRAY;
 
         String fileName = file.getVirtualFile().getName();
         boolean isConfig = "config.yaml".equals(fileName)

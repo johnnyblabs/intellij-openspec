@@ -111,6 +111,9 @@ class RootProvenanceTest {
                 RootResolver.bindingFile(project), project);
 
         assertEquals("OpenSpec · store demo (declared, dedicated checkout)", RootProvenance.treeLabel(r, project));
+        assertEquals("Specs live in " + store.resolve("openspec") + ", this project's own checkout of store 'demo'"
+                + " (bound in " + RootResolver.bindingFile(project) + "). Commit changes from the store's own repository.",
+                RootProvenance.treeTooltip(r, project), "untracked only in .local, which bind makes Git ignore");
         assertTrue(RootProvenance.bannerText(r).startsWith("This file is in this project's own checkout"));
     }
 
@@ -124,23 +127,36 @@ class RootProvenanceTest {
 
         assertEquals("OpenSpec store 'demo' needs its own checkout", RootProvenance.problemTitle(p));
         assertEquals("This project needs its own checkout of 'demo'. Ask your AI agent to create the checkout and run"
-                + " openspec store bind <path>. Copy its instructions below.", RootProvenance.problemText(p));
-        assertEquals("OpenSpec store 'demo' needs its own checkout: This project needs its own checkout of 'demo'.",
-                RootProvenance.problemHint(p));
+                + " openspec store bind <path>, or bind a separate checkout you already have (not the registered one)."
+                + " Copy the agent's instructions below.", RootProvenance.problemText(p));
+        assertEquals("OpenSpec store 'demo' needs its own checkout", RootProvenance.problemHint(p),
+                "the title alone: the CLI's message says the same");
         assertEquals("This project needs its own checkout of 'demo'. " + UNBOUND_FIX, RootProvenance.problemHintTooltip(p));
     }
 
     @Test
-    void aUserRecoveryShowsTheFixWithoutAgentAdvice() {
-        String fix = "Stop and tell the user. Do not create a replacement checkout.";
+    void aBrokenBindingSpeaksToTheUserNotTheAgent() {
         RootResolution.Problem p = new RootResolution.Problem("store_checkout_binding_invalid",
-                "This project's store checkout is unavailable: x.", fix, "demo", RootResolution.Problem.USER);
+                "This project's store checkout is unavailable: x.", RootResolver.BINDING_INVALID_FIX, "demo",
+                RootResolution.Problem.USER);
+        String text = "This project's store checkout is unavailable: x. The old checkout may hold uncommitted planning"
+                + " work, so nothing replaces it on its own. Once you've checked it, run openspec store unbind, then"
+                + " openspec store bind <path>.";
 
         assertEquals("The OpenSpec store 'demo' can't be used", RootProvenance.problemTitle(p));
-        assertEquals("This project's store checkout is unavailable: x. " + fix, RootProvenance.problemText(p));
+        assertEquals(text, RootProvenance.problemText(p));
+        assertFalse(RootProvenance.problemText(p).contains("tell the user"));
         assertEquals("The OpenSpec store 'demo' can't be used: This project's store checkout is unavailable: x.",
-                RootProvenance.problemHint(p), "one line; the fix is in the tooltip");
-        assertEquals("This project's store checkout is unavailable: x. " + fix, RootProvenance.problemHintTooltip(p));
+                RootProvenance.problemHint(p), "one line; the next step is in the tooltip");
+        assertEquals(text, RootProvenance.problemHintTooltip(p));
+    }
+
+    @Test
+    void aNestedCheckoutKeepsTheCliFixAsWritten() {
+        RootResolution.Problem p = new RootResolution.Problem("store_checkout_project_mismatch",
+                "This directory is a separate checkout.", RootResolver.NESTED_FIX, "demo", RootResolution.Problem.USER);
+
+        assertEquals("This directory is a separate checkout. " + RootResolver.NESTED_FIX, RootProvenance.problemText(p));
     }
 
     @Test

@@ -24,8 +24,8 @@ public class CopyFixButtonPlatformTest extends BasePlatformTestCase {
         assertEquals(FIX, CopyPasteManager.getInstance().getContents(DataFlavor.stringFlavor));
     }
 
-    public void testAUserRecoveryHasTheButtonToo() {
-        assertNotNull(GettingStartedPanel.copyFixButton(new RootResolution.Problem("store_checkout_binding_invalid",
+    public void testAUserRecoveryHasNoneAsItsFixTellsAnAgentToStop() {
+        assertNull(GettingStartedPanel.copyFixButton(new RootResolution.Problem("store_checkout_binding_invalid",
                 "This project's store checkout is unavailable: x.", "Stop and tell the user.", "demo",
                 RootResolution.Problem.USER)));
     }

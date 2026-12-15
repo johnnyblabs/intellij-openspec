@@ -214,6 +214,33 @@ public class StoreRootEditingPlatformTest extends HeavyPlatformTestCase {
         assertNull(new StoreFileBanner().collectNotificationData(getProject(), file));
     }
 
+    public void testAnUnboundCheckoutShowsTheCliFixInTheHintTooltipAndOnTheCard() throws Exception {
+        resolver.setInputsForTests(release -> new RootResolver.Inputs(machine.resolve("config/openspec/config.json"),
+                CoordinationPaths.resolve(Map.of("XDG_DATA_HOME", machine.resolve("data").toString())::get, false, null),
+                "2.4.0"));
+        store("demo");
+        Files.createDirectories(base.resolve("openspec"));
+        Files.writeString(base.resolve("openspec/config.yaml"), "store:\n  id: demo\n  checkout: dedicated\n");
+        resolveOffEdt();
+        RootResolution.Problem unbound = resolver.snapshot().problem();
+        assertEquals("store_checkout_unbound", unbound.code());
+
+        DefaultMutableTreeNode hint = hintUnderRoot(SpecTreeModel.HINT_STORE_PROBLEM);
+        assertNotNull(hint);
+        SpecTreeModel.TreeNodeData data = (SpecTreeModel.TreeNodeData) hint.getUserObject();
+        assertEquals("one line", RootProvenance.problemHint(unbound), data.label());
+        assertEquals("the CLI's fix is in the tooltip", unbound.message() + " " + unbound.fix(), data.tooltip());
+
+        var card = new com.johnnyblabs.openspec.toolwindow.GettingStartedPanel(getProject());
+        card.rebuild();
+        javax.swing.JButton copy = com.intellij.util.ui.UIUtil.findComponentsOfType(card, javax.swing.JButton.class).stream()
+                .filter(b -> "Copy Fix".equals(b.getText())).findFirst().orElse(null);
+        assertNotNull("the card offers Copy Fix", copy);
+        copy.doClick();
+        assertEquals(unbound.fix(), com.intellij.openapi.ide.CopyPasteManager.getInstance()
+                .getContents(java.awt.datatransfer.DataFlavor.stringFlavor));
+    }
+
     // ---- Helpers ----------------------------------------------------------------------------------------------------
 
     private SpecTreeModel.TreeNodeData rootData() {

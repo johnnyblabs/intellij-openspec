@@ -1706,6 +1706,30 @@
     "exit": 0
   },
   {
+    "name": "binding-folder-unreadable",
+    "cwd": "dnoaccess",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding file <W>/dnoaccess/openspec/.local/store-checkout.yaml cannot be read (EACCES: permission denied, open '<W>/dnoaccess/openspec/.local/store-checkout.yaml').",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "local_unreadable": true
+  },
+  {
     "name": "unbound-hint-with-unreadable-registry",
     "cwd": "mapded",
     "phase": "broken-registry",

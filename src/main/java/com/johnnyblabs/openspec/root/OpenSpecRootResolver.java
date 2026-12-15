@@ -178,11 +178,13 @@ public final class OpenSpecRootResolver implements Disposable {
         // Load both into the file system so a later edit raises an event.
         lfs.refreshAndFindFileByNioFile(registry);
         lfs.refreshAndFindFileByNioFile(globalConfig);
-        // A dedicated checkout's binding: load its folder, so binding or unbinding raises an event.
-        Path localState = resolution.dedicatedProject() == null ? null
-                : RootResolver.bindingFile(resolution.dedicatedProject()).getParent();
+        // A dedicated checkout's binding: load its folder and the folder above it, so binding or unbinding raises an
+        // event even when .local doesn't exist yet. The project's own folder keeps the IDE's spelling of it (a link,
+        // or /tmp for /private/tmp), as the file system's events do.
+        Path localState = localStateFolder(base, resolution.dedicatedProject());
         if (localState != null) {
-            lfs.refreshAndFindFileByNioFile(localState.getParent());
+            VirtualFile openspecFolder = lfs.refreshAndFindFileByNioFile(localState.getParent());
+            if (openspecFolder != null) openspecFolder.getChildren();
             VirtualFile local = lfs.refreshAndFindFileByNioFile(localState);
             if (local != null) local.getChildren();
         }
@@ -235,12 +237,7 @@ public final class OpenSpecRootResolver implements Disposable {
         if (rootOpenspec != null && (base == null || !openspecDir.startsWith(RootResolver.canonical(Path.of(base))))) {
             recursive.add(rootOpenspec);
         }
-        List<String> flat = new ArrayList<>(List.of(sys(registry.getParent()), sys(globalConfig.getParent())));
-        // A dedicated checkout declared by a parent folder: its openspec/ (where .local appears) and .local itself.
-        if (localState != null && (base == null || !localState.startsWith(RootResolver.canonical(Path.of(base))))) {
-            flat.add(sys(localState.getParent()));
-            flat.add(sys(localState));
-        }
+        List<String> flat = flatWatchRoots(base, registry, globalConfig, localState);
         synchronized (watchLock) {
             if (disposed) return;
             Set<LocalFileSystem.WatchRequest> before = watches;
@@ -273,6 +270,33 @@ public final class OpenSpecRootResolver implements Disposable {
         alarm.cancelAllRequests();
         scheduled.set(true);
         snapshot = Snapshot.PENDING;
+    }
+
+    /**
+     * The folders watched without their subtrees: the registry's and the global config's, and, for a dedicated checkout
+     * declared by a folder above the project, that folder's {@code openspec/} (where {@code .local} appears) and its
+     * {@code .local}. The project's own tree is watched already.
+     */
+    static List<String> flatWatchRoots(@Nullable String base, Path registry, Path globalConfig, @Nullable Path localState) {
+        List<String> flat = new ArrayList<>(List.of(sys(registry.getParent()), sys(globalConfig.getParent())));
+        if (localState != null && (base == null || !localState.startsWith(Path.of(base))
+                && !localState.startsWith(RootResolver.canonical(Path.of(base))))) {
+            flat.add(sys(localState.getParent()));
+            flat.add(sys(localState));
+        }
+        return flat;
+    }
+
+    /**
+     * The declaring project's {@code openspec/.local}, or null without a dedicated checkout. When the project is the
+     * IDE's own folder it is spelled as the IDE spells that folder, since the resolver works on canonical paths and the
+     * file system reports events under the IDE's spelling.
+     */
+    static @Nullable Path localStateFolder(@Nullable String base, @Nullable Path dedicatedProject) {
+        if (dedicatedProject == null) return null;
+        Path project = base != null && dedicatedProject.equals(RootResolver.canonical(Path.of(base))) ? Path.of(base)
+                : dedicatedProject;
+        return RootResolver.bindingFile(project).getParent();
     }
 
     @TestOnly

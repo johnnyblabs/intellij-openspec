@@ -154,6 +154,16 @@ public final class OpenSpecFileUtil {
         return root != null && VfsUtilCore.isAncestor(root, file, true) && !inLocalState(root.getPath(), file.getPath());
     }
 
+    /**
+     * Whether {@code file} is in the resolved root's {@code openspec/.local/}, which no CLI release reads as planning: the
+     * gate inspections, annotators and line markers share. Reads only the resolver's cache.
+     */
+    public static boolean isLocalState(VirtualFile file, Project project) {
+        if (file == null || project == null) return false;
+        VirtualFile root = getOpenSpecRoot(project);
+        return root != null && inLocalState(root.getPath(), file.getPath());
+    }
+
     /** Whether {@code path} is the CLI's {@code .local/} folder under {@code openspecPath}, or inside it. Paths use '/'. */
     public static boolean inLocalState(String openspecPath, String path) {
         String local = openspecPath + "/" + com.johnnyblabs.openspec.root.RootResolver.LOCAL_STATE_DIR;

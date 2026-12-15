@@ -25,7 +25,8 @@ public class ScenarioAnnotator implements Annotator {
     @Override
     public void annotate(@NotNull PsiElement element, @NotNull AnnotationHolder holder) {
         if (!(element instanceof PsiFile file)) return;
-        if (!OpenSpecFileUtil.isSpecFile(file.getVirtualFile())) return;
+        if (!OpenSpecFileUtil.isSpecFile(file.getVirtualFile())
+                || OpenSpecFileUtil.isLocalState(file.getVirtualFile(), file.getProject())) return;
 
         String text = file.getText();
 
