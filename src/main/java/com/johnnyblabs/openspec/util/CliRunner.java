@@ -40,7 +40,8 @@ public final class CliRunner {
 
         try {
             try {
-                return runProcess(cmd, timeoutMs, pendingDownloads(detection, args, cmd, project.getBasePath()));
+                return runProcess(cmd, timeoutMs, pendingDownloads(detection, args, cmd, project.getBasePath()),
+                        project::isDisposed);
             } finally {
                 afterFinishedRun(project, args);
             }
@@ -60,7 +61,8 @@ public final class CliRunner {
         CliDetectionService detection = project.getService(CliDetectionService.class);
         GeneralCommandLine cmd = prepare(detection, workDir.toString(), args);
         try {
-            return runProcess(cmd, timeoutMs, pendingDownloads(detection, args, cmd, workDir.toString()));
+            return runProcess(cmd, timeoutMs, pendingDownloads(detection, args, cmd, workDir.toString()),
+                    project::isDisposed);
         } catch (CliException | com.intellij.openapi.progress.ProcessCanceledException e) {
             throw e;
         } catch (Exception e) {
@@ -74,19 +76,21 @@ public final class CliRunner {
      * stops the process and gets its {@code ProcessCanceledException}. Package-private for tests.
      */
     static CliResult runProcess(GeneralCommandLine cmd, int timeoutMs) throws Exception {
-        return runProcess(cmd, timeoutMs, List.of());
+        return runProcess(cmd, timeoutMs, List.of(), () -> false);
     }
 
     /**
      * {@link #runProcess(GeneralCommandLine, int)} for a run that first downloads {@code downloads}, the linked git
      * presets whose commit isn't on the machine yet ({@link PresetDownloads}). While any commit folder is missing, the
      * timeout doesn't run: the wait ends when every folder exists, the process exits, or the CLI's own Git limits
-     * (each download's {@link PresetDownloads.Pending#limitMs}, and never less than {@code timeoutMs}) are spent. The
-     * timeout then counts from the moment the last folder appeared. The progress indicator's detail line shows the
-     * CLI's download line meanwhile, and gets its earlier text back afterwards.
+     * (each download's {@link PresetDownloads.Pending#limitMs}, plus {@code timeoutMs} as a margin for the CLI's own
+     * start and finish) are spent. The timeout then counts from the moment the last folder appeared. The progress
+     * indicator's detail line shows the CLI's download line meanwhile, and gets its earlier text back afterwards.
+     * Since a run without a progress indicator can't be cancelled, the wait also ends, and the process is stopped,
+     * once {@code abandoned} says the run's project is gone.
      */
-    static CliResult runProcess(GeneralCommandLine cmd, int timeoutMs, List<PresetDownloads.Pending> downloads)
-            throws Exception {
+    static CliResult runProcess(GeneralCommandLine cmd, int timeoutMs, List<PresetDownloads.Pending> downloads,
+                                java.util.function.BooleanSupplier abandoned) throws Exception {
         Process process = cmd.createProcess();
         try {
             process.getOutputStream().close();
@@ -101,8 +105,8 @@ public final class CliRunner {
         long start = System.nanoTime();
         long timeout = TimeUnit.MILLISECONDS.toNanos(timeoutMs);
         List<PresetDownloads.Pending> waiting = new ArrayList<>(downloads);
-        long waitLimit = TimeUnit.MILLISECONDS.toNanos(Math.max(timeoutMs,
-                waiting.stream().mapToLong(PresetDownloads.Pending::limitMs).sum()));
+        long waitLimit = TimeUnit.MILLISECONDS.toNanos(timeoutMs
+                + waiting.stream().mapToLong(PresetDownloads.Pending::limitMs).sum());
         long clockStart = start;
         DownloadProgress progress = waiting.isEmpty() ? null : DownloadProgress.current();
         try {
@@ -115,6 +119,10 @@ public final class CliRunner {
                 }
                 long now = System.nanoTime();
                 if (!waiting.isEmpty()) {
+                    if (abandoned.getAsBoolean()) {
+                        destroyTree(process);
+                        throw new com.intellij.openapi.progress.ProcessCanceledException();
+                    }
                     waiting.removeIf(d -> java.nio.file.Files.exists(d.folder()));
                     if (waiting.isEmpty()) {
                         clockStart = now;
@@ -151,8 +159,8 @@ public final class CliRunner {
     }
 
     /**
-     * The downloads a run of {@code args} makes first: none unless the release it follows gets presets ready for that
-     * command ({@link CliFlags#preparesPresets}); otherwise the pending git links of the root {@code root} gives for
+     * The downloads a run of {@code args} makes first: none on the UI thread, none without a detected CLI, and none
+     * unless the detected release gets presets ready for that command ({@link CliFlags#preparesPresets}); otherwise the pending git links of the root {@code root} gives for
      * that release, under
      * the CLI's data folder as the run's own environment places it.
      */
@@ -160,8 +168,13 @@ public final class CliRunner {
                                                           GeneralCommandLine cmd,
                                                           @Nullable String workDir) {
         try {
-            String version = resolveFor(detection, args).version();
-            if (!CliFlags.preparesPresets(args.command(), version)) return List.of();
+            // Never a long wait on the UI thread, and only for a CLI detection has found: an unknown release is
+            // assumed to be the target one for arguments, but isn't enough to hold a run open for minutes.
+            Application app = ApplicationManager.getApplication();
+            if (app != null && app.isDispatchThread()) return List.of();
+            if (detection == null || !detection.isAvailable()) return List.of();
+            String version = detection.getDetectedVersion();
+            if (version == null || !CliFlags.preparesPresets(args.command(), version)) return List.of();
             Map<String, String> env = cmd.getEffectiveEnvironment();
             boolean windows = com.intellij.openapi.util.SystemInfo.isWindows;
             String home = env.get(windows ? "USERPROFILE" : "HOME");

@@ -6,6 +6,7 @@
     {
       "name": "https",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -43,6 +44,7 @@
     {
       "name": "https-no-suffix",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets",
@@ -80,6 +82,7 @@
     {
       "name": "https-trailing-slash-git",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/Team.Presets.git/\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/Team.Presets.git/",
@@ -117,6 +120,7 @@
     {
       "name": "https-no-path",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9",
@@ -154,6 +158,7 @@
     {
       "name": "https-odd-chars",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/p%40ck+set~v2\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/p%40ck+set~v2",
@@ -191,6 +196,7 @@
     {
       "name": "https-long-name",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on",
@@ -228,6 +234,7 @@
     {
       "name": "https-padded",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"  https://127.0.0.1:9/acme/team-presets.git  \"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "  https://127.0.0.1:9/acme/team-presets.git  ",
@@ -263,8 +270,85 @@
       ]
     },
     {
+      "name": "https-dot-segment",
+      "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/..\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/..",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-dot-segment/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/..: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/../': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/.....\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/..: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/../': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/presets-fca1e5f11994"
+      ]
+    },
+    {
+      "name": "https-slash-only",
+      "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9//\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9//",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-slash-only/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9//: this machine can't reach its git host (unable to access 'https://127.0.0.1:9//': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9//...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9//: this machine can't reach its git host (unable to access 'https://127.0.0.1:9//': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/presets-a93696c771d4"
+      ]
+    },
+    {
       "name": "ssh-scheme",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"ssh://git@127.0.0.1:9/acme/team_presets.v2.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "ssh://git@127.0.0.1:9/acme/team_presets.v2.git",
@@ -302,6 +386,7 @@
     {
       "name": "ssh-short",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"git@127.0.0.1:acme/short-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "git@127.0.0.1:acme/short-presets.git",
@@ -339,6 +424,7 @@
     {
       "name": "sha-uppercase",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"89ABCDEF0123456789ABCDEF0123456789ABCDEF\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -376,6 +462,7 @@
     {
       "name": "sha256",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -413,6 +500,7 @@
     {
       "name": "short-sha-refused",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -448,6 +536,7 @@
     {
       "name": "https-non-ascii",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00",
@@ -485,6 +574,7 @@
     {
       "name": "uppercase-scheme-refused",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"HTTPS://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "HTTPS://127.0.0.1:9/acme/team-presets.git",
@@ -520,6 +610,7 @@
     {
       "name": "two-pending",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n  - repo: \"https://127.0.0.1:9/acme/other-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [other]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -564,6 +655,7 @@
     {
       "name": "preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -605,6 +697,7 @@
     {
       "name": "preplaced-uppercase-sha",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"89ABCDEF0123456789ABCDEF0123456789ABCDEF\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -646,6 +739,7 @@
     {
       "name": "preplaced-and-pending",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n  - repo: \"https://127.0.0.1:9/acme/other-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [other]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -695,6 +789,7 @@
     {
       "name": "https-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -736,6 +831,7 @@
     {
       "name": "https-no-suffix-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets",
@@ -777,6 +873,7 @@
     {
       "name": "https-trailing-slash-git-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/Team.Presets.git/\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/Team.Presets.git/",
@@ -818,6 +915,7 @@
     {
       "name": "https-no-path-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9",
@@ -859,6 +957,7 @@
     {
       "name": "https-odd-chars-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/p%40ck+set~v2\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/p%40ck+set~v2",
@@ -900,6 +999,7 @@
     {
       "name": "https-long-name-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on",
@@ -941,6 +1041,7 @@
     {
       "name": "https-padded-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"  https://127.0.0.1:9/acme/team-presets.git  \"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "  https://127.0.0.1:9/acme/team-presets.git  ",
@@ -980,8 +1081,93 @@
       ]
     },
     {
+      "name": "https-dot-segment-preplaced",
+      "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/..\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/..",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/presets-fca1e5f11994/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-dot-segment-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/presets-fca1e5f11994",
+        "presets/presets-fca1e5f11994/0123456789abcdef0123456789abcdef01234567",
+        "presets/presets-fca1e5f11994/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "https-slash-only-preplaced",
+      "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9//\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9//",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/presets-a93696c771d4/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-slash-only-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/presets-a93696c771d4",
+        "presets/presets-a93696c771d4/0123456789abcdef0123456789abcdef01234567",
+        "presets/presets-a93696c771d4/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
       "name": "ssh-scheme-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"ssh://git@127.0.0.1:9/acme/team_presets.v2.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "ssh://git@127.0.0.1:9/acme/team_presets.v2.git",
@@ -1023,6 +1209,7 @@
     {
       "name": "ssh-short-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"git@127.0.0.1:acme/short-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "git@127.0.0.1:acme/short-presets.git",
@@ -1064,6 +1251,7 @@
     {
       "name": "sha-uppercase-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"89ABCDEF0123456789ABCDEF0123456789ABCDEF\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -1105,6 +1293,7 @@
     {
       "name": "https-non-ascii-preplaced",
       "where": "project",
+      "config": "schema: spec-driven\npresets:\n  - repo: \"https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00",
@@ -1146,6 +1335,7 @@
     {
       "name": "store-root",
       "where": "store",
+      "config": "schema: spec-driven\n\n# Project context (optional)\n# Add only constraints that should guide OpenSpec artifacts and workflows.\n# Include constraints an agent cannot infer by reading the code.\n# Keep general project documentation and discoverable codebase facts out.\n# Example:\n#   context: |\n#     Designs and tasks must cover Windows, macOS, and Linux\n#     Write all artifacts in Spanish\n\n# Per-artifact rules (optional)\n# Add custom rules for specific artifacts.\n# Example:\n#   rules:\n#     proposal:\n#       - Keep proposals under 500 words\n#       - Always state what is out of scope\n#     tasks:\n#       - Break tasks into chunks of max 2 hours\n\n# Per-operation guidance (optional)\n# Add advisory guidance for how apply and archive work should be conducted.\n# This is separate from artifact rules above.\n# Example:\n#   operations:\n#     apply:\n#       guidance:\n#         - Keep test summaries concise\n#     archive:\n#       guidance:\n#         - Summarize the archive outcome before finishing\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",
@@ -1183,6 +1373,7 @@
     {
       "name": "store-root-pointer-too",
       "where": "pointer-too",
+      "config": "schema: spec-driven\n\n# Project context (optional)\n# Add only constraints that should guide OpenSpec artifacts and workflows.\n# Include constraints an agent cannot infer by reading the code.\n# Keep general project documentation and discoverable codebase facts out.\n# Example:\n#   context: |\n#     Designs and tasks must cover Windows, macOS, and Linux\n#     Write all artifacts in Spanish\n\n# Per-artifact rules (optional)\n# Add custom rules for specific artifacts.\n# Example:\n#   rules:\n#     proposal:\n#       - Keep proposals under 500 words\n#       - Always state what is out of scope\n#     tasks:\n#       - Break tasks into chunks of max 2 hours\n\n# Per-operation guidance (optional)\n# Add advisory guidance for how apply and archive work should be conducted.\n# This is separate from artifact rules above.\n# Example:\n#   operations:\n#     apply:\n#       guidance:\n#         - Keep test summaries concise\n#     archive:\n#       guidance:\n#         - Summarize the archive outcome before finishing\npresets:\n  - repo: \"https://127.0.0.1:9/acme/team-presets.git\"\n    sha: \"0123456789abcdef0123456789abcdef01234567\"\n    use: [team]\n",
       "links": [
         {
           "repo": "https://127.0.0.1:9/acme/team-presets.git",

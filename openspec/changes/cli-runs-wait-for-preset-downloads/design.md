@@ -27,7 +27,7 @@ The links are read as `links.js` reads them, but only far enough to find pending
 
 ### The wait has an upper bound from upstream's constants
 
-A download is at most six Git commands: `config` for a link that isn't `https://`, `init`, `fetch`, a second `fetch` and `cat-file` when the host refuses a bare commit, then `checkout` (`git.js` `downloadCommit`, `configuredGit`). The CLI stops each after `GIT_TIME_LIMIT_MS` (120 s). The plugin's wait per pending download is that limit times five for an HTTPS link and six otherwise, plus its own timeout once the folders appear, so a CLI that never finishes is still stopped. The constants are recorded beside the code with their upstream file.
+A download is at most six Git commands: `config` for a link that isn't `https://`, `init`, `fetch`, a second `fetch` and `cat-file` when the host refuses a bare commit, then `checkout` (`git.js` `downloadCommit`, `configuredGit`). The CLI stops each after `GIT_TIME_LIMIT_MS` (120 s). The plugin's wait is that limit times five for each pending HTTPS link and six for any other, plus its own timeout as a margin for the CLI's start, cleanup and rename, which fall outside the Git limits. So a CLI that never finishes is still stopped. The CLI stops a Git command that runs over its limit itself and reports `preset_download_failed`, so the plugin's stop is a backstop. The constants are recorded beside the code with their upstream file.
 
 ### The folder path is computed as the CLI computes it, and captured
 
@@ -37,6 +37,7 @@ The capture pins each part without going online: links point at `https://127.0.0
 
 ### What the user is told
 
+- **Which runs wait.** Only a run off the UI thread, with a CLI detection found, whose detected release downloads for that command. An unknown release counts as the target one for arguments, but not for holding a run open for minutes. A run without a progress indicator can't be cancelled, so the wait also ends, and the process is stopped, when the run's project is closed.
 - **Progress.** A run with a progress indicator shows the CLI's download line, with the repo trimmed as the CLI prints it, while it waits, and gets its earlier text back afterwards. Runs without one (background refreshes) wait the same, without a line.
 - **A run still stopped.** The message names the collection, says the next run starts again, says a partial download may be left in OpenSpec's data folder, and gives the CLI's fix for a failed download, whole (`download.js` `toPresetError`: run `openspec list` somewhere with internet access, or clone the repo and link it with `path`).
 

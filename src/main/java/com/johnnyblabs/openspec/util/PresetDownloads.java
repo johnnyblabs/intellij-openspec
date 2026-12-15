@@ -42,7 +42,7 @@ public final class PresetDownloads {
     private static final Pattern URL_LIKE = Pattern.compile("^[a-z][a-z0-9+.-]*://[^/]+(?:/(.*))?$",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
     private static final Pattern SCP_LIKE = Pattern.compile("^(?:[\\w.-]+@)?[\\w.-]+:(.+)$", Pattern.DOTALL);
-    private static final Pattern GIT_SUFFIX = Pattern.compile("\\.git/?$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern GIT_SUFFIX = Pattern.compile("\\.git/?\\z", Pattern.CASE_INSENSITIVE);
 
     private PresetDownloads() {
     }
@@ -55,9 +55,11 @@ public final class PresetDownloads {
     }
 
     /**
-     * The git links in {@code configText} whose commit isn't under {@code dataDir} yet, in the config's order. Only
-     * entries the CLI would download are read: a string {@code repo} and a full {@code sha}. Any other entry, or text
-     * that can't be read, makes the CLI stop at once with its own error, so it isn't a pending download.
+     * The git links in {@code configText} whose commit isn't under {@code dataDir} yet, in the config's order: each
+     * entry with a string {@code repo} and a full {@code sha}. Text that can't be read gives none. A list the CLI
+     * refuses for another reason (a URL it doesn't accept, an unknown key, {@code repo} with {@code path}) may still
+     * give some: the CLI then stops at once with its own error, and its exit ends the wait, so the plugin doesn't
+     * judge the links itself.
      *
      * @param dataDir the CLI's data folder ({@code <XDG_DATA_HOME>/openspec} and its fallbacks)
      */

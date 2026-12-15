@@ -16,9 +16,10 @@ pointing project's config links them too.
 
 Output, under src/test/resources/fixtures/cli/<version>/preset-download/:
 
-    scenarios.json  {version, cli_version, integrity, scenarios: [{name, where, links, preplaced, runs: [{args,
+    scenarios.json  {version, cli_version, integrity, scenarios: [{name, where, config, links, preplaced, runs: [{args,
                     exit, stdout, stderr}], created_by_version, created}]}: `where` is `project`, `store` or
-                    `pointer-too`, `links` the presets list as written, `created_by_version` the folders under
+                    `pointer-too`, `config` the text of the config holding the links (the store's for a store
+                    root), `links` the presets list as written, `created_by_version` the folders under
                     presets/ after `--version` (a command that resolves no root), `preplaced` the
                     commit folders (relative to the data folder) that held a preset before the runs, `created` every
                     folder under the data folder's presets/ after the runs (relative to the data folder)
@@ -58,6 +59,9 @@ SCENARIOS = [
     ("https-long-name", [{"repo": "https://127.0.0.1:9/acme/" + "a-very-long-preset-collection-name-that-goes-on", "sha": SHA,
                           "use": ["team"]}], []),
     ("https-padded", [{"repo": "  " + HTTPS + "  ", "sha": SHA, "use": ["team"]}], []),
+    # repoNameFromGitUrl gives no name for a last segment of "." or "..", or a path of slashes only: "presets".
+    ("https-dot-segment", [{"repo": "https://127.0.0.1:9/acme/..", "sha": SHA, "use": ["team"]}], []),
+    ("https-slash-only", [{"repo": "https://127.0.0.1:9//", "sha": SHA, "use": ["team"]}], []),
     ("ssh-scheme", [{"repo": "ssh://git@127.0.0.1:9/acme/team_presets.v2.git", "sha": SHA, "use": ["team"]}], []),
     ("ssh-short", [{"repo": "git@127.0.0.1:acme/short-presets.git", "sha": SHA, "use": ["team"]}], []),
     ("sha-uppercase", [{"repo": HTTPS, "sha": SHA_UPPER, "use": ["team"]}], []),
@@ -191,7 +195,9 @@ class Capture:
                 dirnames.sort()
                 for d in dirnames:
                     created.append((Path(here) / d).relative_to(data).as_posix())
-        return {"name": name, "where": where, "links": links, "preplaced": placed, "runs": runs,
+        config_file = (base / "stores" / "demo" if where != "project" else project) / "openspec" / "config.yaml"
+        return {"name": name, "where": where, "config": config_file.read_text(), "links": links, "preplaced": placed,
+                "runs": runs,
                 "created_by_version": after_version, "created": created}
 
     def collection_dir(self, link, data):

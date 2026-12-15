@@ -19,6 +19,14 @@ public final class CliDetectionTestSupport {
         service.tryPath("openspec");
     }
 
+    /** {@link #fakeAvailable} with the CLI found at {@code path}, so a run starts that program. */
+    public static void fakeAvailableAt(CliDetectionService service, String version, String path) {
+        service.setIdePathForTest(name -> null, () -> "");
+        service.setProcessRunnerForTest(cmd -> cmd.getParametersList().getList().contains("--version")
+                ? "openspec " + version : null);
+        service.tryPath(path);
+    }
+
     /** Makes {@code service} report no CLI, whatever is installed on the machine running the tests. */
     public static void fakeUnavailable(CliDetectionService service) {
         service.setIdePathForTest(name -> null, () -> "");

@@ -49,6 +49,11 @@ class CliRunnerPresetWaitTest {
         return cmd;
     }
 
+    private static CliRunner.CliResult run(GeneralCommandLine cmd, int timeoutMs, List<PresetDownloads.Pending> downloads)
+            throws Exception {
+        return CliRunner.runProcess(cmd, timeoutMs, downloads, () -> false);
+    }
+
     private static PresetDownloads.Pending pending(String repo, Path folder, long limitMs) {
         return new PresetDownloads.Pending(repo, folder, limitMs);
     }
@@ -56,20 +61,20 @@ class CliRunnerPresetWaitTest {
     @Test
     void aDownloadLongerThanTheTimeoutCompletes() throws Exception {
         String[] steps = {"sleep:4000", "mkdir:" + a};
-        CliRunner.CliResult result = CliRunner.runProcess(stub(steps), TIMEOUT_MS, List.of(pending(REPO_A, a, 60_000)));
+        CliRunner.CliResult result = run(stub(steps), TIMEOUT_MS, List.of(pending(REPO_A, a, 60_000)));
         assertEquals("ok", result.stdout().strip(), result.stderr());
 
         // The same run with no pending download is stopped: the stub does outlast the timeout.
         Files.delete(a);
         CliRunner.CliException e = assertThrows(CliRunner.CliException.class,
-                () -> CliRunner.runProcess(stub(steps), TIMEOUT_MS, List.of()));
+                () -> run(stub(steps), TIMEOUT_MS, List.of()));
         assertTrue(e.timedOut());
     }
 
     @Test
     void theTimeoutCountsFromTheMomentTheFolderAppears() {
         long start = System.nanoTime();
-        CliRunner.CliException e = assertThrows(CliRunner.CliException.class, () -> CliRunner.runProcess(
+        CliRunner.CliException e = assertThrows(CliRunner.CliException.class, () -> run(
                 stub("sleep:3000", "mkdir:" + a, "sleep:60000"), TIMEOUT_MS, List.of(pending(REPO_A, a, 60_000))));
         double seconds = (System.nanoTime() - start) / 1e9;
         assertTrue(e.timedOut());
@@ -82,7 +87,7 @@ class CliRunnerPresetWaitTest {
     void aFolderAlreadyThereKeepsThePlainTimeout() throws Exception {
         Files.createDirectories(a);
         long start = System.nanoTime();
-        CliRunner.CliException e = assertThrows(CliRunner.CliException.class, () -> CliRunner.runProcess(
+        CliRunner.CliException e = assertThrows(CliRunner.CliException.class, () -> run(
                 stub("sleep:60000"), TIMEOUT_MS, List.of(pending(REPO_A, a, 60_000))));
         double seconds = (System.nanoTime() - start) / 1e9;
         assertEquals("OpenSpec CLI command timed out after 2s", e.getMessage());
@@ -92,7 +97,7 @@ class CliRunnerPresetWaitTest {
     @Test
     void twoDownloadsAreBothWaitedFor() throws Exception {
         // A lands at 3 s, B at 6 s: waiting only for A would stop the run at 5 s.
-        CliRunner.CliResult result = CliRunner.runProcess(
+        CliRunner.CliResult result = run(
                 stub("sleep:3000", "mkdir:" + a, "sleep:3000", "mkdir:" + b), TIMEOUT_MS,
                 List.of(pending(REPO_A, a, 60_000), pending(REPO_B, b, 60_000)));
         assertEquals("ok", result.stdout().strip(), result.stderr());
@@ -100,15 +105,15 @@ class CliRunnerPresetWaitTest {
 
     @Test
     void theWaitEndsAtTheGitLimitsAndNamesTheDownloadStillGoing() {
-        // A lands at once; B never does. The limits add up to 3 s, past the 2 s timeout, so the wait is 3 s.
+        // A lands at once; B never does. The limits add up to 3 s, and the 2 s timeout is the margin: 5 s.
         long start = System.nanoTime();
-        CliRunner.CliException e = assertThrows(CliRunner.CliException.class, () -> CliRunner.runProcess(
+        CliRunner.CliException e = assertThrows(CliRunner.CliException.class, () -> run(
                 stub("mkdir:" + a, "sleep:60000"), TIMEOUT_MS,
                 List.of(pending(REPO_A, a, 1_500), pending(REPO_B, b, 1_500))));
         double seconds = (System.nanoTime() - start) / 1e9;
         assertTrue(e.timedOut());
-        assertTrue(seconds > 2.8 && seconds < 8, seconds + "s");
-        assertEquals("OpenSpec CLI command timed out after 3s while downloading the preset collection " + REPO_B
+        assertTrue(seconds > 4.8 && seconds < 10, seconds + "s");
+        assertEquals("OpenSpec CLI command timed out after 5s while downloading the preset collection " + REPO_B
                 + ". The next run starts the download again, and this one may have left a partial download in"
                 + " OpenSpec's data folder. Run openspec list somewhere with internet access, such as your own"
                 + " terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.",
@@ -116,22 +121,39 @@ class CliRunnerPresetWaitTest {
     }
 
     @Test
-    void theWaitIsNeverShorterThanTheTimeout() {
-        // Limits far under the timeout: the run still gets its full timeout before it is stopped.
+    void theTimeoutIsTheMarginPastTheGitLimits() {
+        // Limits far under the timeout: the run still gets its full timeout on top of them.
         long start = System.nanoTime();
-        CliRunner.CliException e = assertThrows(CliRunner.CliException.class, () -> CliRunner.runProcess(
-                stub("sleep:60000"), TIMEOUT_MS, List.of(pending(REPO_A, a, 100))));
+        CliRunner.CliException e = assertThrows(CliRunner.CliException.class, () -> run(
+                stub("sleep:60000"), TIMEOUT_MS, List.of(pending(REPO_A, a, 1_000))));
         double seconds = (System.nanoTime() - start) / 1e9;
-        assertTrue(seconds > 1.8, seconds + "s");
-        assertTrue(e.getMessage().startsWith("OpenSpec CLI command timed out after 2s while downloading the preset"
+        assertTrue(seconds > 2.8 && seconds < 8, seconds + "s");
+        assertTrue(e.getMessage().startsWith("OpenSpec CLI command timed out after 3s while downloading the preset"
                 + " collection " + REPO_A + "."), e.getMessage());
+    }
+
+    @Test
+    void aGoneProjectEndsTheWaitAndStopsTheRun() {
+        // A run without a progress indicator can't be cancelled: the project closing ends it instead.
+        boolean[] gone = {false};
+        long start = System.nanoTime();
+        new Thread(() -> {
+            try {
+                Thread.sleep(1_000);
+            } catch (InterruptedException ignored) {
+            }
+            gone[0] = true;
+        }).start();
+        assertThrows(com.intellij.openapi.progress.ProcessCanceledException.class, () -> CliRunner.runProcess(
+                stub("sleep:60000"), TIMEOUT_MS, List.of(pending(REPO_A, a, 60_000)), () -> gone[0]));
+        assertTrue((System.nanoTime() - start) / 1e9 < 5);
     }
 
     @Test
     void aRunThatEndsDuringTheDownloadReturnsAtOnce() throws Exception {
         // The CLI stops on a failed download or a refused link; its exit ends the wait.
         long start = System.nanoTime();
-        CliRunner.CliResult result = CliRunner.runProcess(stub("sleep:200"), TIMEOUT_MS,
+        CliRunner.CliResult result = run(stub("sleep:200"), TIMEOUT_MS,
                 List.of(pending(REPO_A, a, 60_000)));
         assertEquals("ok", result.stdout().strip());
         assertTrue((System.nanoTime() - start) / 1e9 < 10);

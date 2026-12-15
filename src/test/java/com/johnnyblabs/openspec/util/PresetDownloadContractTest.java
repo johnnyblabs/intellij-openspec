@@ -1,6 +1,5 @@
 package com.johnnyblabs.openspec.util;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -51,6 +50,12 @@ class PresetDownloadContractTest {
                 Set<String> collections = collections(s);
                 if (name.endsWith("-refused") || name.equals("store-root-pointer-too")) {
                     assertEquals(Set.of(), collections, version + " " + name + ": the CLI refuses before downloading");
+                    // It refuses at once, so the plugin needn't judge the link: its exit ends any wait. The plugin
+                    // drops only a link that isn't a repo with a full sha; one the CLI refuses for its URL is pending
+                    // for that moment.
+                    for (JsonObject run : runs(s)) assertEquals(1, run.get("exit").getAsInt(), version + " " + name);
+                    int pending = PresetDownloads.pending(s.get("config").getAsString(), tmp.resolve(name)).size();
+                    assertEquals(name.equals("short-sha-refused") ? 0 : 1, pending, version + " " + name);
                 } else if (s.getAsJsonArray("preplaced").isEmpty()) {
                     // A refused download: the folder the CLI made for the first link, and only that one.
                     assertEquals(Set.of(expected.getParent().getFileName().toString()), collections, version + " " + name);
@@ -63,8 +68,8 @@ class PresetDownloadContractTest {
                 }
             }
             // Every URL form, each pinned by a refused download and by a pre-placed commit.
-            assertTrue(named >= 14, version + " named " + named);
-            assertTrue(pinned >= 12, version + " pinned " + pinned);
+            assertTrue(named >= 16, version + " named " + named);
+            assertTrue(pinned >= 14, version + " pinned " + pinned);
         }
     }
 
@@ -81,7 +86,7 @@ class PresetDownloadContractTest {
                     assertEquals(0, run.get("exit").getAsInt(), version + " " + name + " " + run.get("args"));
                     assertFalse(run.get("stderr").getAsString().contains("Downloading"), version + " " + name);
                 }
-                String config = config(s.getAsJsonArray("links"));
+                String config = s.get("config").getAsString();
                 Path data = tmp.resolve(version + "-" + name);
                 List<String> pendingRepos = pendingRepos(config, data);
                 assertEquals(repos(s.getAsJsonArray("links")), pendingRepos, version + " " + name + " before placing");
@@ -113,7 +118,7 @@ class PresetDownloadContractTest {
                     }
                 }
             }
-            assertTrue(seen >= 14, version + " " + seen);
+            assertTrue(seen >= 16, version + " " + seen);
         }
     }
 
@@ -195,7 +200,7 @@ class PresetDownloadContractTest {
     private static List<JsonObject> scenarios(String version) throws IOException {
         List<JsonObject> out = new ArrayList<>();
         capture(version).getAsJsonArray("scenarios").forEach(e -> out.add(e.getAsJsonObject()));
-        assertTrue(out.size() >= 31, version + " " + out.size());
+        assertTrue(out.size() >= 35, version + " " + out.size());
         return out;
     }
 
@@ -227,19 +232,6 @@ class PresetDownloadContractTest {
 
     private static List<String> pendingRepos(String config, Path data) {
         return PresetDownloads.pending(config, data).stream().map(PresetDownloads.Pending::repo).toList();
-    }
-
-    /** The config the capture wrote for {@code links} ({@code yaml_links} in the capture script). */
-    private static String config(JsonArray links) {
-        Gson gson = new com.google.gson.GsonBuilder().disableHtmlEscaping().create();
-        StringBuilder out = new StringBuilder("schema: spec-driven\npresets:\n");
-        for (JsonElement e : links) {
-            JsonObject link = e.getAsJsonObject();
-            out.append("  - repo: ").append(gson.toJson(link.get("repo").getAsString())).append('\n')
-                    .append("    sha: ").append(gson.toJson(link.get("sha").getAsString())).append('\n')
-                    .append("    use: [").append(link.getAsJsonArray("use").get(0).getAsString()).append("]\n");
-        }
-        return out.toString();
     }
 
     /** The catalog command a captured run invokes: its first two words when the catalog has them, else its first. */
