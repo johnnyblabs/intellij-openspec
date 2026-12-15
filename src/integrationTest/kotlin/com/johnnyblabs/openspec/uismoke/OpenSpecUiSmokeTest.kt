@@ -1881,4 +1881,40 @@ class OpenSpecUiSmokeTest {
         }
         check(Files.isDirectory(badProject.resolve("openspec/changes/demo"))) { "Cancel archived the change" }
     }
+
+    /**
+     * Journey 21 — creating a change in a project that links presets (CLI 2.4): New Change's selector reads "Preset or
+     * schema", lists `team` as the default ahead of `other`, and creating with it unchanged records `preset: team` in
+     * the change's `.openspec.yaml`, as `openspec new change` with no flag does.
+     */
+    @Test
+    fun newChangeKeepsTheProjectsLinkedPreset() {
+        val cli = cachedCli(presetCliVersion())
+        val home = Files.createTempDirectory("openspec-ui-smoke-new-change-preset-home-")
+        val projectPath = presetProject(cli, home, teamPreset)
+        Files.writeString(home.resolve("collection/presets/other.yaml"), "schema: spec-driven\n")
+        val config = projectPath.resolve("openspec/config.yaml")
+        Files.writeString(config, Files.readString(config).replace("use: [team]", "use: [team, other]"))
+        isolatedHome(newContext(projectPath), home).runIdeWithDriver().useDriverAndCloseIde {
+            waitForIndicators(5.minutes)
+            invokeAction("OpenSpec.New", now = false)
+            val newChange = ui.x { byTitle("New Change") }
+            waitUntil("New Change opens", timeout = 2.minutes) { newChange.present() }
+            check(newChange.x { byAccessibleName("Schema") }.present()) { "the selector is shown with presets linked" }
+            check(showsText("Preset or schema:")) { "the selector says it picks a preset or a schema" }
+            check(showsText("team (default)")) { "the first linked preset is the default, selected" }
+            withContext(OnDispatcher.EDT) {
+                cast(newChange.x { byAccessibleName("Change name") }.component, TextComponentRef::class).setText("add-export")
+            }
+            shot("I-new-change-preset")
+            newChange.x { byAccessibleName("OK") }.click(null)
+            // The project's create action still asks first; creating here runs `openspec new change add-export`.
+            awaitNotice("Create Here", "before creating with the preset")
+            ui.x { byAccessibleName("Create Here") }.click(null)
+            val metadata = projectPath.resolve("openspec/changes/add-export/.openspec.yaml")
+            waitUntil("the change is created", timeout = 2.minutes) { Files.isRegularFile(metadata) }
+            val written = Files.readString(metadata)
+            check(written.contains("preset: team") && !written.contains("schema:")) { "the change keeps the preset: $written" }
+        }
+    }
 }

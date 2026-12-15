@@ -211,9 +211,11 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
 
     public void testACreateHandoffCarriesTheChosenNameAndSchema() {
         assertEquals("Add CSV export. (change name: add-export, schema: research-first)",
-                LifecycleGate.createInput("Add CSV export.", "add-export", "research-first"));
-        assertEquals("add-export", LifecycleGate.createInput("add-export", "add-export", null));
-        assertEquals("add-export (schema: x)", LifecycleGate.createInput("add-export", null, "x"));
+                LifecycleGate.createInput("Add CSV export.", "add-export", new com.johnnyblabs.openspec.util.ChangeCreation.Schema("research-first")));
+        assertEquals("add-export", LifecycleGate.createInput("add-export", "add-export", com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT));
+        assertEquals("add-export (schema: x)", LifecycleGate.createInput("add-export", null, new com.johnnyblabs.openspec.util.ChangeCreation.Schema("x")));
+        assertEquals("add-export (preset: other)",
+                LifecycleGate.createInput("add-export", null, new com.johnnyblabs.openspec.util.ChangeCreation.Preset("other")));
     }
 
     // ---- 2.4.0+: the per-operation read, a linked preset's actions and errors ------------------------------------

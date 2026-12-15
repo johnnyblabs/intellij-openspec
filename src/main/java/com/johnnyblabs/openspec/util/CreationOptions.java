@@ -1,0 +1,96 @@
+package com.johnnyblabs.openspec.util;
+
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * What a change-creating flow offers to pick how the change is created ({@link ChangeCreation}), and the notice to
+ * show beside it, from the project's inputs. No UI: the selector ({@code dialogs.SchemaChoice}) shows it.
+ *
+ * <p>When the root the CLI resolves links presets and the CLI is 2.4.0+ (an undetected release counts as the target
+ * release, as {@link CliArgs} resolves it), the items are the linked presets, the first as the default passing no flag, as upstream's workflows run
+ * {@code new change}, then each schema as using no preset; the default is preselected, whatever the Settings default
+ * schema, since upstream ranks a preset's schema first. A {@code presets} key whose names can't be read still gets
+ * the default item, so the change never silently opts out. Otherwise the items are the schemas, shown only when there
+ * are several, with the Settings default preselected; and when presets are linked but won't apply (an older CLI, or
+ * none), the notice says so.
+ */
+public final class CreationOptions {
+
+    public static final String SCHEMA_LABEL = "Schema:";
+    public static final String PRESET_LABEL = "Preset or schema:";
+    public static final String TOOLTIP = "The first preset linked in openspec/config.yaml is the default, as openspec new"
+            + " change uses it. A schema creates the change with no preset.";
+
+    private CreationOptions() {
+    }
+
+    /** One choice: what it shows and what it passes. */
+    public record Item(String label, ChangeCreation creation) {
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    /** What {@link #build} decided: the items, which is preselected, whether to show them, and the notice. */
+    public record Built(List<Item> items, int selected, boolean visible, boolean presetsOffered, @Nullable String notice) {
+    }
+
+    /**
+     * The choice for these inputs, as the class comment says.
+     *
+     * @param presets      the linked preset names, in order ({@link ConfigYaml#linkedPresetNames})
+     * @param presetsKey   whether the config has a {@code presets} key, even one whose names can't be read
+     * @param release      the detected CLI release, or null when it isn't known
+     * @param cliAvailable whether the CLI will create the change (otherwise the plugin's own scaffold does)
+     */
+    public static Built build(List<String> presets, boolean presetsKey, List<String> schemas, @Nullable String release,
+                       boolean cliAvailable, @Nullable String settingsDefault) {
+        boolean linked = !presets.isEmpty() || presetsKey;
+        // An undetected release counts as the target release, as CliArgs resolves it, so every flag offered resolves.
+        boolean applies = cliAvailable && CliVersion.atLeast(release != null ? release : PluginVersions.targetCliVersion(),
+                OperationLifecycle.PRESET_FLOOR);
+        List<Item> items = new ArrayList<>();
+        if (linked && applies) {
+            if (presets.isEmpty()) {
+                items.add(new Item("Default (first linked preset)", ChangeCreation.DEFAULT));
+            } else {
+                items.add(new Item(presets.get(0) + " (default)", ChangeCreation.DEFAULT));
+                for (String preset : presets.subList(1, presets.size())) {
+                    items.add(new Item(preset + " (preset)", new ChangeCreation.Preset(preset)));
+                }
+            }
+            for (String schema : schemas) items.add(new Item(schema + " (schema, no preset)", new ChangeCreation.Schema(schema)));
+            return new Built(items, 0, true, true, null);
+        }
+        int selected = 0;
+        for (String schema : schemas) {
+            if (schema.equals(settingsDefault)) selected = items.size();
+            items.add(new Item(schema, new ChangeCreation.Schema(schema)));
+        }
+        return new Built(items, selected, schemas.size() > 1, false, linked ? notice(presets, release, cliAvailable) : null);
+    }
+
+    /** Why the linked presets won't apply to this change, in plain terms. */
+    public static String notice(List<String> presets, @Nullable String release, boolean cliAvailable) {
+        String links = presets.isEmpty() ? "This project links presets."
+                : "This project links presets (" + names(presets) + ").";
+        if (!cliAvailable) {
+            return links + " Without OpenSpec, the plugin creates a plain change with a schema and none of the presets'"
+                    + " rules or actions.";
+        }
+        String which = release != null ? "OpenSpec " + release + " ignores them"
+                : "The installed OpenSpec's version couldn't be read, so they aren't offered";
+        return links + " " + which + ", so this change gets a schema, without the presets' rules or actions. Update"
+                + " OpenSpec to 2.4 or later to use them.";
+    }
+
+    /** At most three names, then how many more. */
+    public static String names(List<String> presets) {
+        if (presets.size() <= 3) return String.join(", ", presets);
+        return String.join(", ", presets.subList(0, 3)) + " and " + (presets.size() - 3) + " more";
+    }
+}

@@ -110,6 +110,9 @@ class CliArgsVersionMatrixTest {
             return v;
         }
         if (type == boolean.class) return List.of(false, true);
+        if (type == ChangeCreation.class) {
+            return List.of(ChangeCreation.DEFAULT, new ChangeCreation.Preset("demo"), new ChangeCreation.Schema("demo"));
+        }
         if (type instanceof ParameterizedType p && p.getRawType() == List.class
                 && p.getActualTypeArguments()[0] == String.class) {
             return List.of(List.of(), List.of("demo"));
@@ -134,11 +137,21 @@ class CliArgsVersionMatrixTest {
             for (Builder b : builders) {
                 if (!b.offeredOn(v)) continue;
                 for (Object[] sample : b.samples()) {
+                    if (!offered(sample, v)) continue;
                     wrong.addAll(problems(b, sample, help));
                 }
             }
             assertEquals(List.of(), wrong, v + ": invocations the plugin offers that this release can't run");
         }));
+    }
+
+    /**
+     * Whether the plugin offers {@code sample} on {@code version}: a linked preset other than the default
+     * ({@code --preset}) only from {@link OperationLifecycle#PRESET_FLOOR}, as {@link CreationOptions} offers it.
+     */
+    static boolean offered(Object[] sample, String version) {
+        return Arrays.stream(sample).noneMatch(a -> a instanceof ChangeCreation.Preset)
+                || FixtureVersions.compare(version, OperationLifecycle.PRESET_FLOOR) >= 0;
     }
 
     static List<String> problems(Builder b, Object[] sample, CliHelp help) {
@@ -188,8 +201,9 @@ class CliArgsVersionMatrixTest {
         for (Builder b : builders()) byName.put(b.name(), b);
         // Strings sample two values (three if nullable), booleans two, lists two.
         assertEquals(4, byName.get("archive").samples().size(), "archive: 2 strings x 2 booleans");
-        assertEquals(6, byName.get("newChange").samples().size(), "newChange: 2 names x 3 schemas");
+        assertEquals(6, byName.get("newChange").samples().size(), "newChange: 2 names x 3 creations");
         assertEquals(12, byName.get("schemaInit").samples().size(), "schemaInit: 2 x 3 x 2");
-        assertTrue(byName.get("newChange").samples().stream().anyMatch(s -> s[1] == null));
+        assertTrue(byName.get("newChange").samples().stream().anyMatch(s -> s[1] instanceof ChangeCreation.Preset));
+        assertTrue(byName.get("createInstructions").samples().stream().anyMatch(s -> s[0] instanceof ChangeCreation.Schema));
     }
 }

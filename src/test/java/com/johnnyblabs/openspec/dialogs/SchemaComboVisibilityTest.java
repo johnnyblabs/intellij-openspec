@@ -40,19 +40,19 @@ public class SchemaComboVisibilityTest extends BasePlatformTestCase {
         schemas("spec-driven");
         assertFalse(propose(true).isSchemaComboVisible());
         assertFalse(newChange().isSchemaComboVisible());
-        assertNull(propose(true).getSelectedSchema());
+        assertEquals(com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT, propose(true).getCreation());
     }
 
     public void testShownWithSeveralSchemas() {
         schemas("spec-driven", "research-first");
         assertTrue(propose(true).isSchemaComboVisible());
         assertTrue(newChange().isSchemaComboVisible());
-        assertEquals("spec-driven", newChange().getSelectedSchema());
+        assertEquals(new com.johnnyblabs.openspec.util.ChangeCreation.Schema("spec-driven"), newChange().getCreation());
     }
 
     public void testNeverInAHandoff() {
         schemas("spec-driven", "research-first");
         assertFalse(propose(false).isSchemaComboVisible());
-        assertNull(propose(false).getSelectedSchema());
+        assertEquals(com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT, propose(false).getCreation());
     }
 }

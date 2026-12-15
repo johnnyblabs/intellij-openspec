@@ -8,14 +8,15 @@ import com.intellij.ui.components.JBTextField;
 import com.intellij.util.ui.FormBuilder;
 import com.intellij.util.ui.JBUI;
 import com.johnnyblabs.openspec.services.LifecycleGate;
+import com.johnnyblabs.openspec.util.ChangeCreation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
 
 /**
- * Asks for what OpenSpec's {@code new} workflow needs: a change name and, when the project has several schemas, a
- * schema. The change is created without any artifact.
+ * Asks for what OpenSpec's {@code new} workflow needs: a change name and, when there is more than one way to create
+ * it, a linked preset or a schema ({@link SchemaChoice}). The change is created without any artifact.
  */
 public class NewChangeDialog extends DialogWrapper {
 
@@ -41,7 +42,8 @@ public class NewChangeDialog extends DialogWrapper {
     protected @Nullable JComponent createCenterPanel() {
         FormBuilder builder = FormBuilder.createFormBuilder()
                 .addLabeledComponent(new JBLabel("Change name:"), nameField);
-        if (schema.visible()) builder.addLabeledComponent(new JBLabel("Schema:"), schema.combo());
+        if (schema.visible()) builder.addLabeledComponent(new JBLabel(schema.label()), schema.combo());
+        if (schema.notice() != null) builder.addComponent(comment(schema.notice()));
         JBLabel hint = new JBLabel("<html><body style='width:" + JBUI.scale(340) + "px'>" + HINT + "</body></html>");
         hint.setForeground(JBUI.CurrentTheme.ContextHelp.FOREGROUND);
         builder.addComponent(hint);
@@ -62,10 +64,10 @@ public class NewChangeDialog extends DialogWrapper {
     @Override
     protected void doOKAction() {
         if (!getOKAction().isEnabled()) return;
-        // Read with the schema the change will be created with: from 2.4.0 a schema means no preset, none the default.
-        LifecycleGate.Prepared lifecycle = LifecycleGate.prepareWithProgress(project, LifecycleGate.Flow.NEW_CHANGE,
-                getSelectedSchema());
-        switch (LifecycleGate.ask(project, lifecycle, LifecycleGate.createInput(getChangeName(), null, getSelectedSchema()),
+        // Read with the flags the change will be created with: a preset, a schema (no preset), or neither (the default).
+        LifecycleGate.Prepared lifecycle = LifecycleGate.prepareCreateWithProgress(project, LifecycleGate.Flow.NEW_CHANGE,
+                getCreation());
+        switch (LifecycleGate.ask(project, lifecycle, LifecycleGate.createInput(getChangeName(), null, getCreation()),
                 getContentPanel())) {
             case CONTINUE -> super.doOKAction();
             case HANDOFF -> close(CANCEL_EXIT_CODE);
@@ -82,12 +84,43 @@ public class NewChangeDialog extends DialogWrapper {
         return nameField.getText().trim();
     }
 
-    public @Nullable String getSelectedSchema() {
+    /** How the change is created: the selected preset or schema, or the CLI's default. */
+    public ChangeCreation getCreation() {
         return schema.selected();
     }
 
     public boolean isSchemaComboVisible() {
         return schema.visible();
+    }
+
+    /** The selector's label, its items' labels and the notice, for tests. */
+    public String schemaLabelForTest() {
+        return schema.label();
+    }
+
+    public java.util.List<String> schemaItemsForTest() {
+        java.util.List<String> items = new java.util.ArrayList<>();
+        for (int i = 0; i < schema.combo().getItemCount(); i++) items.add(schema.combo().getItemAt(i).label());
+        return items;
+    }
+
+    public @Nullable String noticeForTest() {
+        return schema.notice();
+    }
+
+    /** Selects the item labelled {@code label}, as a user would. */
+    public void selectForTest(String label) {
+        for (int i = 0; i < schema.combo().getItemCount(); i++) {
+            if (schema.combo().getItemAt(i).label().equals(label)) schema.combo().setSelectedIndex(i);
+        }
+    }
+
+    /** A comment row, wrapped, in the context-help colour, as the hint below the form is. */
+    static JBLabel comment(String text) {
+        JBLabel label = new JBLabel("<html><body style='width:" + JBUI.scale(340) + "px'>"
+                + com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(text) + "</body></html>");
+        label.setForeground(JBUI.CurrentTheme.ContextHelp.FOREGROUND);
+        return label;
     }
 
     /** Fills the name as a user would, for tests that can't show the dialog. */

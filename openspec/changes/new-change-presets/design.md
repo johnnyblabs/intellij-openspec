@@ -45,7 +45,7 @@ There is one selector, built by `SchemaChoice` for New Change, Direct API Propos
 - **The first preset passes no flag.** That's the command the agent's workflow runs.
 - **A `presets` key whose names the plugin can't read still gets the Default item.** Falling back to schemas only would pass `--schema` and silently opt the change out of the preset. That is the bug this change fixes.
 - **The Settings default schema doesn't win over a linked preset.** Upstream ranks the preset's schema ahead of `--schema` and of `config.schema`. Passing the Settings schema would opt the change out.
-- **An undetected version counts as the target release (2.4.1),** as the lifecycle gate does. With an undetected version the catalog passes every flag (`CliArgs`). So if the binary turns out to be 2.3, a non-default preset fails visibly, with `unknown option '--preset'` (captured, exit 1). The Default item passes no flag and works on any release.
+- **An undetected version counts as the target release,** as `CliArgs` resolves it, so every flag the selector offers resolves. On a target below 2.4.0 the selector offers schemas only and the notice says the version couldn't be read. Once the target is 2.4.x, an undetected binary that turns out to be 2.3 fails visibly on a non-default preset, with `unknown option '--preset'` (captured, exit 1). The Default item passes no flag and works on any release.
 
 ### The handoff input
 
@@ -81,9 +81,10 @@ Past three names it says "and N more". It doesn't block. This is the CLI's own b
 - **The scaffold without the CLI.** `ScaffoldingService.createEmptyChange` writes `schema:`. It can't resolve a preset, because a repo collection is a checkout only the CLI downloads.
 - **The gate's create read uses the same flag.** Upstream propose reads `instructions create --json` with no flag before it picks a schema. So the agent handles the default preset's `before` actions even for a `--schema` change, and the plugin's read is the more accurate one.
 - **FF offers a choice that upstream's ff doesn't.** Upstream's ff never passes `--schema` or `--preset`. The FF form's default matches it.
+- **The handoff's `preset: <name>` hint.** No upstream new, propose or ff template mentions `--preset`, so nothing upstream reads this hint. An agent may still create the change with the default preset. The `schema:` hint the handoff already carries has the same standing: it is advice in the request, not a flag.
 
 ## Risks
 
 - **A preset's schema that only its collection has.** `status`, `instructions <artifact> --change` and `instructions apply` resolve it from the change (captured). `templates --schema` and `schema which` fail on it by name (captured, exit 1). The plugin calls those two only for schemas `schemas --json` lists, so nothing breaks. The Explore context shows no schema for a change with `preset:` and no `schema:`. That gap is minor and out of scope.
 - **Pre-existing, out of scope.** With no presets linked, preselecting the Settings schema and passing `--schema` overrides `config.yaml`'s `schema:`, which the agent's workflow wouldn't do. This is tracked separately.
-- **The first command on a repo link may download the collection.** Creation already runs off the EDT with progress.
+- **The first command on a repo link may download the collection.** Creation already runs off the EDT with progress. A `repo:` link that isn't downloaded yet isn't captured, since capturing it needs network access; `lifecycle-presets/missing-collection` captures the local-path equivalent (`preset_collection_missing`).

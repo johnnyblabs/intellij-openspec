@@ -111,7 +111,7 @@ public class NewChangeActionTest extends OpenSpecIntegrationTestBase {
             return new com.johnnyblabs.openspec.util.CliRunner.CliResult(0, "", "");
         });
         try {
-            OpenSpecNewChangeAction.create(getProject(), "add-export", "research-first");
+            OpenSpecNewChangeAction.create(getProject(), "add-export", new com.johnnyblabs.openspec.util.ChangeCreation.Schema("research-first"));
             long end = System.currentTimeMillis() + 10_000;
             while (runs.isEmpty() && System.currentTimeMillis() < end) {
                 com.intellij.testFramework.PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
@@ -140,7 +140,7 @@ public class NewChangeActionTest extends OpenSpecIntegrationTestBase {
         OpenSpecNewChangeAction.setCliForTest((project, args) ->
                 new com.johnnyblabs.openspec.util.CliRunner.CliResult(1, "", "Change 'add-export' already exists"));
         try {
-            OpenSpecNewChangeAction.create(getProject(), "add-export", null);
+            OpenSpecNewChangeAction.create(getProject(), "add-export", com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT);
             long end = System.currentTimeMillis() + 10_000;
             while (raised.isEmpty() && System.currentTimeMillis() < end) {
                 com.intellij.testFramework.PlatformTestUtil.dispatchAllEventsInIdeEventQueue();

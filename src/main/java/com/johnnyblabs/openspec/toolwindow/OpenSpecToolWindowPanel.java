@@ -1020,9 +1020,10 @@ public class OpenSpecToolWindowPanel extends JPanel implements DataProvider, Dis
      * Creates a change and generates the artifacts it needs before apply with Direct API, as OpenSpec's propose
      * workflow does; a creation failure is reported as a notification. Call on the EDT.
      */
-    public void proposeAndGenerate(String changeName, String description, @org.jetbrains.annotations.Nullable String schema,
+    public void proposeAndGenerate(String changeName, String description,
+                                   com.johnnyblabs.openspec.util.ChangeCreation creation,
                                    @org.jetbrains.annotations.Nullable Runnable afterGenerated) {
-        workflowPanel.proposeAndGenerate(changeName, description, schema, true,
+        workflowPanel.proposeAndGenerate(changeName, description, creation, true,
                 error -> com.johnnyblabs.openspec.util.OpenSpecNotifier.error(project, "Propose",
                         "Couldn't create change '" + changeName + "'. " + error),
                 () -> selectChange(changeName), afterGenerated);

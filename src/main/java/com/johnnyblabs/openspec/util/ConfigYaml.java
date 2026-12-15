@@ -87,6 +87,31 @@ public final class ConfigYaml {
         }
     }
 
+    /**
+     * The names of the presets {@code text} links (CLI 2.4.0+), in the order upstream's {@code linkedPresetNames}
+     * gives them ({@code dist/core/presets/project.js}): each entry of the root {@code presets} list, in order, then
+     * the names in its {@code use} list. The first is the default for a new change. Lenient, unlike upstream's strict
+     * reader ({@code links.js}): text it can't read, or a value of an unexpected shape, gives no names (or skips that
+     * entry or name), and the CLI reports its own error when it runs.
+     */
+    public static List<String> linkedPresetNames(String text) {
+        Object root;
+        try {
+            root = load(text, true);
+        } catch (RuntimeException | StackOverflowError e) {
+            return List.of();
+        }
+        if (!(root instanceof java.util.Map<?, ?> map) || !(map.get(PRESETS) instanceof List<?> links)) return List.of();
+        List<String> names = new ArrayList<>();
+        for (Object link : links) {
+            if (!(link instanceof java.util.Map<?, ?> entry) || !(entry.get("use") instanceof List<?> use)) continue;
+            for (Object name : use) {
+                if (name instanceof String s && !s.isBlank()) names.add(s.strip());
+            }
+        }
+        return names;
+    }
+
     /** {@code events} without the root mapping's {@code lifecycle} pairs ({@link #lifecyclePairs}). */
     static List<Event> withoutLifecycle(List<Event> events) {
         List<Event> kept = new ArrayList<>(events.size());

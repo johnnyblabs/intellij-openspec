@@ -137,12 +137,13 @@ public final class CliCommands {
         return args;
     }
 
-    /** {@code new change <name> [--schema <schema>]}; a blank schema means the project default. */
+    /**
+     * {@code new change <name> [--preset <preset> | --schema <schema>]}: with neither, the CLI's default (from 2.4.0 the
+     * first linked preset, else the project's schema). {@code --preset} is from 2.4.0.
+     */
     @OfferedOn
-    public static CliArgs newChange(String name, @Nullable String schema) {
-        CliArgs args = CliArgs.command("new", "change").arg(name);
-        if (schema != null && !schema.isBlank()) args.flag("--schema", schema);
-        return args;
+    public static CliArgs newChange(String name, ChangeCreation creation) {
+        return withCreation(CliArgs.command("new", "change").arg(name), creation);
     }
 
     @OfferedOn
@@ -172,15 +173,22 @@ public final class CliCommands {
     }
 
     /**
-     * {@code instructions create [--schema <schema>] --json}: the inputs, lifecycle actions included, for creating a
-     * change as {@code new change} with the same schema would (a blank schema: the project's default, which from 2.4.0
-     * is the first linked preset). From 2.4.0 only: 2.3.0 reads {@code create} with {@code --schema} as an artifact.
+     * {@code instructions create [--preset <preset> | --schema <schema>] --json}: the inputs, lifecycle actions included,
+     * for creating a change as {@code new change} with the same {@code creation} would. From 2.4.0 only: 2.3.0 reads
+     * {@code create} with {@code --schema} as an artifact.
      */
     @OfferedOn(since = OperationLifecycle.PRESET_FLOOR)
-    public static CliArgs createInstructions(@Nullable String schema) {
-        CliArgs args = CliArgs.command("instructions").arg("create");
-        if (schema != null && !schema.isBlank()) args.flag("--schema", schema);
-        return args.flag("--json");
+    public static CliArgs createInstructions(ChangeCreation creation) {
+        return withCreation(CliArgs.command("instructions").arg("create"), creation).flag("--json");
+    }
+
+    /** {@code --preset <name>} or {@code --schema <name>} as {@code creation} says, or neither for the default. */
+    private static CliArgs withCreation(CliArgs args, ChangeCreation creation) {
+        return switch (creation) {
+            case ChangeCreation.Default d -> args;
+            case ChangeCreation.Preset p -> args.flag("--preset", p.name());
+            case ChangeCreation.Schema s -> args.flag("--schema", s.name());
+        };
     }
 
     // ---- schemas ------------------------------------------------------------------------------------------------

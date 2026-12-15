@@ -189,7 +189,8 @@ public class ProposeActionTest extends BasePlatformTestCase {
         directApi();
         dialog(DESCRIPTION, "reset-password", true);
         OpenSpecProposeAction.propose(getProject());
-        assertEquals(List.of(java.util.Arrays.asList("reset-password", DESCRIPTION, null)), proposed);
+        assertEquals(List.of(java.util.Arrays.asList("reset-password", DESCRIPTION,
+                com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT)), proposed);
         assertEquals("clipboard-sentinel", clipboardOrSentinel());
     }
 

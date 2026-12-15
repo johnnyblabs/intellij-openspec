@@ -11,6 +11,7 @@ import java.util.List;
  * A {@link LifecycleGate.Runner} that answers each command with its capture in one case folder
  * ({@code <version>/lifecycle/<case>/} or {@code <version>/lifecycle-presets/<case>/}), found from the command's argv,
  * so a test proves which command a flow runs as well as what it shows. A command the case has no capture for fails.
+ * Also answers for {@code <version>/new-change-presets/}, including the {@code new change} the flows run.
  */
 public final class CapturedLifecycleCli implements LifecycleGate.Runner {
 
@@ -42,29 +43,46 @@ public final class CapturedLifecycleCli implements LifecycleGate.Runner {
         if (change >= 0 && changes.containsKey(argv.get(change + 1))) argv.set(change + 1, changes.get(argv.get(change + 1)));
         String base = folder + "/" + stem(argv);
         String stderrFile = base + ".stderr";
+        String out = CliFixtures.exists(base + ".json") ? base + ".json" : base + ".txt";
         return new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(base + ".exit").strip()),
-                CliFixtures.text(base + ".json"), CliFixtures.exists(stderrFile) ? CliFixtures.text(stderrFile) : "");
+                CliFixtures.text(out), CliFixtures.exists(stderrFile) ? CliFixtures.text(stderrFile) : "");
     }
 
-    /** The capture's file stem for {@code argv}, named as {@code scripts/capture-lifecycle.py} names it. */
+    /**
+     * The capture's file stem for {@code argv}, named as {@code scripts/capture-lifecycle.py} names it: the
+     * {@code lifecycle-presets} cases ({@code --schema spec-driven}) and the {@code new-change-presets} project
+     * ({@code --schema local-flow}, {@code --preset other} or {@code team}, and {@code new change}, whose run without
+     * {@code --json} is the text capture). Anything else has no capture and fails.
+     */
     static String stem(List<String> argv) {
         if (argv.equals(List.of("lifecycle", "actions", "--json"))) return "lifecycle-actions";
-        if (argv.size() >= 2 && argv.get(0).equals("instructions")) {
-            String stem = "instructions-" + argv.get(1);
-            int schema = argv.indexOf("--schema");
-            if (schema >= 0) {
-                if (!argv.get(schema + 1).equals("spec-driven")) throw new AssertionError("no capture for " + argv);
-                stem += "-schema";
-            }
-            int change = argv.indexOf("--change");
-            if (change >= 0) {
-                String name = argv.get(change + 1);
-                if (name.equals("demo-preset")) stem += "-preset";
-                else if (!name.equals("demo")) throw new AssertionError("no capture for " + argv);
-            }
-            return stem;
+        boolean newChange = argv.size() >= 3 && argv.get(0).equals("new") && argv.get(1).equals("change");
+        if (!newChange && !(argv.size() >= 2 && argv.get(0).equals("instructions"))) {
+            throw new AssertionError("no capture for " + argv);
         }
-        throw new AssertionError("no capture for " + argv);
+        String stem = newChange ? "new-change" : "instructions-" + argv.get(1);
+        int preset = argv.indexOf("--preset");
+        int schema = argv.indexOf("--schema");
+        if (preset >= 0) {
+            String name = argv.get(preset + 1);
+            if (name.equals("other")) stem += "-preset";
+            else if (name.equals("team")) stem += "-preset-first";
+            else throw new AssertionError("no capture for " + argv);
+        }
+        if (schema >= 0) {
+            if (!List.of("spec-driven", "local-flow").contains(argv.get(schema + 1))) {
+                throw new AssertionError("no capture for " + argv);
+            }
+            stem += preset >= 0 ? "-and-schema" : "-schema";
+        }
+        int change = argv.indexOf("--change");
+        if (change >= 0) {
+            String name = argv.get(change + 1);
+            if (name.equals("demo-preset")) stem += "-preset";
+            else if (!name.equals("demo")) throw new AssertionError("no capture for " + argv);
+        }
+        if (newChange && !argv.contains("--json")) stem += "-text";
+        return stem;
     }
 
     public static com.google.gson.JsonObject json(String folder, String stem) {

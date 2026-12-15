@@ -202,6 +202,54 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
         }
     }
 
+    /**
+     * In a project linking presets on 2.4 ({@code new-change-presets}), the form opened offers them, the default first,
+     * and Go reads and creates with no flag, or with {@code --preset} for another preset: each command is answered from
+     * its own capture, so a wrong flag has none.
+     */
+    public void testFastForwardKeepsTheLinkedPresetByDefaultAndPassesAnotherOne() throws Exception {
+        String version = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("new-change-presets").getLast();
+        String config = com.johnnyblabs.openspec.util.CliFixtures.text(version + "/new-change-presets/config.yaml");
+        com.intellij.openapi.vfs.VirtualFile file = getConfigFile();
+        com.intellij.openapi.application.WriteAction.runAndWait(() -> com.intellij.openapi.vfs.VfsUtil.saveText(file, config));
+        com.johnnyblabs.openspec.services.SchemaService schemas = new com.johnnyblabs.openspec.services.SchemaService(getProject());
+        schemas.seedSchemaListForTest(com.johnnyblabs.openspec.util.CliFixtures.text(version + "/new-change-presets/schemas.json"));
+        ServiceContainerUtil.replaceService(getProject(), com.johnnyblabs.openspec.services.SchemaService.class, schemas,
+                getTestRootDisposable());
+        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), version);
+        String name = WorkflowActionPanel.deriveKebabName(REQUEST);
+        for (int item : new int[]{0, 1}) {
+            com.johnnyblabs.openspec.services.CapturedLifecycleCli cli =
+                    new com.johnnyblabs.openspec.services.CapturedLifecycleCli(version + "/new-change-presets");
+            com.johnnyblabs.openspec.services.LifecycleGate.setRunnerForTest(cli);
+            com.johnnyblabs.openspec.services.LifecycleGate.setFinderForTest((p, flow) -> null);
+            com.johnnyblabs.openspec.services.LifecycleGate.setChooserForTest((p, parent, prepared) ->
+                    com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE);
+            List<List<String>> runs = new java.util.concurrent.CopyOnWriteArrayList<>();
+            WorkflowActionPanel.setNewChangeCliForTest((p, args) -> {
+                runs.add(args.requested());
+                return new CliRunner.CliResult(1, "", "stop here");
+            });
+            workflowPanel.activateFfInput();
+            dispatch();
+            com.johnnyblabs.openspec.dialogs.SchemaChoice choice = workflowPanel.ffChoiceForTest();
+            assertEquals("Preset or schema:", choice.label());
+            assertEquals("team (default)", choice.combo().getItemAt(0).label());
+            choice.combo().setSelectedIndex(item);
+            workflowPanel.ffGoForTest(REQUEST);
+            waitFor(() -> !runs.isEmpty());
+            if (item == 0) {
+                assertEquals(List.of("openspec instructions create --json", "openspec lifecycle actions --json"),
+                        cli.commands());
+                assertEquals(List.of("new", "change", name), runs.get(0));
+            } else {
+                assertEquals(List.of("openspec instructions create --preset other --json"), cli.commands());
+                assertEquals(List.of("new", "change", name, "--preset", "other"), runs.get(0));
+            }
+            dispatch();
+        }
+    }
+
     public void testFastForwardContinueCreatesTheChangeAsBefore() throws Exception {
         List<String> events = ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE);
         waitFor(() -> events.contains("new change"));
@@ -224,7 +272,7 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
     public void testWithoutTheCliProposeScaffoldsTheChangeAndStartsTheRun() throws Exception {
         List<String> errors = new ArrayList<>();
         AtomicInteger created = new AtomicInteger();
-        workflowPanel.proposeAndGenerate("add-retro", REQUEST, null, true, errors::add, created::incrementAndGet, null);
+        workflowPanel.proposeAndGenerate("add-retro", REQUEST, com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT, true, errors::add, created::incrementAndGet, null);
         waitFor(() -> created.get() == 1);
 
         assertEquals(List.of(), errors);
@@ -243,7 +291,7 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
         WorkflowActionPanel.setNewChangeCliForTest((project, args) -> {
             throw new CliRunner.CliException("OpenSpec CLI not found");
         });
-        workflowPanel.proposeAndGenerate("ff-without-cli", REQUEST, null, false, errors::add, created::incrementAndGet, null);
+        workflowPanel.proposeAndGenerate("ff-without-cli", REQUEST, com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT, false, errors::add, created::incrementAndGet, null);
         waitFor(() -> !errors.isEmpty());
         assertTrue(errors.toString(), errors.get(0).contains("OpenSpec CLI not found"));
 
@@ -261,7 +309,7 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
             return new CliRunner.CliResult(0, "", "");
         });
         AtomicInteger created = new AtomicInteger();
-        workflowPanel.proposeAndGenerate(CHANGE, REQUEST, "with-retro", true, e -> fail(e), created::incrementAndGet, null);
+        workflowPanel.proposeAndGenerate(CHANGE, REQUEST, new com.johnnyblabs.openspec.util.ChangeCreation.Schema("with-retro"), true, e -> fail(e), created::incrementAndGet, null);
         waitFor(() -> created.get() == 1);
 
         assertEquals(1, runs.size());

@@ -7,6 +7,7 @@ import com.intellij.openapi.project.Project;
 import com.johnnyblabs.openspec.actions.WorkflowHandoffDelivery;
 import com.johnnyblabs.openspec.ai.DeliveryMode;
 import com.johnnyblabs.openspec.dialogs.LifecycleNotice;
+import com.johnnyblabs.openspec.util.ChangeCreation;
 import com.johnnyblabs.openspec.util.CliArgs;
 import com.johnnyblabs.openspec.util.CliCommands;
 import com.johnnyblabs.openspec.util.CliRunner;
@@ -181,10 +182,19 @@ public final class LifecycleGate {
      * CLI and reads the disk: call off the EDT. The tool is looked up only when there is something to say.
      */
     public static Prepared prepare(@NotNull Project project, @NotNull Flow flow, @Nullable String input) {
+        return prepare(project, flow, input, ChangeCreation.ofSchema(LifecycleBypass.CREATE.equals(flow.prefix()) ? input : null));
+    }
+
+    /** {@link #prepare} for a flow that creates a change as {@code creation} says ({@code new change}'s flags). */
+    public static Prepared prepareCreate(@NotNull Project project, @NotNull Flow flow, @NotNull ChangeCreation creation) {
+        return prepare(project, flow, null, creation);
+    }
+
+    private static Prepared prepare(Project project, Flow flow, @Nullable String input, ChangeCreation creation) {
         if (!hasLifecycleActions(project)) return new Prepared(flow, new LifecycleBypass.None(), null, DeliveryMode.CLIPBOARD);
         LifecycleBypass.Notice notice;
         try {
-            notice = read(project, flow, input);
+            notice = read(project, flow, input, creation);
         } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -215,10 +225,10 @@ public final class LifecycleGate {
     }
 
     /** What {@code flow} reads for {@code input}, by release (see the class comment). */
-    private static LifecycleBypass.Notice read(Project project, Flow flow, @Nullable String input) {
+    private static LifecycleBypass.Notice read(Project project, Flow flow, @Nullable String input, ChangeCreation creation) {
         boolean create = LifecycleBypass.CREATE.equals(flow.prefix());
         if (CliVersion.atLeast(detectedVersion(project), OperationLifecycle.PRESET_FLOOR) && (create || input != null)) {
-            CliArgs args = create ? CliCommands.createInstructions(input) : CliCommands.instructions("archive", input);
+            CliArgs args = create ? CliCommands.createInstructions(creation) : CliCommands.instructions("archive", input);
             return operationNotice(project, args, flow.prefix());
         }
         return LifecycleBypass.select(readActions(project), flow.prefix());
@@ -243,13 +253,23 @@ public final class LifecycleGate {
 
     /** {@link #prepare} from the EDT, under a modal progress, as the panel reads what a sync would retire. */
     public static Prepared prepareWithProgress(@NotNull Project project, @NotNull Flow flow, @Nullable String input) {
+        return withProgress(project, flow, () -> prepare(project, flow, input));
+    }
+
+    /** {@link #prepareCreate} from the EDT, under a modal progress. */
+    public static Prepared prepareCreateWithProgress(@NotNull Project project, @NotNull Flow flow,
+                                                     @NotNull ChangeCreation creation) {
+        return withProgress(project, flow, () -> prepareCreate(project, flow, creation));
+    }
+
+    private static Prepared withProgress(Project project, Flow flow, java.util.function.Supplier<Prepared> prepare) {
         if (!ApplicationManager.getApplication().isDispatchThread() || !hasLifecycleActions(project)) {
-            return prepare(project, flow, input);
+            return prepare.get();
         }
         try {
             // Cancellable, so a CLI that stalls can't hold the IDE; cancelling stops the flow, as Cancel does.
             return ProgressManager.getInstance().runProcessWithProgressSynchronously(
-                    () -> prepare(project, flow, input), "Reading lifecycle actions", true, project);
+                    prepare::get, "Reading lifecycle actions", true, project);
         } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
             return new Prepared(flow, new LifecycleBypass.None(), null, DeliveryMode.CLIPBOARD, true);
         }
@@ -303,14 +323,15 @@ public final class LifecycleGate {
     }
 
     /**
-     * A create flow's handoff input: what the user typed, then the change name and schema they chose, so the agent's
-     * workflow isn't left to pick them again. {@code name} or {@code schema} may be null.
+     * A create flow's handoff input: what the user typed, then the change name and the preset or schema they chose
+     * ({@link ChangeCreation#handoffNote}), so the agent's workflow isn't left to pick them again. {@code name} may be
+     * null; the default creation adds nothing.
      */
-    public static String createInput(String text, @Nullable String name, @Nullable String schema) {
+    public static String createInput(String text, @Nullable String name, ChangeCreation creation) {
         StringBuilder input = new StringBuilder(text.strip());
         List<String> extras = new java.util.ArrayList<>();
         if (name != null && !name.isBlank() && !name.equals(text.strip())) extras.add("change name: " + name.strip());
-        if (schema != null && !schema.isBlank()) extras.add("schema: " + schema.strip());
+        if (creation.handoffNote() != null) extras.add(creation.handoffNote());
         if (!extras.isEmpty()) input.append(" (").append(String.join(", ", extras)).append(")");
         return input.toString();
     }

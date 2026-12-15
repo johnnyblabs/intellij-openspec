@@ -11,6 +11,7 @@ import com.johnnyblabs.openspec.dialogs.NewChangeDialog;
 import com.johnnyblabs.openspec.scaffolding.ScaffoldingService;
 import com.johnnyblabs.openspec.services.CliDetectionService;
 import com.johnnyblabs.openspec.toolwindow.OpenSpecToolWindowPanel;
+import com.johnnyblabs.openspec.util.ChangeCreation;
 import com.johnnyblabs.openspec.util.CliCommands;
 import com.johnnyblabs.openspec.util.CliRunner;
 import com.johnnyblabs.openspec.util.OpenSpecNotifier;
@@ -59,19 +60,21 @@ public class OpenSpecNewChangeAction extends OpenSpecBaseAction implements DumbA
         if (project == null) return;
         NewChangeDialog dialog = dialogFactory.apply(project);
         if (!dialog.showAndGet()) return;
-        create(project, dialog.getChangeName(), dialog.getSelectedSchema());
+        create(project, dialog.getChangeName(), dialog.getCreation());
     }
 
     /**
      * Creates {@code changeName} as {@code openspec new change} does: through the CLI, off the EDT, when it is
      * available (never with {@code --description}, which writes a README), else with the same scaffold in a write
-     * action. Then shows it in the tool window. Call on the EDT.
+     * action, which can't apply a preset and so writes the chosen schema, or the project's. Then shows it in the tool
+     * window. Call on the EDT.
      */
-    static void create(Project project, String changeName, @Nullable String schema) {
+    static void create(Project project, String changeName, ChangeCreation creation) {
         CliDetectionService detection = project.getService(CliDetectionService.class);
         if (detection == null || !detection.isAvailable()) {
             try {
-                project.getService(ScaffoldingService.class).createEmptyChange(changeName, schema);
+                project.getService(ScaffoldingService.class).createEmptyChange(changeName,
+                        creation instanceof ChangeCreation.Schema chosen ? chosen.name() : null);
             } catch (java.io.IOException ex) {
                 OpenSpecNotifier.error(project, TITLE, "Couldn't create change '" + changeName + "'. " + ex.getMessage());
                 return;
@@ -84,7 +87,7 @@ public class OpenSpecNewChangeAction extends OpenSpecBaseAction implements DumbA
             public void run(@NotNull ProgressIndicator indicator) {
                 String error;
                 try {
-                    CliRunner.CliResult result = cli.run(project, CliCommands.newChange(changeName, schema));
+                    CliRunner.CliResult result = cli.run(project, CliCommands.newChange(changeName, creation));
                     error = result.isSuccess() ? null : result.stderr();
                     if (error == null) {
                         // The CLI wrote outside the VFS: refresh the folder so the tree and panel find the change.

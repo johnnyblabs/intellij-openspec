@@ -49,17 +49,24 @@ class CliCommandsTest {
         expect("archive", CliCommands.archive("demo", false), "archive", "demo", "--yes", "--json", "--skip-specs");
         expect("archiveMerge", CliCommands.archiveMerge("demo", true), "archive", "demo", "--yes", "--json");
         expect("archiveMerge", CliCommands.archiveMerge("demo", false), "archive", "demo", "--yes", "--json", "--no-validate");
-        expect("newChange", CliCommands.newChange("demo", "minimal"), "new", "change", "demo", "--schema", "minimal");
-        expect("newChange", CliCommands.newChange("demo", null), "new", "change", "demo");
-        expect("newChange", CliCommands.newChange("demo", ""), "new", "change", "demo");
+        expect("newChange", CliCommands.newChange("demo", new ChangeCreation.Schema("minimal")),
+                "new", "change", "demo", "--schema", "minimal");
+        expect("newChange", CliCommands.newChange("demo", ChangeCreation.DEFAULT), "new", "change", "demo");
+        expect("newChange", CliCommands.newChange("demo", ChangeCreation.ofSchema("")), "new", "change", "demo");
+        expect("newChange", CliCommands.newChange("demo", new ChangeCreation.Preset("other")),
+                "new", "change", "demo", "--preset", "other");
         expect("list", CliCommands.list(), "list");
         expect("listChanges", CliCommands.listChanges(), "list", "--json");
         expect("listSpecs", CliCommands.listSpecs(), "list", "--specs", "--json");
         expect("status", CliCommands.status("demo"), "status", "--change", "demo", "--json");
         expect("instructions", CliCommands.instructions("proposal", "demo"),
                 "instructions", "proposal", "--change", "demo", "--json");
-        expect("createInstructions", CliCommands.createInstructions("spec-driven"),
+        expect("createInstructions", CliCommands.createInstructions(new ChangeCreation.Schema("spec-driven")),
                 "instructions", "create", "--schema", "spec-driven", "--json");
+        expect("createInstructions", CliCommands.createInstructions(ChangeCreation.DEFAULT),
+                "instructions", "create", "--json");
+        expect("createInstructions", CliCommands.createInstructions(new ChangeCreation.Preset("other")),
+                "instructions", "create", "--preset", "other", "--json");
         expect("schemas", CliCommands.schemas(), "schemas", "--json");
         expect("templates", CliCommands.templates("spec-driven"), "templates", "--schema", "spec-driven", "--json");
         expect("schemaFork", CliCommands.schemaFork("spec-driven", "mine"), "schema", "fork", "spec-driven", "mine", "--json");

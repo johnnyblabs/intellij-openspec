@@ -199,7 +199,7 @@ public class CreateLifecycleNoticeTest extends OpenSpecIntegrationTestBase {
             events.clear();
             cli = presetCli(version);
             NewChangeDialog dialog = newChange();
-            assertEquals("spec-driven", dialog.getSelectedSchema());
+            assertEquals(new com.johnnyblabs.openspec.util.ChangeCreation.Schema("spec-driven"), dialog.getCreation());
             dialog.clickOkForTest();
             assertEquals(version, "openspec instructions create --schema spec-driven --json", cli.commands().get(0));
             assertEquals(version, List.of(expected(version, "instructions-create-schema")), events);
@@ -218,7 +218,7 @@ public class CreateLifecycleNoticeTest extends OpenSpecIntegrationTestBase {
             events.clear();
             cli = presetCli(version);
             ProposeChangeDialog dialog = propose(true);
-            assertEquals("spec-driven", dialog.getSelectedSchema());
+            assertEquals(new com.johnnyblabs.openspec.util.ChangeCreation.Schema("spec-driven"), dialog.getCreation());
             dialog.clickOkForTest();
             assertEquals(version, "openspec instructions create --schema spec-driven --json", cli.commands().get(0));
             assertEquals(version, List.of(expected(version, "instructions-create-schema")), events);

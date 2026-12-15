@@ -83,7 +83,8 @@ public class ProposeChangeDialog extends DialogWrapper {
         builder.addComponent(mode);
         if (directApi) {
             builder.addLabeledComponent(new JBLabel("Change name (optional):"), nameField);
-            if (schema.visible()) builder.addLabeledComponent(new JBLabel("Schema:"), schema.combo());
+            if (schema.visible()) builder.addLabeledComponent(new JBLabel(schema.label()), schema.combo());
+            if (schema.notice() != null) builder.addComponent(NewChangeDialog.comment(schema.notice()));
         }
         return builder.getPanel();
     }
@@ -114,10 +115,10 @@ public class ProposeChangeDialog extends DialogWrapper {
             return;
         }
         com.johnnyblabs.openspec.services.LifecycleGate.Prepared lifecycle =
-                com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
-                        com.johnnyblabs.openspec.services.LifecycleGate.Flow.PROPOSE, getSelectedSchema());
+                com.johnnyblabs.openspec.services.LifecycleGate.prepareCreateWithProgress(project,
+                        com.johnnyblabs.openspec.services.LifecycleGate.Flow.PROPOSE, getCreation());
         String input = com.johnnyblabs.openspec.services.LifecycleGate.createInput(getDescription(), getChangeName(),
-                getSelectedSchema());
+                getCreation());
         switch (com.johnnyblabs.openspec.services.LifecycleGate.ask(project, lifecycle, input, getContentPanel())) {
             case CONTINUE -> super.doOKAction();
             case HANDOFF -> close(CANCEL_EXIT_CODE);
@@ -141,9 +142,14 @@ public class ProposeChangeDialog extends DialogWrapper {
                 ? com.johnnyblabs.openspec.toolwindow.WorkflowActionPanel.deriveKebabName(getDescription()) : typed;
     }
 
-    /** The chosen schema, or null when the selector isn't shown. */
-    public @Nullable String getSelectedSchema() {
+    /** How the change is created: the selected preset or schema, or the CLI's default when the selector isn't shown. */
+    public com.johnnyblabs.openspec.util.ChangeCreation getCreation() {
         return schema.selected();
+    }
+
+    /** The won't-apply notice under the form, or null. Direct API only. */
+    public @Nullable String noticeForTest() {
+        return schema.notice();
     }
 
     /** The mode line shown under the description. */

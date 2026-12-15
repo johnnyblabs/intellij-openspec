@@ -164,8 +164,9 @@ public class WorkflowActionPanel extends JPanel {
     // FF input form
     private final JBTextArea ffDescriptionField;
     private final JBTextField ffNameOverrideField;
-    private JComboBox<String> ffSchemaCombo;
-    private boolean ffSchemaComboVisible;
+    /** The FF form's preset or schema selector and notice ({@link com.johnnyblabs.openspec.dialogs.SchemaChoice}), rebuilt when the form opens. */
+    private com.johnnyblabs.openspec.dialogs.SchemaChoice ffChoice = com.johnnyblabs.openspec.dialogs.SchemaChoice.NONE;
+    private final JPanel ffChoiceSlot = new JPanel();
     private final JButton ffGoButton;
     private final JButton ffCancelButton;
     private final JBLabel ffStatusLabel;
@@ -340,24 +341,10 @@ public class WorkflowActionPanel extends JPanel {
         ffNameOverrideField = new JBTextField();
         ffNameOverrideField.getEmptyText().setText("(optional) e.g., add-user-auth");
 
-        // Schema selector for FF
-        ffSchemaComboVisible = false;
-        ffSchemaCombo = new JComboBox<>();
-        com.johnnyblabs.openspec.services.SchemaService schemaService = project.getService(com.johnnyblabs.openspec.services.SchemaService.class);
-        if (schemaService != null) {
-            List<com.johnnyblabs.openspec.model.SchemaInfo> schemas = schemaService.listSchemas();
-            if (schemas.size() > 1) {
-                ffSchemaComboVisible = true;
-                for (com.johnnyblabs.openspec.model.SchemaInfo info : schemas) {
-                    ffSchemaCombo.addItem(info.name());
-                }
-                // getDefaultSchema (raw), NOT getEffectiveSchema — see OpenSpecSettings.getDefaultSchema Javadoc.
-                String defaultSchema = OpenSpecSettings.getInstance(project).getDefaultSchema();
-                if (defaultSchema != null && !defaultSchema.isEmpty()) {
-                    ffSchemaCombo.setSelectedItem(defaultSchema);
-                }
-            }
-        }
+        // Preset or schema selector for FF, filled by refreshFfChoice().
+        ffChoiceSlot.setLayout(new BoxLayout(ffChoiceSlot, BoxLayout.Y_AXIS));
+        ffChoiceSlot.setOpaque(false);
+        refreshFfChoice();
 
         ffGoButton = new JButton("Go");
         ffGoButton.setIcon(AllIcons.Actions.Execute);
@@ -2073,16 +2060,9 @@ public class WorkflowActionPanel extends JPanel {
         card.add(ffNameOverrideField);
         card.add(Box.createVerticalStrut(JBUI.scale(2)));
 
-        // Schema combo (conditional)
-        if (ffSchemaComboVisible) {
-            JBLabel schemaLabel = new JBLabel("Schema:");
-            schemaLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-            card.add(schemaLabel);
-            ffSchemaCombo.setAlignmentX(Component.LEFT_ALIGNMENT);
-            ffSchemaCombo.setMaximumSize(new Dimension(Integer.MAX_VALUE, ffSchemaCombo.getPreferredSize().height));
-            card.add(ffSchemaCombo);
-            card.add(Box.createVerticalStrut(JBUI.scale(2)));
-        }
+        // Preset or schema selector and its notice (each shown only when it applies)
+        ffChoiceSlot.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.add(ffChoiceSlot);
 
         // Status label
         ffStatusLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -2097,6 +2077,42 @@ public class WorkflowActionPanel extends JPanel {
         card.add(buttonRow);
 
         return card;
+    }
+
+    /**
+     * Rebuilds the FF form's selector and notice from the project as it is now (its schemas, linked presets and CLI),
+     * since the form outlives a CLI detection or a config edit. The notice shows even when the selector doesn't.
+     */
+    private void refreshFfChoice() {
+        ffChoice = com.johnnyblabs.openspec.dialogs.SchemaChoice.forProject(project);
+        ffChoiceSlot.removeAll();
+        if (ffChoice.visible()) {
+            JBLabel label = new JBLabel(ffChoice.label());
+            label.setAlignmentX(Component.LEFT_ALIGNMENT);
+            ffChoiceSlot.add(label);
+            JComboBox<?> combo = ffChoice.combo();
+            combo.setAlignmentX(Component.LEFT_ALIGNMENT);
+            combo.setMaximumSize(new Dimension(Integer.MAX_VALUE, combo.getPreferredSize().height));
+            ffChoiceSlot.add(combo);
+            ffChoiceSlot.add(Box.createVerticalStrut(JBUI.scale(2)));
+        }
+        if (ffChoice.notice() != null) {
+            JBLabel notice = new JBLabel("<html>" + com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(
+                    ffChoice.notice()) + "</html>");
+            notice.setForeground(JBUI.CurrentTheme.ContextHelp.FOREGROUND);
+            notice.setAlignmentX(Component.LEFT_ALIGNMENT);
+            notice.getAccessibleContext().setAccessibleName("Preset notice");
+            ffChoiceSlot.add(notice);
+            ffChoiceSlot.add(Box.createVerticalStrut(JBUI.scale(2)));
+        }
+        ffChoiceSlot.revalidate();
+        ffChoiceSlot.repaint();
+    }
+
+    /** The FF form's selector, for tests. */
+    @org.jetbrains.annotations.TestOnly
+    com.johnnyblabs.openspec.dialogs.SchemaChoice ffChoiceForTest() {
+        return ffChoice;
     }
 
     /**
@@ -2115,6 +2131,7 @@ public class WorkflowActionPanel extends JPanel {
         }
 
         ffInputActive = true;
+        refreshFfChoice();
         ffDescriptionField.setText("");
         ffNameOverrideField.setText("");
         ffStatusLabel.setText("");
@@ -2197,15 +2214,14 @@ public class WorkflowActionPanel extends JPanel {
         // The form creates the change itself (Direct API), which runs OpenSpec directly and so no lifecycle actions:
         // with create actions configured the notice asks first. Cancel leaves the form as it is; a handoff to the
         // fast-forward workflow closes it without creating anything.
-        String ffSchema = ffSchemaComboVisible && ffSchemaCombo.getSelectedItem() != null
-                ? ffSchemaCombo.getSelectedItem().toString() : null;
+        com.johnnyblabs.openspec.util.ChangeCreation ffCreation = ffChoice.selected();
         com.johnnyblabs.openspec.services.LifecycleGate.Choice gate = getSelectedDeliveryMode() != DeliveryMode.DIRECT_API
                 ? com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE
                 : com.johnnyblabs.openspec.services.LifecycleGate.ask(project,
-                        com.johnnyblabs.openspec.services.LifecycleGate.prepareWithProgress(project,
-                                com.johnnyblabs.openspec.services.LifecycleGate.Flow.FAST_FORWARD, ffSchema),
+                        com.johnnyblabs.openspec.services.LifecycleGate.prepareCreateWithProgress(project,
+                                com.johnnyblabs.openspec.services.LifecycleGate.Flow.FAST_FORWARD, ffCreation),
                         com.johnnyblabs.openspec.services.LifecycleGate.createInput(description,
-                                ffNameOverrideField.getText().isBlank() ? null : changeName, ffSchema), this);
+                                ffNameOverrideField.getText().isBlank() ? null : changeName, ffCreation), this);
         if (gate == com.johnnyblabs.openspec.services.LifecycleGate.Choice.CANCEL) return;
         if (gate == com.johnnyblabs.openspec.services.LifecycleGate.Choice.HANDOFF) {
             onFfCancel();
@@ -2221,12 +2237,9 @@ public class WorkflowActionPanel extends JPanel {
         ffStatusLabel.setText("Creating change '" + changeName + "'...");
         ffStatusLabel.setForeground(JBColor.GRAY);
 
-        String schema = ffSchemaComboVisible && ffSchemaCombo.getSelectedItem() != null
-                ? ffSchemaCombo.getSelectedItem().toString() : null;
-
         // The form is opened only with Direct API (clipboard and editor tab hand off the AI tool's ff workflow instead),
         // and creates its change through the CLI only, as its spec says; a missing CLI is reported in the form.
-        proposeAndGenerate(changeName, description, schema, false, error -> {
+        proposeAndGenerate(changeName, description, ffCreation, false, error -> {
             ffStatusLabel.setText(error);
             ffStatusLabel.setForeground(COLOR_ERROR);
             ffGoButton.setEnabled(true);
@@ -2252,8 +2265,8 @@ public class WorkflowActionPanel extends JPanel {
      * @param onCreated      on the EDT, once the change exists and before generation starts
      * @param afterGenerated on the EDT, when a Direct API run finishes; may be null
      */
-    public void proposeAndGenerate(String changeName, String description, @Nullable String schema,
-                                   boolean withoutCli,
+    public void proposeAndGenerate(String changeName, String description,
+                                   com.johnnyblabs.openspec.util.ChangeCreation creation, boolean withoutCli,
                                    java.util.function.Consumer<String> onError,
                                    Runnable onCreated, @Nullable Runnable afterGenerated) {
         Runnable created = () -> {
@@ -2268,7 +2281,8 @@ public class WorkflowActionPanel extends JPanel {
             // No CLI: write what `openspec new change` writes, in a write action here on the EDT.
             try {
                 project.getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
-                        .createEmptyChange(changeName, schema);
+                        .createEmptyChange(changeName, creation instanceof
+                                com.johnnyblabs.openspec.util.ChangeCreation.Schema chosen ? chosen.name() : null);
             } catch (java.io.IOException e) {
                 onError.accept("Error: " + e.getMessage());
                 return;
@@ -2282,7 +2296,7 @@ public class WorkflowActionPanel extends JPanel {
                 try {
                     // Never --description or --goal: --description writes a README.md, which is no schema artifact.
                     com.johnnyblabs.openspec.util.CliRunner.CliResult result = newChangeCli.run(
-                            project, com.johnnyblabs.openspec.util.CliCommands.newChange(changeName, schema));
+                            project, com.johnnyblabs.openspec.util.CliCommands.newChange(changeName, creation));
                     if (!result.isSuccess()) {
                         ApplicationManager.getApplication().invokeLater(() -> onError.accept("Error: " + result.stderr()),
                                 ModalityState.defaultModalityState(), project.getDisposed());

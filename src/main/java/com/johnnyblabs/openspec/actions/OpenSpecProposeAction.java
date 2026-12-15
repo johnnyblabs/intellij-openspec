@@ -57,11 +57,12 @@ public class OpenSpecProposeAction extends OpenSpecBaseAction implements com.int
 
     /** Where a Direct API proposal goes; tests replace it to capture the call. */
     interface DirectApiTarget {
-        void propose(Project project, String changeName, String description, @Nullable String schema, Runnable afterGenerated);
+        void propose(Project project, String changeName, String description,
+                     com.johnnyblabs.openspec.util.ChangeCreation creation, Runnable afterGenerated);
     }
 
-    private static final DirectApiTarget TOOL_WINDOW = (project, name, description, schema, after) ->
-            OpenSpecToolWindowPanel.withPanel(project, panel -> panel.proposeAndGenerate(name, description, schema, after));
+    private static final DirectApiTarget TOOL_WINDOW = (project, name, description, creation, after) ->
+            OpenSpecToolWindowPanel.withPanel(project, panel -> panel.proposeAndGenerate(name, description, creation, after));
     private static volatile DirectApiTarget directApiTarget = TOOL_WINDOW;
 
     @TestOnly
@@ -92,7 +93,7 @@ public class OpenSpecProposeAction extends OpenSpecBaseAction implements com.int
         ProposeChangeDialog dialog = dialogFactory.create(project, true, "Propose a Change with " + provider,
                 directApiModeLine(provider));
         if (!dialog.showAndGet()) return;
-        directApiTarget.propose(project, dialog.getChangeName(), dialog.getDescription(), dialog.getSelectedSchema(),
+        directApiTarget.propose(project, dialog.getChangeName(), dialog.getDescription(), dialog.getCreation(),
                 () -> whatsNextOnce(project));
     }
 

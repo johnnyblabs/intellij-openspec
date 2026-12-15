@@ -1216,6 +1216,8 @@ The steps run in order, each with `.exit`, any `.stderr`, and for a created chan
 - **The config `preset add` writes.** In a fresh project with `schema: spec-driven`, `preset add team <collection>` then `preset add other <collection>` (`preset-add-team.*` and `preset-add-other.*`) leave `preset-add-config.yaml`. The two adds merge into one link from the same collection, `use: [team, other]` in flow style, written above `schema:`.
 - **2.3.0** ignores `presets:` without a warning: a plain `new change` records `schema: spec-driven`. Every `--preset` run fails with commander's `error: unknown option '--preset'` (exit 1, stderr only). `preset add` is an unknown command (exit 1), so its config is unchanged.
 
+Not captured: a `repo:` link whose collection isn't downloaded yet. Capturing it needs network access; `lifecycle-presets/missing-collection` covers the local-path case.
+
 ### `2.4.0/update-guard/` and `2.4.1/update-guard/` — the global-skill guard, plan beside real run
 
 From `scripts/capture-update-guard.py 2.4.0 2.4.1`, captured 2026-12-14. Each case runs in a fresh project and isolated HOME, since the real runs write. It records the dry run's plan, then runs the real command non-interactively in the same project and HOME:

@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- **Creating a change keeps the project's linked preset.** With OpenSpec 2.4, New Change, and Propose and Fast-Forward with Direct API, no longer pass a schema by default in a project that links presets, so the change gets the first linked preset, as your AI agent's workflows do. The selector, now **Preset or schema**, lists the linked presets first, the default marked, then the schemas, which create a change with no preset. With an older OpenSpec, or without it, the dialog says the presets won't apply.
 - **Apply's all-done handoff follows the change's own lifecycle actions.** It reads them from OpenSpec's apply answer for that change, so with OpenSpec 2.4 a preset's `change.apply.completed` actions count, and the plugin no longer runs a second command to read them.
 - **Run in Terminal copies the command when no terminal can open.** The legacy-cleanup review said the command was copied to the clipboard but didn't copy it.
 

@@ -373,13 +373,13 @@ class LifecyclePresetsContractTest {
     @Test
     void thePluginsCommandsAreTheCapturedOnes() throws IOException {
         String script = Files.readString(Path.of("scripts/capture-lifecycle.py"));
-        for (com.johnnyblabs.openspec.util.CliArgs args : List.of(CliCommands.createInstructions(null),
-                CliCommands.createInstructions("spec-driven"), CliCommands.instructions("archive", "demo-preset"),
+        for (com.johnnyblabs.openspec.util.CliArgs args : List.of(CliCommands.createInstructions(com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT),
+                CliCommands.createInstructions(new com.johnnyblabs.openspec.util.ChangeCreation.Schema("spec-driven")), CliCommands.instructions("archive", "demo-preset"),
                 CliCommands.instructions("apply", "demo-preset"), CliCommands.lifecycleActions())) {
             String literal = "[" + String.join(", ", args.requested().stream().map(a -> "\"" + a + "\"").toList()) + "]";
             assertTrue(script.contains(literal), "not a captured command: " + literal);
         }
-        assertEquals(List.of("instructions", "create", "--json"), CliCommands.createInstructions(" ").requested());
+        assertEquals(List.of("instructions", "create", "--json"), CliCommands.createInstructions(com.johnnyblabs.openspec.util.ChangeCreation.ofSchema(" ")).requested());
     }
 
     /** A config with no {@code lifecycle} key, whose linked preset the CLI lists actions for, is never skipped. */
