@@ -109,8 +109,15 @@ public final class RetireMarkerFix {
      */
     public static @Nullable Offer decide(String changeName, List<String> refusals, @Nullable String yaml,
                                          RetirementMarkers.SchemaCheck schemas, Supplier<List<String>> retirable) {
+        return decide(changeName, refusals, yaml, schemas, retirable, null);
+    }
+
+    /** {@link #decide(String, List, String, RetirementMarkers.SchemaCheck, Supplier)} following {@code release}. */
+    public static @Nullable Offer decide(String changeName, List<String> refusals, @Nullable String yaml,
+                                         RetirementMarkers.SchemaCheck schemas, Supplier<List<String>> retirable,
+                                         @Nullable String release) {
         if (yaml == null || refusals.stream().noneMatch(RetireMarkerFix::asksForMarker)) return null;
-        if (!RetirementMarkers.parse(withMarker(yaml), schemas).declared()) return null;
+        if (!RetirementMarkers.parse(withMarker(yaml), schemas, RetirementMarkers.KEY, release).declared()) return null;
         List<String> ids = retirable.get();
         return ids.isEmpty() ? null : new Offer(changeName, ids, replacesFalse(yaml));
     }
@@ -135,7 +142,8 @@ public final class RetireMarkerFix {
     private static @Nullable Offer editOffer(Project project, String changeName) {
         SpecSyncService sync = project.getService(SpecSyncService.class);
         String yaml = read(metadataPath(sync, changeName));
-        if (yaml == null || !RetirementMarkers.parse(withMarker(yaml), sync.schemaCheck()).declared()) return null;
+        if (yaml == null || !RetirementMarkers.parse(withMarker(yaml), sync.schemaCheck(), RetirementMarkers.KEY,
+                com.johnnyblabs.openspec.validation.ValidationRelease.followed(project)).declared()) return null;
         List<String> ids = sync.computeSync(changeName, new SpecMerge.RetirementMarker(true, null)).stream()
                 .filter(SpecSyncResult::retired).map(SpecSyncResult::capabilityName).toList();
         return ids.isEmpty() ? null : new Offer(changeName, ids, replacesFalse(yaml));

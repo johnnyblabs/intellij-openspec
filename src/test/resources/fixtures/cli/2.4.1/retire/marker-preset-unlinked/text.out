@@ -1,0 +1,4 @@
+
+--- stderr ---
+✖ Error: Change 'c' uses the preset 'nope', which isn't linked. Linked presets: team.
+Fix: Link it again with: openspec preset add nope <repo-or-path>

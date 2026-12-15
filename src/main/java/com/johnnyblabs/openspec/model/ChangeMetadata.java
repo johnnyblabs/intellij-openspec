@@ -16,12 +16,13 @@ import java.util.Map;
  * load (see {@link ChangeMetadataParser}), mirroring {@link OpenSpecConfig#fromMap(Map)} and upstream's
  * strip contract: unknown/newer keys are ignored, never errored.
  *
- * <p>{@code schema}/{@code created} are retained. The newer fields are <strong>read-only</strong> —
+ * <p>{@code schema}/{@code created} are retained. The newer fields, {@code preset} (2.4.0) among them, are <strong>read-only</strong> —
  * surfaced for display/labeling only; no validation gate keys off them. A legacy {@code status:} key
  * (the plugin's retired change-status invention) is now just an ignored unknown key (strip contract).
  */
 public class ChangeMetadata {
     private String schema;
+    private String preset;
     private String created;
     private String goal;
     private List<String> affectedAreas = Collections.emptyList();
@@ -41,6 +42,7 @@ public class ChangeMetadata {
             return meta;
         }
         meta.schema = asString(map.get("schema"));
+        meta.preset = asString(map.get("preset"));
         meta.created = asDateString(map.get("created"));
         meta.goal = asString(map.get("goal"));
         meta.affectedAreas = asStringList(map.get("affected_areas"));
@@ -94,6 +96,11 @@ public class ChangeMetadata {
 
     public void setSchema(String schema) {
         this.schema = schema;
+    }
+
+    /** The linked preset the change uses (CLI 2.4.0+), read-only; {@code null} when it names none. */
+    public String getPreset() {
+        return preset;
     }
 
     public String getCreated() {

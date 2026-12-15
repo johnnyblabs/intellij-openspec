@@ -1,0 +1,9 @@
+{
+  "spec": "# foo Specification\n\n## Purpose\nFoo does things.\n\n## Requirements\n\n### Requirement: Foo works\nThe system SHALL foo.\n\n#### Scenario: foo\n- **WHEN** x\n- **THEN** y\n",
+  "delta": "## REMOVED Requirements\n\n### Requirement: Foo works\n**Reason**: gone\n**Migration**: none\n",
+  "metadata": "preset: 3\nretire_capabilities: true\n",
+  "extra": {
+    "openspec/config.yaml": "schema: spec-driven\npresets:\n  - path: ../collection\n    use: [team]\n",
+    "collection/presets/team.yaml": "schema: spec-driven\n"
+  }
+}

@@ -49,8 +49,12 @@ public class ConfigValidationInspection extends LocalInspectionTool {
         if (isConfig) {
             // A pointer-only config hands planning to a store, whose own config sets the schema. Both keys are read
             // from the parsed root, so a `schema:` inside the lifecycle: block or a value doesn't count.
+            // From 2.4.0 linked presets stand in for the schema too: a new change takes the first one's schema, so
+            // "defaults to spec-driven" would be wrong. Upstream has no such advisory (validate is silent on a config).
             boolean schemaOrStore = parsed instanceof java.util.Map<?, ?> root
-                    && (root.containsKey("schema") || root.containsKey("store"));
+                    && (root.containsKey("schema") || root.containsKey("store")
+                    || com.johnnyblabs.openspec.services.RetirementMarkers.presetRules(
+                            ValidationRelease.followed(file.getProject())) && ConfigYaml.linksPresets(text));
             if (!schemaOrStore) {
                 PsiElement element = findNonEmptyElement(file, 0);
                 if (element != null) {

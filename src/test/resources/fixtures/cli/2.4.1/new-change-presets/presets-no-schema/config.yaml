@@ -1,0 +1,5 @@
+context: |
+  Demo project context.
+presets:
+  - path: /fixture/home/collection
+    use: [other]

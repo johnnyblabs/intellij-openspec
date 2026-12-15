@@ -49,8 +49,8 @@ class RetireMarkerFixContractTest {
         }
 
         RetirementMarkers.SchemaCheck schemas() {
-            // The case's own project files decide the schema; no CLI validates the captured override.
-            return n -> SpecSyncService.schemaVerdict(n, root.resolve("openspec"), root.resolve("no-user-schemas"), x -> false);
+            // The case's own project files decide the schema and the preset; no CLI validates the captured override.
+            return SpecSyncService.schemaCheck(root.resolve("openspec"), root.resolve("no-user-schemas"), x -> false);
         }
 
         /** Each capability's delta and main spec: foo from the case, others from its extra files. */
@@ -103,7 +103,7 @@ class RetireMarkerFixContractTest {
     }
 
     private static RetireMarkerFix.Offer offer(Case c, List<String> refusals) {
-        return RetireMarkerFix.decide("c", refusals, c.metadata(), c.schemas(), c::retirableWithMarker);
+        return RetireMarkerFix.decide("c", refusals, c.metadata(), c.schemas(), c::retirableWithMarker, c.release());
     }
 
     @Test
@@ -123,7 +123,7 @@ class RetireMarkerFixContractTest {
         for (String v : RELEASES) {
             Set<String> offered = new TreeSet<>();
             for (Case c : cases(v)) {
-                SpecMerge.RetirementMarker marker = RetirementMarkers.parse(c.metadata(), c.schemas());
+                SpecMerge.RetirementMarker marker = RetirementMarkers.parse(c.metadata(), c.schemas(), RetirementMarkers.KEY, c.release());
                 List<String> refusals = c.merge(marker).stream()
                         .map(SpecMerge.Result::refusal).filter(r -> r != null).toList();
                 if (!refusals.isEmpty() && offer(c, refusals) != null) offered.add(c.name());
@@ -137,7 +137,7 @@ class RetireMarkerFixContractTest {
     void anInvalidSchemaOverrideIsNotOfferedThoughThePluginGivesNoReason() throws IOException {
         Case c = cases("2.2.0").stream().filter(k -> k.name().equals("marker-invalid-project-schema")).findFirst().orElseThrow();
         assertFalse(RetireMarkerFix.asksForMarker(c.cliRefusal()), "the CLI's reason names the schema");
-        String plugin = c.merge(RetirementMarkers.parse(c.metadata(), c.schemas())).getFirst().refusal();
+        String plugin = c.merge(RetirementMarkers.parse(c.metadata(), c.schemas(), RetirementMarkers.KEY, c.release())).getFirst().refusal();
         assertTrue(RetireMarkerFix.asksForMarker(plugin), "the plugin's refusal passes the text gate: " + plugin);
         assertNull(offer(c, List.of(plugin)), "the edit check stops it");
     }
@@ -151,7 +151,7 @@ class RetireMarkerFixContractTest {
             for (Case c : cases(v)) byName.put(c.name(), c);
             for (String name : OFFERED) {
                 Case c = byName.get(name);
-                SpecMerge.RetirementMarker edited = RetirementMarkers.parse(RetireMarkerFix.withMarker(c.metadata()), c.schemas());
+                SpecMerge.RetirementMarker edited = RetirementMarkers.parse(RetireMarkerFix.withMarker(c.metadata()), c.schemas(), RetirementMarkers.KEY, c.release());
                 assertTrue(edited.declared(), v + " " + name);
                 List<SpecMerge.Result> merged = c.merge(edited);
                 assertTrue(merged.stream().allMatch(r -> r.retired() && r.refusal() == null), v + " " + name);

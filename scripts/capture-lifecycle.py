@@ -770,6 +770,32 @@ def capture_new_change_presets(version):
             write_fixture(out_dir / case / "store-config.yaml",
                           sanitize((store / "openspec/config.yaml").read_text(), pointing, home))
             shutil.rmtree(store / "openspec" / "changes" / "by-default", ignore_errors=True)
+        # Hand-written change metadata (2.4.0: `preset:` in place of `schema:`): what status, validate and an artifact
+        # read make of each. `other` is on spec-driven, so a change naming both shows which one wins.
+        for change, metadata in (("m-preset", "preset: other\ncreated: 2026-12-15\n"),
+                                 ("m-both", "preset: other\nschema: local-flow\ncreated: 2026-12-15\n"),
+                                 ("m-unlinked", "preset: nope\ncreated: 2026-12-15\n"),
+                                 ("m-empty", 'preset: ""\ncreated: 2026-12-15\n'),
+                                 ("m-neither", "created: 2026-12-15\n"),
+                                 ("m-preset-unknown-schema", "preset: other\nschema: no-such-schema\ncreated: 2026-12-15\n")):
+            write(project, f"openspec/changes/{change}/.openspec.yaml", metadata)
+            write(project, f"openspec/changes/{change}/proposal.md", PROPOSAL)
+            write(project, f"openspec/changes/{change}/specs/cap-a/spec.md", DELTA)
+            write_fixture(out_dir / "change-metadata" / f"{change}.openspec.yaml", metadata)
+            run_steps([(f"{change}.status", ["status", "--change", change, "--json"], None),
+                       (f"{change}.validate", ["validate", change, "--type", "change", "--json"], None),
+                       (f"{change}.instructions-proposal", ["instructions", "proposal", "--change", change, "--json"], None)],
+                      argv, project, project, home, out_dir / "change-metadata", project / "openspec" / "changes")
+        # A config that links presets and sets no schema: what a new change gets, and what validate says of the config.
+        no_schema = tmp / "presets-no-schema"
+        config = "context: |\n  Demo project context.\n" + links(["other"]).replace("{collection}", str(collection))
+        write(no_schema, "openspec/config.yaml", config)
+        write(no_schema, "openspec/specs/cap-a/spec.md", SPEC)
+        run_steps([("new-change", ["new", "change", "by-default", "--json"], "by-default"),
+                   ("validate-all", ["validate", "--all", "--json"], None),
+                   ("validate-all-strict", ["validate", "--all", "--strict", "--json"], None)],
+                  argv, no_schema, no_schema, home, out_dir / "presets-no-schema", no_schema / "openspec" / "changes")
+        write_fixture(out_dir / "presets-no-schema" / "config.yaml", sanitize(config, no_schema, home))
         # An empty and a bare `presets:` link nothing: the change gets the project's schema.
         for case, presets in (("presets-empty", "presets: []\n"), ("presets-null", "presets:\n")):
             plain = tmp / case

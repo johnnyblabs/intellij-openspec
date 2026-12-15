@@ -156,15 +156,28 @@ public final class ExploreContextService {
         } else {
             for (Change change : changes) {
                 context.append("\n### ").append(change.getName());
-                if (change.getMetadata() != null && change.getMetadata().getSchema() != null) {
-                    context.append(" (").append(change.getMetadata().getSchema()).append(")");
-                }
+                String using = schemaOrPreset(change.getMetadata(), com.johnnyblabs.openspec.validation.ValidationRelease.followed(project));
+                if (using != null) context.append(" (").append(using).append(")");
                 context.append("\n");
 
                 appendChangeArtifacts(change.getName(), context);
             }
         }
         context.append("\n");
+    }
+
+    /**
+     * What a change's heading names: from 2.4.0 its preset, which decides its schema ({@code preset other}), else its
+     * schema; {@code null} for neither.
+     */
+    static @org.jetbrains.annotations.Nullable String schemaOrPreset(
+            com.johnnyblabs.openspec.model.@org.jetbrains.annotations.Nullable ChangeMetadata metadata,
+            @org.jetbrains.annotations.Nullable String release) {
+        if (metadata == null) return null;
+        if (metadata.getPreset() != null && !metadata.getPreset().isEmpty() && RetirementMarkers.presetRules(release)) {
+            return "preset " + metadata.getPreset();
+        }
+        return metadata.getSchema();
     }
 
     private void appendChangeArtifacts(String changeName, StringBuilder context) {

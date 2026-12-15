@@ -105,7 +105,23 @@ public final class SpecSyncService {
                 : deltas.isEmpty() ? SpecMerge.RetirementMarker.NONE : retirementMarker(changeName);
         CliArchiveMerge.Outcome cli = deltas.isEmpty() ? null : cliMerge(changeName, deltas.keySet(),
                 override != null && override.declared());
-        return results(changeName, deltas, this::readMainSpec, this::getMainSpecPath, release, marker, cli);
+        return results(changeName, deltas, this::readMainSpec, this::getMainSpecPath, release, marker, cli,
+                deltas.isEmpty() ? null : presetRefusal(changeName, release));
+    }
+
+    /**
+     * The refusal 2.4's archive gives the whole change when its preset isn't linked or can't be read
+     * ({@link RetirementMarkers#presetRefusal}); {@code null} otherwise. Reads the disk.
+     */
+    @org.jetbrains.annotations.Nullable String presetRefusal(String changeName, @org.jetbrains.annotations.Nullable String release) {
+        Path metadata = changeDir(changeName).resolve(".openspec.yaml");
+        String raw;
+        try {
+            raw = Files.readString(metadata, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return null;
+        }
+        return RetirementMarkers.presetRefusal(raw, schemaCheck(), changeName, metadata.toString(), release);
     }
 
     /**
@@ -117,6 +133,20 @@ public final class SpecSyncService {
                                         java.util.function.Function<String, String> path, @org.jetbrains.annotations.Nullable String release,
                                         SpecMerge.RetirementMarker marker,
                                         CliArchiveMerge.@org.jetbrains.annotations.Nullable Outcome cli) {
+        return results(changeName, deltas, mainSpec, path, release, marker, cli, null);
+    }
+
+    /**
+     * As the overload above, with {@code presetRefusal}: when the plugin merges the change itself, a preset 2.4 can't
+     * use refuses every capability, as {@code openspec archive} refuses the change before any merge. When the CLI ran
+     * the merge, its own outcome already says so.
+     */
+    static List<SpecSyncResult> results(String changeName, Map<String, String> deltas,
+                                        java.util.function.Function<String, @org.jetbrains.annotations.Nullable String> mainSpec,
+                                        java.util.function.Function<String, String> path, @org.jetbrains.annotations.Nullable String release,
+                                        SpecMerge.RetirementMarker marker,
+                                        CliArchiveMerge.@org.jetbrains.annotations.Nullable Outcome cli,
+                                        @org.jetbrains.annotations.Nullable String presetRefusal) {
         List<SpecSyncResult> results = new ArrayList<>();
         String refusalOwner = cli == null || !cli.refused() ? null : refusalOwner(cli.refusal(), deltas.keySet());
         for (Map.Entry<String, String> entry : deltas.entrySet()) {
@@ -128,6 +158,11 @@ public final class SpecSyncService {
             if (cli != null) {
                 results.add(fromCli(capability, path.apply(capability), original, merged, cli,
                         capability.equals(refusalOwner)));
+                continue;
+            }
+            if (presetRefusal != null) {
+                results.add(new SpecSyncResult(capability, path.apply(capability), original, original,
+                        merged.operations(), List.of(), List.of(presetRefusal), false));
                 continue;
             }
             results.add(fromPlugin(capability, path.apply(capability), original, merged));
@@ -360,7 +395,8 @@ public final class SpecSyncService {
 
     /** The change's {@code retire_capabilities} marker, read as upstream reads it. */
     SpecMerge.RetirementMarker retirementMarker(String changeName) {
-        return RetirementMarkers.read(changeDir(changeName), schemaCheck());
+        return RetirementMarkers.read(changeDir(changeName), schemaCheck(), RetirementMarkers.KEY,
+                com.johnnyblabs.openspec.validation.ValidationRelease.followed(project));
     }
 
     /** The change's folder, {@code openspec/changes/<name>}. */
@@ -371,9 +407,95 @@ public final class SpecSyncService {
     /** The schema lookup the CLI does for a marker (project, user, built-in). May run the CLI: off the UI thread. */
     public RetirementMarkers.SchemaCheck schemaCheck() {
         Path openspec = Path.of(com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project));
-        return name -> schemaVerdict(name, openspec,
+        return schemaCheck(openspec,
                 com.johnnyblabs.openspec.coordination.CoordinationPaths.resolve().globalDataDir().resolve("schemas"),
                 this::cliValidatesSchema);
+    }
+
+    /**
+     * The check for the root at {@code openspecDir}: schemas as {@link #schemaVerdict} resolves them, and a change's
+     * preset as {@link #presetVerdict} reads the root's config. Pure apart from the disk, so contract tests use it.
+     */
+    public static RetirementMarkers.SchemaCheck schemaCheck(Path openspecDir, Path userSchemasDir,
+                                                            java.util.function.Function<String, Boolean> cliValidates) {
+        return new RetirementMarkers.SchemaCheck() {
+            @Override
+            public RetirementMarkers.SchemaVerdict check(String name) {
+                return schemaVerdict(name, openspecDir, userSchemasDir, cliValidates);
+            }
+
+            @Override
+            public RetirementMarkers.PresetVerdict preset(String name) {
+                return presetVerdict(name, openspecDir);
+            }
+        };
+    }
+
+    private static final java.util.regex.Pattern PRESETS_KEY =
+            java.util.regex.Pattern.compile("^(['\"]?)presets\\1\\s*:", java.util.regex.Pattern.MULTILINE);
+
+    private static RetirementMarkers.PresetVerdict notLinked(List<String> linked) {
+        return new RetirementMarkers.PresetVerdict(RetirementMarkers.PresetKind.NOT_LINKED, linked);
+    }
+
+    /**
+     * Whether preset {@code name} loads for the root at {@code openspecDir}, as 2.4's {@code loadLinkedPreset} reaches
+     * it ({@code core/presets/project.js}, {@code links.js}):
+     * <ul>
+     *   <li>no config, or one that can't be read, or doesn't parse and has no {@code presets} key: nothing is linked;</li>
+     *   <li>a {@code presets} value that isn't a list of links, or text with a {@code presets} key that doesn't parse:
+     *       the CLI stops on the links ({@code preset_link_invalid}), so the plugin can't tell;</li>
+     *   <li>a name no link uses: not linked, with every linked name;</li>
+     *   <li>a {@code path:} link whose folder holds {@code presets/<name>.yaml} loads (resolved from config.yaml's
+     *       folder, as {@code resolveFolder} does). A {@code repo:} checkout only the CLI downloads, or a missing
+     *       folder or file: the plugin can't tell.</li>
+     * </ul>
+     */
+    static RetirementMarkers.PresetVerdict presetVerdict(String name, Path openspecDir) {
+        Path config = openspecDir.getParent() == null ? null
+                : com.johnnyblabs.openspec.root.RootResolver.configFileOf(openspecDir.getParent());
+        if (config == null) return notLinked(List.of());
+        String text;
+        try {
+            text = Files.readString(config, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return notLinked(List.of());
+        }
+        Object root;
+        try {
+            root = com.johnnyblabs.openspec.util.ConfigYaml.load(text, true);
+        } catch (RuntimeException e) {
+            return PRESETS_KEY.matcher(text).find() ? RetirementMarkers.PresetVerdict.UNCHECKED : notLinked(List.of());
+        }
+        Object presets = root instanceof Map<?, ?> map ? map.get("presets") : null;
+        if (presets == null) return notLinked(List.of());
+        if (!(presets instanceof List<?> links)) return RetirementMarkers.PresetVerdict.UNCHECKED;
+        List<String> linked = new ArrayList<>();
+        Map<?, ?> owner = null;
+        for (Object link : links) {
+            if (!(link instanceof Map<?, ?> entry) || !(entry.get("use") instanceof List<?> use)) {
+                return RetirementMarkers.PresetVerdict.UNCHECKED;
+            }
+            for (Object used : use) {
+                if (!(used instanceof String n)) return RetirementMarkers.PresetVerdict.UNCHECKED;
+                linked.add(n);
+                if (n.equals(name) && owner == null) owner = entry;
+            }
+        }
+        if (owner == null) return notLinked(linked);
+        if (!(owner.get("path") instanceof String folder) || owner.containsKey("repo")) {
+            return RetirementMarkers.PresetVerdict.UNCHECKED;
+        }
+        Path collection;
+        try {
+            Path given = Path.of(folder.replace('\\', '/'));
+            collection = given.isAbsolute() ? given : config.getParent().resolve(given).normalize();
+        } catch (java.nio.file.InvalidPathException e) {
+            return RetirementMarkers.PresetVerdict.UNCHECKED;
+        }
+        return Files.isRegularFile(collection.resolve("presets").resolve(name + ".yaml"))
+                ? new RetirementMarkers.PresetVerdict(RetirementMarkers.PresetKind.LOADS, linked)
+                : RetirementMarkers.PresetVerdict.UNCHECKED;
     }
 
     /** The only schema built into every release that retires (1.8.0 through 2.2.0). */

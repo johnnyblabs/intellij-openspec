@@ -1,0 +1,16 @@
+{
+  "archive": null,
+  "root": {
+    "path": "/fixture",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_not_linked",
+      "message": "Change 'c' uses the preset 'team', which isn't linked. This project doesn't link any presets.",
+      "target": "preset",
+      "fix": "Link it again with: openspec preset add team <repo-or-path>"
+    }
+  ]
+}

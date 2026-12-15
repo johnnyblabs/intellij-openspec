@@ -742,6 +742,55 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
                 result.issues().stream().noneMatch(i -> "change-schema-incompatible".equals(i.rule())));
     }
 
+    /**
+     * From 2.4.0 a change's preset decides its schema, and the CLI checks no `schema:` beside it (captured:
+     * new-change-presets/change-metadata/m-preset-unknown-schema validates clean). Before 2.4 it still warns.
+     */
+    public void testAPresetChangesSchemaIsntCrossCheckedFrom24() throws Exception {
+        SchemaService authoritative = mock(SchemaService.class);
+        when(authoritative.isSchemaSupported()).thenReturn(true);
+        when(authoritative.getKnownSchemaNames()).thenReturn(Set.of("spec-driven"));
+        ServiceContainerUtil.replaceService(getProject(), SchemaService.class, authoritative, getTestRootDisposable());
+        String metadata = com.johnnyblabs.openspec.util.CliFixtures.text(
+                "2.4.1/new-change-presets/change-metadata/m-preset-unknown-schema.openspec.yaml");
+        myFixture.addFileToProject("openspec/changes/preset-change/.openspec.yaml", metadata);
+        myFixture.addFileToProject("openspec/changes/preset-change/proposal.md", "## Why\n\nTest\n");
+        refreshVfs();
+        try {
+            validator.followReleaseForTest("2.4.1");
+            assertTrue(validator.validateChanges().issues().stream().noneMatch(i -> "change-schema-incompatible".equals(i.rule())));
+            validator.followReleaseForTest("2.3.0");
+            assertTrue("2.3 reads the schema and ignores the preset", validator.validateChanges().issues().stream()
+                    .anyMatch(i -> "change-schema-incompatible".equals(i.rule()) && i.message().contains("preset-change")));
+        } finally {
+            validator.clearReleaseForTest();
+        }
+    }
+
+    /**
+     * A config that links presets and sets no schema (captured: new-change-presets/presets-no-schema): from 2.4.0 a new
+     * change gets the first preset's schema, so the "defaults to spec-driven" advisory isn't shown; before 2.4 it is.
+     * An empty presets list links nothing, so it shows.
+     */
+    public void testLinkedPresetsStandInForTheSchemaFrom24() throws Exception {
+        overwriteFile("openspec/config.yaml",
+                com.johnnyblabs.openspec.util.CliFixtures.text("2.4.1/new-change-presets/presets-no-schema/config.yaml"));
+        refreshVfs();
+        try {
+            validator.followReleaseForTest("2.4.1");
+            assertTrue(validator.validateConfig().issues().stream().noneMatch(i -> "config-schema-required".equals(i.rule())));
+            validator.followReleaseForTest("2.3.0");
+            assertTrue(validator.validateConfig().issues().stream().anyMatch(i -> "config-schema-required".equals(i.rule())));
+            overwriteFile("openspec/config.yaml", "context: x\npresets: []\n");
+            refreshVfs();
+            validator.followReleaseForTest("2.4.1");
+            assertTrue("an empty list links nothing", validator.validateConfig().issues().stream()
+                    .anyMatch(i -> "config-schema-required".equals(i.rule())));
+        } finally {
+            validator.clearReleaseForTest();
+        }
+    }
+
     public void testChangeSchemaIncompatibleStillWarnsWhenCliAuthoritative() throws Exception {
         SchemaService authoritative = mock(SchemaService.class);
         when(authoritative.isSchemaSupported()).thenReturn(true);

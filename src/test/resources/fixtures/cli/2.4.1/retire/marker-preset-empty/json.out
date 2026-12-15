@@ -1,0 +1,16 @@
+{
+  "archive": null,
+  "root": {
+    "path": "/fixture",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_unreadable",
+      "message": "Can't tell which preset the change 'c' uses.",
+      "target": "preset",
+      "fix": "Fix preset in /fixture/openspec/changes/c/.openspec.yaml."
+    }
+  ]
+}

@@ -39,10 +39,27 @@ public final class RetirementMarkers {
     /** What the CLI makes of the schema a marker's metadata names. */
     public enum SchemaVerdict { LOADS, UNKNOWN, CANNOT_LOAD }
 
+    /** What the CLI makes of a linked preset a change names (2.4.0+, {@code loadLinkedPreset}). */
+    public enum PresetKind { LOADS, NOT_LINKED, CANNOT_LOAD }
+
+    /** A preset's verdict, with the names the config links, for the "isn't linked" message. */
+    public record PresetVerdict(PresetKind kind, List<String> linked) {
+        public PresetVerdict {
+            linked = List.copyOf(linked);
+        }
+
+        public static final PresetVerdict UNCHECKED = new PresetVerdict(PresetKind.CANNOT_LOAD, List.of());
+    }
+
     /** Resolves a schema name as the CLI does: project, then user, then built-in; the first copy found decides. */
     @FunctionalInterface
     public interface SchemaCheck {
         SchemaVerdict check(String name);
+
+        /** Whether the change's preset {@code name} loads, as {@code loadLinkedPreset} reaches it; unchecked by default. */
+        default PresetVerdict preset(String name) {
+            return PresetVerdict.UNCHECKED;
+        }
     }
 
     private RetirementMarkers() {
@@ -55,6 +72,11 @@ public final class RetirementMarkers {
 
     /** Reads marker {@code key} ({@link #KEY} or {@link #SKIP_SPECS}) from {@code <changeDir>/.openspec.yaml}. */
     public static SpecMerge.RetirementMarker read(Path changeDir, SchemaCheck schemas, String key) {
+        return read(changeDir, schemas, key, null);
+    }
+
+    /** {@link #read(Path, SchemaCheck, String)} following {@code release} ({@code null}: the newest). */
+    public static SpecMerge.RetirementMarker read(Path changeDir, SchemaCheck schemas, String key, @Nullable String release) {
         String raw;
         try {
             raw = Files.readString(changeDir.resolve(".openspec.yaml"), StandardCharsets.UTF_8);
@@ -63,7 +85,7 @@ public final class RetirementMarkers {
         } catch (IOException e) {
             return unhonorable("the metadata file cannot be read (" + e.getMessage() + ")");
         }
-        return parse(raw, schemas, key);
+        return parse(raw, schemas, key, release);
     }
 
     static SpecMerge.RetirementMarker parse(String raw, SchemaCheck schemas) {
@@ -106,10 +128,23 @@ public final class RetirementMarkers {
         if (Boolean.FALSE.equals(marker)) return SpecMerge.RetirementMarker.NONE;
         // The schema's first failing field, in ChangeMetadataSchema's key order, decides; the marker's own value only
         // counts once every other field is valid, exactly as zod's first issue does.
-        Failure first = firstFailure(map, key, release == null || com.johnnyblabs.openspec.util.CliVersion.atLeast(release, "1.8.0"));
+        boolean presets = presetRules(release);
+        Failure first = firstFailure(map, key, release == null || com.johnnyblabs.openspec.util.CliVersion.atLeast(release, "1.8.0"),
+                presets);
         if (first != null) {
             return first.reason() == null ? new SpecMerge.RetirementMarker(false, null) : unhonorable(first.reason());
         }
+        // From 2.4.0 a preset decides in place of the schema beside it, which isn't checked (readBooleanMarker).
+        if (presets && map.get("preset") instanceof String preset) {
+            PresetVerdict verdict = schemas.preset(preset);
+            return switch (verdict.kind()) {
+                case LOADS -> new SpecMerge.RetirementMarker(true, null);
+                // Not linked: 2.4's commands refuse the whole change before any marker is read (presetRefusal), so no
+                // marker reason is ever printed; it's left out, as for a preset the plugin can't check.
+                case NOT_LINKED, CANNOT_LOAD -> new SpecMerge.RetirementMarker(false, null);
+            };
+        }
+        if (!(map.get("schema") instanceof String)) return new SpecMerge.RetirementMarker(false, null);
         String schema = (String) map.get("schema");
         return switch (schemas.check(schema)) {
             case LOADS -> new SpecMerge.RetirementMarker(true, null);
@@ -123,11 +158,21 @@ public final class RetirementMarkers {
     private record Failure(@Nullable String reason) {
     }
 
-    /** ChangeMetadataSchema (identical 1.8.0 through 2.2.0), field by field in its declaration order. */
-    private static @Nullable Failure firstFailure(Map<?, ?> map, String key, boolean knowsRetire) {
+    /**
+     * ChangeMetadataSchema, field by field in its declaration order: identical 1.8.0 through 2.3.0, and from 2.4.0 with
+     * {@code schema} optional, {@code preset} beside it, and a refinement after every field when neither is set.
+     */
+    private static @Nullable Failure firstFailure(Map<?, ?> map, String key, boolean knowsRetire, boolean presets) {
         Object schema = map.get("schema");
-        if (!(schema instanceof String s)) return typeFailure("schema", "string", schema, map.containsKey("schema"));
-        if (s.isEmpty()) return new Failure("schema: schema is required"); // captured: validator-rules skip-specs-empty-schema
+        if (!presets || map.containsKey("schema")) {
+            if (!(schema instanceof String s)) return typeFailure("schema", "string", schema, map.containsKey("schema"));
+            if (s.isEmpty()) return new Failure("schema: schema is required"); // captured: validator-rules skip-specs-empty-schema
+        }
+        if (presets && map.containsKey("preset")) {
+            Object preset = map.get("preset");
+            if (!(preset instanceof String p)) return typeFailure("preset", "string", preset, true);
+            if (p.isEmpty()) return new Failure("preset: preset must not be empty");
+        }
         if (map.containsKey("created")) {
             Object created = map.get("created");
             if (!(created instanceof String c)) return typeFailure("created", "string", created, true);
@@ -153,7 +198,60 @@ public final class RetirementMarkers {
         if ((knowsRetire || KEY.equals(key)) && map.containsKey(KEY) && !(map.get(KEY) instanceof Boolean)) {
             return typeFailure(KEY, "boolean", map.get(KEY), true);
         }
+        // captured: retire/marker-true-no-schema (2.4.x), after a field's own issue (marker-true-no-schema-bad-created)
+        if (presets && !map.containsKey("schema") && !map.containsKey("preset")) {
+            return new Failure("schema: schema or preset is required");
+        }
         return null;
+    }
+
+    /** Whether {@code release} ({@code null}: the newest) reads a change's {@code preset}, from 2.4.0. */
+    public static boolean presetRules(@Nullable String release) {
+        return release == null || com.johnnyblabs.openspec.util.CliVersion.atLeast(release,
+                com.johnnyblabs.openspec.util.OperationLifecycle.PRESET_FLOOR);
+    }
+
+    private static final Pattern PRESET_MENTIONED = Pattern.compile("^\\s*(['\"]?)preset\\1\\s*:", Pattern.MULTILINE);
+
+    /**
+     * The refusal 2.4's {@code archive} and {@code validate} give a change whose preset can't be used, before anything
+     * else ({@code loadChangePreset}), as its message then its fix; {@code null} when the change names no preset, the
+     * preset loads, or the plugin can't tell. Before 2.4.0, {@code null}.
+     *
+     * @param metadataPath the change's {@code .openspec.yaml}, as the unreadable fix names it
+     */
+    public static @Nullable String presetRefusal(String raw, SchemaCheck schemas, String changeName, String metadataPath,
+                                                 @Nullable String release) {
+        if (!presetRules(release)) return null;
+        Object parsed;
+        try {
+            parsed = com.johnnyblabs.openspec.util.CliYaml.load(raw);
+        } catch (RuntimeException e) {
+            return PRESET_MENTIONED.matcher(raw).find() ? unreadable(changeName, metadataPath) : null;
+        }
+        if (!(parsed instanceof Map<?, ?> map) || !map.containsKey("preset")) return null;
+        if (!(map.get("preset") instanceof String preset) || preset.isEmpty()) return unreadable(changeName, metadataPath);
+        PresetVerdict verdict = schemas.preset(preset);
+        if (verdict.kind() != PresetKind.NOT_LINKED) return null;
+        return notLinked(changeName, preset, verdict.linked()) + " Link it again with: openspec preset add "
+                + (KEBAB.matcher(preset).find() ? preset : "<preset>") + " <repo-or-path>";
+    }
+
+    /** Captured: change-metadata/m-empty, retire/marker-preset-empty. */
+    private static String unreadable(String changeName, String metadataPath) {
+        return "Can't tell which preset the change '" + inline(changeName) + "' uses. Fix preset in " + metadataPath + ".";
+    }
+
+    /** {@code loadLinkedPreset}'s message (captured: change-metadata/m-unlinked, retire/marker-preset-no-links). */
+    static String notLinked(String changeName, String preset, List<String> linked) {
+        String head = "Change '" + inline(changeName) + "' uses the preset '" + inline(preset) + "', which isn't linked. ";
+        return head + (linked.isEmpty() ? "This project doesn't link any presets." : "Linked presets: " + String.join(", ", linked) + ".");
+    }
+
+    /** Upstream's {@code sanitizeInline(text, 100)}: control and bidi runs become a space, trimmed, cut at 100 with "…". */
+    static String inline(String text) {
+        String flat = text.replaceAll("[\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u206f]+", " ").strip();
+        return flat.length() > 100 ? flat.substring(0, 100) + "…" : flat;
     }
 
     private static Failure typeFailure(String field, String expected, @Nullable Object value, boolean present) {

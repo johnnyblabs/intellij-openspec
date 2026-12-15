@@ -1,5 +1,8 @@
 package com.johnnyblabs.openspec.integration;
 
+import com.johnnyblabs.openspec.services.CliDetectionService;
+import com.johnnyblabs.openspec.services.CliDetectionTestSupport;
+
 import com.johnnyblabs.openspec.util.FixtureVersions;
 import com.intellij.codeInspection.InspectionManager;
 import com.intellij.codeInspection.ProblemDescriptor;
@@ -65,6 +68,40 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
                 InspectionManager.getInstance(getProject()), false);
 
         assertEquals("no profile nag; schema present -> zero problems", 0, problems.length);
+    }
+
+    /** The nudges the inspection gives {@code config} while the detected CLI is {@code release}. */
+    private int nudges(String release, String config) throws Exception {
+        CliDetectionService detection = getProject().getService(CliDetectionService.class);
+        try {
+            CliDetectionTestSupport.fakeAvailable(detection, release);
+            PsiFile file = writeOpenspecConfig(config);
+            return new ConfigValidationInspection().checkFile(file, InspectionManager.getInstance(getProject()), false).length;
+        } finally {
+            CliDetectionTestSupport.fakeUnavailable(detection);
+        }
+    }
+
+    private static String presetsNoSchema() {
+        return com.johnnyblabs.openspec.util.CliFixtures.text("2.4.1/new-change-presets/presets-no-schema/config.yaml");
+    }
+
+    /**
+     * From 2.4.0 linked presets stand in for the schema (captured: new-change-presets/presets-no-schema, where a new
+     * change gets `preset: other`): no nudge.
+     */
+    public void testLinkedPresetsStandInForTheSchemaFrom24() throws Exception {
+        assertEquals(0, nudges("2.4.1", presetsNoSchema()));
+    }
+
+    /** 2.3 ignores presets, so a new change defaults to spec-driven: the nudge stays. */
+    public void testBefore24TheNudgeStaysWithPresets() throws Exception {
+        assertEquals(1, nudges("2.3.0", presetsNoSchema()));
+    }
+
+    /** An empty presets list links nothing (captured: new-change-presets/presets-empty). */
+    public void testAnEmptyPresetsListKeepsTheNudge() throws Exception {
+        assertEquals(1, nudges("2.4.1", "context: x\npresets: []\n"));
     }
 
     public void testMissingSchemaIsInformationNudge() throws Exception {

@@ -18,8 +18,10 @@ Every run uses an isolated HOME and XDG directories, `OPENSPEC_TELEMETRY=0`, and
 (scripts/lib), never `npx`. The project path is replaced with `/fixture`.
 
 Usage: scripts/capture-spec-retirement.py 1.7.0 1.8.0 1.11.0 1.16.1 2.2.0
+       CAPTURE_CASES=<case>,<case> scripts/capture-spec-retirement.py <releases>   (only those cases; the rest stay)
 """
 import json
+import os
 import re
 import shutil
 import sys
@@ -49,6 +51,12 @@ TWO = {
     "openspec/changes/c/specs/zoo/spec.md": DELTA.replace("Foo works", "Zoo works"),
 }
 
+# A preset collection beside openspec/, linked from config.yaml (2.4.0+), with one preset `team` on spec-driven.
+PRESET = {
+    "openspec/config.yaml": "schema: spec-driven\npresets:\n  - path: ../collection\n    use: [team]\n",
+    "collection/presets/team.yaml": "schema: spec-driven\n",
+}
+
 CASES = {
     "clean": dict(spec=spec(), metadata=MARKED),
     "folder-with-other-file": dict(spec=spec(), metadata=MARKED, extra={"openspec/specs/foo/notes.txt": "keep me\n"}),
@@ -76,6 +84,19 @@ CASES = {
                                           extra={"openspec/schemas/spec-driven/schema.yaml": "name: spec-driven\n"}),
     "two-capabilities": dict(spec=spec(), metadata=MARKED, extra=TWO),
     "two-capabilities-without-marker": dict(spec=spec(), metadata=UNMARKED, extra=TWO),
+    # 2.4.0: a change can name a linked preset in place of a schema (the collection sits beside openspec/ and is
+    # linked by a path relative to config.yaml's folder). 2.3.0 rejects `preset:` as metadata without a schema.
+    "marker-preset": dict(spec=spec(), metadata="preset: team\ncreated: 2026-11-27\nretire_capabilities: true\n",
+                          extra=PRESET),
+    "marker-preset-unlinked": dict(spec=spec(), metadata="preset: nope\nretire_capabilities: true\n", extra=PRESET),
+    "marker-preset-empty": dict(spec=spec(), metadata='preset: ""\nretire_capabilities: true\n', extra=PRESET),
+    "marker-preset-not-string": dict(spec=spec(), metadata="preset: 3\nretire_capabilities: true\n", extra=PRESET),
+    "marker-preset-over-unknown-schema": dict(spec=spec(), extra=PRESET,
+                                              metadata="preset: team\nschema: no-such-schema\nretire_capabilities: true\n"),
+    "marker-preset-no-links": dict(spec=spec(), metadata="preset: team\nretire_capabilities: true\n",
+                                   extra={"collection/presets/team.yaml": "schema: spec-driven\n"}),
+    # Neither key and a bad created: which issue comes first, a field's or 2.4's "schema or preset" refinement.
+    "marker-true-no-schema-bad-created": dict(spec=spec(), metadata="created: bad\nretire_capabilities: true\n"),
     "already-retired": dict(spec=None, metadata=MARKED),
     "already-retired-without-marker": dict(spec=None, metadata=UNMARKED),
 }
@@ -115,7 +136,10 @@ def tree(project):
 
 
 def capture(version):
+    only = [c for c in os.environ.get("CAPTURE_CASES", "").split(",") if c]
     for name, case in CASES.items():
+        if only and name not in only:
+            continue
         out = FIXTURES / version / "retire" / name
         out.mkdir(parents=True, exist_ok=True)
         inputs = {"spec": case["spec"], "delta": DELTA, "metadata": case["metadata"], "extra": case.get("extra", {})}

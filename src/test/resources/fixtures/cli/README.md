@@ -662,6 +662,14 @@ What they show:
 - `marker-false` (`retire_capabilities: false  # not yet`): refused with the plain "add `retire_capabilities: true`" hint, as for a missing marker. The plugin's marker action names the `false` it would replace.
 - `two-capabilities` (marked) and `two-capabilities-without-marker`: a change emptying `foo` and `zoo`. Marked, both specs are deleted; unmarked, the refusal names only `foo` (the CLI stops at the first). `RetireMarkerFixContractTest` uses them to show the marker offer names both.
 - `already-retired`: removing from a capability whose spec is gone archives without writing one, with "REMOVED requirement(s) ignored for new spec", when marked; it's refused unmarked.
+- **Preset cases**, on 2.3.0, 2.4.0 and 2.4.1 only (`CAPTURE_CASES=marker-preset,… scripts/capture-spec-retirement.py 2.3.0 2.4.0 2.4.1`). A collection `collection/presets/team.yaml` sits beside `openspec/`, linked from `config.yaml` by `path: ../collection`:
+  - `marker-preset` (`preset: team`) and `marker-preset-over-unknown-schema` (`preset: team` beside `schema: no-such-schema`) retire on 2.4.x: the preset wins and the schema isn't checked.
+  - `marker-preset-unlinked` (`preset: nope`) is refused on 2.4.x before any merge, `preset_not_linked`: "Change 'c' uses the preset 'nope', which isn't linked. Linked presets: team."
+  - `marker-preset-empty` and `marker-preset-not-string` are refused before any merge, `preset_unreadable`: "Can't tell which preset the change 'c' uses."
+  - On 2.3.0 every case is refused, the marker not honored: `schema: Invalid input: expected string, received undefined`, or `schema: unknown schema 'no-such-schema'` beside the unknown schema.
+  - 2.4.x words `marker-true-no-schema`'s reason `schema: schema or preset is required`.
+  - `marker-preset-no-links` (the config links nothing): on 2.4.x refused before any merge, "Change 'c' uses the preset 'team', which isn't linked. This project doesn't link any presets."
+  - `marker-true-no-schema-bad-created` (neither key, `created: bad`): a field's issue comes before 2.4's refinement, `created: created must be YYYY-MM-DD format` on 2.4.x. On 2.3.0 the missing `schema` comes first.
 
 ## `archive-1.14.3/` — real `openspec archive` runs, the oracle for the plugin's spec merge
 
@@ -1168,7 +1176,7 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 - **Update dry run.** The plan gains `asks` from 2.4.0 and `globalSkills` from 2.4.1. On 2.4.1, seven cases plan machine-wide skill changes under `globalSkills`: `earlier-release`, `global-skills-added`, `global-skills-removed`, `legacy-one-edited`, `legacy-unedited`, `read-only-failure` and `stale-skills`. `UpdatePlanContractTest` replays every one of them.
 - **Help.** `help/openspec.txt` lists `preset`, and `help/store-bind.txt` and `help/store-unbind.txt` are new. On 2.4.1, `--force` also discards affected global skill edits: "Rewrite current skills and discard affected global skill edits" for `update`, and "Clean up legacy files and discard affected global skill edits" for `init` (2.4.0 keeps 2.3.0's wording).
 - **Store declarations.** A malformed `store:` now reads "…the store key must be a store id, or a map with id and checkout." The plugin still says 2.3's words, so this is a known gap (`store-dedicated-checkouts`).
-- **Retire markers.** A `retire_capabilities` marker with no `schema:` gives "schema: schema or preset is required", because `schema` became optional beside `preset`. The plugin still gives the 2.3 reason, so this is a known gap (`change-metadata-preset`).
+- **Retire markers.** A `retire_capabilities` marker with no `schema:` gives "schema: schema or preset is required", because `schema` became optional beside `preset`. The plugin gives it from 2.4.0 (`change-metadata-preset`).
 - **Machine lists.** `machine-homes/package.json` records skills 1.9.0 on 2.4.0 and 1.9.1 on 2.4.1, with the same agent table and rules hash as 2.1.0–2.3.0. `machine-skills-folders.txt` and `machine-tool-markers.txt` were rewritten from 2.4.1 and changed only in their header line.
 - **`update-migration/`.** It holds 2.3.0's cases except `shared-2x-edited-from-2.2.0`, which only 2.3.0 captures.
 - The version stamps, and the `dist.integrity` in `store-root/world.json`.
@@ -1215,6 +1223,17 @@ The steps run in order, each with `.exit`, any `.stderr`, and for a created chan
   - `schemas --json` lists `local-flow` and `spec-driven`, never the collection's `team-flow`, while `status` of the preset change reports `schemaName: team-flow, preset: other`.
 - **The config `preset add` writes.** In a fresh project with `schema: spec-driven`, `preset add team <collection>` then `preset add other <collection>` (`preset-add-team.*` and `preset-add-other.*`) leave `preset-add-config.yaml`. The two adds merge into one link from the same collection, `use: [team, other]` in flow style, written above `schema:`.
 - **2.3.0** ignores `presets:` without a warning: a plain `new change` records `schema: spec-driven`. Every `--preset` run fails with commander's `error: unknown option '--preset'` (exit 1, stderr only). `preset add` is an unknown command (exit 1), so its config is unchanged.
+
+**`change-metadata/`** holds hand-written change metadata in the same project, and what `status`, `validate <change> --type change` and `instructions proposal` (JSON, `.exit`) make of it. `other` is on spec-driven:
+- `m-preset` (`preset: other`): on 2.4.x every read succeeds, `schemaName: spec-driven, preset: other`.
+- `m-both` (`preset: other` and `schema: local-flow`): on 2.4.x the same, since the preset wins. On 2.3.0 `schema: local-flow` is used, and `validate` warns that `preset` is an unrecognized key.
+- `m-unlinked` (`preset: nope`): on 2.4.x all three exit 1, `preset_not_linked` "Change 'm-unlinked' uses the preset 'nope', which isn't linked. Linked presets: team, other."
+- `m-empty` (`preset: ""`): on 2.4.x all three exit 1, `preset_unreadable`.
+- `m-preset-unknown-schema` (`preset: other` beside `schema: no-such-schema`): on 2.4.x `validate` passes with no issue, since the schema beside a preset isn't checked.
+- `m-neither` (`created:` only): `status` and `instructions` exit 1, "Invalid metadata", whose issue on 2.4.x is the custom `schema or preset is required` and on 2.3.0 `expected string`. `validate` passes on both.
+- On 2.3.0 every preset-only change fails `status` and `instructions` the same way, and `validate` passes with the unrecognized-key warning.
+
+**`presets-no-schema/`** is a project whose `config.yaml` links `other` and sets no `schema:`. `new change` records `preset: other` on 2.4.x and `schema: spec-driven` on 2.3.0. `validate --all` (and `--strict`) reports nothing about the config on any release: the CLI has no "no schema" advisory.
 
 Not captured: a `repo:` link whose collection isn't downloaded yet. Capturing it needs network access; `lifecycle-presets/missing-collection` covers the local-path case.
 

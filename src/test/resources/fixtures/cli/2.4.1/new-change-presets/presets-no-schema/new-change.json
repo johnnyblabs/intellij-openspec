@@ -1,0 +1,13 @@
+{
+  "change": {
+    "id": "by-default",
+    "path": "/fixture/demo-project/openspec/changes/by-default",
+    "metadataPath": "/fixture/demo-project/openspec/changes/by-default/.openspec.yaml",
+    "schema": "spec-driven",
+    "preset": "other"
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

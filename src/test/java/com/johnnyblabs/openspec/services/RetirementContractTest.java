@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * The plugin's merge against real {@code openspec archive} runs ({@code fixtures/cli/<version>/retire/<case>/}, from
  * {@code scripts/capture-spec-retirement.py}): on each case's own inputs, it retires where that release deleted the
  * spec, and otherwise refuses with that release's {@code archive_spec_validation_failed} message and fix, word for word.
+ * From 2.4.0 a change whose preset isn't linked or can't be read is refused before any merge ({@code preset_not_linked},
+ * {@code preset_unreadable}); the plugin's {@link RetirementMarkers#presetRefusal} gives that message and fix.
  */
 @CliFixtureSuite
 class RetirementContractTest {
@@ -71,12 +73,26 @@ class RetirementContractTest {
                         Files.createDirectories(f.getParent());
                         Files.writeString(f, e.getValue().getAsString());
                     }
-                    SpecMerge.RetirementMarker marker = RetirementMarkers.parse(input.get("metadata").getAsString(),
-                            schema -> SpecSyncService.schemaVerdict(schema, root.resolve("openspec"),
-                                    tmp.resolve("no-user-schemas"), n -> false));
+                    // The production check: schemas as the CLI resolves them, the preset from the case's own config.
+                    RetirementMarkers.SchemaCheck check = SpecSyncService.schemaCheck(root.resolve("openspec"),
+                            tmp.resolve("no-user-schemas"), n -> false);
+                    String metadata = input.get("metadata").getAsString();
+                    SpecMerge.RetirementMarker marker = RetirementMarkers.parse(metadata, check, RetirementMarkers.KEY, v);
+                    String presetRefusal = RetirementMarkers.presetRefusal(metadata, check, "c",
+                            "/fixture/openspec/changes/c/.openspec.yaml", v);
                     String spec = input.get("spec").isJsonNull() ? null : input.get("spec").getAsString();
                     SpecMerge.Result r = SpecMerge.merge("foo", "c", input.get("delta").getAsString(), spec,
                             "openspec/specs/foo/spec.md", v, marker);
+                    if (!cliRetired && List.of("preset_not_linked", "preset_unreadable").contains(
+                            cli.getAsJsonArray("status").get(0).getAsJsonObject().get("code").getAsString())) {
+                        // Refused whole, before any merge or marker: the CLI's message and fix.
+                        JsonObject status = cli.getAsJsonArray("status").get(0).getAsJsonObject();
+                        assertEquals(status.get("message").getAsString() + " " + status.get("fix").getAsString(),
+                                presetRefusal, v + " " + name);
+                        assertFalse(marker.declared(), v + " " + name);
+                        return;
+                    }
+                    assertNull(presetRefusal, v + " " + name + ": the CLI didn't refuse the change for its preset");
                     if (cliRetired && spec == null) {
                         // Already retired: the CLI archives, writing no spec, with its warning.
                         assertNull(r.refusal(), v + " " + name + ": " + r.refusal());

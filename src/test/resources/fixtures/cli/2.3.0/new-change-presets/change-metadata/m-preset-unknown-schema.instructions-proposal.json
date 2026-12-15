@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "Unknown schema 'no-such-schema'. Available: local-flow, spec-driven"
+    }
+  ]
+}

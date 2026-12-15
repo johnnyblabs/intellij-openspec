@@ -1,0 +1,4 @@
+
+--- stderr ---
+✖ Error: Change 'c' uses the preset 'team', which isn't linked. This project doesn't link any presets.
+Fix: Link it again with: openspec preset add team <repo-or-path>

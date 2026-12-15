@@ -362,7 +362,10 @@ public final class BuiltInValidator {
         // (`openspec schema fork`, listed by `openspec schemas --json`) would falsely warn — and the
         // real CLI never rejects a schema name on `validate`. Guarding keeps the plugin no stricter
         // than the CLI: a genuine typo still warns when the CLI is present to supply the real set.
-        if (knownSetIsAuthoritative()
+        // From 2.4.0 a change's preset decides its schema, and the CLI checks no `schema:` beside it.
+        boolean usesPreset = change.getMetadata() != null && change.getMetadata().getPreset() != null
+                && com.johnnyblabs.openspec.services.RetirementMarkers.presetRules(release());
+        if (knownSetIsAuthoritative() && !usesPreset
                 && change.getMetadata() != null && change.getMetadata().getSchema() != null) {
             String changeSchema = change.getMetadata().getSchema();
             java.util.Set<String> known = getKnownSchemaNames();
@@ -444,14 +447,35 @@ public final class BuiltInValidator {
         return false;
     }
 
-    /** A schema override the plugin can't check without a CLI counts as loadable: the laxer reading. */
-    private static com.johnnyblabs.openspec.services.RetirementMarkers.SchemaCheck honorUncheckable(
+    /**
+     * A schema override the plugin can't check without a CLI counts as loadable: the laxer reading. A change's preset
+     * keeps the check's own verdict (forwarded, not dropped).
+     */
+    static com.johnnyblabs.openspec.services.RetirementMarkers.SchemaCheck honorUncheckable(
             com.johnnyblabs.openspec.services.RetirementMarkers.SchemaCheck check) {
-        return name -> {
-            var v = check.check(name);
-            return v == com.johnnyblabs.openspec.services.RetirementMarkers.SchemaVerdict.CANNOT_LOAD
-                    ? com.johnnyblabs.openspec.services.RetirementMarkers.SchemaVerdict.LOADS : v;
+        return new com.johnnyblabs.openspec.services.RetirementMarkers.SchemaCheck() {
+            @Override
+            public com.johnnyblabs.openspec.services.RetirementMarkers.SchemaVerdict check(String name) {
+                var v = check.check(name);
+                return v == com.johnnyblabs.openspec.services.RetirementMarkers.SchemaVerdict.CANNOT_LOAD
+                        ? com.johnnyblabs.openspec.services.RetirementMarkers.SchemaVerdict.LOADS : v;
+            }
+
+            @Override
+            public com.johnnyblabs.openspec.services.RetirementMarkers.PresetVerdict preset(String name) {
+                return check.preset(name);
+            }
         };
+    }
+
+    /** Whether the project's config links presets and the followed release reads them (2.4.0+). */
+    private boolean linksPresetsOnThisRelease() {
+        if (!com.johnnyblabs.openspec.services.RetirementMarkers.presetRules(release())) return false;
+        VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
+        VirtualFile file = root == null ? null : root.findChild("config.yaml");
+        if (file == null && root != null) file = root.findChild("config.yml");
+        String text = file == null ? null : readFile(file);
+        return text != null && com.johnnyblabs.openspec.util.ConfigYaml.linksPresets(text);
     }
 
     private @org.jetbrains.annotations.Nullable VirtualFile changeDir(String changePath) {
@@ -604,7 +628,9 @@ public final class BuiltInValidator {
             return new ValidationResult(true, issues, "built-in");
         }
 
-        if (config.getSchema() == null || config.getSchema().isEmpty()) {
+        // From 2.4.0 a config that links presets gives a new change the first preset's schema, not spec-driven, so the
+        // advisory's text would be wrong: no advisory then. (Upstream has none: validate prints nothing on a config.)
+        if ((config.getSchema() == null || config.getSchema().isEmpty()) && !linksPresetsOnThisRelease()) {
             // INFO, not WARNING/ERROR. `openspec validate` reports no config.yaml content issues and is clean for a
             // missing schema — upstream tolerates its absence and defaults to `spec-driven`. A WARNING
             // squiggle on a file the CLI accepts would be stricter than the client the plugin wraps, so

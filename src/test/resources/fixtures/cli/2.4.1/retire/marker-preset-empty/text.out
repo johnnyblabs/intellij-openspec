@@ -1,0 +1,4 @@
+
+--- stderr ---
+✖ Error: Can't tell which preset the change 'c' uses.
+Fix: Fix preset in /fixture/openspec/changes/c/.openspec.yaml.
