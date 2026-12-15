@@ -420,9 +420,13 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
         Files.writeString(base.resolve("openspec/config.yaml"), "store:\n  id: " + id + "\n  checkout: dedicated\n");
     }
 
+    /**
+     * The binding {@code openspec store bind} writes: native paths, as Node's {@code path} gives them (backslashes on
+     * Windows), since the CLI compares {@code project} with the project directory as an exact string.
+     */
     private String binding(String id, Path checkout) throws Exception {
-        return "version: 1\nstore: " + id + "\npath: " + sys(checkout.toRealPath()) + "\nproject: "
-                + sys(base.toRealPath()) + "\n";
+        return "version: 1\nstore: " + id + "\npath: " + checkout.toRealPath() + "\nproject: " + base.toRealPath()
+                + "\n";
     }
 
     public void testBindingAndUnbindingADedicatedCheckoutReResolves() throws Exception {

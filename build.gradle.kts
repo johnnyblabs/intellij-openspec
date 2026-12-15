@@ -75,6 +75,9 @@ dependencies {
         intellijIdeaCommunity("2024.2")
         bundledPlugin("org.jetbrains.plugins.yaml")
         bundledPlugin("org.jetbrains.plugins.terminal")
+        // Pinned: with no version, signing looks up the latest signer release at build time, and that lookup
+        // has failed on CI ("No Marketplace ZIP Signer executable found"). Revisit the version from time to time.
+        zipSigner("0.1.45")
         testFramework(TestFrameworkType.Platform)
         // Starter/Driver UI-test stack, pinned to the 242.* line matching the 2024.2
         // target (Starter and the driven IDE must stay on the same branch).
