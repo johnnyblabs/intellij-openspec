@@ -176,11 +176,13 @@ public class NewChangePresetSelectorTest extends OpenSpecIntegrationTestBase {
         assertTrue(dialog.noticeForTest(), dialog.noticeForTest().contains("Without OpenSpec, the plugin creates a plain"
                 + " change with a project schema"));
         assertTrue(dialog.noticeShownForTest().contains("Without OpenSpec"));
+        // Not the Settings default, which is also the scaffold's fallback: so the chosen schema is what's written.
+        dialog.selectForTest("spec-driven");
         com.johnnyblabs.openspec.actions.NewChangeActionTestHook.create(getProject(), "add-export", dialog.getCreation());
         VirtualFile metadata = getChangeDir("add-export").findChild(".openspec.yaml");
         assertNotNull(metadata);
         String text = VfsUtil.loadText(metadata);
-        assertTrue("the chosen schema, not the project's: " + text, text.startsWith("schema: local-flow\n"));
+        assertTrue("the chosen schema, not the fallback: " + text, text.startsWith("schema: spec-driven\n"));
         assertFalse(text, text.contains("preset:"));
     }
 

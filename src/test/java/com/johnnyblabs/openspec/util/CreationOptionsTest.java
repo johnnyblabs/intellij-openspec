@@ -110,6 +110,15 @@ class CreationOptionsTest {
                 + " with a project schema, without the presets' schema, context, rules or lifecycle actions.", built.notice());
     }
 
+    /** Presets need OpenSpec itself: without it, even a release that has them offers schemas only. */
+    @Test
+    void withoutTheCliNoReleaseOffersPresets() {
+        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, "2.4.1", false, "");
+        assertFalse(built.presetsOffered());
+        assertEquals(SCHEMAS, labels(built));
+        assertTrue(built.notice().contains("Without OpenSpec"), built.notice());
+    }
+
     @Test
     void theNoticeShowsEvenWhenTheSelectorDoesnt() {
         CreationOptions.Built built = CreationOptions.build(List.of("team"), true, true, List.of("spec-driven"), "2.3.0", true, "");

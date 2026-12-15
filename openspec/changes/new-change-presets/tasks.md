@@ -30,7 +30,7 @@
 ## 6. Review
 
 - [x] 6.1 `change-review plan` findings folded in: test-engineer PLAN (two capture/harness gaps, the pure builder, the mutation list), openspec-guru (names from the CLI-resolved root including stores, the unreadable-key fallback, the undetected-release wording, labels in upstream terms, three divergences, more captures), plugin-ui-specialist (label and accessible name, item labels, one shared builder for the FF form, the notice outside the selector's visibility). The revised design was re-checked by openspec-guru: F1–F6 confirmed, and the handoff hint is recorded as a divergence, with the uncaptured `repo:` download noted. Not applicable: jetbrains-platform-guru (no new platform API), the Direct API provider check (no provider code). Out of scope and tracked separately: with no presets, the Settings schema overrides `config.yaml`'s `schema:`
-- [ ] 6.2 `change-review pr`, mutations through `scripts/mutation-check.py`. Findings fixed:
+- [x] 6.2 `change-review pr`, mutations through `scripts/mutation-check.py`: 28 of 28 killed (the test-engineer's 23 and one per rule the review fixes added; two first survived, M5 "presets without CLI" and M16 "the action's scaffold drops the schema", until their tests used a 2.4 release without the CLI and a schema other than the Settings default). Findings fixed:
   - an empty or bare `presets:` counted as linked (`ConfigYaml.linksPresets`, captured on every release);
   - a root still resolving made the selector offer schemas only, opting out of a preset (now a no-flag default on 2.4+);
   - the FF form gathered its inputs on the EDT, where reading the schemas can run the CLI (now off the EDT);
