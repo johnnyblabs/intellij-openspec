@@ -118,13 +118,45 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
     }
 
     public void testAPointerOnlyConfigIsNotNudgedForASchema() throws Exception {
-        // The project's planning lives in the store it names; the store's own config sets the schema.
-        PsiFile file = writeOpenspecConfig("store: demo\n");
+        // A config-only openspec/ folder: the CLI follows the pointer, and the store's own config sets the schema.
+        follow("2.4.1");
+        assertEquals("no schema nudge on a pointer-only config", 0, inspect(configIn("pointer-only", "store: demo\n")).length);
+    }
 
-        ProblemDescriptor[] problems = new ConfigValidationInspection().checkFile(file,
-                InspectionManager.getInstance(getProject()), false);
+    /** Beside specs/ or changes/ the CLI reads the pointer but doesn't follow it, and the schema defaults. */
+    public void testAPointerBesideAPlanningTreeIsNudged() throws Exception {
+        follow("2.4.1");
+        assertEquals(1, inspect(configIn("pointer-beside-changes", "store: demo\n", "changes")).length);
+        assertEquals(1, inspect(configIn("pointer-beside-specs", "store: demo\n", "specs")).length);
+    }
 
-        assertEquals("no schema nudge on a pointer-only config", 0, problems.length);
+    /** With no CLI detected the editor follows the target release, which reads store pointers. */
+    public void testWithNoCliTheTargetReleaseDecides() throws Exception {
+        CliDetectionService detection = new CliDetectionService(getProject());
+        com.intellij.testFramework.ServiceContainerUtil.replaceService(getProject(), CliDetectionService.class,
+                detection, getTestRootDisposable());
+        CliDetectionTestSupport.fakeUnavailable(detection);
+        assertEquals(0, inspect(configIn("no-cli-pointer-only", "store: demo\n")).length);
+        assertEquals(1, inspect(configIn("no-cli-pointer-beside-changes", "store: demo\n", "changes")).length);
+    }
+
+    /** A pointer beside a planning tree with linked presets: from 2.4.0 the presets exempt it, before they don't. */
+    public void testAPointerAndPresetsBesideAPlanningTree() throws Exception {
+        String config = "store: demo\n" + presetsNoSchema();
+        follow("2.4.1");
+        assertEquals(0, inspect(configIn("presets-pointer-241", config, "changes")).length);
+        follow("2.3.0");
+        assertEquals(1, inspect(configIn("presets-pointer-230", config, "changes")).length);
+    }
+
+    /** A schema the CLI can't use gets its warning on the key, in place of the nudge. */
+    public void testAnEmptySchemaGetsTheClisWarningAndNoNudge() throws Exception {
+        follow("2.4.1");
+        ProblemDescriptor[] problems = inspect(configIn("empty-schema", "context: x\nschema: \"\"\n", "changes"));
+        assertEquals(1, problems.length);
+        assertEquals("Invalid 'schema' field in config (must be non-empty string)", problems[0].getDescriptionTemplate());
+        assertEquals(ProblemHighlightType.WARNING, problems[0].getHighlightType());
+        assertEquals("on the schema key's line", 1, problems[0].getLineNumber());
     }
 
     public void testOperationsAndRulesConfigProducesNoProblems() throws Exception {
@@ -246,10 +278,10 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
         assertEquals(errors.toString(), 1, errors.size());
     }
 
-    /** A store pointer beside a broken block hands planning to the store on 2.3.0: no missing-schema nudge. */
+    /** A store pointer beside a broken block hands a config-only folder to the store on 2.3.0: no nudge. */
     public void testAPointerBesideABrokenBlockIsNotNudgedOn230() throws Exception {
         follow("2.3.0");
-        PsiFile file = writeOpenspecConfig("store: demo\nlifecycle:\n  actions: *nope\n");
+        PsiFile file = configIn("broken-block-pointer", "store: demo\nlifecycle:\n  actions: *nope\n");
 
         assertEquals(0, inspect(file).length);
     }
@@ -325,6 +357,12 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
         assertEquals(1, errors(problems).size());
         int markLine = Integer.parseInt(errors(problems).get(0).replaceAll(".*\\(line (\\d+),.*", "$1")) - 1;
         assertEquals("the highlight is on the line the parser names", markLine, problems[0].getLineNumber());
+    }
+
+    /** {@code <dir>/openspec/config.yaml} holding {@code content}, beside empty {@code planning} folders. */
+    private PsiFile configIn(String dir, String content, String... planning) throws Exception {
+        for (String folder : planning) myFixture.getTempDirFixture().findOrCreateDir(dir + "/openspec/" + folder);
+        return myFixture.addFileToProject(dir + "/openspec/config.yaml", content);
     }
 
     private PsiFile writeOpenspecConfig(String content) throws Exception {

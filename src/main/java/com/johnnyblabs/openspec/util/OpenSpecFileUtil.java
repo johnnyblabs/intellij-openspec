@@ -71,7 +71,7 @@ public final class OpenSpecFileUtil {
      * rule ({@link com.johnnyblabs.openspec.root.RootResolver#excludesStoreFolders}), on the in-memory file system.
      * The release is asked for only when a folder holds store metadata.
      */
-    static boolean hasPlanningShape(VirtualFile openspecDir,
+    public static boolean hasPlanningShape(VirtualFile openspecDir,
                                     java.util.function.Supplier<@org.jetbrains.annotations.Nullable String> release) {
         return isPlanningDir(openspecDir.findChild("specs"), release) || isPlanningDir(openspecDir.findChild("changes"), release);
     }

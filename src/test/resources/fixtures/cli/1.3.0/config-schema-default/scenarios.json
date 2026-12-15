@@ -27,6 +27,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-no-store-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -56,6 +64,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-no-store-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -85,6 +101,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-string-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -114,6 +138,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-string-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -143,6 +175,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-string-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -172,6 +212,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-string-unregistered-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -201,6 +249,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-string-unregistered-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -230,6 +286,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-string-unregistered-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -259,6 +323,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-map-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -288,6 +360,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-map-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -317,6 +397,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-map-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -346,6 +434,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-map-dedicated-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -375,6 +471,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-map-dedicated-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -404,6 +508,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-map-dedicated-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -433,6 +545,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-map-unknown-key-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -462,6 +582,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-map-unknown-key-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -491,6 +619,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-map-unknown-key-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -520,6 +656,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-number-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -549,6 +693,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-number-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -578,6 +730,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-number-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -607,6 +767,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-list-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -636,6 +804,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-list-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -665,6 +841,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-list-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -694,6 +878,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-null-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -723,6 +915,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-null-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -752,6 +952,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-null-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -781,6 +989,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-empty-string-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -810,6 +1026,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-empty-string-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -839,6 +1063,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-empty-string-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -868,6 +1100,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-beside-lifecycle-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -897,6 +1137,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-beside-lifecycle-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -926,6 +1174,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-beside-lifecycle-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -955,6 +1211,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-string-specs-store-metadata\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -984,6 +1248,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-string-changes-store-metadata\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -1013,6 +1285,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-schema-null-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -1042,6 +1322,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-schema-empty-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -1071,6 +1359,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-schema-number-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -1100,6 +1396,14 @@
           "exit": 1,
           "stdout": "",
           "stderr": "- Loading change status...\n✖ Error: Change 'add-schema-store-flow-changes' not found. No changes exist. Create one with: openspec new change <name>"
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": null
@@ -1129,6 +1433,14 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-schema-empty-pointer-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"
@@ -1158,6 +1470,51 @@
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-schema-empty-pointer-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "schema-empty-bad-pointer-config-only",
+      "config": "schema: \"\"\nstore: 42\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-empty-bad-pointer-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-schema-empty-bad-pointer-config-only'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-empty-bad-pointer-config-only' at openspec/changes/add-schema-empty-bad-pointer-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-empty-bad-pointer-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-empty-bad-pointer-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
         }
       ],
       "change_in": "project"

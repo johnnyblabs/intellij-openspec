@@ -49,14 +49,32 @@ public class ConfigValidationInspection extends LocalInspectionTool {
 
         // Field-level validation — only for config.yaml
         if (isConfig) {
-            // A pointer-only config hands planning to a store, whose own config sets the schema. Both keys are read
-            // from the parsed root, so a `schema:` inside the lifecycle: block or a value doesn't count.
+            String release = ValidationRelease.followed(file.getProject());
+            java.util.Map<?, ?> root = parsed instanceof java.util.Map<?, ?> map ? map : null;
+            // A schema: value the CLI can't use: it warns, word for word, wherever it reads the config (the workflow
+            // commands where the root is local, doctor and, from 2.3.0, update where a pointer is followed), and
+            // defaults the schema. So it's flagged wherever the config parses, in place of the advisory below.
+            if (root != null && root.containsKey("schema")
+                    && !(root.get("schema") instanceof String schema && !schema.isEmpty())) {
+                PsiElement element = findNonEmptyElement(file, keyOffset(text, "schema"));
+                if (element != null) {
+                    problems.add(manager.createProblemDescriptor(element, INVALID_SCHEMA,
+                            (LocalQuickFix) null, ProblemHighlightType.WARNING, isOnTheFly));
+                }
+            }
+            // The advisory says the schema defaults to spec-driven, which holds wherever this config sets the run's
+            // schema. It doesn't where the CLI follows a store: pointer: from 1.5.0, from an openspec/ folder with no
+            // planning shape (root-selection.js), where the store's config sets the schema, or the run stops on a
+            // pointer it can't follow. Beside specs/ or changes/ the pointer is read but not followed, valid or not.
             // From 2.4.0 linked presets stand in for the schema too: a new change takes the first one's schema, so
             // "defaults to spec-driven" would be wrong. Upstream has no such advisory (validate is silent on a config).
-            boolean schemaOrStore = parsed instanceof java.util.Map<?, ?> root
-                    && (root.containsKey("schema") || root.containsKey("store")
-                    || com.johnnyblabs.openspec.services.RetirementMarkers.presetRules(
-                            ValidationRelease.followed(file.getProject())) && ConfigYaml.linksPresets(text));
+            boolean pointerFollowed = root != null && root.containsKey("store")
+                    && ValidationRelease.has(release, com.johnnyblabs.openspec.root.RootResolver.STORE_POINTER)
+                    && file.getVirtualFile().getParent() != null
+                    && !OpenSpecFileUtil.hasPlanningShape(file.getVirtualFile().getParent(), () -> release);
+            boolean schemaOrStore = root != null && (root.containsKey("schema") || pointerFollowed
+                    || com.johnnyblabs.openspec.services.RetirementMarkers.presetRules(release)
+                            && ConfigYaml.linksPresets(text));
             if (!schemaOrStore) {
                 PsiElement element = findNonEmptyElement(file, 0);
                 if (element != null) {
@@ -92,6 +110,9 @@ public class ConfigValidationInspection extends LocalInspectionTool {
 
         return problems.toArray(ProblemDescriptor.EMPTY_ARRAY);
     }
+
+    /** The CLI's own warning for a {@code schema:} that isn't a non-empty string, word for word (1.3.0 to 2.4.1). */
+    static final String INVALID_SCHEMA = "Invalid 'schema' field in config (must be non-empty string)";
 
     /** CLI 2.1's own warning for an invalid {@code skillsScope}, word for word. */
     static final String INVALID_SKILLS_SCOPE = "Invalid 'skillsScope' field in config (must be \"project\" or \"global\")";

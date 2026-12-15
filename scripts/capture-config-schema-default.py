@@ -9,9 +9,11 @@ schema defaults to spec-driven. Separately, `readProjectConfig` drops a `store:`
 non-string before 2.4.0; from 2.4.0 anything `parseStoreDeclaration` refuses).
 
 Each layout is one project whose config holds no usable schema (six hold a `schema:` key: three the CLI can't use,
-which it warns about and defaults, one naming the store's schema, which no project-local schema backs, and two with
-an empty schema beside a pointer). In it, `openspec new change <name>` and then
-`openspec status --change <name> --json`; afterwards, whether the change folder is the project's own or the store's.
+which it warns about and defaults, one naming the store's schema, which no project-local schema backs, and three with
+an empty schema beside a pointer). In it, `openspec new change <name>`, then
+`openspec status --change <name> --json`, then `openspec doctor` (from 1.5.0) and `openspec update`, which read the
+project's own config even where the root is a store; afterwards, whether the change folder is the project's own or the
+store's.
 The store `demo` is set up by the CLI itself; its config names its own schema `store-flow`
 (spec-driven copied under that name into the store's `openspec/schemas/`), so `status` says `store-flow` for a run the
 store governs and `spec-driven` for one that defaulted. Releases before 1.5.0 have no
@@ -71,7 +73,8 @@ LAYOUTS += [("schema-null-changes", "schema:\n", "changes"),
             ("schema-store-flow-changes", "schema: store-flow\n", "changes"),
             # Beside a pointer the CLI follows: is the local config still read, and its schema warned about?
             ("schema-empty-pointer-config-only", "schema: \"\"\nstore: demo\n", None),
-            ("schema-empty-pointer-changes", "schema: \"\"\nstore: demo\n", "changes")]
+            ("schema-empty-pointer-changes", "schema: \"\"\nstore: demo\n", "changes"),
+            ("schema-empty-bad-pointer-config-only", "schema: \"\"\nstore: 42\n", None)]
 
 
 class Capture:
@@ -134,7 +137,9 @@ class Capture:
                 (marker / "store.yaml").write_text("version: 1\nid: demo\n")
         change = "add-" + name
         runs = []
-        for args in (["new", "change", change], ["status", "--change", change, "--json"]):
+        # doctor (from 1.5.0) and update read the project's own config even where the root is a store.
+        extra = ([["doctor"]] if self.has_stores() else []) + [["update"]]
+        for args in [["new", "change", change], ["status", "--change", change, "--json"]] + extra:
             r = self.run(project, *args)
             runs.append({"args": args, "exit": r.returncode, "stdout": self.san(r.stdout).strip(),
                          "stderr": self.san(r.stderr).strip()})

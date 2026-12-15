@@ -938,6 +938,7 @@ On 2.1.0 and later a plain `init --tools` installs skills for the whole machine.
 | `skills-scope/`, `errors/init-home-global.*`, `errors/init-scope-project-no-tools.*`, `errors/init-no-git.*` (2.1.0) | `CAPTURE_VERSIONS=<v> scripts/capture-skills-scope.py` |
 | `store-root/` | `CAPTURE_VERSIONS=<v>,... scripts/capture-store-root.py` |
 | `preset-download/` | `CAPTURE_VERSIONS=2.3.0,2.4.0,2.4.1 scripts/capture-preset-download.py` |
+| `config-schema-default/` | `CAPTURE_VERSIONS=1.3.0,1.5.0,1.13.0,1.13.1,2.3.0,2.4.0,2.4.1 scripts/capture-config-schema-default.py` |
 
 ### Configured tools and the tools 2.1 added
 
@@ -1454,6 +1455,21 @@ Captured by `scripts/capture-task-progress.py` on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.
 Each project holds its input tree (`openspec/...`), `list.json|.exit|.stderr` (`list --json`), and `apply/<change>.json|.exit|.stderr` (`instructions apply --change <change> --json`).
 
 Replayed by `TaskProgressContractTest` and `TaskProgressTest`.
+
+## `<v>/config-schema-default/` — which config sets a run's schema beside a `store:` pointer
+
+Captured by `scripts/capture-config-schema-default.py` on 1.3.0, 1.5.0, 1.13.0, 1.13.1, 2.3.0, 2.4.0 and 2.4.1. Each of 41 layouts is one project whose `openspec/config.yaml` has no usable schema: every `store:` form (an id, an unregistered id, a map, a dedicated map, a map with an unknown key, a number, a list, an empty value, `""`, beside a `lifecycle:` block holding an alias with no anchor), each beside `changes/`, beside `specs/` and in a config-only folder; `store: demo` beside a `specs/` or `changes/` folder holding `.openspec-store/store.yaml`; a config with no `store:`; and `schema:` values the CLI can't use (none, `""`, `3`), one naming the store's schema, and `""` beside a followed pointer and beside one the CLI can't follow. The store `demo` is set up by the CLI and names its own schema, `store-flow` (spec-driven copied under that name into its `openspec/schemas/`), so `status` tells a run the store governs from one that defaulted.
+
+`scenarios.json` holds `{version, integrity, layouts: [{name, config, planning, runs, change_in}]}`: `planning` is `changes`, `specs`, either with `+metadata`, or null; `runs` are `new change add-<name>`, `status --change add-<name> --json`, `doctor` (from 1.5.0) and `update`, each `{args, exit, stdout, stderr}`; `change_in` says where the change landed (`project`, `store` or null). Machine paths are `<W>`, `<T>`, `<PKG>` and `<INSTALL>`.
+
+What they show:
+- Beside a planning shape every pointer is read but not followed: the change lands in the project with `spec-driven`. A value the release can't parse also prints "Warning: ignoring invalid store: field".
+- In a config-only folder, from 1.5.0, a pointer the release can follow sends the run to the store (`store-flow`); any other stops it. 1.3.0 has no stores: everything lands in the project.
+- A store-metadata `specs/` or `changes/` is planning through 1.13.0 and not from 1.13.1.
+- The `lifecycle:` alias makes a config-only pointer unreadable before 2.3.0 and is followed from it.
+- "Invalid 'schema' field in config (must be non-empty string)" is printed by the workflow commands where the root is local, by `doctor` from 1.5.0 and by `update` from 2.3.0 even where a pointer is followed; through 2.2.x nothing prints it beside a pointer the CLI can't follow.
+
+`ConfigSchemaDefaultContractTest` builds each layout in its own folder and holds `ConfigValidationInspection` to it on every release: the missing-schema advisory exactly where the schema defaulted, the CLI's warning exactly where a command printed it (but for the recorded case above, before 2.3.0).
 
 ## `<v>/preset-download/` — where each release downloads a linked git preset, and which commands do
 
