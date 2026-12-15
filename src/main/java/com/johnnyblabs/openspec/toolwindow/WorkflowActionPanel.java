@@ -167,6 +167,8 @@ public class WorkflowActionPanel extends JPanel {
     /** The FF form's preset or schema selector and notice ({@link com.johnnyblabs.openspec.dialogs.SchemaChoice}), rebuilt when the form opens. */
     private com.johnnyblabs.openspec.dialogs.SchemaChoice ffChoice = com.johnnyblabs.openspec.dialogs.SchemaChoice.NONE;
     private final JPanel ffChoiceSlot = new JPanel();
+    /** Counts the FF form's refreshes, so only the latest one's result is shown. */
+    private int ffChoiceGeneration;
     private final JButton ffGoButton;
     private final JButton ffCancelButton;
     private final JBLabel ffStatusLabel;
@@ -341,10 +343,10 @@ public class WorkflowActionPanel extends JPanel {
         ffNameOverrideField = new JBTextField();
         ffNameOverrideField.getEmptyText().setText("(optional) e.g., add-user-auth");
 
-        // Preset or schema selector for FF, filled here and again (off the EDT) each time the form opens.
+        // Preset or schema selector for FF: filled off the EDT each time the form opens (reading the schemas can run the
+        // CLI); until then the form creates with no flag, as the agent's ff workflow does.
         ffChoiceSlot.setLayout(new BoxLayout(ffChoiceSlot, BoxLayout.Y_AXIS));
         ffChoiceSlot.setOpaque(false);
-        showFfChoice(com.johnnyblabs.openspec.dialogs.SchemaChoice.forProject(project));
 
         ffGoButton = new JButton("Go");
         ffGoButton.setIcon(AllIcons.Actions.Execute);
@@ -2085,14 +2087,29 @@ public class WorkflowActionPanel extends JPanel {
      * CLI), then shows the result on it.
      */
     private void refreshFfChoice() {
+        int generation = ++ffChoiceGeneration;
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
             if (released || project.isDisposed()) return;
             com.johnnyblabs.openspec.util.CreationOptions.Built built =
                     com.johnnyblabs.openspec.dialogs.SchemaChoice.gather(project);
             ApplicationManager.getApplication().invokeLater(() -> {
-                if (!released) showFfChoice(com.johnnyblabs.openspec.dialogs.SchemaChoice.of(built));
+                // Only the latest opening's result counts; an earlier one landing last is stale.
+                if (released || generation != ffChoiceGeneration) return;
+                com.johnnyblabs.openspec.dialogs.SchemaChoice next = com.johnnyblabs.openspec.dialogs.SchemaChoice.of(built);
+                keepSelection(ffChoice, next);
+                showFfChoice(next);
             }, ModalityState.any(), project.getDisposed());
         });
+    }
+
+    /** Keeps what the user already picked in {@code from} when {@code to} still offers it, by its label. */
+    private static void keepSelection(com.johnnyblabs.openspec.dialogs.SchemaChoice from,
+                                      com.johnnyblabs.openspec.dialogs.SchemaChoice to) {
+        if (!from.visible() || !(from.combo().getSelectedItem() instanceof
+                com.johnnyblabs.openspec.util.CreationOptions.Item picked)) return;
+        for (int i = 0; i < to.combo().getItemCount(); i++) {
+            if (to.combo().getItemAt(i).label().equals(picked.label())) to.combo().setSelectedIndex(i);
+        }
     }
 
     /** Shows {@code choice} in the FF form: the selector when it has a choice, and the notice even when it doesn't. */

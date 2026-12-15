@@ -36,6 +36,7 @@
   - the FF form gathered its inputs on the EDT, where reading the schemas can run the CLI (now off the EDT);
   - a preset chosen with the CLI gone at creation was dropped by the scaffold (now an error);
   - a one-item selector was shown; the FF notice didn't wrap; the tooltip named the wrong file for a store; the notice understated what a preset carries;
+  - intellij-code-reviewer: the read used the deprecated `ReadAction.compute` (now `runReadAction`); the FF form's refresh could land out of order or reset the user's pick (now a generation counter, keeping the pick when still offered); the panel no longer gathers on the EDT at construction;
   - tests: the scaffold's exact schema, the unreadable `presets` key, the `config.yml` fallback, the notice rows on screen, the FF notice, and the empty/bare captures.
 
   Kept, with the reason: with an undetected release, presets linked and only one schema, no flag is passed and a 2.4 CLI applies the default preset, while the notice speaks of a schema; rare, and the target release decides. `LifecycleGate.prepare(project, flow, String)` still reads a create flow's string as a schema: the platform tests use it, and every production create flow calls `prepareCreate`. The store pointer is checked by the contract test (the store's first link is the CLI's default) and resolved by `OpenSpecFileUtil.getOpenSpecRoot`, whose store resolution has its own tests; no platform test points a project at a registered store here.

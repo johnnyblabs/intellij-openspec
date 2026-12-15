@@ -47,7 +47,8 @@ public record SchemaChoice(JComboBox<CreationOptions.Item> combo, boolean visibl
         CliDetectionService detection = project.getService(CliDetectionService.class);
         boolean cliAvailable = detection != null && detection.isAvailable();
         String release = cliAvailable ? detection.getDetectedVersion() : null;
-        String config = com.intellij.openapi.application.ReadAction.compute(() -> configText(project));
+        String config = com.intellij.openapi.application.ApplicationManager.getApplication().runReadAction(
+                (com.intellij.openapi.util.ThrowableComputable<String, RuntimeException>) () -> configText(project));
         List<String> presets = config == null ? List.of() : ConfigYaml.linkedPresetNames(config);
         boolean presetsKey = config != null && ConfigYaml.linksPresets(config);
         // getDefaultSchema (raw), NOT getEffectiveSchema — see OpenSpecSettings.getDefaultSchema Javadoc.
