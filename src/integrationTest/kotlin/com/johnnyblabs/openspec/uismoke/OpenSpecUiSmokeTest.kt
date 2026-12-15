@@ -1871,7 +1871,10 @@ class OpenSpecUiSmokeTest {
             waitUntil("the archive pre-flight", timeout = 3.minutes) { preflight.present() }
             preflight.x { byAccessibleName("Archive") }.click(null)
             awaitNotice("Archive Here", "for the preset's invalid block")
-            check(showsText("preset team can't be used")) { "the notice names the preset whose actions can't be used" }
+            // Short phrases: the message wraps, and "the preset team" can break across lines.
+            check(showsText("can't be used")) { "the notice says the preset's actions can't be used" }
+            check(showsText("team")) { "the notice names the preset" }
+            check(!showsText("invalid lifecycle config")) { "the notice uses the preset's wording, not the project's" }
             check(ui.x { byAccessibleName("Archive with Claude Code…") }.notPresent()) { "no handoff to a workflow that stops" }
             shot("H-preset-invalid")
             cancelNotice("Archive Here")
