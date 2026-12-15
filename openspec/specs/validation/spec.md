@@ -85,7 +85,7 @@ The plugin SHALL validate `openspec/config.yaml` for structural correctness, app
 - **THEN** the parser SHALL return a default empty config, SHALL record that the file is unparseable together with the first line of the parser's message, and SHALL log at debug level without showing an IDE notification
 
 #### Scenario: Missing schema is a non-failing warning
-- **WHEN** `openspec/config.yaml` exists but has no `schema` field (or `schema` is empty)
+- **WHEN** `openspec/config.yaml` exists but has no `schema` field (or `schema` is empty), and doesn't link presets on a 2.4.0 or later release
 - **THEN** the validator SHALL report a single **INFO advisory** with rule `config-schema-required`, SHALL NOT report `config-field-required` for the same field, and the result SHALL pass. It is an advisory, not a WARNING or ERROR — `openspec validate` is clean on a missing schema (it defaults to `spec-driven`), so a warning would be stricter than the CLI.
 
 #### Scenario: Schema value invalid for version
@@ -176,6 +176,10 @@ The plugin SHALL validate `openspec/config.yaml` for structural correctness, app
 #### Scenario: Project initialized and never customized
 - **WHEN** a project was initialized with `openspec init` and never customized
 - **THEN** validation SHALL produce zero config-related issues
+
+#### Scenario: Linked presets stand in for the schema
+- **WHEN** the followed release is 2.4.0 or later and `openspec/config.yaml` has no `schema` but links presets
+- **THEN** neither the validator nor the config inspection SHALL report `config-schema-required`, since a new change takes the first linked preset's schema, not `spec-driven`
 
 ### Requirement: Spec format validation
 
@@ -845,3 +849,11 @@ Each file heading in Validate's console report SHALL name the file by its path f
 #### Scenario: A pseudo-path
 - **WHEN** an issue carries the CLI pseudo-path `spec/auth`
 - **THEN** its heading SHALL be `spec/auth`
+
+### Requirement: A preset change's schema isn't cross-checked
+
+When the followed release is 2.4.0 or later and a change's metadata names a preset, the validator SHALL NOT check the change's `schema` against the known schemas, since the CLI takes the preset's schema and checks no `schema:` beside it.
+
+#### Scenario: A preset beside an unknown schema
+- **WHEN** a change's metadata is `preset: team` and `schema: no-such-schema` on 2.4.0 or later
+- **THEN** the validator SHALL NOT warn that the schema isn't recognized
