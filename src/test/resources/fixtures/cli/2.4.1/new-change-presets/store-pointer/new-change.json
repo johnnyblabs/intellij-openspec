@@ -1,0 +1,14 @@
+{
+  "change": {
+    "id": "by-default",
+    "path": "/fixture/home/stores/demo/openspec/changes/by-default",
+    "metadataPath": "/fixture/home/stores/demo/openspec/changes/by-default/.openspec.yaml",
+    "schema": "spec-driven",
+    "preset": "other"
+  },
+  "root": {
+    "path": "/fixture/home/stores/demo",
+    "source": "declared",
+    "store_id": "demo"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "context": "Demo project context.\n",
+  "root": {
+    "path": "/fixture/home/stores/demo",
+    "source": "declared",
+    "store_id": "demo"
+  }
+}

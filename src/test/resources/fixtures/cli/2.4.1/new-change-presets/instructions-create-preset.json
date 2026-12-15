@@ -1,0 +1,8 @@
+{
+  "preset": "other",
+  "context": "Demo project context.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

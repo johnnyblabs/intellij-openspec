@@ -1,0 +1,9 @@
+{
+  "preset": "other",
+  "context": "Demo project context.",
+  "root": {
+    "path": "/fixture/home/stores/demo",
+    "source": "declared",
+    "store_id": "demo"
+  }
+}

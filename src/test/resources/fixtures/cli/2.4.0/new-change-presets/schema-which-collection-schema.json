@@ -1,0 +1,7 @@
+{
+  "error": "Schema 'team-flow' not found",
+  "available": [
+    "local-flow",
+    "spec-driven"
+  ]
+}

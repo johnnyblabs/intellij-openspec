@@ -1,0 +1,15 @@
+{
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_and_schema",
+      "message": "Choose either --preset or --schema. They can't be used together.",
+      "target": "preset",
+      "fix": "Remove --schema to use the preset's schema, or --preset to use no preset."
+    }
+  ]
+}

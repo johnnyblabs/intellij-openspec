@@ -1,0 +1,2 @@
+Linked team from /fixture/home/collection.
+New changes now use the preset team instead of the schema spec-driven.

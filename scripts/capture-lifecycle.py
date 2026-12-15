@@ -38,6 +38,11 @@ Usage: scripts/capture-lifecycle.py 2.2.0 2.3.0 2.4.0 2.4.1 [later releases ...]
        scripts/capture-lifecycle.py --apply-only 1.3.0 1.8.0 1.14.0 2.1.1   (the apply cases alone, any release)
        scripts/capture-lifecycle.py --presets-only 2.3.0 2.4.0 2.4.1   (the preset cases alone, 2.3.0+)
        CAPTURE_CASES=<case>,<case> with --presets-only re-captures only those preset cases
+       scripts/capture-lifecycle.py --new-change-only 2.3.0 2.4.0 2.4.1   (new change with linked presets alone)
+
+New-change preset captures, under <v>/new-change-presets/: one project linking two presets (`team` on spec-driven,
+`other` on a schema only its collection has) beside a project schema, and what `new change` and `instructions create`
+do with no flag, --schema, --preset, both, and an unlinked preset, with the `.openspec.yaml` each change gets.
 """
 import json
 import os
@@ -645,6 +650,132 @@ def capture_preset_add_refusal(version):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+LOCAL_SCHEMA = "local-flow"      # a project schema beside spec-driven, so a project has several to choose from
+COLLECTION_SCHEMA = "team-flow"  # a schema only the preset collection has, used by the default preset `team`
+
+# The project for the new-change captures: two linked presets (`team`, the default, on the collection's own schema, so
+# a plain `new change` shows the preset's schema winning over config.yaml's; `other` on spec-driven) and a project
+# schema. Each step is (file stem, argv, the change it creates or None); they run in order.
+NEW_CHANGE_STEPS = [
+    ("schemas", ["schemas", "--json"], None),
+    ("lifecycle-actions", ["lifecycle", "actions", "--json"], None),
+    ("new-change", ["new", "change", "by-default", "--json"], "by-default"),
+    ("new-change-text", ["new", "change", "by-default-text"], "by-default-text"),
+    ("new-change-schema", ["new", "change", "by-schema", "--schema", LOCAL_SCHEMA, "--json"], "by-schema"),
+    ("new-change-schema-text", ["new", "change", "by-schema-text", "--schema", LOCAL_SCHEMA], "by-schema-text"),
+    ("new-change-preset", ["new", "change", "by-preset", "--preset", "other", "--json"], "by-preset"),
+    ("new-change-preset-text", ["new", "change", "by-preset-text", "--preset", "other"], "by-preset-text"),
+    ("new-change-preset-first", ["new", "change", "by-first", "--preset", "team", "--json"], "by-first"),
+    ("new-change-preset-and-schema",
+     ["new", "change", "by-both", "--preset", "other", "--schema", LOCAL_SCHEMA, "--json"], "by-both"),
+    ("new-change-preset-unlinked", ["new", "change", "by-unlinked", "--preset", "nope", "--json"], "by-unlinked"),
+    ("instructions-create", ["instructions", "create", "--json"], None),
+    ("instructions-create-schema", ["instructions", "create", "--schema", LOCAL_SCHEMA, "--json"], None),
+    ("instructions-create-preset", ["instructions", "create", "--preset", "other", "--json"], None),
+    ("instructions-create-preset-and-schema",
+     ["instructions", "create", "--preset", "other", "--schema", LOCAL_SCHEMA, "--json"], None),
+    ("instructions-create-preset-unlinked", ["instructions", "create", "--preset", "nope", "--json"], None),
+    ("instructions-proposal-preset", ["instructions", "proposal", "--change", "by-default", "--preset", "other",
+                                      "--json"], None),
+    # The default change is on the collection's schema: what resolves it from the change, and what can't by name.
+    ("instructions-proposal-by-default", ["instructions", "proposal", "--change", "by-default", "--json"], None),
+    ("status-by-default", ["status", "--change", "by-default", "--json"], None),
+    ("status-by-preset", ["status", "--change", "by-preset", "--json"], None),
+    ("templates-collection-schema", ["templates", "--schema", COLLECTION_SCHEMA, "--json"], None),
+    ("schema-which-collection-schema", ["schema", "which", COLLECTION_SCHEMA, "--json"], None),
+]
+
+# Store cases, from a project whose config.yaml only points to a registered store `demo` that links the presets.
+STORE_POINTER_STEPS = [
+    ("instructions-create", ["instructions", "create", "--json"], None),
+    ("new-change", ["new", "change", "by-default", "--json"], "by-default"),
+]
+
+
+def run_steps(steps, argv, cwd, project, home, out_dir, changes_root):
+    """Runs each step in `cwd`, writing its output, exit code, any stderr, and the `.openspec.yaml` a created change got."""
+    for stem, args, change in steps:
+        r = run(argv + args, cwd, home, check=False)
+        write_fixture(out_dir / f"{stem}.{'json' if '--json' in args else 'txt'}", sanitize(r.stdout, project, home))
+        write_fixture(out_dir / f"{stem}.exit", f"{r.returncode}\n")
+        stderr = sanitize(r.stderr, project, home).strip()
+        if stderr:
+            write_fixture(out_dir / f"{stem}.stderr", stderr + "\n")
+        metadata = changes_root / (change or "-") / ".openspec.yaml"
+        if change and metadata.is_file():
+            write_fixture(out_dir / f"{stem}.openspec.yaml",
+                          re.sub(r"created: .*", "created: <date>", metadata.read_text()))
+
+
+def write_collection(collection, builtin):
+    """team on the collection's own schema (a renamed copy of spec-driven), other on spec-driven."""
+    write(collection, "presets/team.yaml", f"schema: {COLLECTION_SCHEMA}\n" + TEAM_LIFECYCLE)
+    write(collection, "presets/other.yaml", PRESET_SCHEMA)
+    copy_schema(builtin, collection / "schemas" / COLLECTION_SCHEMA, COLLECTION_SCHEMA)
+
+
+def copy_schema(builtin, dest, name):
+    shutil.copytree(builtin, dest)
+    (dest / "schema.yaml").write_text((builtin / "schema.yaml").read_text().replace("name: spec-driven",
+                                                                                     f"name: {name}", 1))
+
+
+def capture_new_change_presets(version):
+    """`new change` and `instructions create` with linked presets: the default, --schema, --preset, both, an unlinked
+    name, the schema a preset change gets from its preset, and a project pointing to a store that links presets. On
+    2.3.0, how a release without presets treats the same projects and flags."""
+    argv = cli(version)
+    out_dir = FIXTURES / version / "new-change-presets"
+    shutil.rmtree(out_dir, ignore_errors=True)
+    builtin = Path(argv[1]).parent.parent / "schemas" / "spec-driven"
+    tmp = Path(tempfile.mkdtemp(prefix="osp-new-change-presets-"))
+    try:
+        project, home = tmp / "demo-project", tmp / "home"
+        home.mkdir()
+        collection = home / "collection"
+        write_collection(collection, builtin)
+        copy_schema(builtin, project / "openspec" / "schemas" / LOCAL_SCHEMA, LOCAL_SCHEMA)
+        write(project, "openspec/config.yaml",
+              BASE + links(["team"], ["other"]).replace("{collection}", str(collection)))
+        write(project, "openspec/specs/cap-a/spec.md", SPEC)
+        run_steps(NEW_CHANGE_STEPS, argv, project, project, home, out_dir, project / "openspec" / "changes")
+        write_fixture(out_dir / "config.yaml", sanitize((project / "openspec/config.yaml").read_text(), project, home))
+        # The config `preset add` itself writes, in a fresh project: the YAML style the CLI produces for the links.
+        added = tmp / "added-project"
+        write(added, "openspec/config.yaml", "schema: spec-driven\n")
+        for stem, names in (("preset-add-team", ["team"]), ("preset-add-other", ["other"])):
+            r = run(argv + ["preset", "add", *names, str(collection)], added, home, check=False)
+            write_fixture(out_dir / f"{stem}.txt", sanitize(r.stdout, added, home))
+            write_fixture(out_dir / f"{stem}.exit", f"{r.returncode}\n")
+            stderr = sanitize(r.stderr, added, home).strip()
+            if stderr:
+                write_fixture(out_dir / f"{stem}.stderr", stderr + "\n")
+        write_fixture(out_dir / "preset-add-config.yaml",
+                      sanitize((added / "openspec/config.yaml").read_text(), added, home))
+        # A project whose config.yaml only points to a store: the store's links decide (listed other, then team), and a
+        # pointer that links presets itself.
+        store = home / "stores" / "demo"
+        run(argv + ["store", "setup", "demo", "--path", str(store), "--no-init-git", "--json"], tmp, home)
+        write(store, "openspec/config.yaml",
+              BASE + links(["other"], ["team"]).replace("{collection}", str(collection)))
+        write(store, "openspec/specs/cap-a/spec.md", SPEC)
+        for case, pointer in (("store-pointer", POINTER),
+                              ("store-pointer-links-presets",
+                               POINTER + links(["team"]).replace("{collection}", str(collection)))):
+            pointing = tmp / case
+            write(pointing, "openspec/config.yaml", pointer)
+            run_steps(STORE_POINTER_STEPS, argv, pointing, pointing, home, out_dir / case,
+                      store / "openspec" / "changes")
+            write_fixture(out_dir / case / "config.yaml", sanitize(pointer, pointing, home))
+            write_fixture(out_dir / case / "store-config.yaml",
+                          sanitize((store / "openspec/config.yaml").read_text(), pointing, home))
+            shutil.rmtree(store / "openspec" / "changes" / "by-default", ignore_errors=True)
+        write_fixture(out_dir / "version.txt", version + "\n")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"{version}: new-change presets -> {out_dir.relative_to(REPO)}")
+
+
 def capture_all_presets(v):
     only = [c for c in os.environ.get("CAPTURE_CASES", "").split(",") if c]
     if only:
@@ -659,11 +790,18 @@ def capture_all_presets(v):
         capture_presets(v, name, case)
     capture_preset_add_refusal(v)
     write_fixture(FIXTURES / v / "lifecycle-presets" / "version.txt", v + "\n")
+    capture_new_change_presets(v)
     print(f"{v}: {len(PRESET_CASES) + 1} preset cases -> {(FIXTURES / v / 'lifecycle-presets').relative_to(REPO)}")
 
 
 def main():
     versions = sys.argv[1:]
+    if versions[:1] == ["--new-change-only"]:
+        for v in versions[1:]:
+            if key(v) < key(PRESET_FIRST):
+                sys.exit(f"{v}: the preset captures start at the {PRESET_FIRST} baseline")
+            capture_new_change_presets(v)
+        return
     if versions[:1] == ["--presets-only"]:
         for v in versions[1:]:
             if key(v) < key(PRESET_FIRST):

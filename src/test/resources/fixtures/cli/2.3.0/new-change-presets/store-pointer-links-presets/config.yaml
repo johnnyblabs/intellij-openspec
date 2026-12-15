@@ -1,0 +1,4 @@
+store: demo
+presets:
+  - path: /fixture/home/collection
+    use: [team]

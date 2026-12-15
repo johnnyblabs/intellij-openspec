@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "Change 'by-preset' not found. Available changes:\n  by-default\n  by-default-text\n  by-schema\n  by-schema-text"
+    }
+  ]
+}

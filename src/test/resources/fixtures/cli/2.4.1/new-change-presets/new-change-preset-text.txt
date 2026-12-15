@@ -1,0 +1,4 @@
+Created change 'by-preset-text' at openspec/changes/by-preset-text/
+Schema: spec-driven
+Preset: other
+Next: openspec status --change by-preset-text

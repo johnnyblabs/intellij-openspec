@@ -1,0 +1,12 @@
+{
+  "change": null,
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "/fixture/demo-project/openspec/config.yaml only points to the store 'demo', so its presets would be ignored.",
+      "target": "config.presets",
+      "fix": "Move presets to the store's openspec/config.yaml."
+    }
+  ]
+}

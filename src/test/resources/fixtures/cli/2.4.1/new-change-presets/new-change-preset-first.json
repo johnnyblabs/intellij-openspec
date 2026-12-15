@@ -1,0 +1,13 @@
+{
+  "change": {
+    "id": "by-first",
+    "path": "/fixture/demo-project/openspec/changes/by-first",
+    "metadataPath": "/fixture/demo-project/openspec/changes/by-first/.openspec.yaml",
+    "schema": "team-flow",
+    "preset": "team"
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

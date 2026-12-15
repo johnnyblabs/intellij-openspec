@@ -1193,6 +1193,29 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 - `add-invalid-lifecycle`: `preset add team <collection>` (text only; it has no `--json`) refuses a preset whose lifecycle block is invalid, exit 1, and `config-after.yaml` shows the config unchanged.
 - On 2.3.0, `presets:` is ignored (`lifecycle actions` has no `presets`), `preset` is an unknown command, the reads list the project's actions only, and `instructions create --schema` is refused (`change_error`, "Missing required option --change"): 2.3.0 reads `create` as the create surface only with neither `--change` nor `--schema` (`dist/cli/index.js:745`), while 2.4.0 needs only no `--change`.
 
+### `<version>/new-change-presets/`: creating a change in a project that links presets (2.4.0, 2.4.1, with 2.3.0 as the baseline)
+
+`scripts/capture-lifecycle.py --new-change-only 2.3.0 2.4.0 2.4.1` (also part of `--presets-only` and a full run from 2.3.0). One project, captured as `config.yaml`. It has `ok`'s main spec, a project schema `local-flow` (a copy of spec-driven), and a collection at `/fixture/home/collection` linked as two entries:
+- `team` on `spec-driven`, with team's lifecycle block;
+- `other` on `team-flow`, a schema only the collection has (`schemas/team-flow/`).
+
+The steps run in order, each with `.exit`, any `.stderr`, and for a created change the `.openspec.yaml` it wrote (`<stem>.openspec.yaml`, date as `<date>`):
+- `schemas --json`, and `lifecycle actions --json` (the gate's second read when the create read names a preset);
+- `new change` with no flag, with `--schema local-flow`, and with `--preset other`, each as JSON and as text;
+- `new change` with `--preset team`, with `--preset other --schema local-flow`, and with `--preset nope`, as JSON;
+- `instructions create --json` with no flag, `--schema`, `--preset other`, both, and `--preset nope`;
+- `instructions proposal --change by-default --preset other --json`;
+- `status --json` of the `--preset other` change and of the default one.
+
+- **2.4.x.**
+  - With no flag, the change records `preset: team` and no `schema:` (JSON `change.preset: team`, `schema: spec-driven`; text `Preset: team`).
+  - `--schema` records `schema: local-flow` and no preset. `--preset other` records `preset: other`, and the change's schema is `team-flow`.
+  - Both flags fail with `preset_and_schema`, and an unlinked name fails with `preset_not_linked` ("Linked presets: team, other."). Each exits 1 with `change: null` and a `status` entry. `instructions create` refuses the same two the same way.
+  - `--preset` on an artifact read fails (`change_error`: "--preset works only with: openspec instructions create").
+  - `schemas --json` lists `local-flow` and `spec-driven`, never the collection's `team-flow`, while `status` of the preset change reports `schemaName: team-flow, preset: other`.
+- **The config `preset add` writes.** In a fresh project with `schema: spec-driven`, `preset add team <collection>` then `preset add other <collection>` (`preset-add-team.*` and `preset-add-other.*`) leave `preset-add-config.yaml`. The two adds merge into one link from the same collection, `use: [team, other]` in flow style, written above `schema:`.
+- **2.3.0** ignores `presets:` without a warning: a plain `new change` records `schema: spec-driven`. Every `--preset` run fails with commander's `error: unknown option '--preset'` (exit 1, stderr only). `preset add` is an unknown command (exit 1), so its config is unchanged.
+
 ### `2.4.0/update-guard/` and `2.4.1/update-guard/` — the global-skill guard, plan beside real run
 
 From `scripts/capture-update-guard.py 2.4.0 2.4.1`, captured 2026-12-14. Each case runs in a fresh project and isolated HOME, since the real runs write. It records the dry run's plan, then runs the real command non-interactively in the same project and HOME:

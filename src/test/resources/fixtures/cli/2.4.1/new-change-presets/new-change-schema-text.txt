@@ -1,0 +1,3 @@
+Created change 'by-schema-text' at openspec/changes/by-schema-text/
+Schema: local-flow
+Next: openspec status --change by-schema-text

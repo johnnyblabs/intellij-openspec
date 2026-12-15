@@ -1,0 +1,8 @@
+schema: spec-driven
+context: |
+  Demo project context.
+presets:
+  - path: /fixture/home/collection
+    use: [other]
+  - path: /fixture/home/collection
+    use: [team]

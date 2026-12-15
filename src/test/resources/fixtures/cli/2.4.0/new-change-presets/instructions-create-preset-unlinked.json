@@ -1,0 +1,15 @@
+{
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_not_linked",
+      "message": "There's no linked preset named 'nope'. Linked presets: team, other.",
+      "target": "preset",
+      "fix": "Link it with: openspec preset add nope <repo-or-path>"
+    }
+  ]
+}

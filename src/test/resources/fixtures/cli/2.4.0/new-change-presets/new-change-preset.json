@@ -1,0 +1,13 @@
+{
+  "change": {
+    "id": "by-preset",
+    "path": "/fixture/demo-project/openspec/changes/by-preset",
+    "metadataPath": "/fixture/demo-project/openspec/changes/by-preset/.openspec.yaml",
+    "schema": "spec-driven",
+    "preset": "other"
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

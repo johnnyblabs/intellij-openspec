@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "--preset works only with: openspec instructions create. A change already has its preset or schema."
+    }
+  ]
+}

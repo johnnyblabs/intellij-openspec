@@ -1,0 +1,12 @@
+{
+  "change": {
+    "id": "by-schema",
+    "path": "/fixture/demo-project/openspec/changes/by-schema",
+    "metadataPath": "/fixture/demo-project/openspec/changes/by-schema/.openspec.yaml",
+    "schema": "local-flow"
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

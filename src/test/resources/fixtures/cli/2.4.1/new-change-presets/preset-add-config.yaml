@@ -1,0 +1,5 @@
+presets:
+  - path: /fixture/home/collection
+    use: [team, other]
+
+schema: spec-driven

@@ -1,0 +1,3 @@
+Created change 'by-default-text' at openspec/changes/by-default-text/
+Schema: spec-driven
+Next: openspec status --change by-default-text
