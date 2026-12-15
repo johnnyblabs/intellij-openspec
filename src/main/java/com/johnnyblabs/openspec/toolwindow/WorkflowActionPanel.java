@@ -341,10 +341,10 @@ public class WorkflowActionPanel extends JPanel {
         ffNameOverrideField = new JBTextField();
         ffNameOverrideField.getEmptyText().setText("(optional) e.g., add-user-auth");
 
-        // Preset or schema selector for FF, filled by refreshFfChoice().
+        // Preset or schema selector for FF, filled here and again (off the EDT) each time the form opens.
         ffChoiceSlot.setLayout(new BoxLayout(ffChoiceSlot, BoxLayout.Y_AXIS));
         ffChoiceSlot.setOpaque(false);
-        refreshFfChoice();
+        showFfChoice(com.johnnyblabs.openspec.dialogs.SchemaChoice.forProject(project));
 
         ffGoButton = new JButton("Go");
         ffGoButton.setIcon(AllIcons.Actions.Execute);
@@ -2081,10 +2081,23 @@ public class WorkflowActionPanel extends JPanel {
 
     /**
      * Rebuilds the FF form's selector and notice from the project as it is now (its schemas, linked presets and CLI),
-     * since the form outlives a CLI detection or a config edit. The notice shows even when the selector doesn't.
+     * since the form outlives a CLI detection or a config edit. Gathers off the EDT (reading the schemas can run the
+     * CLI), then shows the result on it.
      */
     private void refreshFfChoice() {
-        ffChoice = com.johnnyblabs.openspec.dialogs.SchemaChoice.forProject(project);
+        ApplicationManager.getApplication().executeOnPooledThread(() -> {
+            if (released || project.isDisposed()) return;
+            com.johnnyblabs.openspec.util.CreationOptions.Built built =
+                    com.johnnyblabs.openspec.dialogs.SchemaChoice.gather(project);
+            ApplicationManager.getApplication().invokeLater(() -> {
+                if (!released) showFfChoice(com.johnnyblabs.openspec.dialogs.SchemaChoice.of(built));
+            }, ModalityState.any(), project.getDisposed());
+        });
+    }
+
+    /** Shows {@code choice} in the FF form: the selector when it has a choice, and the notice even when it doesn't. */
+    private void showFfChoice(com.johnnyblabs.openspec.dialogs.SchemaChoice choice) {
+        ffChoice = choice;
         ffChoiceSlot.removeAll();
         if (ffChoice.visible()) {
             JBLabel label = new JBLabel(ffChoice.label());
@@ -2097,9 +2110,7 @@ public class WorkflowActionPanel extends JPanel {
             ffChoiceSlot.add(Box.createVerticalStrut(JBUI.scale(2)));
         }
         if (ffChoice.notice() != null) {
-            JBLabel notice = new JBLabel("<html>" + com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(
-                    ffChoice.notice()) + "</html>");
-            notice.setForeground(JBUI.CurrentTheme.ContextHelp.FOREGROUND);
+            JBLabel notice = com.johnnyblabs.openspec.dialogs.NewChangeDialog.comment(ffChoice.notice());
             notice.setAlignmentX(Component.LEFT_ALIGNMENT);
             notice.getAccessibleContext().setAccessibleName("Preset notice");
             ffChoiceSlot.add(notice);
@@ -2278,7 +2289,12 @@ public class WorkflowActionPanel extends JPanel {
         };
         var detection = project.getService(com.johnnyblabs.openspec.services.CliDetectionService.class);
         if (withoutCli && (detection == null || !detection.isAvailable())) {
-            // No CLI: write what `openspec new change` writes, in a write action here on the EDT.
+            // No CLI: write what `openspec new change` writes, in a write action here on the EDT. Only OpenSpec applies a
+            // preset, so a chosen preset is an error rather than dropped.
+            if (creation instanceof com.johnnyblabs.openspec.util.ChangeCreation.Preset preset) {
+                onError.accept(com.johnnyblabs.openspec.util.ChangeCreation.needsCli(preset));
+                return;
+            }
             try {
                 project.getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
                         .createEmptyChange(changeName, creation instanceof

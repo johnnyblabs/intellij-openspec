@@ -64,6 +64,10 @@ The names are read from that root's `config.yaml`, else `config.yml` (`RootResol
 
 A pointer config that also links presets is captured: every command fails with `preset_link_invalid`. The plugin doesn't read the pointer's links, so it offers what the store links. The command then fails with the CLI's own error, which names the fix.
 
+### A config the plugin can't read yet
+
+While the root is still resolving, or its config can't be read, nothing says no preset is linked. On 2.4+ the selector then starts with "Default (as OpenSpec chooses)", passing no flag, so `new change` picks a linked preset if there is one. A root with no config file links none. An empty or bare `presets:` links none either (captured: `presets-empty/`, `presets-null/`).
+
 ### The notice when presets won't apply
 
 It never depends on the selector being shown.
@@ -80,7 +84,8 @@ Past three names it says "and N more". It doesn't block. This is the CLI's own b
 
 - **The scaffold without the CLI.** `ScaffoldingService.createEmptyChange` writes `schema:`. It can't resolve a preset, because a repo collection is a checkout only the CLI downloads.
 - **The gate's create read uses the same flag.** Upstream propose reads `instructions create --json` with no flag before it picks a schema. So the agent handles the default preset's `before` actions even for a `--schema` change, and the plugin's read is the more accurate one.
-- **FF offers a choice that upstream's ff doesn't.** Upstream's ff never passes `--schema` or `--preset`. The FF form's default matches it.
+- **The flows offer presets the workflows don't.** Upstream's new, propose and ff templates never pass `--preset`. The default item matches them; the others are what `new change` accepts.
+- **A pointer that links presets itself.** The selector offers the store's presets, and the CLI refuses every create from there with `preset_link_invalid`, naming the fix.
 - **The handoff's `preset: <name>` hint.** No upstream new, propose or ff template mentions `--preset`, so nothing upstream reads this hint. An agent may still create the change with the default preset. The `schema:` hint the handoff already carries has the same standing: it is advice in the request, not a flag.
 
 ## Risks

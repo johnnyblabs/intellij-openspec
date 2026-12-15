@@ -72,6 +72,12 @@ public class OpenSpecNewChangeAction extends OpenSpecBaseAction implements DumbA
     static void create(Project project, String changeName, ChangeCreation creation) {
         CliDetectionService detection = project.getService(CliDetectionService.class);
         if (detection == null || !detection.isAvailable()) {
+            if (creation instanceof ChangeCreation.Preset preset) {
+                // Only OpenSpec applies a preset; the scaffold would drop it without a word.
+                OpenSpecNotifier.error(project, TITLE, "Couldn't create change '" + changeName + "'. "
+                        + ChangeCreation.needsCli(preset));
+                return;
+            }
             try {
                 project.getService(ScaffoldingService.class).createEmptyChange(changeName,
                         creation instanceof ChangeCreation.Schema chosen ? chosen.name() : null);

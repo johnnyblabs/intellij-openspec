@@ -26,6 +26,7 @@ public class NewChangeDialog extends DialogWrapper {
     private final Project project;
     private final JBTextField nameField;
     private final SchemaChoice schema;
+    private @Nullable JBLabel noticeRow;
 
     public NewChangeDialog(@NotNull Project project) {
         super(project, false);
@@ -43,7 +44,7 @@ public class NewChangeDialog extends DialogWrapper {
         FormBuilder builder = FormBuilder.createFormBuilder()
                 .addLabeledComponent(new JBLabel("Change name:"), nameField);
         if (schema.visible()) builder.addLabeledComponent(new JBLabel(schema.label()), schema.combo());
-        if (schema.notice() != null) builder.addComponent(comment(schema.notice()));
+        if (schema.notice() != null) builder.addComponent(noticeRow = comment(schema.notice()));
         JBLabel hint = new JBLabel("<html><body style='width:" + JBUI.scale(340) + "px'>" + HINT + "</body></html>");
         hint.setForeground(JBUI.CurrentTheme.ContextHelp.FOREGROUND);
         builder.addComponent(hint);
@@ -108,6 +109,11 @@ public class NewChangeDialog extends DialogWrapper {
         return schema.notice();
     }
 
+    /** The notice row the form shows, as shown (HTML), or null when it has none. */
+    public @Nullable String noticeShownForTest() {
+        return noticeRow == null ? null : noticeRow.getText();
+    }
+
     /** Selects the item labelled {@code label}, as a user would. */
     public void selectForTest(String label) {
         for (int i = 0; i < schema.combo().getItemCount(); i++) {
@@ -116,7 +122,7 @@ public class NewChangeDialog extends DialogWrapper {
     }
 
     /** A comment row, wrapped, in the context-help colour, as the hint below the form is. */
-    static JBLabel comment(String text) {
+    public static JBLabel comment(String text) {
         JBLabel label = new JBLabel("<html><body style='width:" + JBUI.scale(340) + "px'>"
                 + com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(text) + "</body></html>");
         label.setForeground(JBUI.CurrentTheme.ContextHelp.FOREGROUND);

@@ -154,6 +154,24 @@ class NewChangePresetsContractTest {
         }
     }
 
+    /** An empty or bare {@code presets:} links nothing, on every release: the change gets the project's schema. */
+    @Test
+    void anEmptyOrBarePresetsKeyLinksNothing() {
+        for (String v : CAPTURED) {
+            for (String c : List.of("presets-empty", "presets-null")) {
+                assertEquals(0, exit(v, c + "/new-change"), v + " " + c);
+                assertEquals("schema: spec-driven\n", metadata(v, c + "/new-change"), v + " " + c);
+                String config = text(v, c + "/config.yaml");
+                assertEquals(Boolean.TRUE, ConfigYaml.hasPresetsKey(config), "the key is there: " + c);
+                assertFalse(ConfigYaml.linksPresets(config), v + " " + c);
+                assertEquals(List.of(), ConfigYaml.linkedPresetNames(config), v + " " + c);
+            }
+        }
+        for (String v : PRESET_RELEASES) {
+            assertTrue(ConfigYaml.linksPresets(text(v, "config.yaml")), v);
+        }
+    }
+
     /** A pointer project's presets come from the store: the store's first link is the default. */
     @Test
     void aStorePointersDefaultIsTheStoresFirstPreset() {

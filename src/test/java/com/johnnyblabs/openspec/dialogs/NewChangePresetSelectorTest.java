@@ -160,6 +160,8 @@ public class NewChangePresetSelectorTest extends OpenSpecIntegrationTestBase {
         assertEquals(List.of("local-flow", "spec-driven"), dialog.schemaItemsForTest());
         assertTrue(dialog.noticeForTest(), dialog.noticeForTest().startsWith("This project links presets (team, other)."
                 + " OpenSpec " + older + " ignores them"));
+        assertTrue("the notice is on screen, under the form", dialog.noticeShownForTest().contains(
+                "OpenSpec " + older + " ignores them"));
         ProposeChangeDialog propose = new ProposeChangeDialog(getProject(), true, "Propose", "mode");
         Disposer.register(getTestRootDisposable(), propose.getDisposable());
         assertEquals(dialog.noticeForTest(), propose.noticeForTest());
@@ -169,15 +171,64 @@ public class NewChangePresetSelectorTest extends OpenSpecIntegrationTestBase {
         String version = presetReleases().getLast();
         project(version);
         CliDetectionTestSupport.fakeUnavailable(getProject().getService(CliDetectionService.class));
+        OpenSpecSettings.getInstance(getProject()).setDefaultSchema("local-flow");
         NewChangeDialog dialog = newChange();
         assertTrue(dialog.noticeForTest(), dialog.noticeForTest().contains("Without OpenSpec, the plugin creates a plain"
-                + " change with a schema"));
+                + " change with a project schema"));
+        assertTrue(dialog.noticeShownForTest().contains("Without OpenSpec"));
         com.johnnyblabs.openspec.actions.NewChangeActionTestHook.create(getProject(), "add-export", dialog.getCreation());
         VirtualFile metadata = getChangeDir("add-export").findChild(".openspec.yaml");
         assertNotNull(metadata);
         String text = VfsUtil.loadText(metadata);
-        assertTrue(text, text.startsWith("schema: "));
+        assertTrue("the chosen schema, not the project's: " + text, text.startsWith("schema: local-flow\n"));
         assertFalse(text, text.contains("preset:"));
+    }
+
+    /** A {@code presets} key whose names can't be read still defaults to what OpenSpec chooses: no flag. */
+    public void testUnreadablePresetNamesStillDefaultToNoFlag() throws Exception {
+        String version = presetReleases().getLast();
+        CapturedLifecycleCli cli = project(version);
+        VirtualFile file = getConfigFile();
+        WriteAction.runAndWait(() -> VfsUtil.saveText(file, "schema: spec-driven\npresets: team\n"));
+        NewChangeDialog dialog = newChange();
+        assertEquals(List.of("Default (first linked preset)", "local-flow (schema, no preset)",
+                "spec-driven (schema, no preset)"), dialog.schemaItemsForTest());
+        assertEquals(ChangeCreation.DEFAULT, dialog.getCreation());
+        dialog.clickOkForTest();
+        assertEquals("openspec instructions create --json", cli.commands().get(0));
+    }
+
+    /** With no config.yaml, the root's config.yml is read, as upstream's resolveConfigFilePath does. */
+    public void testTheConfigYmlIsReadWhenThereIsNoConfigYaml() throws Exception {
+        String version = presetReleases().getLast();
+        project(version);
+        VirtualFile yaml = getConfigFile();
+        String config = VfsUtil.loadText(yaml);
+        WriteAction.runAndWait(() -> {
+            VirtualFile yml = yaml.getParent().createChildData(this, "config.yml");
+            VfsUtil.saveText(yml, config);
+            yaml.delete(this);
+        });
+        assertEquals("team (default)", newChange().schemaItemsForTest().get(0));
+    }
+
+    /** A preset chosen while the CLI was there, gone when creating: an error, never a scaffold without the preset. */
+    public void testAPresetWithoutTheCliIsAnErrorNotAPlainChange() throws Exception {
+        project(presetReleases().getLast());
+        CliDetectionTestSupport.fakeUnavailable(getProject().getService(CliDetectionService.class));
+        List<String> errors = new ArrayList<>();
+        getProject().getMessageBus().connect(getTestRootDisposable()).subscribe(com.intellij.notification.Notifications.TOPIC,
+                new com.intellij.notification.Notifications() {
+                    @Override
+                    public void notify(@org.jetbrains.annotations.NotNull com.intellij.notification.Notification n) {
+                        errors.add(n.getContent());
+                    }
+                });
+        com.johnnyblabs.openspec.actions.NewChangeActionTestHook.create(getProject(), "add-export",
+                new ChangeCreation.Preset("other"));
+        com.intellij.testFramework.PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+        assertNull("nothing was created", getChangeDir("add-export"));
+        assertTrue(errors.toString(), errors.stream().anyMatch(e -> e.contains("The preset 'other' needs OpenSpec 2.4")));
     }
 
     /** Runs New Change's create with {@code creation}, answering {@code new change} from its capture; the argv it ran. */

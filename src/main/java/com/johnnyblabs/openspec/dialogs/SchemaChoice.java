@@ -33,21 +33,29 @@ public record SchemaChoice(JComboBox<CreationOptions.Item> combo, boolean visibl
     public static final SchemaChoice NONE = new SchemaChoice(new JComboBox<>(), false, CreationOptions.SCHEMA_LABEL, null);
 
     public static SchemaChoice forProject(Project project) {
+        return of(gather(project));
+    }
+
+    /**
+     * What {@link CreationOptions} decides from the project's inputs: its schemas (which may run {@code openspec
+     * schemas} when not cached), its linked presets, its CLI and the Settings default. No UI: callable off the EDT.
+     */
+    public static CreationOptions.Built gather(Project project) {
         SchemaService schemaService = project.getService(SchemaService.class);
         List<String> schemas = schemaService == null ? List.of()
                 : schemaService.listSchemas().stream().map(SchemaInfo::name).toList();
         CliDetectionService detection = project.getService(CliDetectionService.class);
         boolean cliAvailable = detection != null && detection.isAvailable();
         String release = cliAvailable ? detection.getDetectedVersion() : null;
-        String config = configText(project);
+        String config = com.intellij.openapi.application.ReadAction.compute(() -> configText(project));
         List<String> presets = config == null ? List.of() : ConfigYaml.linkedPresetNames(config);
-        boolean presetsKey = config != null && Boolean.TRUE.equals(ConfigYaml.hasPresetsKey(config));
+        boolean presetsKey = config != null && ConfigYaml.linksPresets(config);
         // getDefaultSchema (raw), NOT getEffectiveSchema — see OpenSpecSettings.getDefaultSchema Javadoc.
         String settingsDefault = OpenSpecSettings.getInstance(project).getDefaultSchema();
-        return of(CreationOptions.build(presets, presetsKey, schemas, release, cliAvailable, settingsDefault));
+        return CreationOptions.build(presets, presetsKey, config != null, schemas, release, cliAvailable, settingsDefault);
     }
 
-    static SchemaChoice of(CreationOptions.Built built) {
+    public static SchemaChoice of(CreationOptions.Built built) {
         JComboBox<CreationOptions.Item> combo = new JComboBox<>(built.items().toArray(CreationOptions.Item[]::new));
         combo.getAccessibleContext().setAccessibleName("Schema");
         if (!built.items().isEmpty()) combo.setSelectedIndex(built.selected());
@@ -58,15 +66,16 @@ public record SchemaChoice(JComboBox<CreationOptions.Item> combo, boolean visibl
 
     /**
      * The config of the root the CLI resolves ({@link OpenSpecFileUtil#getOpenSpecRoot}: a store's, for a project
-     * that points to one), {@code config.yaml} else {@code config.yml}, from the in-memory file system; null when
-     * there is none or it can't be read.
+     * that points to one), {@code config.yaml} else {@code config.yml}, from the in-memory file system: empty when the
+     * root has neither (so it links no presets), null when the root isn't resolved yet or the file can't be read.
      */
     static @Nullable String configText(Project project) {
         VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
         if (root == null) return null;
         VirtualFile file = root.findChild("config.yaml");
         if (file == null) file = root.findChild("config.yml");
-        if (file == null || file.isDirectory()) return null;
+        if (file == null) return "";
+        if (file.isDirectory()) return null;
         try {
             return VfsUtilCore.loadText(file);
         } catch (IOException e) {

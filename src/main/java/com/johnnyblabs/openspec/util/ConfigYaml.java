@@ -28,6 +28,9 @@ public final class ConfigYaml {
     /** The root mapping key 2.3.0 leaves out of the config parse. */
     static final String LIFECYCLE = "lifecycle";
     static final String PRESETS = "presets";
+    /** Upstream's test for a top-level {@code presets} key in a file that isn't valid YAML ({@code links.js} {@code PRESETS_KEY}). */
+    private static final java.util.regex.Pattern PRESETS_KEY =
+            java.util.regex.Pattern.compile("^(['\"]?)presets\\1\\s*:", java.util.regex.Pattern.MULTILINE);
 
     private ConfigYaml() {
     }
@@ -110,6 +113,25 @@ public final class ConfigYaml {
             }
         }
         return names;
+    }
+
+    /**
+     * Whether {@code text} links presets as upstream reads it ({@code links.js} {@code parsePresetLinks}): a root
+     * {@code presets} key whose value is neither null nor an empty list. An empty or bare {@code presets:} links none,
+     * and {@code new change} then uses the project's schema. Text whose values can't be read counts as linking when it
+     * has the key at all, by upstream's own pattern ({@code PRESETS_KEY}), as the CLI then stops on it rather than
+     * ignoring it.
+     */
+    public static boolean linksPresets(String text) {
+        Object root;
+        try {
+            root = load(text, true);
+        } catch (RuntimeException | StackOverflowError e) {
+            return PRESETS_KEY.matcher(text).find();
+        }
+        if (!(root instanceof java.util.Map<?, ?> map) || !map.containsKey(PRESETS)) return false;
+        Object value = map.get(PRESETS);
+        return value != null && !(value instanceof List<?> list && list.isEmpty());
     }
 
     /** {@code events} without the root mapping's {@code lifecycle} pairs ({@link #lifecyclePairs}). */

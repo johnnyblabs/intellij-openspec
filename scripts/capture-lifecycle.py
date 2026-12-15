@@ -770,6 +770,14 @@ def capture_new_change_presets(version):
             write_fixture(out_dir / case / "store-config.yaml",
                           sanitize((store / "openspec/config.yaml").read_text(), pointing, home))
             shutil.rmtree(store / "openspec" / "changes" / "by-default", ignore_errors=True)
+        # An empty and a bare `presets:` link nothing: the change gets the project's schema.
+        for case, presets in (("presets-empty", "presets: []\n"), ("presets-null", "presets:\n")):
+            plain = tmp / case
+            write(plain, "openspec/config.yaml", BASE + presets)
+            write(plain, "openspec/specs/cap-a/spec.md", SPEC)
+            run_steps([("new-change", ["new", "change", "by-default", "--json"], "by-default")], argv, plain, plain, home,
+                      out_dir / case, plain / "openspec" / "changes")
+            write_fixture(out_dir / case / "config.yaml", BASE + presets)
         write_fixture(out_dir / "version.txt", version + "\n")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

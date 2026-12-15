@@ -231,6 +231,8 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
                 return new CliRunner.CliResult(1, "", "stop here");
             });
             workflowPanel.activateFfInput();
+            waitFor(() -> workflowPanel.ffChoiceForTest().combo().getItemCount() > 0
+                    && workflowPanel.ffChoiceForTest().combo().getItemAt(0).label().equals("team (default)"));
             dispatch();
             com.johnnyblabs.openspec.dialogs.SchemaChoice choice = workflowPanel.ffChoiceForTest();
             assertEquals("Preset or schema:", choice.label());
@@ -283,6 +285,43 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
         assertEquals("add-retro", workflowPanel.activeChangeForTest());
         waitFor(() -> !generated.isEmpty());
         assertEquals("the run started with the request", REQUEST, requests.get(0));
+    }
+
+    /** Without the CLI, Propose's scaffold writes the chosen schema, and refuses a chosen preset it can't apply. */
+    public void testWithoutTheCliTheScaffoldWritesTheChosenSchemaAndRefusesAPreset() throws Exception {
+        List<String> errors = new java.util.concurrent.CopyOnWriteArrayList<>();
+        AtomicInteger created = new AtomicInteger();
+        workflowPanel.proposeAndGenerate("add-retro", REQUEST, new com.johnnyblabs.openspec.util.ChangeCreation.Schema("with-retro"),
+                true, errors::add, created::incrementAndGet, null);
+        waitFor(() -> created.get() == 1);
+        VirtualFile metadata = OpenSpecFileUtil.getChangesDir(getProject()).findChild("add-retro").findChild(".openspec.yaml");
+        assertTrue(com.intellij.openapi.vfs.VfsUtil.loadText(metadata).startsWith("schema: with-retro\n"));
+
+        workflowPanel.proposeAndGenerate("by-preset", REQUEST, new com.johnnyblabs.openspec.util.ChangeCreation.Preset("other"),
+                true, errors::add, created::incrementAndGet, null);
+        dispatch();
+        assertEquals(1, created.get());
+        assertTrue(errors.toString(), errors.size() == 1 && errors.get(0).contains("The preset 'other' needs OpenSpec 2.4"));
+        assertNull(OpenSpecFileUtil.getChangesDir(getProject()).findChild("by-preset"));
+    }
+
+    /** On a release below 2.4 the FF form, once open, shows the won't-apply notice, though it has one schema. */
+    public void testFastForwardShowsTheNoticeWhenPresetsWontApply() throws Exception {
+        String older = com.johnnyblabs.openspec.util.FixtureVersions.below(
+                com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("new-change-presets"),
+                com.johnnyblabs.openspec.util.OperationLifecycle.PRESET_FLOOR).getLast();
+        String config = com.johnnyblabs.openspec.util.CliFixtures.text(older + "/new-change-presets/config.yaml");
+        com.intellij.openapi.vfs.VirtualFile file = getConfigFile();
+        com.intellij.openapi.application.WriteAction.runAndWait(() -> com.intellij.openapi.vfs.VfsUtil.saveText(file, config));
+        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), older);
+        workflowPanel.activateFfInput();
+        waitFor(() -> workflowPanel.ffChoiceForTest().notice() != null);
+        dispatch();
+        List<String> notices = com.intellij.util.ui.UIUtil.findComponentsOfType(workflowPanel, javax.swing.JLabel.class).stream()
+                .filter(l -> "Preset notice".equals(l.getAccessibleContext().getAccessibleName()))
+                .map(javax.swing.JLabel::getText).toList();
+        assertEquals(1, notices.size());
+        assertTrue(notices.get(0), notices.get(0).contains("OpenSpec " + older + " ignores them"));
     }
 
     public void testFastForwardNeedsTheCliAndCreatesNothingWithoutIt() throws Exception {

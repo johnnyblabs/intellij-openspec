@@ -30,6 +30,14 @@
 ## 6. Review
 
 - [x] 6.1 `change-review plan` findings folded in: test-engineer PLAN (two capture/harness gaps, the pure builder, the mutation list), openspec-guru (names from the CLI-resolved root including stores, the unreadable-key fallback, the undetected-release wording, labels in upstream terms, three divergences, more captures), plugin-ui-specialist (label and accessible name, item labels, one shared builder for the FF form, the notice outside the selector's visibility). The revised design was re-checked by openspec-guru: F1–F6 confirmed, and the handoff hint is recorded as a divergence, with the uncaptured `repo:` download noted. Not applicable: jetbrains-platform-guru (no new platform API), the Direct API provider check (no provider code). Out of scope and tracked separately: with no presets, the Settings schema overrides `config.yaml`'s `schema:`
-- [ ] 6.2 `change-review pr`, mutations through `scripts/mutation-check.py`
+- [ ] 6.2 `change-review pr`, mutations through `scripts/mutation-check.py`. Findings fixed:
+  - an empty or bare `presets:` counted as linked (`ConfigYaml.linksPresets`, captured on every release);
+  - a root still resolving made the selector offer schemas only, opting out of a preset (now a no-flag default on 2.4+);
+  - the FF form gathered its inputs on the EDT, where reading the schemas can run the CLI (now off the EDT);
+  - a preset chosen with the CLI gone at creation was dropped by the scaffold (now an error);
+  - a one-item selector was shown; the FF notice didn't wrap; the tooltip named the wrong file for a store; the notice understated what a preset carries;
+  - tests: the scaffold's exact schema, the unreadable `presets` key, the `config.yml` fallback, the notice rows on screen, the FF notice, and the empty/bare captures.
+
+  Kept, with the reason: with an undetected release, presets linked and only one schema, no flag is passed and a 2.4 CLI applies the default preset, while the notice speaks of a schema; rare, and the target release decides. `LifecycleGate.prepare(project, flow, String)` still reads a create flow's string as a schema: the platform tests use it, and every production create flow calls `prepareCreate`. The store pointer is checked by the contract test (the store's first link is the CLI's default) and resolved by `OpenSpecFileUtil.getOpenSpecRoot`, whose store resolution has its own tests; no platform test points a project at a registered store here.
 - [ ] 6.3 Full build and `openspec validate --all --strict`
 - [ ] 6.4 The maintainer's uiSmoke run before merge

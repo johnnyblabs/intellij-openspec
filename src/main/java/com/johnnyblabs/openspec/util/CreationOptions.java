@@ -21,8 +21,8 @@ public final class CreationOptions {
 
     public static final String SCHEMA_LABEL = "Schema:";
     public static final String PRESET_LABEL = "Preset or schema:";
-    public static final String TOOLTIP = "The first preset linked in openspec/config.yaml is the default, as openspec new"
-            + " change uses it. A schema creates the change with no preset.";
+    public static final String TOOLTIP = "The first linked preset is the default, as openspec new change uses it. A"
+            + " schema creates the change with no preset.";
 
     private CreationOptions() {
     }
@@ -43,19 +43,26 @@ public final class CreationOptions {
      * The choice for these inputs, as the class comment says.
      *
      * @param presets      the linked preset names, in order ({@link ConfigYaml#linkedPresetNames})
-     * @param presetsKey   whether the config has a {@code presets} key, even one whose names can't be read
+     * @param presetsKey   whether the config links presets ({@link ConfigYaml#linksPresets}), even ones whose names
+     *                     can't be read
+     * @param configKnown  whether the config was read at all (false while the root is still resolving, or when its
+     *                     file can't be read): then nothing says presets aren't linked
      * @param release      the detected CLI release, or null when it isn't known
      * @param cliAvailable whether the CLI will create the change (otherwise the plugin's own scaffold does)
      */
-    public static Built build(List<String> presets, boolean presetsKey, List<String> schemas, @Nullable String release,
-                       boolean cliAvailable, @Nullable String settingsDefault) {
+    public static Built build(List<String> presets, boolean presetsKey, boolean configKnown, List<String> schemas,
+                              @Nullable String release, boolean cliAvailable, @Nullable String settingsDefault) {
         boolean linked = !presets.isEmpty() || presetsKey;
         // An undetected release counts as the target release, as CliArgs resolves it, so every flag offered resolves.
         boolean applies = cliAvailable && CliVersion.atLeast(release != null ? release : PluginVersions.targetCliVersion(),
                 OperationLifecycle.PRESET_FLOOR);
         List<Item> items = new ArrayList<>();
-        if (linked && applies) {
-            if (presets.isEmpty()) {
+        if (applies && (linked || !configKnown)) {
+            // Unknown config: the default passes no flag, so OpenSpec picks a linked preset if there is one, rather
+            // than a preselected schema opting the change out of it.
+            if (!linked) {
+                items.add(new Item("Default (as OpenSpec chooses)", ChangeCreation.DEFAULT));
+            } else if (presets.isEmpty()) {
                 items.add(new Item("Default (first linked preset)", ChangeCreation.DEFAULT));
             } else {
                 items.add(new Item(presets.get(0) + " (default)", ChangeCreation.DEFAULT));
@@ -64,7 +71,7 @@ public final class CreationOptions {
                 }
             }
             for (String schema : schemas) items.add(new Item(schema + " (schema, no preset)", new ChangeCreation.Schema(schema)));
-            return new Built(items, 0, true, true, null);
+            return new Built(items, 0, items.size() > 1, true, null);
         }
         int selected = 0;
         for (String schema : schemas) {
@@ -79,13 +86,13 @@ public final class CreationOptions {
         String links = presets.isEmpty() ? "This project links presets."
                 : "This project links presets (" + names(presets) + ").";
         if (!cliAvailable) {
-            return links + " Without OpenSpec, the plugin creates a plain change with a schema and none of the presets'"
-                    + " rules or actions.";
+            return links + " Without OpenSpec, the plugin creates a plain change with a project schema, without the"
+                    + " presets' schema, context, rules or lifecycle actions.";
         }
         String which = release != null ? "OpenSpec " + release + " ignores them"
                 : "The installed OpenSpec's version couldn't be read, so they aren't offered";
-        return links + " " + which + ", so this change gets a schema, without the presets' rules or actions. Update"
-                + " OpenSpec to 2.4 or later to use them.";
+        return links + " " + which + ", so this change gets a project schema, without the presets' schema, context,"
+                + " rules or lifecycle actions. Update OpenSpec to 2.4 or later to use them.";
     }
 
     /** At most three names, then how many more. */

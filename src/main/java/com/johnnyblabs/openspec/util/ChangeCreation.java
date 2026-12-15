@@ -33,6 +33,11 @@ public sealed interface ChangeCreation {
         };
     }
 
+    /** Why {@code preset} can't be used without OpenSpec, which alone reads a preset collection. */
+    static String needsCli(Preset preset) {
+        return "The preset '" + preset.name() + "' needs OpenSpec 2.4 or later, which isn't available now.";
+    }
+
     record Default() implements ChangeCreation {
     }
 

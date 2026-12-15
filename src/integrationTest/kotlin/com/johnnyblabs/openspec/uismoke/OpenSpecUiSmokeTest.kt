@@ -1895,6 +1895,7 @@ class OpenSpecUiSmokeTest {
         Files.writeString(home.resolve("collection/presets/other.yaml"), "schema: spec-driven\n")
         val config = projectPath.resolve("openspec/config.yaml")
         Files.writeString(config, Files.readString(config).replace("use: [team]", "use: [team, other]"))
+        check(Files.readString(config).contains("use: [team, other]")) { "the project links team, then other" }
         isolatedHome(newContext(projectPath), home).runIdeWithDriver().useDriverAndCloseIde {
             waitForIndicators(5.minutes)
             invokeAction("OpenSpec.New", now = false)
