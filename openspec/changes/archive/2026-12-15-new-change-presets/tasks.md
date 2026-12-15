@@ -41,4 +41,4 @@
 
   Kept, with the reason: with an undetected release, presets linked and only one schema, no flag is passed and a 2.4 CLI applies the default preset, while the notice speaks of a schema; rare, and the target release decides. `LifecycleGate.prepare(project, flow, String)` still reads a create flow's string as a schema: the platform tests use it, and every production create flow calls `prepareCreate`. The store pointer is checked by the contract test (the store's first link is the CLI's default) and resolved by `OpenSpecFileUtil.getOpenSpecRoot`, whose store resolution has its own tests; no platform test points a project at a registered store here.
 - [x] 6.3 Full build and `openspec validate --all --strict`
-- [ ] 6.4 The maintainer's uiSmoke run before merge
+- [x] 6.4 The maintainer's uiSmoke run before merge: green, after journey 21 read the selector's selection from the combo (a closed combo's painted value isn't visible text)
