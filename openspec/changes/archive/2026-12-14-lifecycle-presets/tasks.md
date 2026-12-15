@@ -74,7 +74,7 @@
   - the two upstream defect notes, recorded internally;
   - `CHANGELOG.md`.
 - [x] 6.2 `change-review pr`, the mutations through `scripts/mutation-check.py`, the coverage floor ratcheted, `./gradlew build`, and `openspec validate --all --strict`
-- [ ] 6.3 The maintainer's uiSmoke run before merge (the tree and the notices change)
+- [x] 6.3 The maintainer's uiSmoke run before merge (the tree and the notices change): green, after the preset journey's last check was split into short phrases because the notice wraps between "the preset" and its name
 
 ## Review
 
