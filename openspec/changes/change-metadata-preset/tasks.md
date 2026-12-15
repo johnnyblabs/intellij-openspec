@@ -34,7 +34,7 @@
     - the advisory is recorded as a plugin-only difference.
   - Left out, with the reason: a missing `path:` folder or preset file, which the CLI refuses whole (`preset_collection_missing`, `preset_not_found`), and a preset file that exists but is invalid (`preset_invalid`), aren't captured on this flow. The plugin fails the marker closed there and gives no refusal of its own.
   - Not applicable: plugin-ui-specialist (no new surface), jetbrains-platform-guru (no new platform API), the workflow ↔ UI parity audit (no gating, name or description changes).
-- [ ] 5.2 `change-review pr`, mutations through `scripts/mutation-check.py`. Findings fixed:
+- [x] 5.2 `change-review pr`, mutations through `scripts/mutation-check.py`: 29 of 29 killed (22 at first; the seven survivors were weak tests, strengthened in `PresetVerdictTest`, and re-run with the validator's mutations on the final code). Findings fixed:
   - code review:
     - the validator's lax wrapper now reads a preset it can't check as loading, as it does a schema, so a `repo:`-linked preset change's `skip_specs` isn't a false ERROR;
     - from 2.4 the validator refuses an unlinked or unreadable preset in the CLI's words (`change-preset-unusable`), as `openspec validate` does;

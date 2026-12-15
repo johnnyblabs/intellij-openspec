@@ -67,6 +67,8 @@ class PresetVerdictTest {
     /** What the CLI stops on before any command (preset_link_invalid and friends): the plugin can't tell. */
     @Test
     void linksTheCliRefusesCantBeChecked() throws Exception {
+        // A valid preset file where every link points, so only the link's shape decides.
+        for (String folder : List.of("collection", "a", "b")) preset(folder, "team", "schema: spec-driven\n");
         for (String config : List.of(
                 "presets: [x\n",                                                         // a presets key that doesn't parse
                 "presets: team\n",                                                       // not a list
@@ -109,10 +111,33 @@ class PresetVerdictTest {
     /** A marker on a preset the plugin can't check isn't honored, with no reason, as for a schema it can't check. */
     @Test
     void aMarkerOnAnUncheckablePresetIsNotHonored() throws Exception {
+        assertEquals(RetirementMarkers.PresetKind.CANNOT_LOAD, verdict(LINK, "team").kind(), "linked, no preset file");
         SpecMerge.RetirementMarker marker = RetirementMarkers.parse("preset: team\nretire_capabilities: true\n",
                 SpecSyncService.schemaCheck(root.resolve("openspec"), root.resolve("no-user"), n -> false), RetirementMarkers.KEY, "2.4.1");
         assertFalse(marker.declared());
         assertNull(marker.invalidReason());
+    }
+
+    /**
+     * From 2.4 a schema beside a preset is still checked: it must be a non-empty string (zod's issue order, confirmed by
+     * running upstream's schema; the wording is pinned by the captured skip-specs-empty-schema case).
+     */
+    @Test
+    void anEmptySchemaBesideAPresetStillFails() throws Exception {
+        preset("collection", "team", "schema: spec-driven\n");
+        verdict(LINK, "team");
+        RetirementMarkers.SchemaCheck check = SpecSyncService.schemaCheck(root.resolve("openspec"), root.resolve("no-user"), n -> false);
+        SpecMerge.RetirementMarker marker = RetirementMarkers.parse("schema: \"\"\npreset: team\nretire_capabilities: true\n",
+                check, RetirementMarkers.KEY, "2.4.1");
+        assertFalse(marker.declared());
+        assertEquals("schema: schema is required", marker.invalidReason());
+        assertTrue(RetirementMarkers.parse("preset: team\nretire_capabilities: true\n", check, RetirementMarkers.KEY, "2.4.1")
+                .declared(), "without the schema key the preset decides");
+        // An empty preset fails its own field (zod's min(1) message in schema.js), before the refinement.
+        SpecMerge.RetirementMarker empty = RetirementMarkers.parse("preset: \"\"\nskip_specs: true\n", check,
+                RetirementMarkers.SKIP_SPECS, "2.4.1");
+        assertFalse(empty.declared());
+        assertEquals("preset: preset must not be empty", empty.invalidReason());
     }
 
     /** When the plugin merges itself, a preset refusal refuses every capability; when the CLI merged, its outcome stands. */
@@ -131,5 +156,25 @@ class PresetVerdictTest {
         List<SpecSyncResult> none = SpecSyncService.results("c", deltas, cap -> null, cap -> "openspec/specs/" + cap + "/spec.md",
                 "2.4.1", SpecMerge.RetirementMarker.NONE, null, null);
         assertTrue(none.stream().allMatch(r -> r.refusals().isEmpty()), "no refusal, the merge as before");
+    }
+
+    /** The fix's own check follows the release: a preset-only change can carry a marker only from 2.4.0. */
+    @Test
+    void theMarkerFixFollowsTheRelease() throws Exception {
+        preset("collection", "team", "schema: spec-driven\n");
+        verdict(LINK, "team");
+        RetirementMarkers.SchemaCheck check = SpecSyncService.schemaCheck(root.resolve("openspec"), root.resolve("no-user"), n -> false);
+        String hint = "This change removes the last requirement 'foo' has. To retire the capability and delete its spec, add"
+                + " `retire_capabilities: true` to the change's .openspec.yaml, then rerun.";
+        assertNotNull(RetireMarkerFix.decide("c", List.of(hint), "preset: team\n", check, () -> List.of("foo"), "2.4.1"));
+        assertNull(RetireMarkerFix.decide("c", List.of(hint), "preset: team\n", check, () -> List.of("foo"), "2.3.0"),
+                "2.3 requires a schema");
+    }
+
+    /** Upstream's sanitizeInline: control runs become a space, JavaScript's trim, at most 100 characters then "…". */
+    @Test
+    void namesInTheRefusalAreSanitizedAsUpstreamDoes() {
+        assertEquals("a".repeat(100) + "…", RetirementMarkers.inline("a".repeat(150)));
+        assertEquals("a b", RetirementMarkers.inline("\u00a0a\u0007\u0008b\ufeff"));
     }
 }
