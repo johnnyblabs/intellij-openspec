@@ -53,5 +53,6 @@
     - captures `m-non-kebab` and `m-unparseable` replace two hand-written oracles;
     - `RetirementContractTest` requires 2.4.0 and 2.4.1 and pins the preset cases;
     - Explore's caller follows the release.
+  - intellij-code-reviewer: no errors. The validator now reads the config from the change's own VFS root, and a path link's files only when that root is on disk, so its reads can't disagree about the root (tested: the refusal names the VFS config's linked presets).
   Kept, with the reason: a marker on a preset the plugin can't check (a `repo:` link, a missing file) is declined with no reason, as a schema override it can't check is (`marker-invalid-project-schema`). The CLI would either honor it once the collection loads, or refuse the change in words not captured on this flow.
 - [ ] 5.3 Full build and `openspec validate --all --strict`

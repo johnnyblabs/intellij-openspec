@@ -788,6 +788,11 @@ public class BuiltInValidatorTest extends OpenSpecIntegrationTestBase {
                     "Change 'unlinked' uses the preset 'nope', which isn't linked. This project doesn't link any presets."));
             assertTrue(validator.validateChange("empty-preset").issues().stream().anyMatch(i ->
                     "change-preset-unusable".equals(i.rule()) && i.message().startsWith("Can't tell which preset the change 'empty-preset' uses.")));
+            // The config is read from the change's own root (here only in the VFS): its linked names are named.
+            overwriteFile("openspec/config.yaml", "schema: spec-driven\npresets:\n  - path: ../collection\n    use: [team]\n");
+            refreshVfs();
+            assertTrue(validator.validateChange("unlinked").issues().stream().anyMatch(i -> "change-preset-unusable".equals(i.rule())
+                    && i.message().startsWith("Change 'unlinked' uses the preset 'nope', which isn't linked. Linked presets: team.")));
             validator.followReleaseForTest("2.3.0");
             assertTrue(validator.validateChange("unlinked").issues().stream().noneMatch(i -> "change-preset-unusable".equals(i.rule())));
         } finally {

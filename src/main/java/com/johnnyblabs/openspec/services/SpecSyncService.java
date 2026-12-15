@@ -461,6 +461,17 @@ public final class SpecSyncService {
         } catch (IOException e) {
             return notLinked(List.of());
         }
+        return presetVerdict(name, text, config.getParent());
+    }
+
+    /**
+     * {@link #presetVerdict(String, Path)} from the config's text, read by the caller (null: no config, so nothing is
+     * linked). {@code configDir} is the folder a relative {@code path:} link resolves from, or null when the files
+     * can't be read from disk; a {@code path:} link then can't be checked.
+     */
+    public static RetirementMarkers.PresetVerdict presetVerdict(String name, @org.jetbrains.annotations.Nullable String text,
+                                                                @org.jetbrains.annotations.Nullable Path configDir) {
+        if (text == null) return notLinked(List.of());
         Object root;
         try {
             root = com.johnnyblabs.openspec.util.ConfigYaml.load(text, true);
@@ -484,10 +495,10 @@ public final class SpecSyncService {
         }
         if (owner == null) return notLinked(linked);
         // A repo link's collection is a checkout only the CLI downloads.
-        if (!(owner.get("path") instanceof String folder)) return RetirementMarkers.PresetVerdict.UNCHECKED;
+        if (!(owner.get("path") instanceof String folder) || configDir == null) return RetirementMarkers.PresetVerdict.UNCHECKED;
         Path collection;
         try {
-            collection = config.getParent().resolve(Path.of(folder.replace('\\', '/'))).normalize();
+            collection = configDir.resolve(Path.of(folder.replace('\\', '/'))).normalize();
         } catch (java.nio.file.InvalidPathException e) {
             return RetirementMarkers.PresetVerdict.UNCHECKED;
         }

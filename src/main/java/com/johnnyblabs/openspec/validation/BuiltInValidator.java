@@ -483,8 +483,26 @@ public final class BuiltInValidator {
         VirtualFile yaml = changeDir == null ? null : changeDir.findChild(".openspec.yaml");
         String raw = yaml == null ? null : readFile(yaml);
         if (raw == null) return;
-        String refusal = com.johnnyblabs.openspec.services.RetirementMarkers.presetRefusal(raw,
-                project.getService(com.johnnyblabs.openspec.services.SpecSyncService.class).schemaCheck(),
+        // The config is read from the same root as the change, through the VFS; a path link's files only when that root
+        // is on the local disk.
+        VirtualFile openspec = changeDir.getParent() == null ? null : changeDir.getParent().getParent();
+        VirtualFile config = openspec == null ? null : openspec.findChild("config.yaml");
+        if (config == null && openspec != null) config = openspec.findChild("config.yml");
+        String configText = config == null ? null : readFile(config);
+        java.nio.file.Path configDir = config != null && config.isInLocalFileSystem()
+                ? java.nio.file.Path.of(config.getParent().getPath()) : null;
+        com.johnnyblabs.openspec.services.RetirementMarkers.SchemaCheck presets = new com.johnnyblabs.openspec.services.RetirementMarkers.SchemaCheck() {
+            @Override
+            public com.johnnyblabs.openspec.services.RetirementMarkers.SchemaVerdict check(String name) {
+                return com.johnnyblabs.openspec.services.RetirementMarkers.SchemaVerdict.CANNOT_LOAD; // not used here
+            }
+
+            @Override
+            public com.johnnyblabs.openspec.services.RetirementMarkers.PresetVerdict preset(String name) {
+                return com.johnnyblabs.openspec.services.SpecSyncService.presetVerdict(name, configText, configDir);
+            }
+        };
+        String refusal = com.johnnyblabs.openspec.services.RetirementMarkers.presetRefusal(raw, presets,
                 changeDir.getName(), yaml.getPath(), release());
         if (refusal != null) {
             issues.add(new ValidationIssue(ValidationIssue.Severity.ERROR, yaml.getPath(), 1, refusal, "change-preset-unusable"));
