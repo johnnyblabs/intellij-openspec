@@ -25,21 +25,11 @@ public final class KnownGaps {
 
     /**
      * Key to the change that closes the gap, and the fragment its failure must show. The 2.x closers
-     * ({@code skills-layout-2x}, {@code tool-registry-2x}, {@code detection-1x-release-rules}) and
-     * {@code update-global-skill-guard} and {@code change-metadata-preset} closed every gap they owned. The open one is
-     * 2.4's, recorded by {@code cli-2-4-fixtures}: {@code store-dedicated-checkouts} (the store map form).
+     * ({@code skills-layout-2x}, {@code tool-registry-2x}, {@code detection-1x-release-rules}),
+     * {@code update-global-skill-guard}, {@code change-metadata-preset} and {@code store-dedicated-checkouts} closed
+     * every gap they owned; none is open.
      */
-    public static final Map<String, String> GAPS = new TreeMap<>(Map.ofEntries(
-            // 2.4.0 rewords a malformed store declaration for the new map form; the resolver still says 2.3's words.
-            storeMapWording("2.4.0", "malformed-pointer"), storeMapWording("2.4.1", "malformed-pointer"),
-            storeMapWording("2.4.0", "empty-store-key"), storeMapWording("2.4.1", "empty-store-key"),
-            storeMapWording("2.4.0", "store-marker-beside-malformed-pointer"),
-            storeMapWording("2.4.1", "store-marker-beside-malformed-pointer")));
-
-    private static Map.Entry<String, String> storeMapWording(String version, String scenario) {
-        return Map.entry(version + "/store-root/" + scenario,
-                "store-dedicated-checkouts|the store key must be a single store id string.>");
-    }
+    public static final Map<String, String> GAPS = new TreeMap<>();
 
     private KnownGaps() {
     }

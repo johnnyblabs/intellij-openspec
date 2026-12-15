@@ -51,17 +51,17 @@ Every captured run is in `fixtures/cli/<v>/store-root/`; 2.4.0 and 2.4.1 are byt
 - **Binding fields.** The file is read with the CLI-parity YAML loader (`CliYaml`), so duplicate keys fail as they do upstream. An empty file, a non-map, or a `store`, `path` or `project` that isn't a non-empty string gives "it needs store, path, and project".
 - **Relative paths.** A relative `path:` in a hand-edited binding resolves against the CLI's working directory upstream. The plugin's CLI runs start in the project directory, so it resolves there.
 - **Unreadable metadata in a bound checkout** is `store_checkout_binding_invalid` ("has unreadable store metadata: …"), never the registered path's `context_failed`.
-- **The hint's remote.** The unbound fix names `(remote: <url>)` from the registry entry's `backend.remote`, else the store metadata's `remote`; a metadata read failure means none. An unreadable registry drops the whole hint. `StoreEntry` gains `remote`.
+- **The hint's remote.** The unbound fix names `(remote: <url>)` from the registry entry's `backend.remote`, else the store metadata's `remote`; a metadata read failure means none. An unreadable registry drops the whole hint. `RootResolver.readRegisteredCheckout` reads the registry entry itself, as the coordination listing's `StoreEntry` has no remote.
 
 ### Problems keep their recovery
 
 - `RootResolution.Problem` gains `recovery` (`agent`, `user`, or null). Dedicated problems are not given the "Declared in" prefix when they carry a recovery, as upstream rewraps only problems without one.
-- `CliJson.Failed` reads `recovery` from the status entry too.
+- `CliJson.Failed` is left alone: a CLI failure's text stays message plus fix, so nothing would read a recovery there.
 
 ### Showing an agent recovery
 
 A dedicated problem's fix is written to an agent ("Create a new, separate checkout … If you cannot create it, stop and tell the user."; "Stop and tell the user. …"). Upstream's skills follow an `agent` fix and stop on a `user` one (`dist/core/templates/workflows/project-root.js`). The CLI prints only the message in human mode, so showing the fix at all is the plugin's choice, made because the fix is the only place the CLI says what to do. The plugin keeps the CLI's words and doesn't claim an agent is running:
-- **The tree hint** stays one line: the title and the CLI's message, with the fix in its tooltip.
+- **The tree hint** stays one line: the title and the CLI's message, with the fix in its tooltip. The texts live in `RootProvenance` beside the other root sentences.
 - **The Getting Started card** shows the message and then, for `agent`, "Ask your AI agent to create the checkout and run `openspec store bind <path>`. Copy its instructions below." It has a **Copy fix** button that copies the CLI's fix verbatim. For `user` it shows the message and the fix verbatim, with the same button.
 - **`CliJson.Failed.display()`** (notifications and logs) keeps message plus fix, unchanged.
 - **Titles depend on the code:** `store_checkout_unbound` reads "OpenSpec store '<id>' needs its own checkout", using the CLI's own words; every other problem keeps "can't be used".

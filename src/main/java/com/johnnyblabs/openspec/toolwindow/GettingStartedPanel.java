@@ -147,7 +147,7 @@ public class GettingStartedPanel extends JPanel implements Disposable {
                 if (problem != null) {
                     // The project points at a store that can't be used: say why, instead of offering a fresh init.
                     add(createCard(com.johnnyblabs.openspec.root.RootProvenance.problemTitle(problem), problemText(problem),
-                            null), gbc);
+                            copyFixButton(problem)), gbc);
                     break;
                 }
                 add(createCard(
@@ -230,11 +230,20 @@ public class GettingStartedPanel extends JPanel implements Disposable {
         }, project.getDisposed());
     }
 
-    /** The CLI's message, then its fix unless the message already ends with it (upstream does that for the doctor hint). */
+    /** The card's text: {@link com.johnnyblabs.openspec.root.RootProvenance#problemText}. */
     public static String problemText(RootResolution.Problem problem) {
+        return com.johnnyblabs.openspec.root.RootProvenance.problemText(problem);
+    }
+
+    /** "Copy fix", for a problem whose fix the CLI gives with a recovery: the CLI's fix, verbatim, to paste into an agent. */
+    static @org.jetbrains.annotations.Nullable JButton copyFixButton(RootResolution.Problem problem) {
         String fix = problem.fix();
-        return fix == null || fix.isBlank() || problem.message().contains(fix)
-                ? problem.message() : problem.message() + " " + fix;
+        if (problem.recovery() == null || fix == null || fix.isBlank()) return null;
+        JButton button = new JButton("Copy Fix");
+        button.setToolTipText(fix);
+        button.addActionListener(e -> com.intellij.openapi.ide.CopyPasteManager.getInstance()
+                .setContents(new java.awt.datatransfer.StringSelection(fix)));
+        return button;
     }
 
     private JPanel createCard(String title, String description, JButton button) {

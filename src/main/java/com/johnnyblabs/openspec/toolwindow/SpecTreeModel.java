@@ -107,10 +107,9 @@ public class SpecTreeModel {
             // A project pointing at a store that can't be used is set up: say why, not "initialize".
             com.johnnyblabs.openspec.root.RootResolution.Problem problem = resolution.problem();
             if (problem != null) {
-                String hint = com.johnnyblabs.openspec.root.RootProvenance.problemTitle(problem) + ": "
-                        + GettingStartedPanel.problemText(problem);
-                root.add(new DefaultMutableTreeNode(
-                        new TreeNodeData(hint, TreeNodeType.HINT, null, null, HINT_STORE_PROBLEM, hint)));
+                String hint = com.johnnyblabs.openspec.root.RootProvenance.problemHint(problem);
+                root.add(new DefaultMutableTreeNode(new TreeNodeData(hint, TreeNodeType.HINT, null, null,
+                        HINT_STORE_PROBLEM, com.johnnyblabs.openspec.root.RootProvenance.problemHintTooltip(problem))));
             } else {
                 String hint = "No openspec/ directory found — click Initialize to set up.";
                 root.add(new DefaultMutableTreeNode(

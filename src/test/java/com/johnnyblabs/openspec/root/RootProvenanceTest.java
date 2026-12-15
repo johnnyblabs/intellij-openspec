@@ -87,4 +87,67 @@ class RootProvenanceTest {
         assertEquals("The OpenSpec store can't be used", RootProvenance.problemTitle(
                 new RootResolution.Problem("invalid_store_pointer", "m", "f")));
     }
+
+    // ---- Dedicated checkouts (2.4.0) ----------------------------------------------------------------------------
+
+    @Test
+    void aDedicatedCheckoutInsideTheProjectIsStillNamed() {
+        Path checkout = project.resolve("openspec/.local/demo");
+        RootResolution r = new RootResolution(checkout, RootResolution.Source.DECLARED, "demo", null, null, null,
+                RootResolver.bindingFile(project), project);
+
+        assertFalse(RootProvenance.isLocal(r, project), "a bound checkout is never the project's own root");
+        assertEquals("OpenSpec · store demo (declared, dedicated checkout)", RootProvenance.treeLabel(r, project));
+        assertEquals("Specs live in " + checkout.resolve("openspec") + ", this project's own checkout of store 'demo'"
+                + " (bound in " + RootResolver.bindingFile(project) + "), not tracked by this project's version control."
+                + " Commit changes from the store's own repository.", RootProvenance.treeTooltip(r, project));
+        assertEquals("This file is in this project's own checkout of OpenSpec store 'demo'. "
+                + "Commit changes from the store's own repository.", RootProvenance.bannerText(r));
+    }
+
+    @Test
+    void aDedicatedCheckoutElsewhereReadsTheSame() {
+        RootResolution r = new RootResolution(store, RootResolution.Source.DECLARED, "demo", null, null, null,
+                RootResolver.bindingFile(project), project);
+
+        assertEquals("OpenSpec · store demo (declared, dedicated checkout)", RootProvenance.treeLabel(r, project));
+        assertTrue(RootProvenance.bannerText(r).startsWith("This file is in this project's own checkout"));
+    }
+
+    private static final String UNBOUND_FIX = "Create a new, separate checkout of the demo repository. If you cannot"
+            + " create it, stop and tell the user.";
+
+    @Test
+    void anUnboundCheckoutAsksForAnAgentAndKeepsTheFixForTheTooltip() {
+        RootResolution.Problem p = new RootResolution.Problem("store_checkout_unbound",
+                "This project needs its own checkout of 'demo'.", UNBOUND_FIX, "demo", RootResolution.Problem.AGENT);
+
+        assertEquals("OpenSpec store 'demo' needs its own checkout", RootProvenance.problemTitle(p));
+        assertEquals("This project needs its own checkout of 'demo'. Ask your AI agent to create the checkout and run"
+                + " openspec store bind <path>. Copy its instructions below.", RootProvenance.problemText(p));
+        assertEquals("OpenSpec store 'demo' needs its own checkout: This project needs its own checkout of 'demo'.",
+                RootProvenance.problemHint(p));
+        assertEquals("This project needs its own checkout of 'demo'. " + UNBOUND_FIX, RootProvenance.problemHintTooltip(p));
+    }
+
+    @Test
+    void aUserRecoveryShowsTheFixWithoutAgentAdvice() {
+        String fix = "Stop and tell the user. Do not create a replacement checkout.";
+        RootResolution.Problem p = new RootResolution.Problem("store_checkout_binding_invalid",
+                "This project's store checkout is unavailable: x.", fix, "demo", RootResolution.Problem.USER);
+
+        assertEquals("The OpenSpec store 'demo' can't be used", RootProvenance.problemTitle(p));
+        assertEquals("This project's store checkout is unavailable: x. " + fix, RootProvenance.problemText(p));
+        assertEquals("The OpenSpec store 'demo' can't be used: This project's store checkout is unavailable: x.",
+                RootProvenance.problemHint(p), "one line; the fix is in the tooltip");
+        assertEquals("This project's store checkout is unavailable: x. " + fix, RootProvenance.problemHintTooltip(p));
+    }
+
+    @Test
+    void aProblemWithoutARecoveryIsUnchanged() {
+        RootResolution.Problem p = new RootResolution.Problem("unknown_store", "Unknown store 'x'.", "Register it.", "x");
+
+        assertEquals("The OpenSpec store 'x' can't be used: Unknown store 'x'. Register it.", RootProvenance.problemHint(p));
+        assertEquals(RootProvenance.problemHint(p), RootProvenance.problemHintTooltip(p));
+    }
 }

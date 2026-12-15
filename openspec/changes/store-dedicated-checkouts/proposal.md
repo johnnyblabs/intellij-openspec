@@ -51,9 +51,7 @@ None.
 
 - **Code:**
   - `root/RootResolver`, `RootResolution` (binding, recovery), `RootProvenance`, `OpenSpecRootResolver` (watches);
-  - `toolwindow/GettingStartedPanel` (the card's text and Copy fix), `toolwindow/SpecTreeModel` (the hint);
-  - `coordination/StoreEntry` (the registry's `remote`);
-  - `util/CliJson` (recovery on a failure);
+  - `toolwindow/GettingStartedPanel` (Copy fix), `toolwindow/SpecTreeModel` (the hint);
   - `util/OpenSpecFileUtil` (`.local/`).
-- **Tests:** `StoreRootContractTest` over the new scenarios with messages, fixes, recovery and binding; a contract test over `local-state.json`; provenance, watch and file-classification tests; the six `KnownGaps` entries removed.
+- **Tests:** `StoreRootContractTest` over the new scenarios with messages, fixes, recovery and binding; `LocalStateContractTest` over `local-state.json`; resolver, provenance, watch, copy and platform tests; the six `KnownGaps` entries removed.
 - **Docs:** `docs/cli-parity.md` (the resolver row), `CHANGELOG.md`, the fixtures README, and the user docs on store roots.

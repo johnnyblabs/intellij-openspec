@@ -131,6 +131,157 @@ class RootResolverTest {
 
     // ---- Helpers ----------------------------------------------------------------------------------------------------
 
+    // ---- Dedicated checkouts (2.4.0): the rules no capture reaches --------------------------------------------------
+
+    private void dedicated(String dir, String id) throws IOException {
+        Files.createDirectories(w.resolve(dir).resolve("openspec"));
+        Files.writeString(w.resolve(dir).resolve("openspec/config.yaml"),
+                "store:\n  id: " + id + "\n  checkout: dedicated\n");
+    }
+
+    private void binding(String dir, String body) throws IOException {
+        Path file = RootResolver.bindingFile(w.resolve(dir));
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, body);
+    }
+
+    private String bindingFor(String dir, String store, Path checkout, String project) {
+        return "version: 1\nstore: " + store + "\npath: " + checkout.toString().replace('\\', '/') + "\nproject: "
+                + project + "\n";
+    }
+
+    @Test
+    void aBindingMadeForThePathWithATrailingSeparatorIsAnotherProject() throws IOException {
+        Path checkout = store("demo");
+        dedicated("app", "demo");
+        // Upstream compares the strings: a path that differs only by a separator is not this project.
+        binding("app", bindingFor("app", "demo", checkout, w.resolve("app") + "/"));
+
+        RootResolution r = resolve("app", "2.4.0");
+
+        assertEquals("store_checkout_binding_invalid", r.problem().code());
+        assertTrue(r.problem().message().contains("This directory looks copied or moved."), r.problem().message());
+        assertEquals(RootResolution.Problem.USER, r.problem().recovery());
+        assertEquals(w.resolve("app"), r.dedicatedProject());
+    }
+
+    @Test
+    void aBindingMadeForThePathInAnotherCaseIsAnotherProject() throws IOException {
+        Path checkout = store("demo");
+        dedicated("app", "demo");
+        binding("app", bindingFor("app", "demo", checkout, w.resolve("APP").toString()));
+
+        assertEquals("store_checkout_binding_invalid", resolve("app", "2.4.0").problem().code());
+    }
+
+    @Test
+    void aMatchingBindingResolvesWithItsFile() throws IOException {
+        Path checkout = store("demo");
+        dedicated("app", "demo");
+        binding("app", bindingFor("app", "demo", checkout, w.resolve("app").toString()));
+
+        RootResolution r = resolve("app", "2.4.0");
+
+        assertEquals(checkout, r.root());
+        assertEquals(RootResolver.bindingFile(w.resolve("app")), r.binding());
+        assertEquals("demo", r.storeId());
+    }
+
+    @Test
+    void aRelativeCheckoutPathResolvesFromWhereResolutionStarts() throws IOException {
+        Path checkout = store("demo");
+        dedicated("app", "demo");
+        Files.createDirectories(w.resolve("app/sub"));
+        binding("app", "version: 1\nstore: demo\npath: ../stores/demo\nproject: " + w.resolve("app") + "\n");
+
+        assertEquals(checkout, resolve("app", "2.4.0").root(), "from the project directory");
+        // From a subfolder the same path names another folder, as it does for a CLI run there.
+        RootResolution sub = resolve("app/sub", "2.4.0");
+        assertEquals("store_checkout_binding_invalid", sub.problem().code());
+        assertTrue(sub.problem().message().endsWith("../stores/demo does not exist."), sub.problem().message());
+    }
+
+    @Test
+    void aGitFileBelowTheProjectIsANestedCheckoutButOneAtTheProjectIsNot() throws IOException {
+        store("demo");
+        dedicated("app", "demo");
+        Files.createDirectories(w.resolve("app/sub"));
+        Files.writeString(w.resolve("app/sub/.git"), "gitdir: elsewhere\n");
+        Files.writeString(w.resolve("app/.git"), "gitdir: elsewhere\n");
+
+        RootResolution nested = resolve("app/sub", "2.4.0");
+        assertEquals("store_checkout_project_mismatch", nested.problem().code());
+        assertEquals(RootResolution.Problem.USER, nested.problem().recovery());
+        assertEquals("store_checkout_unbound", resolve("app", "2.4.0").problem().code(), "the project's own .git is not nested");
+    }
+
+    @Test
+    void aLocalStateFolderThatIsAFileMeansNoBinding() throws IOException {
+        dedicated("app", "demo");
+        Files.writeString(w.resolve("app/openspec/.local"), "x");
+
+        RootResolution r = resolve("app", "2.4.0");
+
+        assertEquals("store_checkout_unbound", r.problem().code());
+        assertEquals(RootResolution.Problem.AGENT, r.problem().recovery());
+    }
+
+    @Test
+    void aBindingWithADuplicateKeyCannotBeRead() throws IOException {
+        Path checkout = store("demo");
+        dedicated("app", "demo");
+        binding("app", bindingFor("app", "demo", checkout, w.resolve("app").toString()) + "store: demo\n");
+
+        RootResolution r = resolve("app", "2.4.0");
+
+        assertEquals("store_checkout_binding_invalid", r.problem().code());
+        assertTrue(r.problem().message().contains("store-checkout.yaml cannot be read ("), r.problem().message());
+        assertFalse(r.problem().message().contains("it needs store, path, and project"), r.problem().message());
+    }
+
+    @Test
+    void aMapIsAPointerOnlyFrom240InThatReleasesWords() throws IOException {
+        Path config = w.resolve("c.yaml");
+        Files.writeString(config, "store:\n  id: demo\n  checkout: dedicated\n");
+
+        RootResolver.Pointer before = RootResolver.readPointer(config, "2.3.0");
+        RootResolver.Pointer from = RootResolver.readPointer(config, "2.4.0");
+
+        assertEquals(RootResolver.NON_STRING, before.malformed());
+        assertEquals("demo", from.value());
+        assertEquals("dedicated", from.checkout());
+        assertEquals("the store key must be a single store id string", RootResolver.pointerProblem(RootResolver.NON_STRING, "2.3.0"));
+        assertEquals("the store key must be a store id, or a map with id and checkout",
+                RootResolver.pointerProblem(RootResolver.NON_STRING, "2.4.0"));
+        assertEquals("the store key must be a single store id string", RootResolver.pointerProblem(RootResolver.NON_STRING, null));
+    }
+
+    @Test
+    void theUnboundHintIgnoresAStoreMetadataThatDoesNotParse() throws IOException {
+        Path checkout = store("demo");
+        Files.writeString(checkout.resolve(".openspec-store/store.yaml"), "id: [unclosed\n");
+        register("demo", checkout);
+        dedicated("app", "demo");
+
+        String fix = resolve("app", "2.4.0").problem().fix();
+
+        assertTrue(fix.contains("You can base it on the registered checkout at " + checkout + ", but"), fix);
+    }
+
+    @Test
+    void aParentFolderDeclaringTheCheckoutIsTheProjectWhoseBindingCounts() throws IOException {
+        Path checkout = store("demo");
+        dedicated("mono", "demo");
+        Files.createDirectories(w.resolve("mono/module/src"));
+        binding("mono", bindingFor("mono", "demo", checkout, w.resolve("mono").toString()));
+
+        RootResolution r = resolve("mono/module/src", "2.4.0");
+
+        assertEquals(checkout, r.root());
+        assertEquals(w.resolve("mono"), r.dedicatedProject(), "the declaring folder, not where resolution started");
+        assertEquals(RootResolver.bindingFile(w.resolve("mono")), r.binding());
+    }
+
     private RootResolution resolve(String cwd, String release) {
         return RootResolver.resolve(w.resolve(cwd), new RootResolver.Inputs(w.resolve("config/openspec/config.json"),
                 CoordinationPaths.resolve(Map.of("XDG_DATA_HOME", w.resolve("data").toString())::get, false, null),

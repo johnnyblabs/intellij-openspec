@@ -393,6 +393,100 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
         assertFalse("the first store's watch was released", watched().contains(sys(one.resolve("openspec"))));
     }
 
+    // ---- Dedicated checkouts (2.4.0) ----------------------------------------------------------------------------
+
+    private void on240(com.intellij.util.ThrowableRunnable<Exception> body) throws Exception {
+        var cli = getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class);
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(cli, "2.4.0");
+        try {
+            body.run();
+        } finally {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(cli);
+        }
+    }
+
+    /** A checkout of store {@code id} at {@code dir}, unregistered, as a dedicated checkout is. */
+    private static Path checkout(Path dir, String id) throws Exception {
+        Files.createDirectories(dir.resolve(".openspec-store"));
+        Files.writeString(dir.resolve(".openspec-store/store.yaml"), "version: 1\nid: " + id + "\n");
+        Files.createDirectories(dir.resolve("openspec/specs/cap-a"));
+        Files.writeString(dir.resolve("openspec/config.yaml"), "schema: spec-driven\n");
+        Files.writeString(dir.resolve("openspec/specs/cap-a/spec.md"), SPEC);
+        return dir;
+    }
+
+    private void declareDedicated(String id) throws Exception {
+        Files.createDirectories(base.resolve("openspec"));
+        Files.writeString(base.resolve("openspec/config.yaml"), "store:\n  id: " + id + "\n  checkout: dedicated\n");
+    }
+
+    private String binding(String id, Path checkout) throws Exception {
+        return "version: 1\nstore: " + id + "\npath: " + sys(checkout.toRealPath()) + "\nproject: "
+                + sys(base.toRealPath()) + "\n";
+    }
+
+    public void testBindingAndUnbindingADedicatedCheckoutReResolves() throws Exception {
+        on240(() -> {
+            store("demo", "demo");
+            Path mine = checkout(machine.resolve("checkouts/demo"), "demo");
+            declareDedicated("demo");
+            resolveOffEdt();
+            assertEquals("store_checkout_unbound", resolver.snapshot().problem().code());
+            assertEquals(RootResolution.Problem.AGENT, resolver.snapshot().problem().recovery());
+
+            VirtualFile openspec = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(base.resolve("openspec"));
+            String text = binding("demo", mine);
+            WriteAction.run(() -> openspec.createChildDirectory(this, ".local")
+                    .createChildData(this, "store-checkout.yaml").setBinaryContent(text.getBytes(StandardCharsets.UTF_8)));
+
+            waitFor(() -> resolver.snapshot().resolution().binding() != null);
+            RootResolution bound = resolver.snapshot().resolution();
+            assertEquals(mine.toRealPath(), bound.root());
+            assertTrue("a dedicated checkout isn't the project's own root", resolver.snapshot().outsideProject());
+            assertEquals("OpenSpec · store demo (declared, dedicated checkout)", RootProvenance.treeLabel(bound, base));
+            assertEquals(sys(mine.resolve("openspec").toRealPath()), OpenSpecFileUtil.getOpenSpecRoot(getProject()).getPath());
+
+            VirtualFile file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(
+                    base.resolve("openspec/.local/store-checkout.yaml"));
+            WriteAction.run(() -> file.delete(this));
+
+            waitFor(() -> resolver.snapshot().problem() != null);
+            assertEquals("store_checkout_unbound", resolver.snapshot().problem().code());
+        });
+    }
+
+    public void testACheckoutKeptInTheProjectsLocalFolderIsTheStore() throws Exception {
+        on240(() -> {
+            Path mine = checkout(base.resolve("openspec/.local/demo"), "demo");
+            declareDedicated("demo");
+            Files.writeString(base.resolve("openspec/.local/store-checkout.yaml"), binding("demo", mine));
+
+            resolveOffEdt();
+
+            assertEquals(mine.toRealPath(), resolver.snapshot().resolution().root());
+            assertTrue("inside the project, but not its own root", resolver.snapshot().outsideProject());
+            VirtualFile spec = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(
+                    mine.resolve("openspec/specs/cap-a/spec.md"));
+            assertTrue("the checkout's own specs are the root's", OpenSpecFileUtil.isUnderOpenSpec(spec, getProject()));
+        });
+    }
+
+    public void testFilesInTheLocalStateFolderAreNotOpenSpecFiles() throws Exception {
+        Files.createDirectories(base.resolve("openspec/specs/own"));
+        Files.writeString(base.resolve("openspec/config.yaml"), "schema: spec-driven\n");
+        Files.writeString(base.resolve("openspec/specs/own/spec.md"), SPEC);
+        checkout(base.resolve("openspec/.local/demo"), "demo");
+        VfsUtil.markDirtyAndRefresh(false, true, true, LocalFileSystem.getInstance().refreshAndFindFileByNioFile(base));
+
+        LocalFileSystem lfs = LocalFileSystem.getInstance();
+        VirtualFile own = lfs.refreshAndFindFileByNioFile(base.resolve("openspec/specs/own/spec.md"));
+        VirtualFile clone = lfs.refreshAndFindFileByNioFile(base.resolve("openspec/.local/demo/openspec/specs/cap-a/spec.md"));
+
+        assertTrue(OpenSpecFileUtil.isUnderOpenSpec(own, getProject()));
+        assertFalse("the CLI never reads openspec/.local/", OpenSpecFileUtil.isUnderOpenSpec(clone, getProject()));
+        assertFalse(OpenSpecFileUtil.isUnderOpenSpec(clone.getParent(), getProject()));
+    }
+
     // ---- Helpers ----------------------------------------------------------------------------------------------------
 
     /** A healthy store at {@code <machine>/stores/<dir>}, registered as {@code id}, with one main spec. */

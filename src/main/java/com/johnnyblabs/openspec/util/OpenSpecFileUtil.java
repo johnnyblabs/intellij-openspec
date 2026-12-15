@@ -143,10 +143,21 @@ public final class OpenSpecFileUtil {
         return specsDir != null && "specs".equals(specsDir.getName());
     }
 
+    /**
+     * Whether {@code file} is under the resolved {@code openspec/} and not in the CLI's own state folder
+     * ({@code openspec/.local/}, which holds a dedicated store checkout's binding and often the checkout itself). No
+     * CLI release reads that folder as planning, so neither do the plugin's inspections, annotators and line markers.
+     */
     public static boolean isUnderOpenSpec(VirtualFile file, Project project) {
         if (file == null) return false;
         VirtualFile root = getOpenSpecRoot(project);
-        return root != null && VfsUtilCore.isAncestor(root, file, true);
+        return root != null && VfsUtilCore.isAncestor(root, file, true) && !inLocalState(root.getPath(), file.getPath());
+    }
+
+    /** Whether {@code path} is the CLI's {@code .local/} folder under {@code openspecPath}, or inside it. Paths use '/'. */
+    public static boolean inLocalState(String openspecPath, String path) {
+        String local = openspecPath + "/" + com.johnnyblabs.openspec.root.RootResolver.LOCAL_STATE_DIR;
+        return path.equals(local) || path.startsWith(local + "/");
     }
 
     public static String getDomainName(VirtualFile specFile) {

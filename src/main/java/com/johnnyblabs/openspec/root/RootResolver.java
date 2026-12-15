@@ -34,7 +34,9 @@ import java.util.stream.Collectors;
  * </ol>
  * A store resolves only when it is registered, its {@code .openspec-store/store.yaml} names the same id, and its
  * {@code openspec/} directory is healthy. Pointers apply from CLI 1.5.0 and the default store from 1.7.0, judged
- * against the release the plugin follows.
+ * against the release the plugin follows. From 2.4.0 a pointer may be a map, {@code {id, checkout}}, and
+ * {@code checkout: dedicated} resolves through the project's binding file instead of the registry
+ * ({@code root-selection.js} {@code resolveDedicatedStoreRoot}, {@code store/binding.js}).
  *
  * <p>Pure apart from {@link Inputs#host}, which reads the CLI's environment for its global config ({@code GlobalConfigPaths}); no CLI. Contract-tested against captured {@code context --json} runs.
  */
@@ -47,6 +49,11 @@ public final class RootResolver {
     public static final String DEFAULT_STORE = "1.7.0";
 
     public static final String STORE_METADATA = ".openspec-store/store.yaml";
+    /** The store map form and dedicated checkouts apply from here. */
+    public static final String STORE_CHECKOUTS = "2.4.0";
+    /** The CLI's local state under {@code openspec/} (upstream's {@code getLocalStateDir}); never planning. */
+    public static final String LOCAL_STATE_DIR = ".local";
+    static final String BINDING_FILE = "store-checkout.yaml";
 
     /** Where the machine-wide inputs live, and the release whose rules apply. */
     public record Inputs(Path globalConfigFile, CoordinationPaths dataPaths, @Nullable String followedRelease) {
@@ -67,9 +74,10 @@ public final class RootResolver {
 
     public static RootResolution resolve(Path start, Inputs inputs) {
         boolean pointers = has(inputs.followedRelease(), STORE_POINTER);
-        Path nearest = findQualifying(canonical(start), inputs.followedRelease());
+        Path from = canonical(start);
+        Path nearest = findQualifying(from, inputs.followedRelease());
         if (nearest != null) {
-            return resolveNearest(nearest, inputs, pointers);
+            return resolveNearest(nearest, from, inputs, pointers);
         }
         if (has(inputs.followedRelease(), DEFAULT_STORE)) {
             String defaultStore = readDefaultStore(inputs.globalConfigFile());
@@ -128,7 +136,7 @@ public final class RootResolver {
         return Files.exists(yml) ? yml : null;
     }
 
-    private static RootResolution resolveNearest(Path nearest, Inputs inputs, boolean pointers) {
+    private static RootResolution resolveNearest(Path nearest, Path start, Inputs inputs, boolean pointers) {
         Pointer pointer = pointers ? readPointer(configFile(nearest), inputs.followedRelease()) : Pointer.NONE;
         if (hasPlanningShape(nearest.resolve(OPENSPEC_DIR), inputs.followedRelease())) {
             String warning = pointer.value() == null ? null
@@ -137,18 +145,241 @@ public final class RootResolver {
             return new RootResolution(nearest, RootResolution.Source.NEAREST, null, null, warning, pointer.value());
         }
         if (pointer.malformed() != null) {
-            boolean unparseable = "unparseable".equals(pointer.malformed());
             return RootResolution.problem(new RootResolution.Problem("invalid_store_pointer",
                     "Invalid store declaration in " + pointer.file() + ": "
-                            + (unparseable ? "the config file could not be read as YAML"
-                            : "the store key must be a single store id string") + ".",
-                    unparseable ? "Fix the YAML syntax in " + pointer.file() + "."
-                            : "Edit " + pointer.file() + " so the store key is a registered store id, or remove it."));
+                            + pointerProblem(pointer.malformed(), inputs.followedRelease()) + ".",
+                    pointerFix(pointer.malformed(), pointer.file())));
         }
         if (pointer.value() == null) {
             return new RootResolution(nearest, RootResolution.Source.NEAREST, null, null, null);
         }
+        if (DEDICATED.equals(pointer.checkout())) {
+            return resolveDedicated(nearest, pointer.value(), start, inputs, pointer.file());
+        }
         return resolveStore(pointer.value(), RootResolution.Source.DECLARED, inputs, pointer.file());
+    }
+
+    /** {@code project-config.js} {@code storePointerProblem}: 2.4.0 rewords {@code non_string} for the map form. */
+    static String pointerProblem(String reason, @Nullable String release) {
+        return switch (reason) {
+            case UNPARSEABLE -> "the config file could not be read as YAML";
+            case INVALID_MAP -> "a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'";
+            default -> has(release, STORE_CHECKOUTS) ? "the store key must be a store id, or a map with id and checkout"
+                    : "the store key must be a single store id string";
+        };
+    }
+
+    /** {@code project-config.js} {@code storePointerFix} (2.4.0; the same words for the older reasons before). */
+    static String pointerFix(String reason, Path file) {
+        return switch (reason) {
+            case UNPARSEABLE -> "Fix the YAML syntax in " + file + ".";
+            case INVALID_MAP -> "Edit " + file
+                    + " so store is an id, or a map with id and an optional checkout ('shared' or 'dedicated').";
+            default -> "Edit " + file + " so the store key is a registered store id, or remove it.";
+        };
+    }
+
+    // ---- Dedicated checkouts (2.4.0) ------------------------------------------------------------------------------
+
+    static final String DEDICATED = "dedicated";
+    static final String SHARED = "shared";
+    static final String BINDING_INVALID_FIX = "Stop and tell the user. Do not create a replacement checkout: the old one"
+            + " may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store"
+            + " bind <path>.";
+    static final String NESTED_FIX = "Bring openspec/config.yaml into this checkout (for example by updating its branch),"
+            + " then rerun.";
+
+    /** The binding file of a project directory ({@code getStoreCheckoutBindingPath}). */
+    public static Path bindingFile(Path projectRoot) {
+        return projectRoot.resolve(OPENSPEC_DIR).resolve(LOCAL_STATE_DIR).resolve(BINDING_FILE);
+    }
+
+    /**
+     * {@code resolveDedicatedStoreRoot}: the store id, then a nested Git checkout, then the binding, then the bound
+     * checkout. Only the id's problem names the declaring file: the others carry a recovery and pass through.
+     */
+    private static RootResolution resolveDedicated(Path projectRoot, String id, Path start, Inputs inputs,
+                                                   Path declaredIn) {
+        RootResolution.Problem idProblem = storeIdProblem(id);
+        if (idProblem != null) {
+            return RootResolution.dedicatedProblem(origin(idProblem, id, declaredIn), projectRoot);
+        }
+        Path nested = nestedGitCheckout(start, projectRoot);
+        if (nested != null) {
+            return RootResolution.dedicatedProblem(new RootResolution.Problem("store_checkout_project_mismatch",
+                    String.format("%s is a separate Git checkout inside %s and has no openspec/config.yaml of its own."
+                            + " The store checkout bound to %s belongs to that directory, not this one.",
+                            nested, projectRoot, projectRoot), NESTED_FIX, id, RootResolution.Problem.USER), projectRoot);
+        }
+        Path file = bindingFile(projectRoot);
+        Binding binding = readBinding(file);
+        if (binding.none()) {
+            return RootResolution.dedicatedProblem(unbound(projectRoot, id, inputs), projectRoot);
+        }
+        String problem;
+        if (binding.unreadable() != null) {
+            problem = "the binding file " + file + " cannot be read (" + binding.unreadable() + ").";
+        } else if (!id.equals(binding.store())) {
+            problem = "the binding is for store '" + binding.store() + "', but this project declares '" + id + "'.";
+        } else if (!projectRoot.toString().equals(binding.project())) {
+            // A string comparison, as upstream's: a path that differs only in case or a separator is another project.
+            problem = "the binding was made for " + binding.project() + ". This directory looks copied or moved.";
+        } else {
+            Checkout checkout = checkStoreCheckout(id, binding.path(), start);
+            if (checkout.root() != null) {
+                return new RootResolution(checkout.root(), RootResolution.Source.DECLARED, id, null, null, null,
+                        file, projectRoot);
+            }
+            problem = checkout.problem();
+        }
+        return RootResolution.dedicatedProblem(new RootResolution.Problem("store_checkout_binding_invalid",
+                "This project's store checkout is unavailable: " + problem, BINDING_INVALID_FIX, id,
+                RootResolution.Problem.USER), projectRoot);
+    }
+
+    /** No binding: the agent may create a checkout. The registered checkout is only a hint for where to start. */
+    private static RootResolution.Problem unbound(Path projectRoot, String id, Inputs inputs) {
+        Registered registered = readRegisteredCheckout(id, inputs.dataPaths());
+        String base = registered == null ? ""
+                : " You can base it on the registered checkout at " + registered.path()
+                + (registered.remote() != null ? " (remote: " + registered.remote() + ")" : "")
+                + ", but that checkout itself cannot be bound.";
+        Path clone = projectRoot.resolve(OPENSPEC_DIR).resolve(LOCAL_STATE_DIR).resolve(id);
+        String fix = String.format("Create a new, separate checkout of the %s repository for this directory.%s Do not"
+                + " reuse a checkout that already exists unless the user named it. If the user or project has not said"
+                + " where to put it, or you cannot write outside this project, clone it into %s (Git ignores that folder"
+                + " once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the"
+                + " user.", id, base, clone);
+        return new RootResolution.Problem("store_checkout_unbound", "This project needs its own checkout of '" + id + "'.",
+                fix, id, RootResolution.Problem.AGENT);
+    }
+
+    /** {@code findNestedGitCheckoutSync}: a {@code .git} entry (file or folder) from {@code start} up to, not at, the root. */
+    static @Nullable Path nestedGitCheckout(Path start, Path projectRoot) {
+        for (Path dir = start; dir != null && !dir.equals(projectRoot); dir = dir.getParent()) {
+            if (Files.exists(dir.resolve(".git"))) return dir;
+        }
+        return null;
+    }
+
+    /** A binding as {@code readStoreCheckoutBindingSync} reads it: none, unreadable (with why), or its three fields. */
+    record Binding(boolean none, @Nullable String unreadable, @Nullable String store, @Nullable String path,
+                   @Nullable String project) {
+        static final Binding NONE = new Binding(true, null, null, null, null);
+
+        static Binding unreadable(String why) {
+            return new Binding(false, why, null, null, null);
+        }
+    }
+
+    static Binding readBinding(Path file) {
+        // ENOENT and ENOTDIR (openspec/.local is a file) are "no binding"; any other failure is unreadable.
+        Path local = file.getParent();
+        if (Files.exists(local) && !Files.isDirectory(local)) return Binding.NONE;
+        if (!Files.exists(file)) return Binding.NONE;
+        if (Files.isDirectory(file)) return Binding.unreadable("EISDIR: illegal operation on a directory, read");
+        String text;
+        try {
+            text = Files.readString(file);
+        } catch (java.nio.file.NoSuchFileException e) {
+            return Binding.NONE;
+        } catch (java.nio.file.AccessDeniedException e) {
+            return Binding.unreadable("EACCES: permission denied, open '" + file + "'");
+        } catch (IOException | RuntimeException e) {
+            return Binding.unreadable(String.valueOf(e.getMessage()));
+        }
+        Object raw;
+        try {
+            raw = com.johnnyblabs.openspec.util.CliYaml.load(text);
+        } catch (RuntimeException e) {
+            String message = String.valueOf(e.getMessage());
+            int nl = message.indexOf('\n');
+            return Binding.unreadable(nl < 0 ? message : message.substring(0, nl));
+        }
+        if (!(raw instanceof Map<?, ?> map) || nonEmpty(map.get("store")) == null || nonEmpty(map.get("path")) == null
+                || nonEmpty(map.get("project")) == null) {
+            return Binding.unreadable("it needs store, path, and project");
+        }
+        return new Binding(false, null, nonEmpty(map.get("store")), nonEmpty(map.get("path")),
+                nonEmpty(map.get("project")));
+    }
+
+    private static @Nullable String nonEmpty(@Nullable Object value) {
+        return value instanceof String s && !s.isEmpty() ? s : null;
+    }
+
+    /** A checked checkout: its canonical root, or why it can't be used. */
+    record Checkout(@Nullable Path root, @Nullable String problem) {
+    }
+
+    /**
+     * {@code checkStoreCheckout}: the checkout exists, has this store's metadata and a healthy root. The path is
+     * reported as written; a relative one resolves from {@code start}, where the plugin's CLI runs begin.
+     */
+    static Checkout checkStoreCheckout(String id, String written, Path start) {
+        Path checkout;
+        try {
+            checkout = start.resolve(written);
+        } catch (InvalidPathException e) {
+            return new Checkout(null, written + " does not exist.");
+        }
+        if (!Files.exists(checkout)) return new Checkout(null, written + " does not exist.");
+        String metadataPath = written + java.io.File.separator + ".openspec-store" + java.io.File.separator + "store.yaml";
+        if (!Files.isDirectory(checkout)) {
+            return new Checkout(null, written + " has unreadable store metadata: ENOTDIR: not a directory, open '"
+                    + metadataPath + "'");
+        }
+        Inspection inspection = inspect(id, checkout);
+        return switch (inspection.kind()) {
+            case OK -> new Checkout(canonical(checkout), null);
+            case METADATA_MISSING -> new Checkout(null, written + " is not a store checkout (no " + metadataPath + ").");
+            case ID_MISMATCH -> new Checkout(null, written + " is a checkout of store '" + inspection.detail() + "'.");
+            case UNHEALTHY -> new Checkout(null, written + " is not a healthy OpenSpec root: " + inspection.detail());
+            case METADATA_ERROR -> new Checkout(null, written + " has unreadable store metadata: " + inspection.detail());
+        };
+    }
+
+    /** A registered checkout's canonical path and remote ({@code readRegisteredCheckout}). */
+    record Registered(Path path, @Nullable String remote) {
+    }
+
+    /**
+     * The registered checkout of {@code id}, or null when it isn't registered or the registry can't be read (upstream
+     * drops the hint then). The remote is the registry entry's, else the store metadata's.
+     */
+    static @Nullable Registered readRegisteredCheckout(String id, CoordinationPaths paths) {
+        Object raw;
+        try {
+            Path registry = paths.storeRegistryFile();
+            if (!Files.isRegularFile(registry)) return null;
+            raw = com.johnnyblabs.openspec.util.CliYaml.load(Files.readString(registry));
+        } catch (Exception e) {
+            return null;
+        }
+        if (!(raw instanceof Map<?, ?> map) || !(map.get("stores") instanceof Map<?, ?> stores)) return null;
+        if (!(stores.get(id) instanceof Map<?, ?> entry) || !(entry.get("backend") instanceof Map<?, ?> backend)) {
+            return null;
+        }
+        Object local = backend.get("local_path");
+        if (!(local instanceof String localPath)) return null;
+        Path path;
+        try {
+            path = canonical(Path.of(localPath));
+        } catch (InvalidPathException e) {
+            return null;
+        }
+        String remote = backend.get("remote") instanceof String r ? r : metadataRemote(path);
+        return new Registered(path, remote);
+    }
+
+    private static @Nullable String metadataRemote(Path storeRoot) {
+        try {
+            Object raw = com.johnnyblabs.openspec.util.CliYaml.load(Files.readString(storeRoot.resolve(STORE_METADATA)));
+            if (metadataSchemaProblem(raw) != null) return null;
+            return ((Map<?, ?>) raw).get("remote") instanceof String r ? r : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static RootResolution resolveDefault(String id, Inputs inputs) {
@@ -230,30 +461,54 @@ public final class RootResolver {
      * nothing else) and carry a valid id.
      */
     static @Nullable RootResolution.Problem inspectStore(String id, Path storeRoot) {
-        Path metadata = storeRoot.resolve(STORE_METADATA);
-        if (!Files.isRegularFile(metadata)) {
-            return new RootResolution.Problem("store_identity_mismatch",
-                    "Store '" + id + "' is missing identity metadata at " + metadata + ". " + doctorFix(id),
-                    doctorFix(id));
+        Inspection inspection = inspect(id, storeRoot);
+        return switch (inspection.kind()) {
+            case OK -> null;
+            case METADATA_MISSING -> new RootResolution.Problem("store_identity_mismatch",
+                    "Store '" + id + "' is missing identity metadata at " + storeRoot.resolve(STORE_METADATA) + ". "
+                            + doctorFix(id), doctorFix(id));
+            case METADATA_ERROR -> inspection.error();
+            case ID_MISMATCH -> new RootResolution.Problem("store_identity_mismatch",
+                    "Store '" + id + "' metadata id '" + inspection.detail() + "' does not match its registered id. "
+                            + doctorFix(id), doctorFix(id));
+            case UNHEALTHY -> unhealthy(id, storeRoot.toString(), inspection.detail());
+        };
+    }
+
+    enum InspectionKind {OK, METADATA_MISSING, METADATA_ERROR, ID_MISMATCH, UNHEALTHY}
+
+    /**
+     * Upstream's {@code inspectRegisteredStore}, shared by registered stores and dedicated checkouts as upstream shares
+     * it. {@code detail} is the actual id, the health problem, or the error's message; {@code error} the problem a
+     * registered store reports for a metadata error.
+     */
+    record Inspection(InspectionKind kind, @Nullable String detail, RootResolution.@Nullable Problem error) {
+        static Inspection of(InspectionKind kind, @Nullable String detail) {
+            return new Inspection(kind, detail, null);
         }
+
+        static Inspection error(RootResolution.Problem problem) {
+            return new Inspection(InspectionKind.METADATA_ERROR, problem.message(), problem);
+        }
+    }
+
+    static Inspection inspect(String id, Path storeRoot) {
+        Path metadata = storeRoot.resolve(STORE_METADATA);
+        if (!Files.isRegularFile(metadata)) return Inspection.of(InspectionKind.METADATA_MISSING, null);
         Object raw;
         try {
             raw = com.johnnyblabs.openspec.util.CliYaml.load(Files.readString(metadata));
         } catch (Exception e) {
-            return invalidMetadata(String.valueOf(e.getMessage()));
+            return Inspection.error(invalidMetadata(String.valueOf(e.getMessage())));
         }
         String schema = metadataSchemaProblem(raw);
-        if (schema != null) return invalidMetadata(schema);
+        if (schema != null) return Inspection.error(invalidMetadata(schema));
         String actual = String.valueOf(((Map<?, ?>) raw).get("id"));
         RootResolution.Problem idProblem = storeIdProblem(actual);
-        if (idProblem != null) return idProblem;
-        if (!id.equals(actual)) {
-            return new RootResolution.Problem("store_identity_mismatch",
-                    "Store '" + id + "' metadata id '" + actual + "' does not match its registered id. " + doctorFix(id),
-                    doctorFix(id));
-        }
+        if (idProblem != null) return Inspection.error(idProblem);
+        if (!id.equals(actual)) return Inspection.of(InspectionKind.ID_MISMATCH, actual);
         String health = healthProblem(storeRoot);
-        return health == null ? null : unhealthy(id, storeRoot.toString(), health);
+        return health == null ? Inspection.of(InspectionKind.OK, null) : Inspection.of(InspectionKind.UNHEALTHY, health);
     }
 
     private static RootResolution.Problem invalidMetadata(String detail) {
@@ -315,23 +570,44 @@ public final class RootResolver {
      * A project config's {@code store:} key, read as upstream's {@code readStorePointer} does: from 2.3.0 without the
      * config's top-level {@code lifecycle:} block, so a YAML problem only the block holds leaves the pointer readable.
      */
-    record Pointer(@Nullable Path file, @Nullable String value, @Nullable String malformed) {
-        static final Pointer NONE = new Pointer(null, null, null);
+    record Pointer(@Nullable Path file, @Nullable String value, @Nullable String malformed, @Nullable String checkout) {
+        static final Pointer NONE = new Pointer(null, null, null, null);
+
+        Pointer(@Nullable Path file, @Nullable String value, @Nullable String malformed) {
+            this(file, value, malformed, null);
+        }
     }
 
+    static final String UNPARSEABLE = "unparseable";
+    static final String NON_STRING = "non_string";
+    static final String INVALID_MAP = "invalid_map";
+
+    /**
+     * From 2.4.0 the value is read as {@code parseStoreDeclaration} reads it: an id, or a strict map of a string
+     * {@code id} and an optional {@code checkout} of {@code shared} or {@code dedicated}. Before, only an id.
+     */
     static Pointer readPointer(@Nullable Path config, @Nullable String release) {
         if (config == null) return Pointer.NONE;
         Object raw;
         try {
             raw = ConfigYaml.load(Files.readString(config), ValidationRelease.readsLifecycleApart(release));
         } catch (Exception e) {
-            return new Pointer(config, null, "unparseable");
+            return new Pointer(config, null, UNPARSEABLE);
         }
         if (!(raw instanceof Map<?, ?> map)) return new Pointer(config, null, null);
         Object value = map.get("store");
         if (value == null && !map.containsKey("store")) return new Pointer(config, null, null);
         if (value instanceof String s) return new Pointer(config, s, null);
-        return new Pointer(config, null, "non_string");
+        if (!has(release, STORE_CHECKOUTS) || !(value instanceof Map<?, ?> declaration)) {
+            return new Pointer(config, null, NON_STRING);
+        }
+        Object checkout = declaration.get("checkout");
+        boolean onlyKnownKeys = declaration.keySet().stream().allMatch(k -> "id".equals(k) || "checkout".equals(k));
+        if (!(declaration.get("id") instanceof String id) || !onlyKnownKeys
+                || (declaration.containsKey("checkout") && !SHARED.equals(checkout) && !DEDICATED.equals(checkout))) {
+            return new Pointer(config, null, INVALID_MAP);
+        }
+        return new Pointer(config, id, null, (String) checkout);
     }
 
     /** The global config's {@code defaultStore}, or {@code null} when unset, empty or unreadable. */

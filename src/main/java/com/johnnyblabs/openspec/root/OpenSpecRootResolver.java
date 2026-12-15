@@ -178,7 +178,15 @@ public final class OpenSpecRootResolver implements Disposable {
         // Load both into the file system so a later edit raises an event.
         lfs.refreshAndFindFileByNioFile(registry);
         lfs.refreshAndFindFileByNioFile(globalConfig);
-        updateWatches(lfs, base, openspecDir, registry, globalConfig);
+        // A dedicated checkout's binding: load its folder, so binding or unbinding raises an event.
+        Path localState = resolution.dedicatedProject() == null ? null
+                : RootResolver.bindingFile(resolution.dedicatedProject()).getParent();
+        if (localState != null) {
+            lfs.refreshAndFindFileByNioFile(localState.getParent());
+            VirtualFile local = lfs.refreshAndFindFileByNioFile(localState);
+            if (local != null) local.getChildren();
+        }
+        updateWatches(lfs, base, openspecDir, registry, globalConfig, localState);
 
         // Decided here, off the UI thread: it canonicalizes the project path, which reads the disk, and editor hooks
         // ask for every file.
@@ -215,10 +223,11 @@ public final class OpenSpecRootResolver implements Disposable {
     }
 
     private void updateWatches(LocalFileSystem lfs, @Nullable String base, @Nullable Path openspecDir,
-                               Path registry, Path globalConfig) {
+                               Path registry, Path globalConfig, @Nullable Path localState) {
         String baseOpenspec = base == null ? null : sys(Path.of(base).resolve(RootResolver.OPENSPEC_DIR));
         String rootOpenspec = openspecDir == null ? null : sys(openspecDir);
-        watched = new Watched(baseOpenspec, rootOpenspec, sys(registry), sys(globalConfig));
+        watched = new Watched(baseOpenspec, rootOpenspec, sys(registry), sys(globalConfig),
+                localState == null ? null : sys(localState));
 
         List<String> recursive = new ArrayList<>();
         // The project is watched already; only a root outside it needs its own watch.
@@ -226,7 +235,12 @@ public final class OpenSpecRootResolver implements Disposable {
         if (rootOpenspec != null && (base == null || !openspecDir.startsWith(RootResolver.canonical(Path.of(base))))) {
             recursive.add(rootOpenspec);
         }
-        List<String> flat = List.of(sys(registry.getParent()), sys(globalConfig.getParent()));
+        List<String> flat = new ArrayList<>(List.of(sys(registry.getParent()), sys(globalConfig.getParent())));
+        // A dedicated checkout declared by a parent folder: its openspec/ (where .local appears) and .local itself.
+        if (localState != null && (base == null || !localState.startsWith(RootResolver.canonical(Path.of(base))))) {
+            flat.add(sys(localState.getParent()));
+            flat.add(sys(localState));
+        }
         synchronized (watchLock) {
             if (disposed) return;
             Set<LocalFileSystem.WatchRequest> before = watches;
@@ -288,14 +302,21 @@ public final class OpenSpecRootResolver implements Disposable {
     /**
      * The paths whose change re-resolves: {@code <project>/openspec} itself and its direct children (config, or a
      * {@code specs/}/{@code changes/} directory appearing), the resolved {@code openspec/} directory, the registry and
-     * the global config.
+     * the global config, and for a dedicated checkout the declaring project's {@code openspec/.local} folder and its
+     * direct children (the binding file).
      */
     record Watched(@Nullable String baseOpenspec, @Nullable String rootOpenspec, @Nullable String registry,
-                   @Nullable String globalConfig) {
-        static final Watched NONE = new Watched(null, null, null, null);
+                   @Nullable String globalConfig, @Nullable String localState) {
+        static final Watched NONE = new Watched(null, null, null, null, null);
+
+        Watched(@Nullable String baseOpenspec, @Nullable String rootOpenspec, @Nullable String registry,
+                @Nullable String globalConfig) {
+            this(baseOpenspec, rootOpenspec, registry, globalConfig, null);
+        }
 
         boolean matches(String path) {
             if (path.equals(registry) || path.equals(globalConfig)) return true;
+            if (localState != null && (path.equals(localState) || parentIs(path, localState))) return true;
             if (baseOpenspec != null && (path.equals(baseOpenspec) || parentIs(path, baseOpenspec))) return true;
             // A store's metadata appearing in specs/ or changes/ decides whether that folder is planning (from 1.13.1).
             if (baseOpenspec != null && isStoreMarker(path, baseOpenspec)) return true;

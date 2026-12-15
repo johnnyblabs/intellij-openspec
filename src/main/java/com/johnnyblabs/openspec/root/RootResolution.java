@@ -12,9 +12,19 @@ import java.nio.file.Path;
  * @param storeId the store id for a store-backed root
  * @param problem why a declared or default store could not be used; {@code null} when there is none to show
  * @param warning a non-fatal note, such as a {@code store:} pointer ignored next to a local planning tree
+ * @param binding the binding file a dedicated checkout resolved through (the CLI's {@code root.binding}, from 2.4.0)
+ * @param dedicatedProject the directory whose config declares a dedicated checkout, resolved or not: where the
+ *                         binding lives, so its changes re-resolve
  */
 public record RootResolution(@Nullable Path root, @Nullable Source source, @Nullable String storeId,
-                             @Nullable Problem problem, @Nullable String warning, @Nullable String ignoredStoreId) {
+                             @Nullable Problem problem, @Nullable String warning, @Nullable String ignoredStoreId,
+                             @Nullable Path binding, @Nullable Path dedicatedProject) {
+
+    /** A resolution that didn't come through a dedicated checkout. */
+    public RootResolution(@Nullable Path root, @Nullable Source source, @Nullable String storeId,
+                          @Nullable Problem problem, @Nullable String warning, @Nullable String ignoredStoreId) {
+        this(root, source, storeId, problem, warning, ignoredStoreId, null, null);
+    }
 
     /** A resolution with no ignored store pointer. */
     public RootResolution(@Nullable Path root, @Nullable Source source, @Nullable String storeId,
@@ -40,10 +50,24 @@ public record RootResolution(@Nullable Path root, @Nullable Source source, @Null
     /**
      * A reason a store root can't be used, with the CLI's diagnostic code. {@code storeId} names the store the
      * pointer or the global default asked for, when one did; the plugin's titles use it, the CLI's text doesn't.
+     * {@code recovery} is the CLI's (from 2.4.0): {@link #AGENT} when an agent may act on the fix, {@link #USER}
+     * when it must stop for the user, {@code null} when the CLI gives none.
      */
-    public record Problem(String code, String message, @Nullable String fix, @Nullable String storeId) {
+    public record Problem(String code, String message, @Nullable String fix, @Nullable String storeId,
+                          @Nullable String recovery) {
+        public static final String AGENT = "agent";
+        public static final String USER = "user";
+
+        public Problem(String code, String message, @Nullable String fix, @Nullable String storeId) {
+            this(code, message, fix, storeId, null);
+        }
+
         public Problem(String code, String message, @Nullable String fix) {
-            this(code, message, fix, null);
+            this(code, message, fix, null, null);
+        }
+
+        public boolean agentRecovery() {
+            return AGENT.equals(recovery);
         }
     }
 
@@ -53,6 +77,11 @@ public record RootResolution(@Nullable Path root, @Nullable Source source, @Null
 
     static RootResolution problem(Problem problem) {
         return new RootResolution(null, null, null, problem, null);
+    }
+
+    /** A dedicated checkout's problem: no root, and the declaring project whose binding to watch. */
+    static RootResolution dedicatedProblem(Problem problem, Path dedicatedProject) {
+        return new RootResolution(null, null, null, problem, null, null, null, dedicatedProject);
     }
 
     public boolean resolved() {
