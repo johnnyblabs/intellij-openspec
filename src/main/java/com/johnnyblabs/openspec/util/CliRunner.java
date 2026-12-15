@@ -10,6 +10,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -33,11 +35,12 @@ public final class CliRunner {
      * before any process starts.
      */
     public static CliResult run(Project project, int timeoutMs, CliArgs args) throws CliException {
-        GeneralCommandLine cmd = prepare(project.getService(CliDetectionService.class), project.getBasePath(), args);
+        CliDetectionService detection = project.getService(CliDetectionService.class);
+        GeneralCommandLine cmd = prepare(detection, project.getBasePath(), args);
 
         try {
             try {
-                return runProcess(cmd, timeoutMs);
+                return runProcess(cmd, timeoutMs, pendingDownloads(detection, args, cmd, project.getBasePath()));
             } finally {
                 afterFinishedRun(project, args);
             }
@@ -54,9 +57,10 @@ public final class CliRunner {
      */
     public static CliResult run(Project project, int timeoutMs, java.nio.file.Path workDir, CliArgs args)
             throws CliException {
-        GeneralCommandLine cmd = prepare(project.getService(CliDetectionService.class), workDir.toString(), args);
+        CliDetectionService detection = project.getService(CliDetectionService.class);
+        GeneralCommandLine cmd = prepare(detection, workDir.toString(), args);
         try {
-            return runProcess(cmd, timeoutMs);
+            return runProcess(cmd, timeoutMs, pendingDownloads(detection, args, cmd, workDir.toString()));
         } catch (CliException | com.intellij.openapi.progress.ProcessCanceledException e) {
             throw e;
         } catch (Exception e) {
@@ -70,6 +74,19 @@ public final class CliRunner {
      * stops the process and gets its {@code ProcessCanceledException}. Package-private for tests.
      */
     static CliResult runProcess(GeneralCommandLine cmd, int timeoutMs) throws Exception {
+        return runProcess(cmd, timeoutMs, List.of());
+    }
+
+    /**
+     * {@link #runProcess(GeneralCommandLine, int)} for a run that first downloads {@code downloads}, the linked git
+     * presets whose commit isn't on the machine yet ({@link PresetDownloads}). While any commit folder is missing, the
+     * timeout doesn't run: the wait ends when every folder exists, the process exits, or the CLI's own Git limits
+     * (each download's {@link PresetDownloads.Pending#limitMs}, and never less than {@code timeoutMs}) are spent. The
+     * timeout then counts from the moment the last folder appeared. The progress indicator's detail line shows the
+     * CLI's download line meanwhile, and gets its earlier text back afterwards.
+     */
+    static CliResult runProcess(GeneralCommandLine cmd, int timeoutMs, List<PresetDownloads.Pending> downloads)
+            throws Exception {
         Process process = cmd.createProcess();
         try {
             process.getOutputStream().close();
@@ -81,20 +98,119 @@ public final class CliRunner {
         CompletableFuture<String> stdoutFuture = drainStreamAsync(process.getInputStream());
         CompletableFuture<String> stderrFuture = drainStreamAsync(process.getErrorStream());
 
-        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs);
-        while (!process.waitFor(100, TimeUnit.MILLISECONDS)) {
-            try {
-                com.intellij.openapi.progress.ProgressManager.checkCanceled();
-            } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
-                destroyTree(process);
-                throw e;
+        long start = System.nanoTime();
+        long timeout = TimeUnit.MILLISECONDS.toNanos(timeoutMs);
+        List<PresetDownloads.Pending> waiting = new ArrayList<>(downloads);
+        long waitLimit = TimeUnit.MILLISECONDS.toNanos(Math.max(timeoutMs,
+                waiting.stream().mapToLong(PresetDownloads.Pending::limitMs).sum()));
+        long clockStart = start;
+        DownloadProgress progress = waiting.isEmpty() ? null : DownloadProgress.current();
+        try {
+            while (!process.waitFor(100, TimeUnit.MILLISECONDS)) {
+                try {
+                    com.intellij.openapi.progress.ProgressManager.checkCanceled();
+                } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+                    destroyTree(process);
+                    throw e;
+                }
+                long now = System.nanoTime();
+                if (!waiting.isEmpty()) {
+                    waiting.removeIf(d -> java.nio.file.Files.exists(d.folder()));
+                    if (waiting.isEmpty()) {
+                        clockStart = now;
+                        if (progress != null) progress.restore();
+                    } else if (now - start > waitLimit) {
+                        destroyTree(process);
+                        throw CliException.timeout(downloadTimeoutMessage(waiting.get(0).repo(),
+                                TimeUnit.NANOSECONDS.toSeconds(waitLimit)));
+                    } else {
+                        if (progress != null) progress.show(PresetDownloads.downloadLine(waiting.get(0).repo()));
+                        continue;
+                    }
+                }
+                if (now - clockStart > timeout) {
+                    destroyTree(process);
+                    throw CliException.timeout("OpenSpec CLI command timed out after " + (timeoutMs / 1000) + "s");
+                }
             }
-            if (System.nanoTime() > deadline) {
-                destroyTree(process);
-                throw CliException.timeout("OpenSpec CLI command timed out after " + (timeoutMs / 1000) + "s");
-            }
+        } finally {
+            if (progress != null) progress.restore();
         }
         return capturedResult(process.exitValue(), stdoutFuture.join(), stderrFuture.join());
+    }
+
+    /**
+     * The message for a run stopped while a preset download was still going: what happened, what the stop leaves, and
+     * the CLI's own fix for a download that fails ({@code dist/core/presets/download.js} {@code toPresetError}).
+     */
+    static String downloadTimeoutMessage(String repo, long seconds) {
+        return "OpenSpec CLI command timed out after " + seconds + "s while downloading the preset collection " + repo
+                + ". The next run starts the download again, and this one may have left a partial download in"
+                + " OpenSpec's data folder. Run openspec list somewhere with internet access, such as your own"
+                + " terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.";
+    }
+
+    /**
+     * The downloads a run of {@code args} makes first: none unless the release it follows gets presets ready for that
+     * command ({@link CliFlags#preparesPresets}); otherwise the pending git links of the root {@code root} gives for
+     * that release, under
+     * the CLI's data folder as the run's own environment places it.
+     */
+    static List<PresetDownloads.Pending> pendingDownloads(@Nullable CliDetectionService detection, CliArgs args,
+                                                          GeneralCommandLine cmd,
+                                                          @Nullable String workDir) {
+        try {
+            String version = resolveFor(detection, args).version();
+            if (!CliFlags.preparesPresets(args.command(), version)) return List.of();
+            Map<String, String> env = cmd.getEffectiveEnvironment();
+            boolean windows = com.intellij.openapi.util.SystemInfo.isWindows;
+            String home = env.get(windows ? "USERPROFILE" : "HOME");
+            com.johnnyblabs.openspec.coordination.CoordinationPaths paths = com.johnnyblabs.openspec.coordination
+                    .CoordinationPaths.resolve(env::get, windows, home != null ? home : System.getProperty("user.home"));
+            if (workDir == null) return List.of();
+            java.nio.file.Path dir = java.nio.file.Path.of(workDir);
+            // The store registry and the downloads both under the data folder the run's environment gives the CLI.
+            var host = com.johnnyblabs.openspec.root.RootResolver.Inputs.host(version, dir);
+            java.nio.file.Path root = com.johnnyblabs.openspec.root.RootResolver.resolve(dir,
+                    new com.johnnyblabs.openspec.root.RootResolver.Inputs(host.globalConfigFile(), paths, version)).root();
+            return PresetDownloads.pending(root, paths.globalDataDir());
+        } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+            throw e;
+        } catch (Exception e) {
+            // Finding the downloads is best effort: without it, the run has the plain timeout, as before 2.4.
+            com.intellij.openapi.diagnostic.Logger.getInstance(CliRunner.class)
+                    .warn("Couldn't read the linked presets for " + args.command(), e);
+            return List.of();
+        }
+    }
+
+    /** The running task's detail line while it waits for a download, and the text it held before. */
+    private static final class DownloadProgress {
+        private final com.intellij.openapi.progress.ProgressIndicator indicator;
+        private final @Nullable String before;
+        private boolean shown;
+
+        private DownloadProgress(com.intellij.openapi.progress.ProgressIndicator indicator) {
+            this.indicator = indicator;
+            this.before = indicator.getText2();
+        }
+
+        static @Nullable DownloadProgress current() {
+            if (ApplicationManager.getApplication() == null) return null;
+            com.intellij.openapi.progress.ProgressIndicator indicator =
+                    com.intellij.openapi.progress.ProgressManager.getInstance().getProgressIndicator();
+            return indicator == null ? null : new DownloadProgress(indicator);
+        }
+
+        void show(String line) {
+            if (!line.equals(indicator.getText2())) indicator.setText2(line);
+            shown = true;
+        }
+
+        void restore() {
+            if (shown) indicator.setText2(before);
+            shown = false;
+        }
     }
 
     /**

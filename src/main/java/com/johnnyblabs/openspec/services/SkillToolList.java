@@ -49,7 +49,7 @@ public final class SkillToolList {
     }
 
     /** JavaScript's {@code String.prototype.trim()}. */
-    static String jsTrim(String s) {
+    public static String jsTrim(String s) {
         return JS_TRIM.matcher(s).replaceAll("");
     }
 

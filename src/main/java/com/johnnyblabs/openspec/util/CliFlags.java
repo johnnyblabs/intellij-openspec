@@ -36,20 +36,26 @@ public final class CliFlags {
 
     private static final Map<String, Range> COMMANDS = new LinkedHashMap<>();
     private static final Map<String, Map<String, Flag>> FLAGS = new LinkedHashMap<>();
+    /**
+     * The commands that get the root's linked presets ready before their own work, downloading any git commit that
+     * isn't on the machine yet, from the release given ({@code preparePresetsForRoot} in upstream's
+     * {@code dist/core/root-selection.js}). Held to the capture by {@code PresetDownloadContractTest}.
+     */
+    private static final Map<String, String> PREPARES_PRESETS = new LinkedHashMap<>();
 
     static {
         command("init", "1.3.0").value("--tools").value("--scope", "2.1.0");
         command("update", "1.3.0").flag("--dry-run", "1.15.0").flag("--json", "1.15.0").flag("--force");
-        command("validate", "1.3.0").flag("--all").value("--type").flag("--json").flag("--strict");
-        command("show", "1.3.0").value("--type").flag("--json");
-        command("archive", "1.3.0").flag("--yes").flag("--json", "1.5.0").flag("--skip-specs").flag("--no-validate");
+        command("validate", "1.3.0").preparesPresets("2.4.0").flag("--all").value("--type").flag("--json").flag("--strict");
+        command("show", "1.3.0").preparesPresets("2.4.0").value("--type").flag("--json");
+        command("archive", "1.3.0").preparesPresets("2.4.0").flag("--yes").flag("--json", "1.5.0").flag("--skip-specs").flag("--no-validate");
         // `list --specs` accepts --json from 1.3.0 but prints text before 1.7.0 (1.3.0: "Specs:" lines, exit 0). Safe:
         // ExploreContextService.LIST_SPECS_FLOOR (1.7.0) routes older releases to its own file walk instead.
-        command("list", "1.3.0").flag("--specs").flag("--json");
-        command("status", "1.3.0").value("--change").flag("--json");
-        command("instructions", "1.3.0").value("--change").value("--schema").flag("--json").value("--preset", "2.4.0");
-        command("new change", "1.3.0").value("--schema").value("--preset", "2.4.0");
-        command("schemas", "1.3.0").flag("--json");
+        command("list", "1.3.0").preparesPresets("2.4.0").flag("--specs").flag("--json");
+        command("status", "1.3.0").preparesPresets("2.4.0").value("--change").flag("--json");
+        command("instructions", "1.3.0").preparesPresets("2.4.0").value("--change").value("--schema").flag("--json").value("--preset", "2.4.0");
+        command("new change", "1.3.0").preparesPresets("2.4.0").value("--schema").value("--preset", "2.4.0");
+        command("schemas", "1.3.0").preparesPresets("2.4.0").flag("--json");
         command("templates", "1.3.0").value("--schema").flag("--json");
         command("schema fork", "1.3.0").flag("--json");
         command("schema init", "1.3.0").flag("--json").flag("--no-default").value("--description").value("--artifacts");
@@ -78,7 +84,7 @@ public final class CliFlags {
         command("workset remove", "1.5.0").flag("--yes").flag("--json");
         command("doctor", "1.5.0").value("--store").flag("--json");
 
-        command("lifecycle actions", "2.3.0").flag("--json");
+        command("lifecycle actions", "2.3.0").preparesPresets("2.4.0").flag("--json");
     }
 
     private CliFlags() {
@@ -87,6 +93,20 @@ public final class CliFlags {
     /** Every command the plugin runs, by its path ({@code "schema init"}). */
     public static Map<String, Range> commands() {
         return Collections.unmodifiableMap(COMMANDS);
+    }
+
+    /**
+     * Whether {@code command} downloads the root's linked git presets first on {@code version}; a null version stands
+     * for "newer than any known release", as in {@link Range#includes}.
+     */
+    public static boolean preparesPresets(String command, @Nullable String version) {
+        String since = PREPARES_PRESETS.get(command);
+        return since != null && new Range(since, null).includes(version);
+    }
+
+    /** The commands that download linked presets first on some release, with that release. */
+    public static Map<String, String> presetPreparingCommands() {
+        return Collections.unmodifiableMap(PREPARES_PRESETS);
     }
 
     /** The flags the plugin passes to {@code command}, keyed with their dashes ({@code "--json"}); empty if none. */
@@ -107,6 +127,12 @@ public final class CliFlags {
 
     /** Adds flags to one command; a flag's releases default to the command's. */
     private record Entry(String path, Range range) {
+        /** The command downloads the root's linked presets first, from {@code since}. */
+        Entry preparesPresets(String since) {
+            PREPARES_PRESETS.put(path, since);
+            return this;
+        }
+
         Entry flag(String name) {
             return add(name, range, false);
         }

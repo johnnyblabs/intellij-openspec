@@ -7,21 +7,21 @@
 
 ## 2. Implementation
 
-- [ ] 2.1 `CliFlags`: record which commands get presets ready, from 2.4.0
-- [ ] 2.2 Read the root's git links (repo and full sha, in order) and each commit folder as `presetCollectionDir` names it, under the data folder of the run's environment
-- [ ] 2.3 `CliRunner`: for such a command on 2.4.0+, start the timeout once every pending folder exists, bounded per download by 5 or 6 × 120 s; show the CLI's download line as progress text and restore the earlier text
-- [ ] 2.4 A run stopped while a folder is missing gets a message naming the collection, the restart, the partial download, and the CLI's fix
-- [ ] 2.5 Runs in another working directory (the archive preview copy) read the root resolved from that directory
+- [x] 2.1 `CliFlags`: record which commands get presets ready, from 2.4.0
+- [x] 2.2 Read the root's git links (repo and full sha, in order) and each commit folder as `presetCollectionDir` names it, under the data folder of the run's environment
+- [x] 2.3 `CliRunner`: for such a command on 2.4.0+, start the timeout once every pending folder exists, bounded per download by 5 or 6 × 120 s; show the CLI's download line as progress text and restore the earlier text
+- [x] 2.4 A run stopped while a folder is missing gets a message naming the collection, the restart, the partial download, and the CLI's fix
+- [x] 2.5 Runs in another working directory (the archive preview copy) read the root resolved from that directory
 
 ## 3. Tests
 
-- [ ] 3.1 Contract test (`cliFixtureTest`): the folder path of every captured link, the download line, refused links make no folder, the catalog's record against the captured commands, nothing on 2.3.0
-- [ ] 3.2 Runner tests with a stub child process: a slow download completes; the timeout counts from the folder; a present folder keeps the plain timeout; the bound still stops; two pending wait for both; the message; the progress text
-- [ ] 3.3 Platform tests: 2.3.0 keeps the plain timeout, 2.4.0 waits, `doctor` doesn't, a store root's links are read, the preview copy's root is read
+- [x] 3.1 Contract test (`cliFixtureTest`): the folder path of every captured link, the download line, refused links make no folder, the catalog's record against the captured commands, nothing on 2.3.0
+- [x] 3.2 Runner tests with a stub child process: a slow download completes; the timeout counts from the folder; a present folder keeps the plain timeout; the bound still stops; two pending wait for both; the message; the progress text
+- [x] 3.3 Platform tests: 2.3.0 keeps the plain timeout, 2.4.0 waits, `doctor` doesn't, a store root's links are read, the preview copy's root is read
 - [ ] 3.4 Mutations through `scripts/mutation-check.py`; record any survivor's reason here
 
 ## 4. Docs and review
 
-- [ ] 4.1 `docs/feature-reference.md` (drop the timeout note), `docs/cli-parity.md`, `CHANGELOG.md`
+- [x] 4.1 `docs/feature-reference.md` (drop the timeout note), `docs/cli-parity.md`, `CHANGELOG.md`
 - [ ] 4.2 `change-review pr`; fix or record each finding here
 - [ ] 4.3 Full build and `openspec validate --all --strict`
