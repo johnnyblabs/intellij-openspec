@@ -224,6 +224,7 @@ class RootResolverTest {
 
         assertEquals("store_checkout_unbound", r.problem().code());
         assertEquals(RootResolution.Problem.AGENT, r.problem().recovery());
+        assertEquals(w.resolve("app"), r.dedicatedProject(), "unbound still names its project, whose binding is watched");
     }
 
     @Test

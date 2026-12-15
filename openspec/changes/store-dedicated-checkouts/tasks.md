@@ -55,7 +55,7 @@
     - jetbrains-platform-guru: no new platform API beyond the clipboard (`CopyPasteManager`, long-standing);
     - Direct API provider check: no provider;
     - the workflow ↔ UI parity audit: no workflow-bound action.
-- [ ] 5.2 `change-review pr`, mutations through `scripts/mutation-check.py`
+- [x] 5.2 `change-review pr`, mutations through `scripts/mutation-check.py`
   - openspec-guru, the CLI-fidelity audit of the code:
     - fixed: inspections, annotators and line markers didn't consult `.local/` (they check file names only), so the CHANGELOG's claim was false. They now share `OpenSpecFileUtil.isLocalState`, and a platform test runs the spec inspection on both sides;
     - fixed: a `.local/` the user can't read was read as no binding, which tells the agent to create a checkout. The CLI reports it unreadable (recovery `user`); captured as `binding-folder-unreadable` and replayed with the same permission;
@@ -69,4 +69,5 @@
     - the `.local/` inspection finding, as above.
   - intellij-code-reviewer: no platform findings. Not covered by a test: an external `openspec store bind` creating `.local/` (the platform test writes through the VFS); left to the manual run with uiSmoke.
   - test-engineer AUDIT: the card's Copy Fix and the hint's tooltip now tested from a real resolution; the parent-folder watch roots and the `.local` boundary unit-tested; the binding's one-line YAML error checked to its closing `).`; the fixtures README's stale known-gap line fixed. `bind.json` stays evidence only.
-- [ ] 5.3 The full build and `openspec validate --all --strict`
+  - Mutations: 29 through `scripts/mutation-check.py`, 27 killed. `unbound-no-watch-project` survived until `RootResolverTest` asserted an unbound result's project (then killed). `yaml-error-full` was equivalent: `CliYaml` already gives a parse error's first line, so `RootResolver`'s own trim was removed.
+- [x] 5.3 The full build and `openspec validate --all --strict`

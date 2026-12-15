@@ -293,9 +293,8 @@ public final class RootResolver {
         try {
             raw = com.johnnyblabs.openspec.util.CliYaml.load(text);
         } catch (RuntimeException e) {
-            String message = String.valueOf(e.getMessage());
-            int nl = message.indexOf('\n');
-            return Binding.unreadable(nl < 0 ? message : message.substring(0, nl));
+            // CliYaml gives the parser's first line, as the CLI's message carries one.
+            return Binding.unreadable(String.valueOf(e.getMessage()));
         }
         if (!(raw instanceof Map<?, ?> map) || nonEmpty(map.get("store")) == null || nonEmpty(map.get("path")) == null
                 || nonEmpty(map.get("project")) == null) {
