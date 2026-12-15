@@ -1,0 +1,1166 @@
+{
+  "version": "1.3.0",
+  "integrity": "sha512-+4I7cV9CohpfILW8Mqj9xOET74F0wSczrpTbCLe9bwJbqg3krC3PC6/YQDR+CuPMjLMbQhPZtLat6YYCoBAXwA==",
+  "layouts": [
+    {
+      "name": "no-store-changes",
+      "config": "context: A demo project\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-no-store-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-no-store-changes'...\n✔ Created change 'add-no-store-changes' at openspec/changes/add-no-store-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-no-store-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-no-store-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "no-store-config-only",
+      "config": "context: A demo project\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-no-store-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-no-store-config-only'...\n✔ Created change 'add-no-store-config-only' at openspec/changes/add-no-store-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-no-store-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-no-store-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-changes",
+      "config": "store: demo\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-string-changes'...\n✔ Created change 'add-string-changes' at openspec/changes/add-string-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-specs",
+      "config": "store: demo\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-string-specs'...\n✔ Created change 'add-string-specs' at openspec/changes/add-string-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-config-only",
+      "config": "store: demo\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-string-config-only'...\n✔ Created change 'add-string-config-only' at openspec/changes/add-string-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-unregistered-changes",
+      "config": "store: ghost\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-unregistered-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-string-unregistered-changes'...\n✔ Created change 'add-string-unregistered-changes' at openspec/changes/add-string-unregistered-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-unregistered-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-unregistered-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-unregistered-specs",
+      "config": "store: ghost\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-unregistered-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-string-unregistered-specs'...\n✔ Created change 'add-string-unregistered-specs' at openspec/changes/add-string-unregistered-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-unregistered-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-unregistered-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-unregistered-config-only",
+      "config": "store: ghost\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-unregistered-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-string-unregistered-config-only'...\n✔ Created change 'add-string-unregistered-config-only' at openspec/changes/add-string-unregistered-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-unregistered-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-unregistered-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-changes",
+      "config": "store:\n  id: demo\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-changes'...\n✔ Created change 'add-map-changes' at openspec/changes/add-map-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-specs",
+      "config": "store:\n  id: demo\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-specs'...\n✔ Created change 'add-map-specs' at openspec/changes/add-map-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-config-only",
+      "config": "store:\n  id: demo\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-config-only'...\n✔ Created change 'add-map-config-only' at openspec/changes/add-map-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-dedicated-changes",
+      "config": "store:\n  id: demo\n  checkout: dedicated\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-dedicated-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-dedicated-changes'...\n✔ Created change 'add-map-dedicated-changes' at openspec/changes/add-map-dedicated-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-dedicated-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-dedicated-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-dedicated-specs",
+      "config": "store:\n  id: demo\n  checkout: dedicated\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-dedicated-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-dedicated-specs'...\n✔ Created change 'add-map-dedicated-specs' at openspec/changes/add-map-dedicated-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-dedicated-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-dedicated-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-dedicated-config-only",
+      "config": "store:\n  id: demo\n  checkout: dedicated\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-dedicated-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-dedicated-config-only'...\n✔ Created change 'add-map-dedicated-config-only' at openspec/changes/add-map-dedicated-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-dedicated-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-dedicated-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-unknown-key-changes",
+      "config": "store:\n  id: demo\n  extra: 1\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-unknown-key-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-unknown-key-changes'...\n✔ Created change 'add-map-unknown-key-changes' at openspec/changes/add-map-unknown-key-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-unknown-key-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-unknown-key-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-unknown-key-specs",
+      "config": "store:\n  id: demo\n  extra: 1\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-unknown-key-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-unknown-key-specs'...\n✔ Created change 'add-map-unknown-key-specs' at openspec/changes/add-map-unknown-key-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-unknown-key-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-unknown-key-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-unknown-key-config-only",
+      "config": "store:\n  id: demo\n  extra: 1\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-unknown-key-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-unknown-key-config-only'...\n✔ Created change 'add-map-unknown-key-config-only' at openspec/changes/add-map-unknown-key-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-unknown-key-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-unknown-key-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "number-changes",
+      "config": "store: 42\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-number-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-number-changes'...\n✔ Created change 'add-number-changes' at openspec/changes/add-number-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-number-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-number-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "number-specs",
+      "config": "store: 42\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-number-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-number-specs'...\n✔ Created change 'add-number-specs' at openspec/changes/add-number-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-number-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-number-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "number-config-only",
+      "config": "store: 42\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-number-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-number-config-only'...\n✔ Created change 'add-number-config-only' at openspec/changes/add-number-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-number-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-number-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "list-changes",
+      "config": "store: [a, b]\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-list-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-list-changes'...\n✔ Created change 'add-list-changes' at openspec/changes/add-list-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-list-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-list-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "list-specs",
+      "config": "store: [a, b]\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-list-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-list-specs'...\n✔ Created change 'add-list-specs' at openspec/changes/add-list-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-list-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-list-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "list-config-only",
+      "config": "store: [a, b]\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-list-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-list-config-only'...\n✔ Created change 'add-list-config-only' at openspec/changes/add-list-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-list-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-list-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "null-changes",
+      "config": "store:\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-null-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-null-changes'...\n✔ Created change 'add-null-changes' at openspec/changes/add-null-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-null-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-null-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "null-specs",
+      "config": "store:\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-null-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-null-specs'...\n✔ Created change 'add-null-specs' at openspec/changes/add-null-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-null-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-null-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "null-config-only",
+      "config": "store:\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-null-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-null-config-only'...\n✔ Created change 'add-null-config-only' at openspec/changes/add-null-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-null-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-null-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "empty-string-changes",
+      "config": "store: \"\"\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-empty-string-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-empty-string-changes'...\n✔ Created change 'add-empty-string-changes' at openspec/changes/add-empty-string-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-empty-string-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-empty-string-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "empty-string-specs",
+      "config": "store: \"\"\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-empty-string-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-empty-string-specs'...\n✔ Created change 'add-empty-string-specs' at openspec/changes/add-empty-string-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-empty-string-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-empty-string-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "empty-string-config-only",
+      "config": "store: \"\"\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-empty-string-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-empty-string-config-only'...\n✔ Created change 'add-empty-string-config-only' at openspec/changes/add-empty-string-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-empty-string-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-empty-string-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "beside-lifecycle-changes",
+      "config": "store: demo\nlifecycle:\n  actions: *nope\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-beside-lifecycle-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-beside-lifecycle-changes'...\nFailed to parse openspec/config.yaml: ReferenceError: Unresolved alias (the anchor must be set before the alias): nope\n    at Alias.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/Alias.js:79:19)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Object.addPairToJSMap (<INSTALL>/node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34)\n    at YAMLMap.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/YAMLMap.js:124:28)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Object.addPairToJSMap (<INSTALL>/node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34)\n    at YAMLMap.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/YAMLMap.js:124:28)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Document.toJS (<INSTALL>/node_modules/yaml/dist/doc/Document.js:302:26)\n    at parse (<INSTALL>/node_modules/yaml/dist/public-api.js:78:16)\n✔ Created change 'add-beside-lifecycle-changes' at openspec/changes/add-beside-lifecycle-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-beside-lifecycle-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-beside-lifecycle-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "beside-lifecycle-specs",
+      "config": "store: demo\nlifecycle:\n  actions: *nope\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-beside-lifecycle-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-beside-lifecycle-specs'...\nFailed to parse openspec/config.yaml: ReferenceError: Unresolved alias (the anchor must be set before the alias): nope\n    at Alias.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/Alias.js:79:19)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Object.addPairToJSMap (<INSTALL>/node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34)\n    at YAMLMap.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/YAMLMap.js:124:28)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Object.addPairToJSMap (<INSTALL>/node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34)\n    at YAMLMap.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/YAMLMap.js:124:28)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Document.toJS (<INSTALL>/node_modules/yaml/dist/doc/Document.js:302:26)\n    at parse (<INSTALL>/node_modules/yaml/dist/public-api.js:78:16)\n✔ Created change 'add-beside-lifecycle-specs' at openspec/changes/add-beside-lifecycle-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-beside-lifecycle-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-beside-lifecycle-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "beside-lifecycle-config-only",
+      "config": "store: demo\nlifecycle:\n  actions: *nope\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-beside-lifecycle-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-beside-lifecycle-config-only'...\nFailed to parse openspec/config.yaml: ReferenceError: Unresolved alias (the anchor must be set before the alias): nope\n    at Alias.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/Alias.js:79:19)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Object.addPairToJSMap (<INSTALL>/node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34)\n    at YAMLMap.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/YAMLMap.js:124:28)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Object.addPairToJSMap (<INSTALL>/node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34)\n    at YAMLMap.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/YAMLMap.js:124:28)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Document.toJS (<INSTALL>/node_modules/yaml/dist/doc/Document.js:302:26)\n    at parse (<INSTALL>/node_modules/yaml/dist/public-api.js:78:16)\n✔ Created change 'add-beside-lifecycle-config-only' at openspec/changes/add-beside-lifecycle-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-beside-lifecycle-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-beside-lifecycle-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-specs-store-metadata",
+      "config": "store: demo\n",
+      "planning": "specs+metadata",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-specs-store-metadata"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-string-specs-store-metadata'...\n✔ Created change 'add-string-specs-store-metadata' at openspec/changes/add-string-specs-store-metadata/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-specs-store-metadata",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-specs-store-metadata\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-changes-store-metadata",
+      "config": "store: demo\n",
+      "planning": "changes+metadata",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-changes-store-metadata"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-string-changes-store-metadata'...\n✔ Created change 'add-string-changes-store-metadata' at openspec/changes/add-string-changes-store-metadata/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-changes-store-metadata",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-changes-store-metadata\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "schema-null-changes",
+      "config": "schema:\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-null-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-schema-null-changes'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-null-changes' at openspec/changes/add-schema-null-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-null-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-null-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "schema-empty-changes",
+      "config": "schema: \"\"\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-empty-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-schema-empty-changes'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-empty-changes' at openspec/changes/add-schema-empty-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-empty-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-empty-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "schema-number-changes",
+      "config": "schema: 3\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-number-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-schema-number-changes'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-number-changes' at openspec/changes/add-schema-number-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-number-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-number-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "schema-store-flow-changes",
+      "config": "schema: store-flow\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-store-flow-changes"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "- Creating change 'add-schema-store-flow-changes'...\n✖ Failed to create change 'add-schema-store-flow-changes'\n✖ Error: Unknown schema 'store-flow'. Available: spec-driven"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-store-flow-changes",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "- Loading change status...\n✖ Error: Change 'add-schema-store-flow-changes' not found. No changes exist. Create one with: openspec new change <name>"
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "schema-empty-pointer-config-only",
+      "config": "schema: \"\"\nstore: demo\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-empty-pointer-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-schema-empty-pointer-config-only'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-empty-pointer-config-only' at openspec/changes/add-schema-empty-pointer-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-empty-pointer-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-empty-pointer-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "schema-empty-pointer-changes",
+      "config": "schema: \"\"\nstore: demo\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-empty-pointer-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-schema-empty-pointer-changes'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-empty-pointer-changes' at openspec/changes/add-schema-empty-pointer-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-empty-pointer-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-empty-pointer-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        }
+      ],
+      "change_in": "project"
+    }
+  ]
+}

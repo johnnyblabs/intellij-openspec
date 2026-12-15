@@ -1,0 +1,1166 @@
+{
+  "version": "1.13.1",
+  "integrity": "sha512-UHJSV2n6ohjfRaJLvi526avOohFS/orCjM+7JPgvDzuEJbCCkykKfP2fp3gcsvthDLeWolMRT5JAE08MSPnr8Q==",
+  "layouts": [
+    {
+      "name": "no-store-changes",
+      "config": "context: A demo project\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-no-store-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-no-store-changes' at openspec/changes/add-no-store-changes/\nSchema: spec-driven\nNext: openspec status --change add-no-store-changes",
+          "stderr": "- Creating change 'add-no-store-changes' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-no-store-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-no-store-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/no-store-changes\",\n    \"changesDir\": \"<W>/no-store-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/no-store-changes/openspec/changes/add-no-store-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/no-store-changes/openspec/changes/add-no-store-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/no-store-changes/openspec/changes/add-no-store-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/no-store-changes/openspec/changes/add-no-store-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/no-store-changes/openspec/changes/add-no-store-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-no-store-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/no-store-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/no-store-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "no-store-config-only",
+      "config": "context: A demo project\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-no-store-config-only"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-no-store-config-only' at openspec/changes/add-no-store-config-only/\nSchema: spec-driven\nNext: openspec status --change add-no-store-config-only",
+          "stderr": "- Creating change 'add-no-store-config-only' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-no-store-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-no-store-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/no-store-config-only\",\n    \"changesDir\": \"<W>/no-store-config-only/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/no-store-config-only/openspec/changes/add-no-store-config-only\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/no-store-config-only/openspec/changes/add-no-store-config-only/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/no-store-config-only/openspec/changes/add-no-store-config-only/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/no-store-config-only/openspec/changes/add-no-store-config-only/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/no-store-config-only/openspec/changes/add-no-store-config-only/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-no-store-config-only\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/no-store-config-only\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/no-store-config-only\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-changes",
+      "config": "store: demo\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-string-changes' at openspec/changes/add-string-changes/\nSchema: spec-driven\nNext: openspec status --change add-string-changes",
+          "stderr": "Warning: <W>/string-changes/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.\n- Creating change 'add-string-changes' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/string-changes\",\n    \"changesDir\": \"<W>/string-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/string-changes/openspec/changes/add-string-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/string-changes/openspec/changes/add-string-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/string-changes/openspec/changes/add-string-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/string-changes/openspec/changes/add-string-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/string-changes/openspec/changes/add-string-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-string-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/string-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/string-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": "Warning: <W>/string-changes/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-specs",
+      "config": "store: demo\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-string-specs' at openspec/changes/add-string-specs/\nSchema: spec-driven\nNext: openspec status --change add-string-specs",
+          "stderr": "Warning: <W>/string-specs/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.\n- Creating change 'add-string-specs' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/string-specs\",\n    \"changesDir\": \"<W>/string-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/string-specs/openspec/changes/add-string-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/string-specs/openspec/changes/add-string-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/string-specs/openspec/changes/add-string-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/string-specs/openspec/changes/add-string-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/string-specs/openspec/changes/add-string-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-string-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/string-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/string-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": "Warning: <W>/string-specs/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-config-only",
+      "config": "store: demo\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-config-only"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-string-config-only' at <W>/stores/demo/openspec/changes/add-string-config-only/\nSchema: store-flow\nNext: openspec status --change add-string-config-only --store demo",
+          "stderr": "Using OpenSpec root: demo (<W>/stores/demo)\n- Creating change 'add-string-config-only' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-config-only\",\n  \"schemaName\": \"store-flow\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/stores/demo\",\n    \"changesDir\": \"<W>/stores/demo/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/stores/demo/openspec/changes/add-string-config-only\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-config-only/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-config-only/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-config-only/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-config-only/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-string-config-only\\\" --store demo --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/stores/demo\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/stores/demo\",\n    \"source\": \"declared\",\n    \"store_id\": \"demo\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "store"
+    },
+    {
+      "name": "string-unregistered-changes",
+      "config": "store: ghost\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-unregistered-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-string-unregistered-changes' at openspec/changes/add-string-unregistered-changes/\nSchema: spec-driven\nNext: openspec status --change add-string-unregistered-changes",
+          "stderr": "Warning: <W>/string-unregistered-changes/openspec/config.yaml declares store 'ghost', but this directory is a real OpenSpec root; the declaration is ignored.\n- Creating change 'add-string-unregistered-changes' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-unregistered-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-unregistered-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/string-unregistered-changes\",\n    \"changesDir\": \"<W>/string-unregistered-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/string-unregistered-changes/openspec/changes/add-string-unregistered-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/string-unregistered-changes/openspec/changes/add-string-unregistered-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/string-unregistered-changes/openspec/changes/add-string-unregistered-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/string-unregistered-changes/openspec/changes/add-string-unregistered-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/string-unregistered-changes/openspec/changes/add-string-unregistered-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-string-unregistered-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/string-unregistered-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/string-unregistered-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": "Warning: <W>/string-unregistered-changes/openspec/config.yaml declares store 'ghost', but this directory is a real OpenSpec root; the declaration is ignored."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-unregistered-specs",
+      "config": "store: ghost\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-unregistered-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-string-unregistered-specs' at openspec/changes/add-string-unregistered-specs/\nSchema: spec-driven\nNext: openspec status --change add-string-unregistered-specs",
+          "stderr": "Warning: <W>/string-unregistered-specs/openspec/config.yaml declares store 'ghost', but this directory is a real OpenSpec root; the declaration is ignored.\n- Creating change 'add-string-unregistered-specs' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-unregistered-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-unregistered-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/string-unregistered-specs\",\n    \"changesDir\": \"<W>/string-unregistered-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/string-unregistered-specs/openspec/changes/add-string-unregistered-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/string-unregistered-specs/openspec/changes/add-string-unregistered-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/string-unregistered-specs/openspec/changes/add-string-unregistered-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/string-unregistered-specs/openspec/changes/add-string-unregistered-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/string-unregistered-specs/openspec/changes/add-string-unregistered-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-string-unregistered-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/string-unregistered-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/string-unregistered-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": "Warning: <W>/string-unregistered-specs/openspec/config.yaml declares store 'ghost', but this directory is a real OpenSpec root; the declaration is ignored."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "string-unregistered-config-only",
+      "config": "store: ghost\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-unregistered-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Declared in <W>/string-unregistered-config-only/openspec/config.yaml: Unknown store 'ghost'. Registered stores: demo.\nFix: Register the store (openspec store register <path> --id ghost) or edit <W>/string-unregistered-config-only/openspec/config.yaml to name a registered store."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-unregistered-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"unknown_store\",\n      \"message\": \"Declared in <W>/string-unregistered-config-only/openspec/config.yaml: Unknown store 'ghost'. Registered stores: demo.\",\n      \"target\": \"store.id\",\n      \"fix\": \"Register the store (openspec store register <path> --id ghost) or edit <W>/string-unregistered-config-only/openspec/config.yaml to name a registered store.\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "map-changes",
+      "config": "store:\n  id: demo\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-changes' at openspec/changes/add-map-changes/\nSchema: spec-driven\nNext: openspec status --change add-map-changes",
+          "stderr": "- Creating change 'add-map-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-changes\",\n    \"changesDir\": \"<W>/map-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-changes/openspec/changes/add-map-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-changes/openspec/changes/add-map-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-changes/openspec/changes/add-map-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-changes/openspec/changes/add-map-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-changes/openspec/changes/add-map-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-specs",
+      "config": "store:\n  id: demo\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-specs' at openspec/changes/add-map-specs/\nSchema: spec-driven\nNext: openspec status --change add-map-specs",
+          "stderr": "- Creating change 'add-map-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-specs\",\n    \"changesDir\": \"<W>/map-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-specs/openspec/changes/add-map-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-specs/openspec/changes/add-map-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-specs/openspec/changes/add-map-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-specs/openspec/changes/add-map-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-specs/openspec/changes/add-map-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-config-only",
+      "config": "store:\n  id: demo\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/map-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/map-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/map-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "map-dedicated-changes",
+      "config": "store:\n  id: demo\n  checkout: dedicated\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-dedicated-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-dedicated-changes' at openspec/changes/add-map-dedicated-changes/\nSchema: spec-driven\nNext: openspec status --change add-map-dedicated-changes",
+          "stderr": "- Creating change 'add-map-dedicated-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-dedicated-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-dedicated-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-dedicated-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-dedicated-changes\",\n    \"changesDir\": \"<W>/map-dedicated-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-dedicated-changes/openspec/changes/add-map-dedicated-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-dedicated-changes/openspec/changes/add-map-dedicated-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-dedicated-changes/openspec/changes/add-map-dedicated-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-dedicated-changes/openspec/changes/add-map-dedicated-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-dedicated-changes/openspec/changes/add-map-dedicated-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-dedicated-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-dedicated-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-dedicated-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-dedicated-specs",
+      "config": "store:\n  id: demo\n  checkout: dedicated\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-dedicated-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-dedicated-specs' at openspec/changes/add-map-dedicated-specs/\nSchema: spec-driven\nNext: openspec status --change add-map-dedicated-specs",
+          "stderr": "- Creating change 'add-map-dedicated-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-dedicated-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-dedicated-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-dedicated-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-dedicated-specs\",\n    \"changesDir\": \"<W>/map-dedicated-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-dedicated-specs/openspec/changes/add-map-dedicated-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-dedicated-specs/openspec/changes/add-map-dedicated-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-dedicated-specs/openspec/changes/add-map-dedicated-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-dedicated-specs/openspec/changes/add-map-dedicated-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-dedicated-specs/openspec/changes/add-map-dedicated-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-dedicated-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-dedicated-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-dedicated-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-dedicated-config-only",
+      "config": "store:\n  id: demo\n  checkout: dedicated\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-dedicated-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/map-dedicated-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-dedicated-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-dedicated-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/map-dedicated-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/map-dedicated-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "map-unknown-key-changes",
+      "config": "store:\n  id: demo\n  extra: 1\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-unknown-key-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-unknown-key-changes' at openspec/changes/add-map-unknown-key-changes/\nSchema: spec-driven\nNext: openspec status --change add-map-unknown-key-changes",
+          "stderr": "- Creating change 'add-map-unknown-key-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-unknown-key-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-unknown-key-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-unknown-key-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-unknown-key-changes\",\n    \"changesDir\": \"<W>/map-unknown-key-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-unknown-key-changes/openspec/changes/add-map-unknown-key-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-unknown-key-changes/openspec/changes/add-map-unknown-key-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-unknown-key-changes/openspec/changes/add-map-unknown-key-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-unknown-key-changes/openspec/changes/add-map-unknown-key-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-unknown-key-changes/openspec/changes/add-map-unknown-key-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-unknown-key-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-unknown-key-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-unknown-key-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-unknown-key-specs",
+      "config": "store:\n  id: demo\n  extra: 1\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-unknown-key-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-unknown-key-specs' at openspec/changes/add-map-unknown-key-specs/\nSchema: spec-driven\nNext: openspec status --change add-map-unknown-key-specs",
+          "stderr": "- Creating change 'add-map-unknown-key-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-unknown-key-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-unknown-key-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-unknown-key-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-unknown-key-specs\",\n    \"changesDir\": \"<W>/map-unknown-key-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-unknown-key-specs/openspec/changes/add-map-unknown-key-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-unknown-key-specs/openspec/changes/add-map-unknown-key-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-unknown-key-specs/openspec/changes/add-map-unknown-key-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-unknown-key-specs/openspec/changes/add-map-unknown-key-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-unknown-key-specs/openspec/changes/add-map-unknown-key-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-unknown-key-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-unknown-key-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-unknown-key-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-unknown-key-config-only",
+      "config": "store:\n  id: demo\n  extra: 1\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-unknown-key-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/map-unknown-key-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-unknown-key-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-unknown-key-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/map-unknown-key-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/map-unknown-key-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "number-changes",
+      "config": "store: 42\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-number-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-number-changes' at openspec/changes/add-number-changes/\nSchema: spec-driven\nNext: openspec status --change add-number-changes",
+          "stderr": "- Creating change 'add-number-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/number-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-number-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-number-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/number-changes\",\n    \"changesDir\": \"<W>/number-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/number-changes/openspec/changes/add-number-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/number-changes/openspec/changes/add-number-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/number-changes/openspec/changes/add-number-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/number-changes/openspec/changes/add-number-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/number-changes/openspec/changes/add-number-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-number-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/number-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/number-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "number-specs",
+      "config": "store: 42\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-number-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-number-specs' at openspec/changes/add-number-specs/\nSchema: spec-driven\nNext: openspec status --change add-number-specs",
+          "stderr": "- Creating change 'add-number-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/number-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-number-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-number-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/number-specs\",\n    \"changesDir\": \"<W>/number-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/number-specs/openspec/changes/add-number-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/number-specs/openspec/changes/add-number-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/number-specs/openspec/changes/add-number-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/number-specs/openspec/changes/add-number-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/number-specs/openspec/changes/add-number-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-number-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/number-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/number-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "number-config-only",
+      "config": "store: 42\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-number-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/number-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/number-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-number-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/number-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/number-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "list-changes",
+      "config": "store: [a, b]\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-list-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-list-changes' at openspec/changes/add-list-changes/\nSchema: spec-driven\nNext: openspec status --change add-list-changes",
+          "stderr": "- Creating change 'add-list-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/list-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-list-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-list-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/list-changes\",\n    \"changesDir\": \"<W>/list-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/list-changes/openspec/changes/add-list-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/list-changes/openspec/changes/add-list-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/list-changes/openspec/changes/add-list-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/list-changes/openspec/changes/add-list-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/list-changes/openspec/changes/add-list-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-list-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/list-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/list-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "list-specs",
+      "config": "store: [a, b]\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-list-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-list-specs' at openspec/changes/add-list-specs/\nSchema: spec-driven\nNext: openspec status --change add-list-specs",
+          "stderr": "- Creating change 'add-list-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/list-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-list-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-list-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/list-specs\",\n    \"changesDir\": \"<W>/list-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/list-specs/openspec/changes/add-list-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/list-specs/openspec/changes/add-list-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/list-specs/openspec/changes/add-list-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/list-specs/openspec/changes/add-list-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/list-specs/openspec/changes/add-list-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-list-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/list-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/list-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "list-config-only",
+      "config": "store: [a, b]\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-list-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/list-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/list-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-list-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/list-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/list-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "null-changes",
+      "config": "store:\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-null-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-null-changes' at openspec/changes/add-null-changes/\nSchema: spec-driven\nNext: openspec status --change add-null-changes",
+          "stderr": "- Creating change 'add-null-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/null-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-null-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-null-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/null-changes\",\n    \"changesDir\": \"<W>/null-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/null-changes/openspec/changes/add-null-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/null-changes/openspec/changes/add-null-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/null-changes/openspec/changes/add-null-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/null-changes/openspec/changes/add-null-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/null-changes/openspec/changes/add-null-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-null-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/null-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/null-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "null-specs",
+      "config": "store:\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-null-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-null-specs' at openspec/changes/add-null-specs/\nSchema: spec-driven\nNext: openspec status --change add-null-specs",
+          "stderr": "- Creating change 'add-null-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/null-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-null-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-null-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/null-specs\",\n    \"changesDir\": \"<W>/null-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/null-specs/openspec/changes/add-null-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/null-specs/openspec/changes/add-null-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/null-specs/openspec/changes/add-null-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/null-specs/openspec/changes/add-null-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/null-specs/openspec/changes/add-null-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-null-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/null-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/null-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "null-config-only",
+      "config": "store:\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-null-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/null-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/null-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-null-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/null-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/null-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "empty-string-changes",
+      "config": "store: \"\"\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-empty-string-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-empty-string-changes' at openspec/changes/add-empty-string-changes/\nSchema: spec-driven\nNext: openspec status --change add-empty-string-changes",
+          "stderr": "Warning: <W>/empty-string-changes/openspec/config.yaml declares store '', but this directory is a real OpenSpec root; the declaration is ignored.\n- Creating change 'add-empty-string-changes' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-empty-string-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-empty-string-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/empty-string-changes\",\n    \"changesDir\": \"<W>/empty-string-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/empty-string-changes/openspec/changes/add-empty-string-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/empty-string-changes/openspec/changes/add-empty-string-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/empty-string-changes/openspec/changes/add-empty-string-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/empty-string-changes/openspec/changes/add-empty-string-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/empty-string-changes/openspec/changes/add-empty-string-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-empty-string-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/empty-string-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/empty-string-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": "Warning: <W>/empty-string-changes/openspec/config.yaml declares store '', but this directory is a real OpenSpec root; the declaration is ignored."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "empty-string-specs",
+      "config": "store: \"\"\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-empty-string-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-empty-string-specs' at openspec/changes/add-empty-string-specs/\nSchema: spec-driven\nNext: openspec status --change add-empty-string-specs",
+          "stderr": "Warning: <W>/empty-string-specs/openspec/config.yaml declares store '', but this directory is a real OpenSpec root; the declaration is ignored.\n- Creating change 'add-empty-string-specs' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-empty-string-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-empty-string-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/empty-string-specs\",\n    \"changesDir\": \"<W>/empty-string-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/empty-string-specs/openspec/changes/add-empty-string-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/empty-string-specs/openspec/changes/add-empty-string-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/empty-string-specs/openspec/changes/add-empty-string-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/empty-string-specs/openspec/changes/add-empty-string-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/empty-string-specs/openspec/changes/add-empty-string-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-empty-string-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/empty-string-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/empty-string-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": "Warning: <W>/empty-string-specs/openspec/config.yaml declares store '', but this directory is a real OpenSpec root; the declaration is ignored."
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "empty-string-config-only",
+      "config": "store: \"\"\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-empty-string-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Declared in <W>/empty-string-config-only/openspec/config.yaml: Store id must not be empty\nFix: Use kebab-case with lowercase letters, numbers, and single hyphen separators."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-empty-string-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_id\",\n      \"message\": \"Declared in <W>/empty-string-config-only/openspec/config.yaml: Store id must not be empty\",\n      \"target\": \"store.id\",\n      \"fix\": \"Use kebab-case with lowercase letters, numbers, and single hyphen separators.\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "beside-lifecycle-changes",
+      "config": "store: demo\nlifecycle:\n  actions: *nope\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-beside-lifecycle-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-beside-lifecycle-changes' at openspec/changes/add-beside-lifecycle-changes/\nSchema: spec-driven\nNext: openspec status --change add-beside-lifecycle-changes",
+          "stderr": "- Creating change 'add-beside-lifecycle-changes' with schema 'spec-driven'...\nWarning: could not parse <W>/beside-lifecycle-changes/openspec/config.yaml (Unresolved alias (the anchor must be set before the alias): nope); ignoring it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-beside-lifecycle-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-beside-lifecycle-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/beside-lifecycle-changes\",\n    \"changesDir\": \"<W>/beside-lifecycle-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/beside-lifecycle-changes/openspec/changes/add-beside-lifecycle-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/beside-lifecycle-changes/openspec/changes/add-beside-lifecycle-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/beside-lifecycle-changes/openspec/changes/add-beside-lifecycle-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/beside-lifecycle-changes/openspec/changes/add-beside-lifecycle-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/beside-lifecycle-changes/openspec/changes/add-beside-lifecycle-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-beside-lifecycle-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/beside-lifecycle-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/beside-lifecycle-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "beside-lifecycle-specs",
+      "config": "store: demo\nlifecycle:\n  actions: *nope\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-beside-lifecycle-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-beside-lifecycle-specs' at openspec/changes/add-beside-lifecycle-specs/\nSchema: spec-driven\nNext: openspec status --change add-beside-lifecycle-specs",
+          "stderr": "- Creating change 'add-beside-lifecycle-specs' with schema 'spec-driven'...\nWarning: could not parse <W>/beside-lifecycle-specs/openspec/config.yaml (Unresolved alias (the anchor must be set before the alias): nope); ignoring it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-beside-lifecycle-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-beside-lifecycle-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/beside-lifecycle-specs\",\n    \"changesDir\": \"<W>/beside-lifecycle-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/beside-lifecycle-specs/openspec/changes/add-beside-lifecycle-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/beside-lifecycle-specs/openspec/changes/add-beside-lifecycle-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/beside-lifecycle-specs/openspec/changes/add-beside-lifecycle-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/beside-lifecycle-specs/openspec/changes/add-beside-lifecycle-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/beside-lifecycle-specs/openspec/changes/add-beside-lifecycle-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-beside-lifecycle-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/beside-lifecycle-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/beside-lifecycle-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "beside-lifecycle-config-only",
+      "config": "store: demo\nlifecycle:\n  actions: *nope\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-beside-lifecycle-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/beside-lifecycle-config-only/openspec/config.yaml: the config file could not be read as YAML.\nFix: Fix the YAML syntax in <W>/beside-lifecycle-config-only/openspec/config.yaml."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-beside-lifecycle-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/beside-lifecycle-config-only/openspec/config.yaml: the config file could not be read as YAML.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Fix the YAML syntax in <W>/beside-lifecycle-config-only/openspec/config.yaml.\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "string-specs-store-metadata",
+      "config": "store: demo\n",
+      "planning": "specs+metadata",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-specs-store-metadata"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-string-specs-store-metadata' at <W>/stores/demo/openspec/changes/add-string-specs-store-metadata/\nSchema: store-flow\nNext: openspec status --change add-string-specs-store-metadata --store demo",
+          "stderr": "Using OpenSpec root: demo (<W>/stores/demo)\n- Creating change 'add-string-specs-store-metadata' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-specs-store-metadata",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-specs-store-metadata\",\n  \"schemaName\": \"store-flow\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/stores/demo\",\n    \"changesDir\": \"<W>/stores/demo/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/stores/demo/openspec/changes/add-string-specs-store-metadata\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-specs-store-metadata/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-specs-store-metadata/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-specs-store-metadata/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-specs-store-metadata/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-string-specs-store-metadata\\\" --store demo --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/stores/demo\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/stores/demo\",\n    \"source\": \"declared\",\n    \"store_id\": \"demo\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "store"
+    },
+    {
+      "name": "string-changes-store-metadata",
+      "config": "store: demo\n",
+      "planning": "changes+metadata",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-string-changes-store-metadata"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-string-changes-store-metadata' at <W>/stores/demo/openspec/changes/add-string-changes-store-metadata/\nSchema: store-flow\nNext: openspec status --change add-string-changes-store-metadata --store demo",
+          "stderr": "Using OpenSpec root: demo (<W>/stores/demo)\n- Creating change 'add-string-changes-store-metadata' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-string-changes-store-metadata",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-string-changes-store-metadata\",\n  \"schemaName\": \"store-flow\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/stores/demo\",\n    \"changesDir\": \"<W>/stores/demo/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/stores/demo/openspec/changes/add-string-changes-store-metadata\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-changes-store-metadata/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-changes-store-metadata/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-changes-store-metadata/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-string-changes-store-metadata/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-string-changes-store-metadata\\\" --store demo --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/stores/demo\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/stores/demo\",\n    \"source\": \"declared\",\n    \"store_id\": \"demo\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "store"
+    },
+    {
+      "name": "schema-null-changes",
+      "config": "schema:\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-null-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-schema-null-changes' at openspec/changes/add-schema-null-changes/\nSchema: spec-driven\nNext: openspec status --change add-schema-null-changes",
+          "stderr": "- Creating change 'add-schema-null-changes' with schema 'spec-driven'...\nInvalid 'schema' field in config (must be non-empty string)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-null-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-null-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/schema-null-changes\",\n    \"changesDir\": \"<W>/schema-null-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/schema-null-changes/openspec/changes/add-schema-null-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/schema-null-changes/openspec/changes/add-schema-null-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/schema-null-changes/openspec/changes/add-schema-null-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/schema-null-changes/openspec/changes/add-schema-null-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/schema-null-changes/openspec/changes/add-schema-null-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-schema-null-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/schema-null-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/schema-null-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "schema-empty-changes",
+      "config": "schema: \"\"\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-empty-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-schema-empty-changes' at openspec/changes/add-schema-empty-changes/\nSchema: spec-driven\nNext: openspec status --change add-schema-empty-changes",
+          "stderr": "- Creating change 'add-schema-empty-changes' with schema 'spec-driven'...\nInvalid 'schema' field in config (must be non-empty string)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-empty-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-empty-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/schema-empty-changes\",\n    \"changesDir\": \"<W>/schema-empty-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/schema-empty-changes/openspec/changes/add-schema-empty-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/schema-empty-changes/openspec/changes/add-schema-empty-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/schema-empty-changes/openspec/changes/add-schema-empty-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/schema-empty-changes/openspec/changes/add-schema-empty-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/schema-empty-changes/openspec/changes/add-schema-empty-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-schema-empty-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/schema-empty-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/schema-empty-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "schema-number-changes",
+      "config": "schema: 3\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-number-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-schema-number-changes' at openspec/changes/add-schema-number-changes/\nSchema: spec-driven\nNext: openspec status --change add-schema-number-changes",
+          "stderr": "- Creating change 'add-schema-number-changes' with schema 'spec-driven'...\nInvalid 'schema' field in config (must be non-empty string)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-number-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-number-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/schema-number-changes\",\n    \"changesDir\": \"<W>/schema-number-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/schema-number-changes/openspec/changes/add-schema-number-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/schema-number-changes/openspec/changes/add-schema-number-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/schema-number-changes/openspec/changes/add-schema-number-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/schema-number-changes/openspec/changes/add-schema-number-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/schema-number-changes/openspec/changes/add-schema-number-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-schema-number-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/schema-number-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/schema-number-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "schema-store-flow-changes",
+      "config": "schema: store-flow\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-store-flow-changes"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "- Creating change 'add-schema-store-flow-changes' with schema 'spec-driven'...\n✖ Error: Unknown schema 'store-flow'. Available: spec-driven"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-store-flow-changes",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"change_error\",\n      \"message\": \"Change 'add-schema-store-flow-changes' not found. No changes exist. Create one with: openspec new change <name>\"\n    }\n  ]\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "schema-empty-pointer-config-only",
+      "config": "schema: \"\"\nstore: demo\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-empty-pointer-config-only"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-schema-empty-pointer-config-only' at <W>/stores/demo/openspec/changes/add-schema-empty-pointer-config-only/\nSchema: store-flow\nNext: openspec status --change add-schema-empty-pointer-config-only --store demo",
+          "stderr": "Using OpenSpec root: demo (<W>/stores/demo)\n- Creating change 'add-schema-empty-pointer-config-only' with schema 'spec-driven'..."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-empty-pointer-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-empty-pointer-config-only\",\n  \"schemaName\": \"store-flow\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/stores/demo\",\n    \"changesDir\": \"<W>/stores/demo/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/stores/demo/openspec/changes/add-schema-empty-pointer-config-only\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-schema-empty-pointer-config-only/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-schema-empty-pointer-config-only/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-schema-empty-pointer-config-only/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/stores/demo/openspec/changes/add-schema-empty-pointer-config-only/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-schema-empty-pointer-config-only\\\" --store demo --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/stores/demo\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/stores/demo\",\n    \"source\": \"declared\",\n    \"store_id\": \"demo\"\n  }\n}",
+          "stderr": ""
+        }
+      ],
+      "change_in": "store"
+    },
+    {
+      "name": "schema-empty-pointer-changes",
+      "config": "schema: \"\"\nstore: demo\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-schema-empty-pointer-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-schema-empty-pointer-changes' at openspec/changes/add-schema-empty-pointer-changes/\nSchema: spec-driven\nNext: openspec status --change add-schema-empty-pointer-changes",
+          "stderr": "Warning: <W>/schema-empty-pointer-changes/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.\n- Creating change 'add-schema-empty-pointer-changes' with schema 'spec-driven'...\nInvalid 'schema' field in config (must be non-empty string)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-schema-empty-pointer-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-schema-empty-pointer-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/schema-empty-pointer-changes\",\n    \"changesDir\": \"<W>/schema-empty-pointer-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/schema-empty-pointer-changes/openspec/changes/add-schema-empty-pointer-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/schema-empty-pointer-changes/openspec/changes/add-schema-empty-pointer-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/schema-empty-pointer-changes/openspec/changes/add-schema-empty-pointer-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/schema-empty-pointer-changes/openspec/changes/add-schema-empty-pointer-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/schema-empty-pointer-changes/openspec/changes/add-schema-empty-pointer-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-schema-empty-pointer-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/schema-empty-pointer-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/schema-empty-pointer-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": "Warning: <W>/schema-empty-pointer-changes/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored."
+        }
+      ],
+      "change_in": "project"
+    }
+  ]
+}
