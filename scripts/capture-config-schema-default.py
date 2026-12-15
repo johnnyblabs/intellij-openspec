@@ -28,7 +28,7 @@ Output, under src/test/resources/fixtures/cli/<version>/config-schema-default/:
 Machine paths are replaced with <W> (the scratch world), <T> (its parent, home included), <PKG> (the CLI's package) and <INSTALL>
 (the install around it). Every run uses an isolated HOME and XDG directories.
 
-Usage: CAPTURE_VERSIONS=1.3.0,1.5.0,1.13.0,1.13.1,2.3.0,2.4.0,2.4.1 scripts/capture-config-schema-default.py
+Usage: CAPTURE_VERSIONS=1.3.0,1.5.0,1.13.0,1.13.1,2.2.0,2.3.0,2.4.0,2.4.1 scripts/capture-config-schema-default.py
        (releases installed into scratch, never npx)
 """
 import json
@@ -43,7 +43,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from openspec_capture import cli, integrity, isolated_env, assert_sanitized, key, package  # noqa: E402
 
-DEFAULT_VERSIONS = "1.3.0,1.5.0,1.13.0,1.13.1,2.3.0,2.4.0,2.4.1"
+DEFAULT_VERSIONS = "1.3.0,1.5.0,1.13.0,1.13.1,2.2.0,2.3.0,2.4.0,2.4.1"
 
 # (name, config text, planning folder or None). No config here has a schema.
 POINTERS = [

@@ -159,6 +159,30 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
         assertEquals("on the schema key's line", 1, problems[0].getLineNumber());
     }
 
+    /** A quoted key is the same key: the warning is still on its line. */
+    public void testAQuotedSchemaKeyIsWarnedOnItsLine() throws Exception {
+        follow("2.4.1");
+        ProblemDescriptor[] problems = inspect(configIn("quoted-schema", "context: x\n\"schema\": 3\n", "changes"));
+        assertEquals(1, problems.length);
+        assertEquals(1, problems[0].getLineNumber());
+    }
+
+    /** A list is no more a schema name than an empty string: the CLI's z.string() refuses it too. */
+    public void testAListSchemaGetsTheClisWarning() throws Exception {
+        follow("2.4.1");
+        ProblemDescriptor[] problems = inspect(configIn("list-schema", "schema: [a, b]\n", "changes"));
+        assertEquals(java.util.List.of("Invalid 'schema' field in config (must be non-empty string)"),
+                java.util.Arrays.stream(problems).map(ProblemDescriptor::getDescriptionTemplate).toList());
+    }
+
+    /** A config that isn't a mapping carries no schema and no pointer: the CLI defaults the schema. */
+    public void testAConfigThatIsAListIsNudged() throws Exception {
+        follow("2.4.1");
+        ProblemDescriptor[] problems = inspect(configIn("list-config", "- store\n- demo\n"));
+        assertEquals(1, problems.length);
+        assertEquals(ProblemHighlightType.INFORMATION, problems[0].getHighlightType());
+    }
+
     public void testOperationsAndRulesConfigProducesNoProblems() throws Exception {
         // A real 1.7 config.yaml with `operations` (apply/archive guidance) and list-shaped `rules`
         // — optional keys the CLI accepts (validate clean) and the plugin's reader ignores. The

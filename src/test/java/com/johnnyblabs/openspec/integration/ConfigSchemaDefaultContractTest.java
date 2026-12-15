@@ -33,7 +33,8 @@ import java.util.Map;
  */
 public class ConfigSchemaDefaultContractTest extends OpenSpecIntegrationTestBase {
 
-    private static final List<String> RELEASES = List.of("1.3.0", "1.5.0", "1.13.0", "1.13.1", "2.3.0", "2.4.0", "2.4.1");
+    private static final List<String> RELEASES = List.of("1.3.0", "1.5.0", "1.13.0", "1.13.1", "2.2.0", "2.3.0", "2.4.0",
+            "2.4.1");
     private static final String ADVISORY = "OpenSpec config.yaml has no 'schema' field";
     private static final String CLI_WARNING = "Invalid 'schema' field in config (must be non-empty string)";
     /** The one case the plugin flags though no command warns: each stops on the pointer first (through 2.2.x). */
@@ -41,7 +42,7 @@ public class ConfigSchemaDefaultContractTest extends OpenSpecIntegrationTestBase
 
     /** The advisories each release's layouts call for, as captured: a guard against a fixture that lost layouts. */
     private static final Map<String, Integer> ADVISORIES = Map.of("1.3.0", 31, "1.5.0", 22, "1.13.0", 22,
-            "1.13.1", 20, "2.3.0", 22, "2.4.0", 22, "2.4.1", 22);
+            "1.13.1", 20, "2.2.0", 20, "2.3.0", 22, "2.4.0", 22, "2.4.1", 22);
 
     private static List<String> versions() {
         return FixtureVersions.versionsWith("config-schema-default/scenarios.json", RELEASES);

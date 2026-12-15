@@ -4,7 +4,7 @@
 
 The config inspection marks an `openspec/config.yaml` with no `schema:` with an advisory: "OpenSpec config.yaml has no 'schema' field; it defaults to 'spec-driven' — add one to be explicit". It skips the advisory whenever the config has a `store:` key, on the grounds that the store's own config sets the schema.
 
-The CLI follows `store:` only from an `openspec/` folder with no planning shape, meaning no `specs/` or `changes/` folder (`project-config.js` `classifyOpenSpecDir`, read by `root-selection.js`). A new capture, on 1.3.0, 1.5.0, 1.13.0, 1.13.1, 2.3.0, 2.4.0 and 2.4.1, shows:
+The CLI follows `store:` only from an `openspec/` folder with no planning shape, meaning no `specs/` or `changes/` folder (`project-config.js` `classifyOpenSpecDir`, read by `root-selection.js`). A new capture, on 1.3.0, 1.5.0, 1.13.0, 1.13.1, 2.2.0, 2.3.0, 2.4.0 and 2.4.1, shows:
 
 - **Beside a planning shape**, the pointer is read but not followed: every form of `store:` (a registered or unknown id, a map, a dedicated map, an invalid map, a number, a list, an empty value) leaves the root local. The new change lands in the project, and `status` reports `spec-driven`: the missing schema defaults. A value the release can't use also prints "ignoring invalid store: field" (`project-config.js` `readProjectConfig`).
 - **In a config-only folder**, a pointer the release can follow sends the run to the store, whose own schema the run then uses (the capture's store names its own, `store-flow`). Any other pointer stops the run (`unknown_store`, `invalid_store_pointer`, or an unbound dedicated checkout): no schema defaults. The workflow commands don't use the local config's `schema:` there, though `doctor` (and `update` from 2.3.0) still read it.
@@ -38,6 +38,6 @@ None.
 ## Impact
 
 - `validation/ConfigValidationInspection`, and `util/OpenSpecFileUtil` (its in-memory planning-shape check becomes public).
-- New capture script and fixtures (41 layouts on 7 releases, each with `new change`, `status`, `doctor` and `update`) under `src/test/resources/fixtures/cli/<v>/config-schema-default/`.
+- New capture script and fixtures (41 layouts on 8 releases, each with `new change`, `status`, `doctor` and `update`) under `src/test/resources/fixtures/cli/<v>/config-schema-default/`.
 - No platform-compatibility change: the inspection reads the in-memory file system, as the root check already does, so it stays within IntelliJ IDEA 2024.2 and later.
 - Pre-existing, found by the CLI-fidelity audit of an earlier change; tracked in the linked issue.

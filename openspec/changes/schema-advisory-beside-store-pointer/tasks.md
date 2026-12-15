@@ -1,6 +1,6 @@
 ## 1. Evidence
 
-- [x] 1.1 `scripts/capture-config-schema-default.py`: 41 layouts on 1.3.0, 1.5.0, 1.13.0, 1.13.1, 2.3.0, 2.4.0 and 2.4.1. Each `store:` form (an id, an unregistered id, maps, a number, a list, null, `""`, beside a `lifecycle:` block) beside `changes/`, beside `specs/` and config-only; store-metadata `specs/` and `changes/`; unusable `schema:` values; an empty schema beside a followed pointer and beside one the CLI can't follow. The store names its own schema. `new change`, `status --json`, `doctor` (from 1.5.0) and `update`, and where the change landed
+- [x] 1.1 `scripts/capture-config-schema-default.py`: 41 layouts on 1.3.0, 1.5.0, 1.13.0, 1.13.1, 2.2.0, 2.3.0, 2.4.0 and 2.4.1. Each `store:` form (an id, an unregistered id, maps, a number, a list, null, `""`, beside a `lifecycle:` block) beside `changes/`, beside `specs/` and config-only; store-metadata `specs/` and `changes/`; unusable `schema:` values; an empty schema beside a followed pointer and beside one the CLI can't follow. The store names its own schema. `new change`, `status --json`, `doctor` (from 1.5.0) and `update`, and where the change landed
 - [x] 1.2 Fixtures README: the capture's section and table row
 
 ## 2. Inspection
@@ -18,7 +18,18 @@
 ## 4. Finish
 
 - [x] 4.1 CHANGELOG, fixtures README, a `docs/cli-parity.md` row
-- [ ] 4.2 `change-review pr`; fix or record each finding here
+- [x] 4.2 `change-review pr`; fix or record each finding here. The platform review and `/code-review` found nothing. Fixed:
+  - The parity row now records the deliberate difference on 1.5.0–2.2.x and what isn't ported (`config.yml`, "not a valid YAML object", the `context`/`rules` warnings).
+  - 2.2.0 captured, so `update`'s 2.3.0 change has both sides: 2.2.0's non-interactive `update` reads no config.
+  - The CHANGELOG names the 1.5 floor, the 1.13.1 store-metadata rule and the 2.4 presets exception.
+  - A quoted `"schema":` key gets the warning on its line.
+  - Tests added for a list-valued `schema:` and a config that is a list.
+
+  Recorded, not fixed:
+  - The warning falls back to the file's first element when the root mapping is indented or in flow style (`{schema: 3}`): those configs are rare, and the warning still shows.
+  - An interactive `update` on 2.1.x and 2.2.x, in a project that keeps its own skills, reads the config and would print the warning in the recorded bad-pointer case; the plugin's runs are non-interactive.
+  - No layout combines presets with `store:`: that combination is held by `testAPointerAndPresetsBesideAPlanningTree`, from the two captured rules.
+  - The 1.4.x cache entry is incomplete; 1.3.0 stands for the releases before stores.
 - [ ] 4.3 Full build and `openspec validate --all --strict`
 
 ## Recorded, not changed

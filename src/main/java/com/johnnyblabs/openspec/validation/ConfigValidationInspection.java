@@ -117,9 +117,12 @@ public class ConfigValidationInspection extends LocalInspectionTool {
     /** CLI 2.1's own warning for an invalid {@code skillsScope}, word for word. */
     static final String INVALID_SKILLS_SCOPE = "Invalid 'skillsScope' field in config (must be \"project\" or \"global\")";
 
-    /** Where a top-level {@code key:} starts, or 0 when it can't be found on a line of its own. */
+    /**
+     * Where a top-level {@code key:} starts, plain or quoted, or 0 when it can't be found at the start of a line (an
+     * indented or flow root mapping).
+     */
     private static int keyOffset(String text, String key) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^" + key + "\\s*:").matcher(text);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^([\"']?)" + key + "\\1\\s*:").matcher(text);
         return m.find() ? m.start() : 0;
     }
 
