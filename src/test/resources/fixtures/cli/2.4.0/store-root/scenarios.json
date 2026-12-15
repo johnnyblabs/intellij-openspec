@@ -4,6 +4,7 @@
     "cwd": "lonely",
     "phase": "empty",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -21,10 +22,353 @@
     "exit": 1
   },
   {
+    "name": "map-id-only",
+    "cwd": "mapid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "declared",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "map-id-only-from-subdir",
+    "cwd": "mapid/src/deep",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "declared",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "map-shared",
+    "cwd": "mapshared",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "declared",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "map-dedicated-unbound",
+    "cwd": "mapded",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'demo'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the demo repository for this directory. You can base it on the registered checkout at <W>/stores/demo, but that checkout itself cannot be bound. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/mapded/openspec/.local/demo (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-unbound-unregistered-store",
+    "cwd": "mapdedlone",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'lone'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the lone repository for this directory. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/mapdedlone/openspec/.local/lone (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-unknown-key",
+    "cwd": "mapunknownkey",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapunknownkey/openspec/config.yaml: a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapunknownkey/openspec/config.yaml so store is an id, or a map with id and an optional checkout ('shared' or 'dedicated')."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-unknown-checkout",
+    "cwd": "mapbadcheckout",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapbadcheckout/openspec/config.yaml: a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapbadcheckout/openspec/config.yaml so store is an id, or a map with id and an optional checkout ('shared' or 'dedicated')."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-null-checkout",
+    "cwd": "mapnullcheckout",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapnullcheckout/openspec/config.yaml: a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapnullcheckout/openspec/config.yaml so store is an id, or a map with id and an optional checkout ('shared' or 'dedicated')."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-without-id",
+    "cwd": "mapnoid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapnoid/openspec/config.yaml: a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapnoid/openspec/config.yaml so store is an id, or a map with id and an optional checkout ('shared' or 'dedicated')."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-numeric-id",
+    "cwd": "mapnumid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapnumid/openspec/config.yaml: a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapnumid/openspec/config.yaml so store is an id, or a map with id and an optional checkout ('shared' or 'dedicated')."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-empty",
+    "cwd": "mapempty",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapempty/openspec/config.yaml: a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapempty/openspec/config.yaml so store is an id, or a map with id and an optional checkout ('shared' or 'dedicated')."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-invalid-store-id",
+    "cwd": "mapbadid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_id",
+          "message": "Declared in <W>/mapbadid/openspec/config.yaml: Store id must be kebab-case with lowercase letters, numbers, and single hyphen separators",
+          "target": "store.id",
+          "fix": "Use kebab-case with lowercase letters, numbers, and single hyphen separators."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-invalid-store-id",
+    "cwd": "mapdedbadid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_id",
+          "message": "Declared in <W>/mapdedbadid/openspec/config.yaml: Store id must be kebab-case with lowercase letters, numbers, and single hyphen separators",
+          "target": "store.id",
+          "fix": "Use kebab-case with lowercase letters, numbers, and single hyphen separators."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-unknown-store",
+    "cwd": "mapghost",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unknown_store",
+          "message": "Declared in <W>/mapghost/openspec/config.yaml: Unknown store 'ghost'. Registered stores: demo.",
+          "target": "store.id",
+          "fix": "Register the store (openspec store register <path> --id ghost) or edit <W>/mapghost/openspec/config.yaml to name a registered store."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-beside-planning",
+    "cwd": "mapdedplanning",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/mapdedplanning",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: <W>/mapdedplanning/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.",
+    "exit": 0
+  },
+  {
+    "name": "map-dedicated-local-is-a-file",
+    "cwd": "mapdedlocalfile",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'demo'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the demo repository for this directory. You can base it on the registered checkout at <W>/stores/demo, but that checkout itself cannot be bound. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/mapdedlocalfile/openspec/.local/demo (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
     "name": "declared",
     "cwd": "app",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -43,6 +387,7 @@
     "cwd": "app/src/deep",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -61,6 +406,7 @@
     "cwd": "plain",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/plain",
@@ -78,6 +424,7 @@
     "cwd": "plain/sub/deep",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/plain",
@@ -95,6 +442,7 @@
     "cwd": "realapp",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/realapp",
@@ -112,6 +460,7 @@
     "cwd": "ghost",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -133,6 +482,7 @@
     "cwd": "bad",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -154,6 +504,7 @@
     "cwd": "noroot",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -175,6 +526,7 @@
     "cwd": "emptyspec",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -196,6 +548,7 @@
     "cwd": "ymlapp",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -214,6 +567,7 @@
     "cwd": "emptykey",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -235,6 +589,7 @@
     "cwd": "badyaml",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -256,6 +611,7 @@
     "cwd": "badid",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -277,6 +633,7 @@
     "cwd": "lifealias",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -295,6 +652,7 @@
     "cwd": "lifesyntax",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -316,6 +674,7 @@
     "cwd": "markchanges",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -337,6 +696,7 @@
     "cwd": "markchanges/sub/deep",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -358,6 +718,7 @@
     "cwd": "markspecs",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -379,6 +740,7 @@
     "cwd": "markptr",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -397,6 +759,7 @@
     "cwd": "outer/inner",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/outer",
@@ -414,6 +777,7 @@
     "cwd": "markboth",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markboth",
@@ -431,6 +795,7 @@
     "cwd": "markcfg",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markcfg",
@@ -448,6 +813,7 @@
     "cwd": "markghost",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -469,6 +835,7 @@
     "cwd": "markbad",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -486,10 +853,915 @@
     "exit": 1
   },
   {
+    "name": "dedicated-bound",
+    "cwd": "dbound",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo-two",
+        "source": "declared",
+        "store_id": "demo",
+        "binding": "<W>/dbound/openspec/.local/store-checkout.yaml",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "dedicated-bound-from-subdir",
+    "cwd": "dbound/src/deep",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo-two",
+        "source": "declared",
+        "store_id": "demo",
+        "binding": "<W>/dbound/openspec/.local/store-checkout.yaml",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "dedicated-bound-inside-project",
+    "cwd": "dlocal",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/dlocal/openspec/.local/demo",
+        "source": "declared",
+        "store_id": "demo",
+        "binding": "<W>/dlocal/openspec/.local/store-checkout.yaml",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "dedicated-unbound-after-refused-bind",
+    "cwd": "dreg",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'demo'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the demo repository for this directory. You can base it on the registered checkout at <W>/stores/demo, but that checkout itself cannot be bound. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/dreg/openspec/.local/demo (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "dedicated-nested-git-checkout",
+    "cwd": "dnest/sub",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_project_mismatch",
+          "message": "<W>/dnest/sub is a separate Git checkout inside <W>/dnest and has no openspec/config.yaml of its own. The store checkout bound to <W>/dnest belongs to that directory, not this one.",
+          "target": "store.checkout",
+          "fix": "Bring openspec/config.yaml into this checkout (for example by updating its branch), then rerun.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "dedicated-nested-git-checkout-from-subdir",
+    "cwd": "dnest/sub/deep",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_project_mismatch",
+          "message": "<W>/dnest/sub is a separate Git checkout inside <W>/dnest and has no openspec/config.yaml of its own. The store checkout bound to <W>/dnest belongs to that directory, not this one.",
+          "target": "store.checkout",
+          "fix": "Bring openspec/config.yaml into this checkout (for example by updating its branch), then rerun.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "dedicated-unbound-above-nested-git-checkout",
+    "cwd": "dnest",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'demo'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the demo repository for this directory. You can base it on the registered checkout at <W>/stores/demo, but that checkout itself cannot be bound. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/dnest/openspec/.local/demo (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-unparseable",
+    "cwd": "dgarbled",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding file <W>/dgarbled/openspec/.local/store-checkout.yaml cannot be read (Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-missing-fields",
+    "cwd": "dfields",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding file <W>/dfields/openspec/.local/store-checkout.yaml cannot be read (it needs store, path, and project).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-is-a-directory",
+    "cwd": "dbindingdir",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding file <W>/dbindingdir/openspec/.local/store-checkout.yaml cannot be read (EISDIR: illegal operation on a directory, read).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-for-another-store",
+    "cwd": "dother",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding is for store 'other', but this project declares 'demo'.",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-project-moved",
+    "cwd": "dmoved-copy",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding was made for <W>/dmoved. This directory looks copied or moved.",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-in-original-project",
+    "cwd": "dmoved",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo-four",
+        "source": "declared",
+        "store_id": "demo",
+        "binding": "<W>/dmoved/openspec/.local/store-checkout.yaml",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "binding-checkout-missing",
+    "cwd": "dgone",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: <W>/stores/demo-gone does not exist.",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-checkout-of-another-store",
+    "cwd": "dwrongstore",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: <W>/stores/other is a checkout of store 'other'.",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-checkout-unhealthy",
+    "cwd": "dunhealthy",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: <W>/stores/demo-unhealthy is not a healthy OpenSpec root: Missing openspec/config.yaml or openspec/config.yml.",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-checkout-not-a-store",
+    "cwd": "dnotstore",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: <W>/notastore is not a store checkout (no <W>/notastore/.openspec-store/store.yaml).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "dedicated-unbound-after-unbind",
+    "cwd": "dunbind",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'demo'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the demo repository for this directory. You can base it on the registered checkout at <W>/stores/demo, but that checkout itself cannot be bound. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/dunbind/openspec/.local/demo (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-flag-inside-a-checkout",
+    "cwd": "stores/demo-two/openspec/specs/cap-a/deep",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo-two",
+        "source": "store",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-flag-inside-the-registered-checkout",
+    "cwd": "stores/demo/openspec",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "store",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-flag-inside-another-stores-checkout",
+    "cwd": "stores/other/openspec",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "store",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-flag-in-a-dedicated-project",
+    "cwd": "dbound/src/deep",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo-two",
+        "source": "declared",
+        "store_id": "demo",
+        "binding": "<W>/dbound/openspec/.local/store-checkout.yaml",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-flag-in-an-unbound-dedicated-project",
+    "cwd": "mapded",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'demo'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the demo repository for this directory. You can base it on the registered checkout at <W>/stores/demo, but that checkout itself cannot be bound. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/mapded/openspec/.local/demo (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-flag-in-a-broken-dedicated-project",
+    "cwd": "dgarbled",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding file <W>/dgarbled/openspec/.local/store-checkout.yaml cannot be read (Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-flag-in-a-string-pointer-project",
+    "cwd": "app",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "store",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-flag-in-a-shared-map-project",
+    "cwd": "mapshared",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "store",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-flag-past-a-malformed-pointer",
+    "cwd": "bad",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/bad/openspec/config.yaml: the store key must be a store id, or a map with id and checkout.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/bad/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-flag-past-an-invalid-map",
+    "cwd": "mapunknownkey",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "demo",
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapunknownkey/openspec/config.yaml: a store map needs an id, and may only add checkout set to 'shared' or 'dedicated'.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapunknownkey/openspec/config.yaml so store is an id, or a map with id and an optional checkout ('shared' or 'dedicated')."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-flag-other-store-in-a-dedicated-project",
+    "cwd": "dbound",
+    "phase": "dedicated",
+    "default_store": false,
+    "store_flag": "other",
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unknown_store",
+          "message": "Unknown store 'other'. Registered stores: demo.",
+          "target": "store.id",
+          "fix": "Pass a registered store id, or run openspec store list."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "unbound-hint-with-registry-remote",
+    "cwd": "dwithremote",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'withremote'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the withremote repository for this directory. You can base it on the registered checkout at <W>/stores/withremote (remote: https://example.invalid/withremote.git), but that checkout itself cannot be bound. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/dwithremote/openspec/.local/withremote (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "unbound-hint-with-metadata-remote",
+    "cwd": "dmetaremote",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'metaremote'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the metaremote repository for this directory. You can base it on the registered checkout at <W>/stores/metaremote (remote: https://example.invalid/metaremote.git), but that checkout itself cannot be bound. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/dmetaremote/openspec/.local/metaremote (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-checkout-metadata-unreadable",
+    "cwd": "dgarbledmeta",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: <W>/stores/demo-garbled has unreadable store metadata: Invalid store metadata state: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nid: [unclosed\n\n^\n",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-checkout-is-a-file",
+    "cwd": "dfilepath",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: <W>/notadir.txt has unreadable store metadata: ENOTDIR: not a directory, open '<W>/notadir.txt/.openspec-store/store.yaml'",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-empty",
+    "cwd": "dempty",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding file <W>/dempty/openspec/.local/store-checkout.yaml cannot be read (it needs store, path, and project).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-non-string-store",
+    "cwd": "dnumstore",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding file <W>/dnumstore/openspec/.local/store-checkout.yaml cannot be read (it needs store, path, and project).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-non-string-path",
+    "cwd": "dlistpath",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding file <W>/dlistpath/openspec/.local/store-checkout.yaml cannot be read (it needs store, path, and project).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-empty-project",
+    "cwd": "demptyproject",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_binding_invalid",
+          "message": "This project's store checkout is unavailable: the binding file <W>/demptyproject/openspec/.local/store-checkout.yaml cannot be read (it needs store, path, and project).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. Do not create a replacement checkout: the old one may hold uncommitted planning work. Once they confirm, run openspec store unbind, then openspec store bind <path>.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "binding-relative-path",
+    "cwd": "drelative",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo-two",
+        "source": "declared",
+        "store_id": "demo",
+        "binding": "<W>/drelative/openspec/.local/store-checkout.yaml",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "dedicated-bound-through-a-link",
+    "cwd": "dlink",
+    "phase": "dedicated-more",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo-two",
+        "source": "declared",
+        "store_id": "demo",
+        "binding": "<W>/dbound/openspec/.local/store-checkout.yaml",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "unbound-hint-with-unreadable-registry",
+    "cwd": "mapded",
+    "phase": "broken-registry",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_unbound",
+          "message": "This project needs its own checkout of 'demo'.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout of the demo repository for this directory. Do not reuse a checkout that already exists unless the user named it. If the user or project has not said where to put it, or you cannot write outside this project, clone it into <W>/mapded/openspec/.local/demo (Git ignores that folder once bound). Then run: openspec store bind <new-path>. If you cannot create it, stop and tell the user.",
+          "recovery": "agent"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "bound-with-unreadable-registry",
+    "cwd": "dbound",
+    "phase": "broken-registry",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo-two",
+        "source": "declared",
+        "store_id": "demo",
+        "binding": "<W>/dbound/openspec/.local/store-checkout.yaml",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": [
+        {
+          "severity": "warning",
+          "code": "relationship_registry_unreadable",
+          "message": "The store registry is unreadable; reference health cannot be checked.",
+          "target": "relationships",
+          "fix": "Run: openspec store doctor"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
     "name": "global-default",
     "cwd": "noroot",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -508,6 +1780,7 @@
     "cwd": "emptyspec",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -526,6 +1799,7 @@
     "cwd": "plain",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/plain",
@@ -543,6 +1817,7 @@
     "cwd": "app",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -561,6 +1836,7 @@
     "cwd": "markchanges",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -579,6 +1855,7 @@
     "cwd": "noroot",
     "phase": "stale-default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -600,6 +1877,7 @@
     "cwd": "noroot",
     "phase": "empty-default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -621,6 +1899,7 @@
     "cwd": "impostorapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -642,6 +1921,7 @@
     "cwd": "sickapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -663,6 +1943,7 @@
     "cwd": "garbledapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -684,6 +1965,7 @@
     "cwd": "noversionapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -705,6 +1987,7 @@
     "cwd": "extrakeyapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -726,6 +2009,7 @@
     "cwd": "filestoreapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],

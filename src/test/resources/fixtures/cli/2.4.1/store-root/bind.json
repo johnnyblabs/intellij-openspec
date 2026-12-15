@@ -1,0 +1,488 @@
+[
+  {
+    "name": "bind",
+    "cwd": "dbound",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-two"
+    ],
+    "result": {
+      "store": "demo",
+      "path": "<W>/stores/demo-two",
+      "project": "<W>/dbound",
+      "binding": "<W>/dbound/openspec/.local/store-checkout.yaml",
+      "changed": true,
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0,
+    "binding_before": null,
+    "binding_after": "version: 1\nstore: demo\npath: <W>/stores/demo-two\nproject: <W>/dbound\n"
+  },
+  {
+    "name": "bind-again-same-checkout",
+    "cwd": "dbound",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-two"
+    ],
+    "result": {
+      "store": "demo",
+      "path": "<W>/stores/demo-two",
+      "project": "<W>/dbound",
+      "binding": "<W>/dbound/openspec/.local/store-checkout.yaml",
+      "changed": false,
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0,
+    "binding_before": "version: 1\nstore: demo\npath: <W>/stores/demo-two\nproject: <W>/dbound\n",
+    "binding_after": "version: 1\nstore: demo\npath: <W>/stores/demo-two\nproject: <W>/dbound\n"
+  },
+  {
+    "name": "bind-already-bound",
+    "cwd": "dbound",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-three"
+    ],
+    "result": {
+      "store": null,
+      "project": null,
+      "path": null,
+      "binding": null,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_bind_already_bound",
+          "message": "This directory already has a store checkout binding (<W>/stores/demo-two).",
+          "target": "store.checkout",
+          "fix": "Stop and tell the user. To switch checkouts on purpose, run openspec store unbind first."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": "version: 1\nstore: demo\npath: <W>/stores/demo-two\nproject: <W>/dbound\n",
+    "binding_after": "version: 1\nstore: demo\npath: <W>/stores/demo-two\nproject: <W>/dbound\n"
+  },
+  {
+    "name": "bind-from-subdir-relative-path",
+    "cwd": "dlocal",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "openspec/.local/demo"
+    ],
+    "result": {
+      "store": "demo",
+      "path": "<W>/dlocal/openspec/.local/demo",
+      "project": "<W>/dlocal",
+      "binding": "<W>/dlocal/openspec/.local/store-checkout.yaml",
+      "changed": true,
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0,
+    "binding_before": null,
+    "binding_after": "version: 1\nstore: demo\npath: <W>/dlocal/openspec/.local/demo\nproject: <W>/dlocal\n"
+  },
+  {
+    "name": "bind-registered-checkout",
+    "cwd": "dreg",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo"
+    ],
+    "result": {
+      "store": null,
+      "project": null,
+      "path": null,
+      "binding": null,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_bind_registered_checkout",
+          "message": "<W>/stores/demo is the registered (shared) checkout of 'demo'. A project with checkout: dedicated cannot bind it.",
+          "target": "store.checkout",
+          "fix": "Create a new, separate checkout based on it and bind that. If you cannot, stop and tell the user."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "bind-nested-git-checkout",
+    "cwd": "dnest/sub",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-three"
+    ],
+    "result": {
+      "store": null,
+      "project": null,
+      "path": null,
+      "binding": null,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_project_mismatch",
+          "message": "<W>/dnest/sub is a separate Git checkout inside <W>/dnest and has no openspec/config.yaml of its own. The store checkout bound to <W>/dnest belongs to that directory, not this one.",
+          "target": "store.checkout",
+          "fix": "Bring openspec/config.yaml into this checkout (for example by updating its branch), then rerun.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "bind-not-a-checkout",
+    "cwd": "dnotcheckout",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/notastore"
+    ],
+    "result": {
+      "store": null,
+      "project": null,
+      "path": null,
+      "binding": null,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_bind_not_a_checkout",
+          "message": "<W>/notastore is not a store checkout (no <W>/notastore/.openspec-store/store.yaml).",
+          "target": "store.checkout",
+          "fix": "Bind an existing checkout of the demo repository."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "bind-checkout-of-another-store",
+    "cwd": "dnotcheckout",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/other"
+    ],
+    "result": {
+      "store": null,
+      "project": null,
+      "path": null,
+      "binding": null,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_bind_not_a_checkout",
+          "message": "<W>/stores/other is a checkout of store 'other'.",
+          "target": "store.checkout",
+          "fix": "Bind an existing checkout of the demo repository."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "bind-string-pointer",
+    "cwd": "app",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-three"
+    ],
+    "result": {
+      "store": null,
+      "project": null,
+      "path": null,
+      "binding": null,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_bind_not_dedicated",
+          "message": "<W>/app/openspec/config.yaml does not declare a store with checkout: dedicated, so there is nothing to bind.",
+          "target": "store.checkout",
+          "fix": "Declare the store as a map with \"checkout: dedicated\" in <W>/app/openspec/config.yaml, or keep using the registered checkout."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "bind-map-shared",
+    "cwd": "mapshared",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-three"
+    ],
+    "result": {
+      "store": null,
+      "project": null,
+      "path": null,
+      "binding": null,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_bind_not_dedicated",
+          "message": "<W>/mapshared/openspec/config.yaml does not declare a store with checkout: dedicated, so there is nothing to bind.",
+          "target": "store.checkout",
+          "fix": "Declare the store as a map with \"checkout: dedicated\" in <W>/mapshared/openspec/config.yaml, or keep using the registered checkout."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "bind-planning-root",
+    "cwd": "plain",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-three"
+    ],
+    "result": {
+      "store": null,
+      "project": null,
+      "path": null,
+      "binding": null,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_bind_not_a_pointer_project",
+          "message": "<W>/plain is itself an OpenSpec root, so it has no store checkout to bind.",
+          "target": "store.checkout",
+          "fix": "Run this from a project whose openspec/config.yaml declares a store."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "bind-no-project",
+    "cwd": "noroot",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-three"
+    ],
+    "result": {
+      "store": null,
+      "project": null,
+      "path": null,
+      "binding": null,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_bind_no_project",
+          "message": "No project that declares a store was found from the current directory.",
+          "target": "store.checkout",
+          "fix": "Run this from inside a project whose openspec/config.yaml declares a store."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "bind-moved",
+    "cwd": "dmoved",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-four"
+    ],
+    "result": {
+      "store": "demo",
+      "path": "<W>/stores/demo-four",
+      "project": "<W>/dmoved",
+      "binding": "<W>/dmoved/openspec/.local/store-checkout.yaml",
+      "changed": true,
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0,
+    "binding_before": null,
+    "binding_after": "version: 1\nstore: demo\npath: <W>/stores/demo-four\nproject: <W>/dmoved\n"
+  },
+  {
+    "name": "bind-gone",
+    "cwd": "dgone",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-gone"
+    ],
+    "result": {
+      "store": "demo",
+      "path": "<W>/stores/demo-gone",
+      "project": "<W>/dgone",
+      "binding": "<W>/dgone/openspec/.local/store-checkout.yaml",
+      "changed": true,
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0,
+    "binding_before": null,
+    "binding_after": "version: 1\nstore: demo\npath: <W>/stores/demo-gone\nproject: <W>/dgone\n"
+  },
+  {
+    "name": "bind-unbind",
+    "cwd": "dunbind",
+    "phase": "dedicated",
+    "args": [
+      "bind",
+      "<W>/stores/demo-five"
+    ],
+    "result": {
+      "store": "demo",
+      "path": "<W>/stores/demo-five",
+      "project": "<W>/dunbind",
+      "binding": "<W>/dunbind/openspec/.local/store-checkout.yaml",
+      "changed": true,
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0,
+    "binding_before": null,
+    "binding_after": "version: 1\nstore: demo\npath: <W>/stores/demo-five\nproject: <W>/dunbind\n"
+  },
+  {
+    "name": "unbind",
+    "cwd": "dunbind",
+    "phase": "dedicated",
+    "args": [
+      "unbind"
+    ],
+    "result": {
+      "project": "<W>/dunbind",
+      "path": "<W>/stores/demo-five",
+      "removed": true,
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0,
+    "binding_before": "version: 1\nstore: demo\npath: <W>/stores/demo-five\nproject: <W>/dunbind\n",
+    "binding_after": null
+  },
+  {
+    "name": "unbind-again",
+    "cwd": "dunbind",
+    "phase": "dedicated",
+    "args": [
+      "unbind"
+    ],
+    "result": {
+      "project": "<W>/dunbind",
+      "path": null,
+      "removed": false,
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "unbind-nested-git-checkout",
+    "cwd": "dnest/sub",
+    "phase": "dedicated",
+    "args": [
+      "unbind"
+    ],
+    "result": {
+      "project": null,
+      "path": null,
+      "removed": false,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_checkout_project_mismatch",
+          "message": "<W>/dnest/sub is a separate Git checkout inside <W>/dnest and has no openspec/config.yaml of its own. The store checkout bound to <W>/dnest belongs to that directory, not this one.",
+          "target": "store.checkout",
+          "fix": "Bring openspec/config.yaml into this checkout (for example by updating its branch), then rerun.",
+          "recovery": "user"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "unbind-no-project",
+    "cwd": "noroot",
+    "phase": "dedicated",
+    "args": [
+      "unbind"
+    ],
+    "result": {
+      "project": null,
+      "path": null,
+      "removed": false,
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_bind_no_project",
+          "message": "No project that declares a store was found from the current directory.",
+          "target": "store.checkout",
+          "fix": "Run this from inside a project whose openspec/config.yaml declares a store."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1,
+    "binding_before": null,
+    "binding_after": null
+  },
+  {
+    "name": "unbind-string-pointer",
+    "cwd": "app",
+    "phase": "dedicated",
+    "args": [
+      "unbind"
+    ],
+    "result": {
+      "project": "<W>/app",
+      "path": null,
+      "removed": false,
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0,
+    "binding_before": null,
+    "binding_after": null
+  }
+]

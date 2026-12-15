@@ -9,9 +9,21 @@ whose identity doesn't match its registry entry, and an unhealthy store. For eac
 Output, under src/test/resources/fixtures/cli/<version>/store-root/:
 
     world.json       every directory and file of the world (relative to <W>), the XDG directories the CLI used,
-                     and the store registry and global config exactly as the CLI wrote them
-    scenarios.json   [{name, cwd, phase, default_store, context, stderr, exit}]; `phase` names the registry and
-                     global config in force for the run (world.json carries one copy of each)
+                     and the store registry and global config exactly as the CLI wrote them; from 2.4.0 `links`,
+                     each directory link (relative to <W>) and its relative target
+    scenarios.json   [{name, cwd, phase, default_store, store_flag, context, stderr, exit}]; `phase` names the
+                     registry and global config in force for the run (world.json carries one copy of each);
+                     `store_flag` is the `--store <id>` the run passed, or null
+    bind.json        2.4.0 and later: [{name, cwd, phase, args, result, stderr, exit, binding_before, binding_after}],
+                     each `openspec store bind|unbind --json` run and the project's binding file around it
+    local-state.json [{name, cwd, args, result, stderr, exit}], `list` and `validate --all` in a planning root
+                     holding a checkout in openspec/.local/ (every release), and from 2.4.0 in a project bound to
+                     such a checkout: what the CLI counts as the project's specs and changes
+
+From 2.4.0 a `store:` key may be a map, `{id, checkout: shared|dedicated}`, and a dedicated project resolves through
+its `openspec/.local/store-checkout.yaml` binding. The map layouts run on every release (older ones refuse the map);
+the binding layouts, `store bind`/`unbind` and `--store` runs only on 2.4.0 and later. Each project's binding is
+written once and left alone afterwards, so world.json's final tree is the state every context run saw.
 
 Machine paths are replaced with <W>. The world is built in a fresh temp directory under an isolated HOME and XDG
 directories, so the real global OpenSpec state is untouched.
@@ -60,6 +72,8 @@ class World:
         self.config_dir = Path(env["XDG_CONFIG_HOME"])
         self.data_dir = Path(env["XDG_DATA_HOME"])
         self.scenarios = []
+        self.binds = []
+        self.listings = []
         self.phases = {}
 
     def rel(self, p):
@@ -98,15 +112,66 @@ class World:
         read = lambda p: self.san(p.read_text()) if p.is_file() else None  # noqa: E731
         self.phases[phase] = {"registry": read(self.registry), "global_config": read(self.global_config)}
 
-    def context(self, name, cwd, phase, default_store=False):
-        r = self.run(self.w / cwd, "context", "--json")
-        out = self.san(r.stdout)
+    def parsed(self, stdout):
+        out = self.san(stdout)
         try:
-            parsed = json.loads(out)
+            return json.loads(out)
         except ValueError:
-            parsed = {"unparsed": out}
+            return {"unparsed": out}
+
+    def context(self, name, cwd, phase, default_store=False, store=None):
+        args = ["context", "--json"] + (["--store", store] if store else [])
+        r = self.run(self.w / cwd, *args)
         self.scenarios.append({"name": name, "cwd": cwd, "phase": phase, "default_store": default_store,
-                               "context": parsed, "stderr": self.san(r.stderr).strip(), "exit": r.returncode})
+                               "store_flag": store, "context": self.parsed(r.stdout),
+                               "stderr": self.san(r.stderr).strip(), "exit": r.returncode})
+
+    def binding_text(self, project):
+        f = self.w / project / "openspec" / ".local" / "store-checkout.yaml"
+        return self.san(f.read_text()) if f.is_file() else None
+
+    def store_cmd(self, name, cwd, project, phase, *args):
+        """`openspec store <args> --json` from `cwd`, with `project`'s binding file before and after."""
+        before = self.binding_text(project)
+        r = self.run(self.w / cwd, "store", *args, "--json")
+        self.binds.append({"name": name, "cwd": cwd, "phase": phase,
+                           "args": [self.san(a) for a in args], "result": self.parsed(r.stdout),
+                           "stderr": self.san(r.stderr).strip(), "exit": r.returncode,
+                           "binding_before": before, "binding_after": self.binding_text(project)})
+        return r
+
+    def local_listings(self, cwd):
+        self.listing(f"{cwd}-list-specs", cwd, "list", "--specs", "--json")
+        self.listing(f"{cwd}-list-changes", cwd, "list", "--json")
+        self.listing(f"{cwd}-validate-all", cwd, "validate", "--all", "--json")
+
+    def build_local_state(self):
+        """openspec/.local/ is the CLI's own state: a planning root holding a checkout there (with a broken spec and a
+        change) still counts only its own specs and changes, on every release."""
+        self.write("plocal/openspec/config.yaml", "schema: spec-driven\n")
+        self.write("plocal/openspec/specs/own/spec.md", SPEC.replace("cap-a", "own"))
+        self.mkdir("plocal/openspec/changes")
+        self.copy_store("stores/demo", "plocal/openspec/.local/demo")
+        self.write("plocal/openspec/.local/demo/openspec/specs/broken/spec.md", "# broken\n")
+        self.write("plocal/openspec/.local/demo/openspec/changes/stray/proposal.md", "# Stray\n")
+        self.write("plocal/openspec/.local/.gitignore", "*\n")
+        self.local_listings("plocal")
+
+    def listing(self, name, cwd, *args):
+        r = self.run(self.w / cwd, *args)
+        self.listings.append({"name": name, "cwd": cwd, "args": list(args), "result": self.parsed(r.stdout),
+                              "stderr": self.san(r.stderr).strip(), "exit": r.returncode})
+
+    def copy_store(self, src, dst, store_id=None):
+        shutil.copytree(self.w / src, self.w / dst)
+        if store_id:
+            self.write(f"{dst}/.openspec-store/store.yaml", f"version: 1\nid: {store_id}\n")
+
+    def write_binding(self, project, store, path, bound_project=None):
+        """A binding written by hand, as a stale, copied or edited one is left on disk."""
+        self.write(f"{project}/openspec/.local/.gitignore", "*\n")
+        self.write(f"{project}/openspec/.local/store-checkout.yaml",
+                   f"version: 1\nstore: {store}\npath: {self.w / path}\nproject: {self.w / (bound_project or project)}\n")
 
     def write_global_config(self, text):
         self.global_config.parent.mkdir(parents=True, exist_ok=True)
@@ -150,8 +215,45 @@ class World:
         self.write("lifealias/openspec/config.yaml", "store: demo\nlifecycle:\n  actions: *nope\n")
         self.write("lifesyntax/openspec/config.yaml", "store: demo\nlifecycle:\n  actions: [unclosed\n")
 
+        # The store map form (2.4.0). Every release reads these: before 2.4.0 a map is a malformed pointer.
+        dedicated = "store:\n  id: demo\n  checkout: dedicated\n"
+        self.write("mapid/openspec/config.yaml", "schema: spec-driven\nstore:\n  id: demo\n")
+        self.mkdir("mapid/src/deep")
+        self.write("mapshared/openspec/config.yaml", "schema: spec-driven\nstore:\n  id: demo\n  checkout: shared\n")
+        self.write("mapded/openspec/config.yaml", "schema: spec-driven\n" + dedicated)
+        self.write("mapdedlone/openspec/config.yaml", "store:\n  id: lone\n  checkout: dedicated\n")
+        self.write("mapunknownkey/openspec/config.yaml", "store:\n  id: demo\n  colour: blue\n")
+        self.write("mapbadcheckout/openspec/config.yaml", "store:\n  id: demo\n  checkout: private\n")
+        self.write("mapnullcheckout/openspec/config.yaml", "store:\n  id: demo\n  checkout:\n")
+        self.write("mapnoid/openspec/config.yaml", "store:\n  checkout: dedicated\n")
+        self.write("mapnumid/openspec/config.yaml", "store:\n  id: 7\n")
+        self.write("mapempty/openspec/config.yaml", "store: {}\n")
+        self.write("mapbadid/openspec/config.yaml", "store:\n  id: Demo_X\n")
+        self.write("mapdedbadid/openspec/config.yaml", "store:\n  id: Demo_X\n  checkout: dedicated\n")
+        self.write("mapghost/openspec/config.yaml", "store:\n  id: ghost\n")
+        self.write("mapdedplanning/openspec/config.yaml", dedicated)
+        self.mkdir("mapdedplanning/openspec/specs")
+        self.write("mapdedlocalfile/openspec/config.yaml", dedicated)
+        self.write("mapdedlocalfile/openspec/.local", "not a directory\n")
+
         phase = "stores"
         self.snapshot_phase(phase)
+        self.context("map-id-only", "mapid", phase)
+        self.context("map-id-only-from-subdir", "mapid/src/deep", phase)
+        self.context("map-shared", "mapshared", phase)
+        self.context("map-dedicated-unbound", "mapded", phase)
+        self.context("map-dedicated-unbound-unregistered-store", "mapdedlone", phase)
+        self.context("map-unknown-key", "mapunknownkey", phase)
+        self.context("map-unknown-checkout", "mapbadcheckout", phase)
+        self.context("map-null-checkout", "mapnullcheckout", phase)
+        self.context("map-without-id", "mapnoid", phase)
+        self.context("map-numeric-id", "mapnumid", phase)
+        self.context("map-empty", "mapempty", phase)
+        self.context("map-invalid-store-id", "mapbadid", phase)
+        self.context("map-dedicated-invalid-store-id", "mapdedbadid", phase)
+        self.context("map-unknown-store", "mapghost", phase)
+        self.context("map-dedicated-beside-planning", "mapdedplanning", phase)
+        self.context("map-dedicated-local-is-a-file", "mapdedlocalfile", phase)
         self.context("declared", "app", phase)
         self.context("declared-from-subdir", "app/src/deep", phase)
         self.context("nearest", "plain", phase)
@@ -198,6 +300,157 @@ class World:
         self.context("store-marker-beside-unknown-pointer", "markghost", phase)
         self.context("store-marker-beside-malformed-pointer", "markbad", phase)
 
+        self.build_local_state()
+        if self.version_at_least("2.4.0"):
+            self.build_dedicated()
+        self.build_defaults_and_broken()
+
+    def version_at_least(self, floor):
+        return tuple(map(int, self.version.split("."))) >= tuple(map(int, floor.split(".")))
+
+    def build_dedicated(self):
+        """2.4.0's dedicated checkouts: `store bind`/`unbind`, each binding state, and `--store` inside a checkout."""
+        dedicated = "schema: spec-driven\nstore:\n  id: demo\n  checkout: dedicated\n"
+        for name in ("two", "three", "four", "five", "gone"):
+            self.copy_store("stores/demo", f"stores/demo-{name}")
+        self.mkdir("stores/demo-two/openspec/specs/cap-a/deep")
+        self.copy_store("stores/demo", "stores/other", store_id="other")
+        self.copy_store("stores/demo", "stores/demo-unhealthy")
+        (self.w / "stores/demo-unhealthy/openspec/config.yaml").unlink()
+        self.mkdir("notastore/openspec")
+        for project in ("dbound", "dlocal", "dreg", "dnest", "dnotcheckout", "dgarbled", "dfields", "dother",
+                        "dmoved", "dgone", "dwrongstore", "dunhealthy", "dnotstore", "dbindingdir", "dunbind"):
+            self.write(f"{project}/openspec/config.yaml", dedicated)
+        self.mkdir("dbound/src/deep")
+        self.copy_store("stores/demo", "dlocal/openspec/.local/demo")
+        self.write("dnest/sub/.git", "gitdir: ../../elsewhere/.git\n")
+        self.mkdir("dnest/sub/deep")
+
+        phase = "dedicated"
+        self.snapshot_phase(phase)
+        b = self.store_cmd
+        b("bind", "dbound", "dbound", phase, "bind", str(self.w / "stores/demo-two"))
+        b("bind-again-same-checkout", "dbound", "dbound", phase, "bind", str(self.w / "stores/demo-two"))
+        b("bind-already-bound", "dbound", "dbound", phase, "bind", str(self.w / "stores/demo-three"))
+        b("bind-from-subdir-relative-path", "dlocal", "dlocal", phase, "bind", "openspec/.local/demo")
+        b("bind-registered-checkout", "dreg", "dreg", phase, "bind", str(self.w / "stores/demo"))
+        b("bind-nested-git-checkout", "dnest/sub", "dnest", phase, "bind", str(self.w / "stores/demo-three"))
+        b("bind-not-a-checkout", "dnotcheckout", "dnotcheckout", phase, "bind", str(self.w / "notastore"))
+        b("bind-checkout-of-another-store", "dnotcheckout", "dnotcheckout", phase, "bind", str(self.w / "stores/other"))
+        b("bind-string-pointer", "app", "app", phase, "bind", str(self.w / "stores/demo-three"))
+        b("bind-map-shared", "mapshared", "mapshared", phase, "bind", str(self.w / "stores/demo-three"))
+        b("bind-planning-root", "plain", "plain", phase, "bind", str(self.w / "stores/demo-three"))
+        b("bind-no-project", "noroot", "noroot", phase, "bind", str(self.w / "stores/demo-three"))
+        b("bind-moved", "dmoved", "dmoved", phase, "bind", str(self.w / "stores/demo-four"))
+        shutil.copytree(self.w / "dmoved", self.w / "dmoved-copy")
+        b("bind-gone", "dgone", "dgone", phase, "bind", str(self.w / "stores/demo-gone"))
+        shutil.rmtree(self.w / "stores/demo-gone")
+        b("bind-unbind", "dunbind", "dunbind", phase, "bind", str(self.w / "stores/demo-five"))
+        b("unbind", "dunbind", "dunbind", phase, "unbind")
+        b("unbind-again", "dunbind", "dunbind", phase, "unbind")
+        b("unbind-nested-git-checkout", "dnest/sub", "dnest", phase, "unbind")
+        b("unbind-no-project", "noroot", "noroot", phase, "unbind")
+        b("unbind-string-pointer", "app", "app", phase, "unbind")
+
+        self.write("dgarbled/openspec/.local/store-checkout.yaml", "store: [unclosed\n")
+        self.write("dfields/openspec/.local/store-checkout.yaml", "version: 1\nstore: demo\n")
+        self.write_binding("dother", "other", "stores/other")
+        self.write_binding("dwrongstore", "demo", "stores/other")
+        self.write_binding("dunhealthy", "demo", "stores/demo-unhealthy")
+        self.write_binding("dnotstore", "demo", "notastore")
+        self.mkdir("dbindingdir/openspec/.local/store-checkout.yaml")
+
+        self.context("dedicated-bound", "dbound", phase)
+        self.context("dedicated-bound-from-subdir", "dbound/src/deep", phase)
+        self.context("dedicated-bound-inside-project", "dlocal", phase)
+        self.context("dedicated-unbound-after-refused-bind", "dreg", phase)
+        self.context("dedicated-nested-git-checkout", "dnest/sub", phase)
+        self.context("dedicated-nested-git-checkout-from-subdir", "dnest/sub/deep", phase)
+        self.context("dedicated-unbound-above-nested-git-checkout", "dnest", phase)
+        self.context("binding-unparseable", "dgarbled", phase)
+        self.context("binding-missing-fields", "dfields", phase)
+        self.context("binding-is-a-directory", "dbindingdir", phase)
+        self.context("binding-for-another-store", "dother", phase)
+        self.context("binding-project-moved", "dmoved-copy", phase)
+        self.context("binding-in-original-project", "dmoved", phase)
+        self.context("binding-checkout-missing", "dgone", phase)
+        self.context("binding-checkout-of-another-store", "dwrongstore", phase)
+        self.context("binding-checkout-unhealthy", "dunhealthy", phase)
+        self.context("binding-checkout-not-a-store", "dnotstore", phase)
+        self.context("dedicated-unbound-after-unbind", "dunbind", phase)
+
+        self.context("store-flag-inside-a-checkout", "stores/demo-two/openspec/specs/cap-a/deep", phase, store="demo")
+        self.context("store-flag-inside-the-registered-checkout", "stores/demo/openspec", phase, store="demo")
+        self.context("store-flag-inside-another-stores-checkout", "stores/other/openspec", phase, store="demo")
+        self.context("store-flag-in-a-dedicated-project", "dbound/src/deep", phase, store="demo")
+        self.context("store-flag-in-an-unbound-dedicated-project", "mapded", phase, store="demo")
+        self.context("store-flag-in-a-broken-dedicated-project", "dgarbled", phase, store="demo")
+        self.context("store-flag-in-a-string-pointer-project", "app", phase, store="demo")
+        self.context("store-flag-in-a-shared-map-project", "mapshared", phase, store="demo")
+        self.context("store-flag-past-a-malformed-pointer", "bad", phase, store="demo")
+        self.context("store-flag-past-an-invalid-map", "mapunknownkey", phase, store="demo")
+        self.context("store-flag-other-store-in-a-dedicated-project", "dbound", phase, store="other")
+
+        for cwd in ("dlocal",):
+            self.local_listings(cwd)
+
+        # Unbound, with the registered checkout's remote in the hint: from the registry entry, else its metadata.
+        self.copy_store("stores/demo", "stores/withremote", store_id="withremote")
+        self.copy_store("stores/demo", "stores/metaremote", store_id="metaremote")
+        self.write("stores/metaremote/.openspec-store/store.yaml",
+                   "version: 1\nid: metaremote\nremote: https://example.invalid/metaremote.git\n")
+        base_registry = self.registry.read_text()
+        self.registry.write_text(base_registry.rstrip("\n") + "\n"
+            f"  withremote:\n    backend:\n      type: git\n      local_path: {self.w / 'stores/withremote'}\n"
+            "      remote: https://example.invalid/withremote.git\n"
+            f"  metaremote:\n    backend:\n      type: git\n      local_path: {self.w / 'stores/metaremote'}\n")
+        for sid in ("withremote", "metaremote"):
+            self.write(f"d{sid}/openspec/config.yaml", f"store:\n  id: {sid}\n  checkout: dedicated\n")
+        # Bindings the CLI can read but not use, written by hand.
+        self.copy_store("stores/demo", "stores/demo-garbled")
+        self.write("stores/demo-garbled/.openspec-store/store.yaml", "id: [unclosed\n")
+        self.write("notadir.txt", "a file, not a checkout\n")
+        for project in ("dgarbledmeta", "dfilepath", "dempty", "dnumstore", "dlistpath", "demptyproject",
+                        "drelative"):
+            self.write(f"{project}/openspec/config.yaml", dedicated)
+        self.write_binding("dgarbledmeta", "demo", "stores/demo-garbled")
+        self.write_binding("dfilepath", "demo", "notadir.txt")
+        self.write("dempty/openspec/.local/store-checkout.yaml", "")
+        self.write("dnumstore/openspec/.local/store-checkout.yaml",
+                   f"version: 1\nstore: 7\npath: {self.w / 'stores/demo-two'}\nproject: {self.w / 'dnumstore'}\n")
+        self.write("dlistpath/openspec/.local/store-checkout.yaml",
+                   f"version: 1\nstore: demo\npath: [a]\nproject: {self.w / 'dlistpath'}\n")
+        self.write("demptyproject/openspec/.local/store-checkout.yaml",
+                   f"version: 1\nstore: demo\npath: {self.w / 'stores/demo-two'}\nproject: ''\n")
+        # A relative checkout path, resolved against the directory the command runs in.
+        self.write("drelative/openspec/.local/store-checkout.yaml",
+                   f"version: 1\nstore: demo\npath: ../stores/demo-two\nproject: {self.w / 'drelative'}\n")
+        # A project reached through a directory link: the binding names the canonical project.
+        os.symlink("dbound", self.w / "dlink")
+
+        phase = "dedicated-more"
+        self.snapshot_phase(phase)
+        self.context("unbound-hint-with-registry-remote", "dwithremote", phase)
+        self.context("unbound-hint-with-metadata-remote", "dmetaremote", phase)
+        self.context("binding-checkout-metadata-unreadable", "dgarbledmeta", phase)
+        self.context("binding-checkout-is-a-file", "dfilepath", phase)
+        self.context("binding-empty", "dempty", phase)
+        self.context("binding-non-string-store", "dnumstore", phase)
+        self.context("binding-non-string-path", "dlistpath", phase)
+        self.context("binding-empty-project", "demptyproject", phase)
+        self.context("binding-relative-path", "drelative", phase)
+        self.context("dedicated-bound-through-a-link", "dlink", phase)
+
+        # An unreadable registry drops the unbound fix's hint.
+        self.registry.write_text("stores: [unclosed\n")
+        phase = "broken-registry"
+        self.snapshot_phase(phase)
+        self.context("unbound-hint-with-unreadable-registry", "mapded", phase)
+        self.context("bound-with-unreadable-registry", "dbound", phase)
+        # The later phases see the registry as the CLI wrote it, without the hand-added remotes.
+        self.registry.write_text(base_registry)
+
+    def build_defaults_and_broken(self):
         # Phase "default": the global default store. 1.5.0 rejects the key, so it is written with --allow-unknown
         # there, to record that the release ignores it.
         r = self.run(self.w, "config", "set", "defaultStore", "demo")
@@ -250,23 +503,34 @@ class World:
         self.context("store-root-is-a-file", "filestoreapp", phase)
 
     def tree(self):
-        dirs, files = [], {}
+        """Every directory and file, and each directory link as {link: target relative to the link's folder}."""
+        dirs, files, links = [], {}, {}
         for dirpath, dirnames, filenames in os.walk(self.w):
             here = Path(dirpath)
-            dirnames[:] = sorted(d for d in dirnames if d != ".git" and here / d != self.home)
+            for d in [d for d in dirnames if (here / d).is_symlink()]:
+                links[self.rel(here / d)] = os.readlink(here / d)
+            dirnames[:] = sorted(d for d in dirnames
+                                 if d != ".git" and here / d != self.home and not (here / d).is_symlink())
             for d in dirnames:
                 dirs.append(self.rel(here / d))
             for f in sorted(filenames):
                 files[self.rel(here / f)] = self.san((here / f).read_text())
-        return sorted(dirs), files
+        return sorted(dirs), files, links
 
     def write_fixtures(self):
         out = REPO / "src/test/resources/fixtures/cli" / self.version / "store-root"
-        dirs, files = self.tree()
+        dirs, files, links = self.tree()
         cli_version = self.run(self.w, "--version", check=True).stdout.strip()
         world = {"version": self.version, "cli_version": cli_version, "integrity": integrity(self.version), "xdg": {"config": self.rel(self.config_dir), "data": self.rel(self.data_dir)},
                  "dirs": dirs, "files": files, "phases": self.phases}
-        for name, data in (("world.json", world), ("scenarios.json", self.scenarios)):
+        if links:
+            world["links"] = links
+        outputs = [("world.json", world), ("scenarios.json", self.scenarios)]
+        if self.binds:
+            outputs.append(("bind.json", self.binds))
+        if self.listings:
+            outputs.append(("local-state.json", self.listings))
+        for name, data in outputs:
             text = json.dumps(data, indent=2, sort_keys=False) + "\n"
             assert_sanitized(out / name, text)
             out.mkdir(parents=True, exist_ok=True)

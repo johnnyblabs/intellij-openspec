@@ -1,0 +1,94 @@
+[
+  {
+    "name": "plocal-list-specs",
+    "cwd": "plocal",
+    "args": [
+      "list",
+      "--specs",
+      "--json"
+    ],
+    "result": {
+      "specs": [
+        {
+          "id": "own",
+          "requirementCount": 1
+        }
+      ],
+      "root": {
+        "path": "<W>/plocal",
+        "source": "nearest"
+      }
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "plocal-list-changes",
+    "cwd": "plocal",
+    "args": [
+      "list",
+      "--json"
+    ],
+    "result": {
+      "changes": [],
+      "root": {
+        "path": "<W>/plocal",
+        "source": "nearest"
+      }
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "plocal-validate-all",
+    "cwd": "plocal",
+    "args": [
+      "validate",
+      "--all",
+      "--json"
+    ],
+    "result": {
+      "items": [
+        {
+          "id": "own",
+          "type": "spec",
+          "valid": true,
+          "issues": [
+            {
+              "level": "WARNING",
+              "path": "overview",
+              "message": "Purpose section is too brief (less than 50 characters)"
+            }
+          ],
+          "durationMs": 3
+        }
+      ],
+      "summary": {
+        "totals": {
+          "items": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "byType": {
+          "change": {
+            "items": 0,
+            "passed": 0,
+            "failed": 0
+          },
+          "spec": {
+            "items": 1,
+            "passed": 1,
+            "failed": 0
+          }
+        }
+      },
+      "version": "1.0",
+      "root": {
+        "path": "<W>/plocal",
+        "source": "nearest"
+      }
+    },
+    "stderr": "",
+    "exit": 0
+  }
+]

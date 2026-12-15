@@ -4,6 +4,7 @@
     "cwd": "lonely",
     "phase": "empty",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -21,10 +22,359 @@
     "exit": 1
   },
   {
+    "name": "map-id-only",
+    "cwd": "mapid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-id-only-from-subdir",
+    "cwd": "mapid/src/deep",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-shared",
+    "cwd": "mapshared",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapshared/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapshared/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-unbound",
+    "cwd": "mapded",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapded/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapded/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-unbound-unregistered-store",
+    "cwd": "mapdedlone",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapdedlone/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapdedlone/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-unknown-key",
+    "cwd": "mapunknownkey",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapunknownkey/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapunknownkey/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-unknown-checkout",
+    "cwd": "mapbadcheckout",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapbadcheckout/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapbadcheckout/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-null-checkout",
+    "cwd": "mapnullcheckout",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapnullcheckout/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapnullcheckout/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-without-id",
+    "cwd": "mapnoid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapnoid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapnoid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-numeric-id",
+    "cwd": "mapnumid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapnumid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapnumid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-empty",
+    "cwd": "mapempty",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapempty/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapempty/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-invalid-store-id",
+    "cwd": "mapbadid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapbadid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapbadid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-invalid-store-id",
+    "cwd": "mapdedbadid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapdedbadid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapdedbadid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-unknown-store",
+    "cwd": "mapghost",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapghost/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapghost/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-beside-planning",
+    "cwd": "mapdedplanning",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/mapdedplanning",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: ignoring invalid store: field in <W>/mapdedplanning/openspec/config.yaml (must be a single store id string).",
+    "exit": 0
+  },
+  {
+    "name": "map-dedicated-local-is-a-file",
+    "cwd": "mapdedlocalfile",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapdedlocalfile/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapdedlocalfile/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
     "name": "declared",
     "cwd": "app",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -43,6 +393,7 @@
     "cwd": "app/src/deep",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -61,6 +412,7 @@
     "cwd": "plain",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/plain",
@@ -78,6 +430,7 @@
     "cwd": "plain/sub/deep",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/plain",
@@ -95,6 +448,7 @@
     "cwd": "realapp",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/realapp",
@@ -112,6 +466,7 @@
     "cwd": "ghost",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -133,6 +488,7 @@
     "cwd": "bad",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -154,6 +510,7 @@
     "cwd": "noroot",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -175,6 +532,7 @@
     "cwd": "emptyspec",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -196,6 +554,7 @@
     "cwd": "ymlapp",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -214,6 +573,7 @@
     "cwd": "emptykey",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -235,6 +595,7 @@
     "cwd": "badyaml",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -256,6 +617,7 @@
     "cwd": "badid",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -277,6 +639,7 @@
     "cwd": "lifealias",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -298,6 +661,7 @@
     "cwd": "lifesyntax",
     "phase": "stores",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -319,6 +683,7 @@
     "cwd": "markchanges",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markchanges",
@@ -336,6 +701,7 @@
     "cwd": "markchanges/sub/deep",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markchanges",
@@ -353,6 +719,7 @@
     "cwd": "markspecs",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markspecs",
@@ -370,6 +737,7 @@
     "cwd": "markptr",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markptr",
@@ -387,6 +755,7 @@
     "cwd": "outer/inner",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/outer/inner",
@@ -404,6 +773,7 @@
     "cwd": "markboth",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markboth",
@@ -421,6 +791,7 @@
     "cwd": "markcfg",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markcfg",
@@ -438,6 +809,7 @@
     "cwd": "markghost",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markghost",
@@ -455,6 +827,7 @@
     "cwd": "markbad",
     "phase": "marker",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markbad",
@@ -472,6 +845,7 @@
     "cwd": "noroot",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -493,6 +867,7 @@
     "cwd": "emptyspec",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -514,6 +889,7 @@
     "cwd": "plain",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/plain",
@@ -531,6 +907,7 @@
     "cwd": "app",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/stores/demo",
@@ -549,6 +926,7 @@
     "cwd": "markchanges",
     "phase": "default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": {
         "path": "<W>/markchanges",
@@ -566,6 +944,7 @@
     "cwd": "noroot",
     "phase": "stale-default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -587,6 +966,7 @@
     "cwd": "noroot",
     "phase": "empty-default",
     "default_store": true,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -608,6 +988,7 @@
     "cwd": "impostorapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -629,6 +1010,7 @@
     "cwd": "sickapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -650,6 +1032,7 @@
     "cwd": "garbledapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -671,6 +1054,7 @@
     "cwd": "noversionapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -692,6 +1076,7 @@
     "cwd": "extrakeyapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
@@ -713,6 +1098,7 @@
     "cwd": "filestoreapp",
     "phase": "broken",
     "default_store": false,
+    "store_flag": null,
     "context": {
       "root": null,
       "members": [],
