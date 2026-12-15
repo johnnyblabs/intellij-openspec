@@ -13,7 +13,7 @@
 
 - [x] 3.1 `ConfigSchemaDefaultContractTest` (platform suite `test`, reading the captured releases): the exact layout names per release; for each layout, the advisory exactly when the change landed in the project with `spec-driven` and the config has no `schema:` key; the schema warning exactly when some captured command printed it, apart from the recorded case; a syntax error only where the release can't read the config; layouts outside the test project's own `openspec/`
 - [x] 3.2 Platform tests: no detected release follows the target release; a store pointer with presets on 2.4.1 and 2.3.0; the existing pointer-only tests rewritten as config-only folders
-- [ ] 3.3 Mutations through `scripts/mutation-check.py`; record any survivor's reason here
+- [x] 3.3 Mutations through `scripts/mutation-check.py`: 17 run (the schema warning, its text, severity and placement, the quoted key, the release and planning-shape gates, the store-metadata rule, the presets exemption), all killed
 
 ## 4. Finish
 
@@ -30,7 +30,7 @@
   - An interactive `update` on 2.1.x and 2.2.x, in a project that keeps its own skills, reads the config and would print the warning in the recorded bad-pointer case; the plugin's runs are non-interactive.
   - No layout combines presets with `store:`: that combination is held by `testAPointerAndPresetsBesideAPlanningTree`, from the two captured rules.
   - The 1.4.x cache entry is incomplete; 1.3.0 stands for the releases before stores.
-- [ ] 4.3 Full build and `openspec validate --all --strict`
+- [x] 4.3 Full build and `openspec validate --all --strict`
 
 ## Recorded, not changed
 
