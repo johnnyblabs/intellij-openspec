@@ -36,8 +36,10 @@ keys.
 
 Usage: scripts/capture-lifecycle.py 2.2.0 2.3.0 2.4.0 2.4.1 [later releases ...]
        scripts/capture-lifecycle.py --apply-only 1.3.0 1.8.0 1.14.0 2.1.1   (the apply cases alone, any release)
+       scripts/capture-lifecycle.py --presets-only 2.3.0 2.4.0 2.4.1   (the preset cases alone, 2.3.0+)
 """
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -451,8 +453,209 @@ def capture_store(version, name, case):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# Preset cases, under <v>/lifecycle-presets/<case>/: lifecycle actions that come from linked presets (2.4.0). A preset
+# collection is a folder with presets/<name>.yaml (dist/core/presets/preset.js); config.yaml links it by absolute path
+# (`presets: [{path, use}]`, dist/core/presets/links.js). `lifecycle actions` lists each linked preset's actions, or its
+# error, under `presets` (dist/commands/lifecycle.js listPresetActions); `instructions create` merges the first linked
+# preset unless --schema is given, and `instructions apply|archive` merge the change's own `preset:`
+# (dist/core/lifecycle.js loadOperationLifecycle). Each case has two changes: `demo` (schema: spec-driven) and
+# `demo-preset` (preset: team, no schema). The collection lives at /fixture/home/collection. 2.3.0 is the baseline.
+PRESET_FIRST = "2.3.0"
+
+TEAM_LIFECYCLE = """lifecycle:
+  actions:
+    team-check:
+      title: Run the team checklist
+      description: The team's own checks before work starts.
+      instructions: Work through the team checklist.
+    team-notes:
+      instructions: Post the team's archive notes.
+  triggers:
+    - on: change.create.before
+      action: team-check
+      mode: auto
+    - on: change.apply.before
+      action: team-check
+      mode: suggest
+    - on: change.archive.before
+      action: team-notes
+      mode: auto
+"""
+
+OTHER_LIFECYCLE = """lifecycle:
+  actions:
+    other-review:
+      title: Other review
+      instructions: Review with the other team.
+  triggers:
+    - on: change.archive.completed
+      action: other-review
+      mode: suggest
+"""
+
+PRESET_SCHEMA = "schema: spec-driven\n"
+APPLY_COMPLETED_LIFECYCLE = """lifecycle:
+  actions:
+    team-handover:
+      title: Hand over to the team
+      instructions: Tell the team the change is implemented.
+  triggers:
+    - on: change.apply.completed
+      action: team-handover
+      mode: suggest
+"""
+
+SHARED_ID = ("lifecycle:\n  actions:\n    overlap-check:\n      instructions: The team's overlap check.\n"
+             "  triggers:\n    - on: change.archive.before\n      action: overlap-check\n      mode: auto\n")
+
+
+def links(*entries):
+    """`presets:` linking the collection by its absolute path; each entry is the list of names one link uses."""
+    lines = ["presets:"]
+    for use in entries:
+        lines += ["  - path: {collection}", f"    use: [{', '.join(use)}]"]
+    return "\n".join(lines) + "\n"
+
+
+# name -> (the project's lifecycle text, {preset name: its file}, the presets config text, or None for no link)
+PRESET_CASES = {
+    # A linked preset with actions, beside the project's own block.
+    "preset-with-actions": (OK, {"team": PRESET_SCHEMA + TEAM_LIFECYCLE}, links(["team"])),
+    # The project has no block: the preset's actions alone.
+    "preset-only-actions": ("", {"team": PRESET_SCHEMA + TEAM_LIFECYCLE}, links(["team"])),
+    # A preset with no lifecycle: left out of `presets`, though the key is there.
+    "preset-without-lifecycle": (OK, {"team": PRESET_SCHEMA}, links(["team"])),
+    # Two presets, two links: the order they're linked in.
+    "two-presets": (OK, {"team": PRESET_SCHEMA + TEAM_LIFECYCLE, "other": PRESET_SCHEMA + OTHER_LIFECYCLE},
+                    links(["team"], ["other"])),
+    # An action id in both the preset and the project: a per-preset error.
+    "shared-action-id": (OK, {"team": PRESET_SCHEMA + SHARED_ID}, links(["team"])),
+    # A preset whose lifecycle block is invalid (written by hand: `preset add` refuses it).
+    "preset-invalid-lifecycle": (OK, {"team": PRESET_SCHEMA + CASES["bad-mode"]}, links(["team"])),
+    # The project's block is invalid: the whole read fails.
+    "project-invalid": (CASES["bad-mode"], {"team": PRESET_SCHEMA + TEAM_LIFECYCLE}, links(["team"])),
+    # The first linked preset has no lifecycle, the second has actions: create uses the first, which `presets` omits.
+    "first-preset-without-lifecycle": (OK, {"plain": PRESET_SCHEMA, "team": PRESET_SCHEMA + TEAM_LIFECYCLE},
+                                       links(["plain"], ["team"])),
+    # A preset action on change.apply.completed: the preset change's apply read gains it, the schema change's doesn't.
+    "preset-apply-completed": (OK, {"team": PRESET_SCHEMA + APPLY_COMPLETED_LIFECYCLE}, links(["team"])),
+    # A preset whose actions no trigger attaches to a hook: left out of `presets`, as one with no block.
+    "preset-actions-without-triggers": (OK, {"team": PRESET_SCHEMA + "lifecycle:\n  actions:\n    a:\n"
+                                                                     "      instructions: Do a.\n"}, links(["team"])),
+    # A link to a collection that isn't on this machine.
+    "missing-collection": (OK, {}, "presets:\n  - path: /fixture/nowhere\n    use: [team]\n"),
+}
+
+PRESET_COMMANDS = [
+    ("validate-all.json", ["validate", "--all", "--json"]),
+    ("lifecycle-actions.json", ["lifecycle", "actions", "--json"]),
+    ("lifecycle-actions.txt", ["lifecycle", "actions"]),
+    ("lifecycle-actions-at-archive-before.json", ["lifecycle", "actions", "--at", "change.archive.before", "--json"]),
+    ("instructions-create.json", ["instructions", "create", "--json"]),
+    ("instructions-create-schema.json", ["instructions", "create", "--schema", "spec-driven", "--json"]),
+    ("instructions-apply.json", ["instructions", "apply", "--change", "demo", "--json"]),
+    ("instructions-apply-preset.json", ["instructions", "apply", "--change", "demo-preset", "--json"]),
+    ("instructions-archive.json", ["instructions", "archive", "--change", "demo", "--json"]),
+    ("instructions-archive-preset.json", ["instructions", "archive", "--change", "demo-preset", "--json"]),
+]
+
+
+PRESET_DIRECT_COMMANDS = [
+    ("new-change.txt", ["new", "change", "made-here"], "openspec/changes/made-here/.openspec.yaml"),
+    ("new-change-schema.txt", ["new", "change", "made-here-schema", "--schema", "spec-driven"],
+     "openspec/changes/made-here-schema/.openspec.yaml"),
+    ("archive-preset.txt", ["archive", "demo-preset", "--yes"], None),
+]
+
+
+def capture_presets(version, name, case):
+    lifecycle, presets, linked = case
+    argv = cli(version)
+    out_dir = FIXTURES / version / "lifecycle-presets" / name
+    tmp = Path(tempfile.mkdtemp(prefix="osp-lifecycle-presets-"))
+    try:
+        project, home = tmp / "demo-project", tmp / "home"
+        home.mkdir()
+        collection = home / "collection"
+        for preset, text in presets.items():
+            write(collection, f"presets/{preset}.yaml", text)
+        config = BASE + lifecycle + linked.replace("{collection}", str(collection))
+        write(project, "openspec/config.yaml", config)
+        write_planning(project)
+        write(project, "openspec/changes/demo-preset/.openspec.yaml", "preset: team\ncreated: 2026-12-02\n")
+        write(project, "openspec/changes/demo-preset/proposal.md", PROPOSAL)
+        write(project, "openspec/changes/demo-preset/specs/cap-a/spec.md", DELTA)
+        write(project, "openspec/changes/demo-preset/tasks.md", TASKS)
+        for fname, args in PRESET_COMMANDS:
+            r = run(argv + args, project, home, check=False)
+            stem = fname.rsplit(".", 1)[0]
+            write_fixture(out_dir / fname, sanitize(r.stdout, project, home))
+            write_fixture(out_dir / f"{stem}.exit", f"{r.returncode}\n")
+            stderr = sanitize(r.stderr, project, home).strip()
+            if stderr:
+                write_fixture(out_dir / f"{stem}.stderr", stderr + "\n")
+        text = json.dumps(layout(project, [project, collection] if presets else [project], project, home),
+                          indent=2) + "\n"
+        assert_sanitized(out_dir / "layout.json", text)
+        write_fixture(out_dir / "layout.json", text)
+        # The direct commands the plugin runs, after the reads (they change the tree): which preset `new change`
+        # records with and without --schema, and whether `archive` of the preset change goes ahead.
+        for fname, args, metadata in PRESET_DIRECT_COMMANDS:
+            r = run(argv + args, project, home, check=False)
+            stem = fname.rsplit(".", 1)[0]
+            write_fixture(out_dir / fname, sanitize(r.stdout, project, home))
+            write_fixture(out_dir / f"{stem}.exit", f"{r.returncode}\n")
+            stderr = sanitize(r.stderr, project, home).strip()
+            if stderr:
+                write_fixture(out_dir / f"{stem}.stderr", stderr + "\n")
+            if metadata and (project / metadata).is_file():
+                written = re.sub(r"created: .*", "created: <date>", (project / metadata).read_text())
+                write_fixture(out_dir / f"{stem}.openspec.yaml", written)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def capture_preset_add_refusal(version):
+    """`preset add` (text only: it has no --json) refusing a preset whose lifecycle is invalid: exit code and message."""
+    argv = cli(version)
+    out_dir = FIXTURES / version / "lifecycle-presets" / "add-invalid-lifecycle"
+    tmp = Path(tempfile.mkdtemp(prefix="osp-lifecycle-presets-"))
+    try:
+        project, home = tmp / "demo-project", tmp / "home"
+        home.mkdir()
+        collection = home / "collection"
+        write(collection, "presets/team.yaml", PRESET_SCHEMA + CASES["bad-mode"])
+        write(project, "openspec/config.yaml", BASE)
+        write_planning(project)
+        r = run(argv + ["preset", "add", "team", str(collection)], project, home, check=False)
+        write_fixture(out_dir / "preset-add.txt", sanitize(r.stdout, project, home))
+        write_fixture(out_dir / "preset-add.exit", f"{r.returncode}\n")
+        stderr = sanitize(r.stderr, project, home).strip()
+        if stderr:
+            write_fixture(out_dir / "preset-add.stderr", stderr + "\n")
+        write_fixture(out_dir / "config-after.yaml", sanitize((project / "openspec/config.yaml").read_text(),
+                                                              project, home))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def capture_all_presets(v):
+    shutil.rmtree(FIXTURES / v / "lifecycle-presets", ignore_errors=True)
+    for name, case in PRESET_CASES.items():
+        capture_presets(v, name, case)
+    capture_preset_add_refusal(v)
+    write_fixture(FIXTURES / v / "lifecycle-presets" / "version.txt", v + "\n")
+    print(f"{v}: {len(PRESET_CASES) + 1} preset cases -> {(FIXTURES / v / 'lifecycle-presets').relative_to(REPO)}")
+
+
 def main():
     versions = sys.argv[1:]
+    if versions[:1] == ["--presets-only"]:
+        for v in versions[1:]:
+            if key(v) < key(PRESET_FIRST):
+                sys.exit(f"{v}: the preset captures start at the {PRESET_FIRST} baseline")
+            capture_all_presets(v)
+        return
     if versions[:1] == ["--apply-only"]:
         # The apply state on releases before the lifecycle baseline: the plugin's Apply action reads it on every
         # release it supports (1.3.0+), whose rules moved (zero tasks at 1.8.0, unreadable files at 1.14.0).
@@ -483,6 +686,8 @@ def main():
             capture_apply(v, name, case)
         write_fixture(FIXTURES / v / "lifecycle-apply" / "version.txt", v + "\n")
         print(f"{v}: {len(APPLY_CASES)} apply cases -> {(FIXTURES / v / 'lifecycle-apply').relative_to(REPO)}")
+        if key(v) >= key(PRESET_FIRST):
+            capture_all_presets(v)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,15 @@
+{
+  "preset": "team",
+  "context": "Demo project context.",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/home/collection/presets/team.yaml (1 problem). Lifecycle actions were not loaded.",
+    "issues": [
+      "lifecycle.triggers[0].mode 'always' is not supported: use suggest or auto."
+    ],
+    "fix": "Fix lifecycle: in /fixture/home/collection/presets/team.yaml, then check it with openspec lifecycle actions."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

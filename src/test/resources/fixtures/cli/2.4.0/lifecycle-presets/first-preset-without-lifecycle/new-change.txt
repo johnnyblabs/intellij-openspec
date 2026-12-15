@@ -1,0 +1,4 @@
+Created change 'made-here' at openspec/changes/made-here/
+Schema: spec-driven
+Preset: plain
+Next: openspec status --change made-here

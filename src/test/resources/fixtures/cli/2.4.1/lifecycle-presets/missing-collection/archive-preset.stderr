@@ -1,0 +1,2 @@
+✖ Error: The preset collection at /fixture/nowhere isn't on this machine.
+Fix: To link its presets from a git repo instead, run: openspec preset add team <repo>

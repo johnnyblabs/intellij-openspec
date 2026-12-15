@@ -1,0 +1,21 @@
+{
+  "hook": "change.archive.before",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "actions": [],
+  "presets": [
+    {
+      "name": "team",
+      "actions": [
+        {
+          "id": "team-notes",
+          "mode": "auto",
+          "title": "team-notes",
+          "instructions": "Post the team's archive notes."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "hook": "change.archive.before",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "actions": [],
+  "presets": [
+    {
+      "name": "team",
+      "error": {
+        "message": "Invalid lifecycle config in /fixture/demo-project/openspec/config.yaml (1 problem). Lifecycle actions were not loaded.",
+        "issues": [
+          "The action 'overlap-check' is in both /fixture/home/collection/presets/team.yaml and /fixture/demo-project/openspec/config.yaml."
+        ],
+        "fix": "Rename or remove 'overlap-check' in one of these files: /fixture/home/collection/presets/team.yaml, /fixture/demo-project/openspec/config.yaml."
+      }
+    }
+  ]
+}

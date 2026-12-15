@@ -1,0 +1,49 @@
+{
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "hooks": [],
+  "presets": [
+    {
+      "name": "team",
+      "hooks": [
+        {
+          "hook": "change.create.before",
+          "actions": [
+            {
+              "id": "team-check",
+              "mode": "auto",
+              "title": "Run the team checklist",
+              "description": "The team's own checks before work starts.",
+              "instructions": "Work through the team checklist."
+            }
+          ]
+        },
+        {
+          "hook": "change.apply.before",
+          "actions": [
+            {
+              "id": "team-check",
+              "mode": "suggest",
+              "title": "Run the team checklist",
+              "description": "The team's own checks before work starts.",
+              "instructions": "Work through the team checklist."
+            }
+          ]
+        },
+        {
+          "hook": "change.archive.before",
+          "actions": [
+            {
+              "id": "team-notes",
+              "mode": "auto",
+              "title": "team-notes",
+              "instructions": "Post the team's archive notes."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

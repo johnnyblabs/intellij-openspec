@@ -1,0 +1,71 @@
+{
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "hooks": [
+    {
+      "hook": "change.create.before",
+      "actions": [
+        {
+          "id": "overlap-check",
+          "mode": "auto",
+          "title": "Check overlapping changes",
+          "description": "Look for active changes that touch the same capability.",
+          "instructions": "List active changes and report any that modify the same capability."
+        }
+      ]
+    },
+    {
+      "hook": "change.create.completed",
+      "actions": [
+        {
+          "id": "start-issue",
+          "mode": "suggest",
+          "title": "start-issue",
+          "instructions": "Move the linked issue to In Progress."
+        }
+      ]
+    },
+    {
+      "hook": "change.apply.before",
+      "actions": [
+        {
+          "id": "start-issue",
+          "mode": "auto",
+          "title": "start-issue",
+          "instructions": "Move the linked issue to In Progress."
+        },
+        {
+          "id": "overlap-check",
+          "mode": "suggest",
+          "title": "Check overlapping changes",
+          "description": "Look for active changes that touch the same capability.",
+          "instructions": "List active changes and report any that modify the same capability."
+        }
+      ]
+    },
+    {
+      "hook": "change.archive.completed",
+      "actions": [
+        {
+          "id": "release-notes",
+          "mode": "suggest",
+          "title": "Draft release notes",
+          "instructions": "Offer to draft release notes for the archived change."
+        }
+      ]
+    },
+    {
+      "hook": "custom.security-review.completed",
+      "actions": [
+        {
+          "id": "security-review",
+          "mode": "auto",
+          "title": "security-review",
+          "instructions": "Review the change for security impact."
+        }
+      ]
+    }
+  ]
+}

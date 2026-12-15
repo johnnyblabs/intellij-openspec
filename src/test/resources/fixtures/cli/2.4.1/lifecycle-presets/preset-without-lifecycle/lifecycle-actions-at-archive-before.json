@@ -1,0 +1,9 @@
+{
+  "hook": "change.archive.before",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "actions": [],
+  "presets": []
+}

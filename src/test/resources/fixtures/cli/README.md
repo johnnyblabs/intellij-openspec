@@ -1173,6 +1173,25 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 - **`update-migration/`.** It holds 2.3.0's cases except `shared-2x-edited-from-2.2.0`, which only 2.3.0 captures.
 - The version stamps, and the `dist.integrity` in `store-root/world.json`.
 
+### `<version>/lifecycle-presets/`: lifecycle actions from linked presets (2.4.0, 2.4.1, with 2.3.0 as the baseline)
+
+`scripts/capture-lifecycle.py --presets-only 2.3.0 2.4.0 2.4.1` (also part of a full run from 2.3.0): twelve cases. Each is a project with `ok`'s main spec, two complete changes, `demo` (`schema: spec-driven`) and `demo-preset` (`preset: team`, no schema), and a preset collection at `/fixture/home/collection` (`presets/<name>.yaml`), linked by absolute path from `config.yaml` (`presets: [{path, use}]`). For each case the folder holds, with `.exit` and any `.stderr`: `validate --all --json`, `lifecycle actions` (JSON, text, and `--at change.archive.before --json`), `instructions create --json` with and without `--schema spec-driven`, and `instructions apply|archive --json` for both changes; and `layout.json` (the project and the collection, before any command changes it). Then the direct commands the plugin runs, which change the tree: `new change made-here` and `new change made-here-schema --schema spec-driven`, each with the `.openspec.yaml` it wrote (`<stem>.openspec.yaml`, its date replaced by `<date>`), and `archive demo-preset --yes`.
+
+- **`lifecycle actions`** adds `presets: [{name, hooks} | {name, error}]` beside the project's `hooks`, only when the config links presets (`dist/commands/lifecycle.js` `listPresetActions`). The text output prints `Preset: <name>` after the project's hooks, then its hooks, or `Error:` and `Fix:` lines. `--at` gives `{name, actions}` per preset at that hook.
+- **`instructions`** merge one preset's actions into `lifecycle`, ahead of the project's (`dist/core/lifecycle.js` `combineLifecycleConfigs`): `create` uses the first linked preset (`preset` names it) and none with `--schema`; `apply` and `archive` use the change's own `preset:`.
+- `preset-with-actions` (the preset and `ok`'s block) and `preset-only-actions` (no project block: `hooks: []`, the actions only under `presets`).
+- `preset-without-lifecycle`: left out of `presets` (`[]`), yet `instructions create` still names it as the preset used.
+- `two-presets`: both listed, in link order; `create` uses only the first.
+- `first-preset-without-lifecycle`: `plain` (no lifecycle) is linked before `team`. `presets` lists only `team`, yet `instructions create` uses `plain` and so lists the project's actions alone.
+- `preset-actions-without-triggers`: a preset block whose action no trigger attaches is left out of `presets`, as a preset with no block.
+- **The direct commands.** On 2.4.x a plain `new change` records the first linked preset (`preset: plain` in `first-preset-without-lifecycle`, whose create read lists no preset action), and `--schema` records `schema:` and no preset. `archive demo-preset` succeeds even where the preset's lifecycle can't be used (`shared-action-id`, `preset-invalid-lifecycle`). In `missing-collection` all three fail (exit 1).
+- `preset-apply-completed`: the preset's only action is on `change.apply.completed`; the preset change's `instructions apply` lists it under `completed`, the schema change's doesn't.
+- `shared-action-id` and `preset-invalid-lifecycle`: the preset carries an `error` (message, issues, fix) while the project's hooks still list, exit 0. Only the reads that use that preset (`create` without `--schema`, the preset change's `apply` and `archive`) carry `lifecycleError`.
+- `project-invalid`: `lifecycle actions` answers `invalid_lifecycle_config` (exit 1) with no `presets`; every `instructions` read carries `lifecycleError`.
+- `missing-collection`: a link to `/fixture/nowhere`; every command fails with `preset_collection_missing` (exit 1).
+- `add-invalid-lifecycle`: `preset add team <collection>` (text only; it has no `--json`) refuses a preset whose lifecycle block is invalid, exit 1, and `config-after.yaml` shows the config unchanged.
+- On 2.3.0, `presets:` is ignored (`lifecycle actions` has no `presets`), `preset` is an unknown command, the reads list the project's actions only, and `instructions create --schema` is refused (`change_error`, "Missing required option --change"): 2.3.0 reads `create` as the create surface only with neither `--change` nor `--schema` (`dist/cli/index.js:745`), while 2.4.0 needs only no `--change`.
+
 ### `2.4.0/update-guard/` and `2.4.1/update-guard/` — the global-skill guard, plan beside real run
 
 From `scripts/capture-update-guard.py 2.4.0 2.4.1`, captured 2026-12-14. Each case runs in a fresh project and isolated HOME, since the real runs write. It records the dry run's plan, then runs the real command non-interactively in the same project and HOME:

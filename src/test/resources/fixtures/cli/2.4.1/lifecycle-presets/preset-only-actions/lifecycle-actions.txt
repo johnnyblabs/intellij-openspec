@@ -1,0 +1,16 @@
+Lifecycle actions (/fixture/demo-project)
+
+Preset: team
+
+change.create.before
+  1. team-check (auto): Run the team checklist
+     The team's own checks before work starts.
+
+change.apply.before
+  1. team-check (suggest): Run the team checklist
+     The team's own checks before work starts.
+
+change.archive.before
+  1. team-notes (auto): team-notes
+
+Show one hook with its instructions: openspec lifecycle actions --at <hook>
