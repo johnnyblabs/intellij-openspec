@@ -1,0 +1,1601 @@
+{
+  "version": "2.4.0",
+  "cli_version": "2.4.0",
+  "integrity": "sha512-FJTFweSS7fTSRQkK3wPkQk7j+QbBqHi4RX30uGQMJpJVtffaPyM/sIdTXOKwyiNAYFZVV6lOeqqWO8fQVT7eRQ==",
+  "scenarios": [
+    {
+      "name": "https",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/team-presets.git...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4"
+      ]
+    },
+    {
+      "name": "https-no-suffix",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-no-suffix/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/team-presets...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-854d5dcd555f"
+      ]
+    },
+    {
+      "name": "https-trailing-slash-git",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/Team.Presets.git/",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-trailing-slash-git/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/Team.Presets.git/: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/Team.Presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/Team.Presets.git/...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/Team.Presets.git/: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/Team.Presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/Team.Presets-3cb8c9543486"
+      ]
+    },
+    {
+      "name": "https-no-path",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-no-path/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/presets-a097ab718f6b"
+      ]
+    },
+    {
+      "name": "https-odd-chars",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/p%40ck+set~v2",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-odd-chars/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/p%40ck+set~v2: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/p%40ck+set~v2/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/p%40ck+set~v2...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/p%40ck+set~v2: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/p%40ck+set~v2/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/p-40ck-set-v2-764c08fdcc1b"
+      ]
+    },
+    {
+      "name": "https-long-name",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-long-name/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/a-very-long-preset-collection-name-that--19d85ddd486d"
+      ]
+    },
+    {
+      "name": "https-padded",
+      "where": "project",
+      "links": [
+        {
+          "repo": "  https://127.0.0.1:9/acme/team-presets.git  ",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-padded/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/team-presets.git...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4"
+      ]
+    },
+    {
+      "name": "ssh-scheme",
+      "where": "project",
+      "links": [
+        {
+          "repo": "ssh://git@127.0.0.1:9/acme/team_presets.v2.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/ssh-scheme/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection ssh://git@127.0.0.1:9/acme/team_presets.v2.git: ssh variant 'simple' does not support setting port.\",\n      \"target\": \"preset\",\n      \"fix\": \"Check the URL, and that you can clone the repo with Git on this machine.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection ssh://git@127.0.0.1:9/acme/team_presets.v2.git...\n\u2716 Error: Couldn't download the preset collection ssh://git@127.0.0.1:9/acme/team_presets.v2.git: ssh variant 'simple' does not support setting port.\nFix: Check the URL, and that you can clone the repo with Git on this machine.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team_presets.v2-2a128a2783b5"
+      ]
+    },
+    {
+      "name": "ssh-short",
+      "where": "project",
+      "links": [
+        {
+          "repo": "git@127.0.0.1:acme/short-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/ssh-short/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection git@127.0.0.1:acme/short-presets.git: Could not read from remote repository.\",\n      \"target\": \"preset\",\n      \"fix\": \"Check the URL, and that you can clone the repo with Git on this machine.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection git@127.0.0.1:acme/short-presets.git...\n\u2716 Error: Couldn't download the preset collection git@127.0.0.1:acme/short-presets.git: Could not read from remote repository.\nFix: Check the URL, and that you can clone the repo with Git on this machine.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/short-presets-fc7e2dd445d2"
+      ]
+    },
+    {
+      "name": "sha-uppercase",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "89ABCDEF0123456789ABCDEF0123456789ABCDEF",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/sha-uppercase/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/team-presets.git...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4"
+      ]
+    },
+    {
+      "name": "sha256",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/sha256/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/team-presets.git...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4"
+      ]
+    },
+    {
+      "name": "short-sha-refused",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/short-sha-refused/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_link_invalid\",\n      \"message\": \"presets[0] in <W>/short-sha-refused/project/openspec/config.yaml needs the full hash of a commit in sha.\",\n      \"target\": \"config.presets[0]\",\n      \"fix\": \"Set sha to all 40 characters of the commit hash, in quotes if it has only digits.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "\u2716 Error: presets[0] in <W>/short-sha-refused/project/openspec/config.yaml needs the full hash of a commit in sha.\nFix: Set sha to all 40 characters of the commit hash, in quotes if it has only digits.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-non-ascii",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-non-ascii/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/pr-s-ts----51effcd0b917"
+      ]
+    },
+    {
+      "name": "uppercase-scheme-refused",
+      "where": "project",
+      "links": [
+        {
+          "repo": "HTTPS://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/uppercase-scheme-refused/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_link_invalid\",\n      \"message\": \"presets[0] in <W>/uppercase-scheme-refused/project/openspec/config.yaml needs an HTTPS or SSH URL in repo.\",\n      \"target\": \"config.presets[0]\",\n      \"fix\": \"Use a URL like https://github.com/acme/presets or git@github.com:acme/presets.git. For a local folder, use path instead.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "\u2716 Error: presets[0] in <W>/uppercase-scheme-refused/project/openspec/config.yaml needs an HTTPS or SSH URL in repo.\nFix: Use a URL like https://github.com/acme/presets or git@github.com:acme/presets.git. For a local folder, use path instead.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "two-pending",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        },
+        {
+          "repo": "https://127.0.0.1:9/acme/other-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "other"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/two-pending/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/team-presets.git...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4"
+      ]
+    },
+    {
+      "name": "preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4",
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567",
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "preplaced-uppercase-sha",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "89ABCDEF0123456789ABCDEF0123456789ABCDEF",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/team-presets-8f7da23cada4/89abcdef0123456789abcdef0123456789abcdef"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/preplaced-uppercase-sha/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4",
+        "presets/team-presets-8f7da23cada4/89abcdef0123456789abcdef0123456789abcdef",
+        "presets/team-presets-8f7da23cada4/89abcdef0123456789abcdef0123456789abcdef/presets"
+      ]
+    },
+    {
+      "name": "preplaced-and-pending",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        },
+        {
+          "repo": "https://127.0.0.1:9/acme/other-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "other"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/preplaced-and-pending/project\",\n    \"source\": \"nearest\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/other-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/other-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Downloading the preset collection https://127.0.0.1:9/acme/other-presets.git...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/other-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/other-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/other-presets-6e9ca0f4a511",
+        "presets/team-presets-8f7da23cada4",
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567",
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "https-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4",
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567",
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "https-no-suffix-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/team-presets-854d5dcd555f/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-no-suffix-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-854d5dcd555f",
+        "presets/team-presets-854d5dcd555f/0123456789abcdef0123456789abcdef01234567",
+        "presets/team-presets-854d5dcd555f/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "https-trailing-slash-git-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/Team.Presets.git/",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/Team.Presets-3cb8c9543486/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-trailing-slash-git-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/Team.Presets-3cb8c9543486",
+        "presets/Team.Presets-3cb8c9543486/0123456789abcdef0123456789abcdef01234567",
+        "presets/Team.Presets-3cb8c9543486/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "https-no-path-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/presets-a097ab718f6b/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-no-path-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/presets-a097ab718f6b",
+        "presets/presets-a097ab718f6b/0123456789abcdef0123456789abcdef01234567",
+        "presets/presets-a097ab718f6b/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "https-odd-chars-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/p%40ck+set~v2",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/p-40ck-set-v2-764c08fdcc1b/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-odd-chars-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/p-40ck-set-v2-764c08fdcc1b",
+        "presets/p-40ck-set-v2-764c08fdcc1b/0123456789abcdef0123456789abcdef01234567",
+        "presets/p-40ck-set-v2-764c08fdcc1b/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "https-long-name-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/a-very-long-preset-collection-name-that--19d85ddd486d/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-long-name-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/a-very-long-preset-collection-name-that--19d85ddd486d",
+        "presets/a-very-long-preset-collection-name-that--19d85ddd486d/0123456789abcdef0123456789abcdef01234567",
+        "presets/a-very-long-preset-collection-name-that--19d85ddd486d/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "https-padded-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "  https://127.0.0.1:9/acme/team-presets.git  ",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-padded-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4",
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567",
+        "presets/team-presets-8f7da23cada4/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "ssh-scheme-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "ssh://git@127.0.0.1:9/acme/team_presets.v2.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/team_presets.v2-2a128a2783b5/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/ssh-scheme-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team_presets.v2-2a128a2783b5",
+        "presets/team_presets.v2-2a128a2783b5/0123456789abcdef0123456789abcdef01234567",
+        "presets/team_presets.v2-2a128a2783b5/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "ssh-short-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "git@127.0.0.1:acme/short-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/short-presets-fc7e2dd445d2/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/ssh-short-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/short-presets-fc7e2dd445d2",
+        "presets/short-presets-fc7e2dd445d2/0123456789abcdef0123456789abcdef01234567",
+        "presets/short-presets-fc7e2dd445d2/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "sha-uppercase-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "89ABCDEF0123456789ABCDEF0123456789ABCDEF",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/team-presets-8f7da23cada4/89abcdef0123456789abcdef0123456789abcdef"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/sha-uppercase-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4",
+        "presets/team-presets-8f7da23cada4/89abcdef0123456789abcdef0123456789abcdef",
+        "presets/team-presets-8f7da23cada4/89abcdef0123456789abcdef0123456789abcdef/presets"
+      ]
+    },
+    {
+      "name": "https-non-ascii-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [
+        "presets/pr-s-ts----51effcd0b917/0123456789abcdef0123456789abcdef01234567"
+      ],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-non-ascii-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/pr-s-ts----51effcd0b917",
+        "presets/pr-s-ts----51effcd0b917/0123456789abcdef0123456789abcdef01234567",
+        "presets/pr-s-ts----51effcd0b917/0123456789abcdef0123456789abcdef01234567/presets"
+      ]
+    },
+    {
+      "name": "store-root",
+      "where": "store",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/store-root/stores/demo\",\n    \"source\": \"declared\",\n    \"store_id\": \"demo\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_download_failed\",\n      \"message\": \"Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\",\n      \"target\": \"preset\",\n      \"fix\": \"Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Using OpenSpec root: demo (<W>/store-root/stores/demo)\nDownloading the preset collection https://127.0.0.1:9/acme/team-presets.git...\n\u2716 Error: Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).\nFix: Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": [
+        "presets/team-presets-8f7da23cada4"
+      ]
+    },
+    {
+      "name": "store-root-pointer-too",
+      "where": "pointer-too",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/store-root-pointer-too/stores/demo\",\n    \"source\": \"declared\",\n    \"store_id\": \"demo\"\n  },\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"preset_link_invalid\",\n      \"message\": \"<W>/store-root-pointer-too/project/openspec/config.yaml only points to the store 'demo', so its presets would be ignored.\",\n      \"target\": \"config.presets\",\n      \"fix\": \"Move presets to the store's openspec/config.yaml.\"\n    }\n  ]\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Using OpenSpec root: demo (<W>/store-root-pointer-too/stores/demo)\n\u2716 Error: <W>/store-root-pointer-too/project/openspec/config.yaml only points to the store 'demo', so its presets would be ignored.\nFix: Move presets to the store's openspec/config.yaml.\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    }
+  ],
+  "commands": [
+    {
+      "args": [
+        "list",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "list",
+        "--specs",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "list"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": true
+    },
+    {
+      "args": [
+        "validate",
+        "--all",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "validate",
+        "demo",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "validate",
+        "demo",
+        "--type",
+        "change"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": true
+    },
+    {
+      "args": [
+        "show",
+        "demo",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "show",
+        "demo"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": true
+    },
+    {
+      "args": [
+        "status",
+        "--change",
+        "demo",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "instructions",
+        "proposal",
+        "--change",
+        "demo",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "instructions",
+        "apply",
+        "--change",
+        "demo",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "instructions",
+        "archive",
+        "--change",
+        "demo",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "new",
+        "change",
+        "fresh"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": true
+    },
+    {
+      "args": [
+        "archive",
+        "demo",
+        "--yes"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": true
+    },
+    {
+      "args": [
+        "schemas",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "templates",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "schema",
+        "which",
+        "spec-driven",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "schema",
+        "validate",
+        "spec-driven",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "schema",
+        "fork",
+        "spec-driven",
+        "mine"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "config",
+        "list",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "doctor",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "lifecycle",
+        "actions",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": true,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "list",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "doctor",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "workset",
+        "list",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "update"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "init",
+        "--tools",
+        "none"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "schema",
+        "init",
+        "mine2",
+        "--json",
+        "--no-default",
+        "--description",
+        "Mine",
+        "--artifacts",
+        "proposal"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "config",
+        "profile",
+        "core"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "setup",
+        "s2",
+        "--path",
+        "{base}/s2",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "register",
+        "{base}/s2",
+        "--yes",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "unregister",
+        "s2",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "remove",
+        "s2",
+        "--yes",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "workset",
+        "create",
+        "w",
+        "--member",
+        "s2",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "workset",
+        "remove",
+        "w",
+        "--yes",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    }
+  ],
+  "stopped": {
+    "connected": true,
+    "left": [
+      {
+        "name": ".tmp-<random>",
+        "is_dir": true
+      }
+    ]
+  }
+}

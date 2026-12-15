@@ -1,0 +1,1483 @@
+{
+  "version": "2.3.0",
+  "cli_version": "2.3.0",
+  "integrity": "sha512-WhV/S7DBDKW0ukNjfIXV8nNpmUCK6u/1xGvpudWBgztnBNbwMsBCjuwL56InmIwhXQI9iEC8IWo9wrfrcLs6VQ==",
+  "scenarios": [
+    {
+      "name": "https",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-no-suffix",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-no-suffix/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-trailing-slash-git",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/Team.Presets.git/",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-trailing-slash-git/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-no-path",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-no-path/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-odd-chars",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/p%40ck+set~v2",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-odd-chars/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-long-name",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-long-name/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-padded",
+      "where": "project",
+      "links": [
+        {
+          "repo": "  https://127.0.0.1:9/acme/team-presets.git  ",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-padded/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "ssh-scheme",
+      "where": "project",
+      "links": [
+        {
+          "repo": "ssh://git@127.0.0.1:9/acme/team_presets.v2.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/ssh-scheme/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "ssh-short",
+      "where": "project",
+      "links": [
+        {
+          "repo": "git@127.0.0.1:acme/short-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/ssh-short/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "sha-uppercase",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "89ABCDEF0123456789ABCDEF0123456789ABCDEF",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/sha-uppercase/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "sha256",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/sha256/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "short-sha-refused",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/short-sha-refused/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-non-ascii",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-non-ascii/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "uppercase-scheme-refused",
+      "where": "project",
+      "links": [
+        {
+          "repo": "HTTPS://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/uppercase-scheme-refused/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "two-pending",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        },
+        {
+          "repo": "https://127.0.0.1:9/acme/other-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "other"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/two-pending/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "preplaced-uppercase-sha",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "89ABCDEF0123456789ABCDEF0123456789ABCDEF",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/preplaced-uppercase-sha/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "preplaced-and-pending",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        },
+        {
+          "repo": "https://127.0.0.1:9/acme/other-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "other"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/preplaced-and-pending/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-no-suffix-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-no-suffix-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-trailing-slash-git-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/Team.Presets.git/",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-trailing-slash-git-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-no-path-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-no-path-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-odd-chars-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/p%40ck+set~v2",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-odd-chars-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-long-name-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/a-very-long-preset-collection-name-that-goes-on",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-long-name-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-padded-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "  https://127.0.0.1:9/acme/team-presets.git  ",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-padded-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "ssh-scheme-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "ssh://git@127.0.0.1:9/acme/team_presets.v2.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/ssh-scheme-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "ssh-short-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "git@127.0.0.1:acme/short-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/ssh-short-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "sha-uppercase-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "89ABCDEF0123456789ABCDEF0123456789ABCDEF",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/sha-uppercase-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "https-non-ascii-preplaced",
+      "where": "project",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/pr\u00e9s\u00e9ts-\ud83d\ude00",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/https-non-ascii-preplaced/project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": ""
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "store-root",
+      "where": "store",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/store-root/stores/demo\",\n    \"source\": \"declared\",\n    \"store_id\": \"demo\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": "Using OpenSpec root: demo (<W>/store-root/stores/demo)\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    },
+    {
+      "name": "store-root-pointer-too",
+      "where": "pointer-too",
+      "links": [
+        {
+          "repo": "https://127.0.0.1:9/acme/team-presets.git",
+          "sha": "0123456789abcdef0123456789abcdef01234567",
+          "use": [
+            "team"
+          ]
+        }
+      ],
+      "preplaced": [],
+      "runs": [
+        {
+          "args": [
+            "list",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"<W>/store-root-pointer-too/stores/demo\",\n    \"source\": \"declared\",\n    \"store_id\": \"demo\"\n  }\n}\n",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "list"
+          ],
+          "exit": 0,
+          "stdout": "No active changes found.\n",
+          "stderr": "Using OpenSpec root: demo (<W>/store-root-pointer-too/stores/demo)\n"
+        }
+      ],
+      "created_by_version": [],
+      "created": []
+    }
+  ],
+  "commands": [
+    {
+      "args": [
+        "list",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "list",
+        "--specs",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "list"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "validate",
+        "--all",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "validate",
+        "demo",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "validate",
+        "demo",
+        "--type",
+        "change"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "show",
+        "demo",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "show",
+        "demo"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "status",
+        "--change",
+        "demo",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "instructions",
+        "proposal",
+        "--change",
+        "demo",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "instructions",
+        "apply",
+        "--change",
+        "demo",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "instructions",
+        "archive",
+        "--change",
+        "demo",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "new",
+        "change",
+        "fresh"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "archive",
+        "demo",
+        "--yes"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "schemas",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "templates",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "schema",
+        "which",
+        "spec-driven",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "schema",
+        "validate",
+        "spec-driven",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "schema",
+        "fork",
+        "spec-driven",
+        "mine"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "config",
+        "list",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "doctor",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "lifecycle",
+        "actions",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "list",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "doctor",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "workset",
+        "list",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "update"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "init",
+        "--tools",
+        "none"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "schema",
+        "init",
+        "mine2",
+        "--json",
+        "--no-default",
+        "--description",
+        "Mine",
+        "--artifacts",
+        "proposal"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "config",
+        "profile",
+        "core"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "setup",
+        "s2",
+        "--path",
+        "{base}/s2",
+        "--json"
+      ],
+      "exit": 0,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "register",
+        "{base}/s2",
+        "--yes",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "unregister",
+        "s2",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "store",
+        "remove",
+        "s2",
+        "--yes",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "workset",
+        "create",
+        "w",
+        "--member",
+        "s2",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    },
+    {
+      "args": [
+        "workset",
+        "remove",
+        "w",
+        "--yes",
+        "--json"
+      ],
+      "exit": 1,
+      "downloads": false,
+      "line": false
+    }
+  ],
+  "stopped": {
+    "connected": false,
+    "left": []
+  }
+}

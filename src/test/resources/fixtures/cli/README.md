@@ -937,6 +937,7 @@ On 2.1.0 and later a plain `init --tools` installs skills for the whole machine.
 | `skill-spots/` | `CAPTURE_VERSION=<v> scripts/capture-skill-spot-verdicts.py` |
 | `skills-scope/`, `errors/init-home-global.*`, `errors/init-scope-project-no-tools.*`, `errors/init-no-git.*` (2.1.0) | `CAPTURE_VERSIONS=<v> scripts/capture-skills-scope.py` |
 | `store-root/` | `CAPTURE_VERSIONS=<v>,... scripts/capture-store-root.py` |
+| `preset-download/` | `CAPTURE_VERSIONS=2.3.0,2.4.0,2.4.1 scripts/capture-preset-download.py` |
 
 ### Configured tools and the tools 2.1 added
 
@@ -1453,3 +1454,13 @@ Captured by `scripts/capture-task-progress.py` on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.
 Each project holds its input tree (`openspec/...`), `list.json|.exit|.stderr` (`list --json`), and `apply/<change>.json|.exit|.stderr` (`instructions apply --change <change> --json`).
 
 Replayed by `TaskProgressContractTest` and `TaskProgressTest`.
+
+## `<v>/preset-download/` — where each release downloads a linked git preset, and which commands do
+
+Captured by `scripts/capture-preset-download.py` on 2.3.0, 2.4.0 and 2.4.1, offline. Each project links presets from git repos at local addresses that refuse connections (`https://127.0.0.1:9/...`); SSH links fail at once through `GIT_SSH_COMMAND=false`. From 2.4.0 the CLI makes the collection folder `<data>/presets/<name>-<hash>` before Git runs, so a refused download still names where the commit would have gone. `scenarios.json` holds:
+
+- **`scenarios`:** one project and data folder each. `--version`, then `list --json` and `list`, with their exit, stdout and stderr, and every folder under `presets/` afterwards. The links cover HTTPS, SSH and short SSH repos; names with `.git` or `.git/`, no path, odd and non-ASCII characters, and over 40 characters; a padded repo; upper-case and SHA-256 hashes; links the CLI refuses first (a short sha, an upper-case scheme); two pending links; and a store root's links, alone and with the pointing project linking them too. Each single-link form has a `-preplaced` twin whose commit folder, holding a valid preset, sits at the path a probe run found: the run uses it with no download, which pins the whole path.
+- **`commands`:** every command of the plugin's catalog that the release has, run with one pending link: whether it made the `presets/` folder (`downloads`) and printed the download line (`line`). Arguments for `store register` and the commands after it use `{base}` for the run's own folder.
+- **`stopped`:** a `list --json` whose fetch a local server holds open, killed with its process tree: what it leaves in the collection folder (`.tmp-<random>`).
+
+2.4.0 and 2.4.1 are identical. 2.3.0 has no presets and downloads nothing. Replayed by `PresetDownloadContractTest`.
