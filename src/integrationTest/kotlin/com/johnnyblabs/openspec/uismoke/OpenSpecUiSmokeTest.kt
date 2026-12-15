@@ -1583,6 +1583,12 @@ class OpenSpecUiSmokeTest {
         fun setText(text: String)
     }
 
+    @Remote("javax.swing.JComboBox")
+    interface ComboRef {
+        fun getSelectedIndex(): Int
+        fun getItemCount(): Int
+    }
+
     /** Actions on the create, apply and archive hooks, as a project might set them (CLI 2.3). */
     private val lifecycleBlock = """
         lifecycle:
@@ -1903,7 +1909,13 @@ class OpenSpecUiSmokeTest {
             waitUntil("New Change opens", timeout = 2.minutes) { newChange.present() }
             check(newChange.x { byAccessibleName("Schema") }.present()) { "the selector is shown with presets linked" }
             check(showsText("Preset or schema:")) { "the selector says it picks a preset or a schema" }
-            check(showsText("team (default)")) { "the first linked preset is the default, selected" }
+            // A closed combo's value is painted by its renderer, which visible-text queries don't see: ask the combo.
+            val combo = withContext(OnDispatcher.EDT) {
+                cast(newChange.x { byAccessibleName("Schema") }.component, ComboRef::class)
+            }
+            val (selected, items) = withContext(OnDispatcher.EDT) { combo.getSelectedIndex() to combo.getItemCount() }
+            check(selected == 0) { "the first linked preset, the default, is selected: index $selected" }
+            check(items == 3) { "team, other, then the project's one schema: $items items" }
             withContext(OnDispatcher.EDT) {
                 cast(newChange.x { byAccessibleName("Change name") }.component, TextComponentRef::class).setText("add-export")
             }
