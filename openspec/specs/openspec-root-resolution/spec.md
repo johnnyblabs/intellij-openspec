@@ -106,8 +106,20 @@ The spec tree, the changes list, validation, archive, Sync Specs, the workflow p
 - **THEN** every surface SHALL read the same paths as before this change
 
 #### Scenario: A pointer-only config is not nudged to add a schema
-- **WHEN** `<project>/openspec/config.yaml` declares `store: demo` and no `schema:`
-- **THEN** the config inspection SHALL NOT suggest adding a `schema` field, because the store's config governs the schema
+- **WHEN** the followed release is 1.5.0 or later, and `<project>/openspec/config.yaml` declares `store: demo` and no `schema:`, and that `openspec/` folder has no planning shape
+- **THEN** the config inspection SHALL NOT suggest adding a `schema` field, because the CLI follows the pointer and the store's config governs the schema
+
+#### Scenario: A pointer beside a planning tree is nudged to add a schema
+- **WHEN** `<project>/openspec/config.yaml` declares any `store:` value and no `schema:`, and that `openspec/` folder has a `specs/` or `changes/` folder the followed release counts as planning (from 1.13.1, not one holding `.openspec-store/store.yaml`)
+- **THEN** the config inspection SHALL suggest adding a `schema` field, because the CLI ignores the pointer there and defaults the schema to `spec-driven`
+
+#### Scenario: A pointer the CLI can't follow in a config-only folder is not nudged
+- **WHEN** the followed release is 1.5.0 or later, and a config-only `openspec/config.yaml` declares a `store:` value the CLI can't follow (malformed for that release, an unregistered id, or an unbound dedicated checkout), and no `schema:`
+- **THEN** the config inspection SHALL NOT suggest adding a `schema` field, because the CLI stops with its own error rather than defaulting the schema
+
+#### Scenario: Before stores, a store key is nudged
+- **WHEN** the followed release is earlier than 1.5.0, and `openspec/config.yaml` declares `store:` and no `schema:`
+- **THEN** the config inspection SHALL suggest adding a `schema` field, because that release ignores the key and defaults the schema
 
 #### Scenario: Init writes locally
 - **WHEN** the user initializes OpenSpec in a project
