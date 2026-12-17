@@ -1,3 +1,4 @@
+import java.time.Duration
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
@@ -99,8 +100,20 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.mockito:mockito-core:5.23.0")
     testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    // Compiled against, not only run: HungTestWatchdog is a launcher TestExecutionListener.
+    testImplementation("org.junit.platform:junit-platform-launcher")
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine")
+}
+
+// A hung test must fail the run within minutes and say where it hung, not hold a CI job until it is cancelled.
+// HungTestWatchdog (registered in the test resources) stops the test JVM when one test outlives the bound, after
+// printing every thread's stack to the log and to build/test-results/<task>/; the task timeout is the backstop for a
+// hang outside any test. Not cliMatrix or uiSmoke: their single tests run for minutes.
+fun hungTestBounds(task: Test) {
+    task.systemProperty("openspec.test.hangTimeoutSeconds", "300")
+    task.systemProperty("openspec.test.hangDumpDir",
+        layout.buildDirectory.dir("test-results/${task.name}").get().asFile.path)
+    task.timeout = Duration.ofMinutes(60)
 }
 
 tasks.test {
@@ -131,6 +144,7 @@ tasks.test {
     environment("XDG_STATE_HOME", machine.resolve("state").path)
     environment("APPDATA", machine.resolve("AppData/Roaming").path)
     environment("LOCALAPPDATA", machine.resolve("AppData/Local").path)
+    hungTestBounds(this)
     finalizedBy(tasks.jacocoTestReport)
 }
 
@@ -170,6 +184,7 @@ val cliFixtureTest by tasks.registering(Test::class) {
     environment("XDG_STATE_HOME", machine.resolve("state").path)
     environment("APPDATA", machine.resolve("AppData/Roaming").path)
     environment("LOCALAPPDATA", machine.resolve("AppData/Local").path)
+    hungTestBounds(this)
     mustRunAfter(tasks.test)
     finalizedBy(tasks.jacocoTestReport)
 }

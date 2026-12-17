@@ -18,6 +18,9 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A hang outside any test (the test tasks bound themselves, see hungTestBounds in build.gradle.kts) fails here
+    # instead of after GitHub's six-hour default. Each job normally takes 10-15 minutes.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -91,6 +94,7 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     defaults:
       run:
         # Git Bash on the Windows runner lets `./gradlew` resolve the same way it does
@@ -140,6 +144,7 @@ jobs:
 
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
