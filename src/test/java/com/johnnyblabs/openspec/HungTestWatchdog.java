@@ -14,6 +14,7 @@ import java.lang.management.MonitorInfo;
 import java.lang.management.ThreadInfo;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
@@ -177,7 +178,7 @@ public final class HungTestWatchdog implements TestExecutionListener {
             Path folder = Path.of(dir);
             Files.createDirectories(folder);
             Files.writeString(folder.resolve(DUMP_FILE), dump, StandardCharsets.UTF_8);
-        } catch (IOException e) {
+        } catch (IOException | InvalidPathException e) {
             stderr.println("could not write the thread dump to " + dir + ": " + e);
         }
     }

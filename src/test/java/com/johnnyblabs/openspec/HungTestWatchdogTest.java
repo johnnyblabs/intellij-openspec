@@ -156,13 +156,26 @@ class HungTestWatchdogTest {
     }
 
     @Test
-    void withNoDumpFolderTheDumpIsOnlyPrinted(@TempDir Path dir) {
+    void withNoDumpFolderTheDumpIsOnlyPrinted() {
         java.io.ByteArrayOutputStream printed = new java.io.ByteArrayOutputStream();
         HungTestWatchdog.report("HUNG TEST: x", " ", new java.io.PrintStream(printed, true,
                 java.nio.charset.StandardCharsets.UTF_8));
 
-        assertTrue(printed.toString(java.nio.charset.StandardCharsets.UTF_8).startsWith("HUNG TEST: x"));
-        assertFalse(Files.exists(Path.of(" ").resolve(HungTestWatchdog.DUMP_FILE)));
+        assertEquals("HUNG TEST: x" + System.lineSeparator(),
+                printed.toString(java.nio.charset.StandardCharsets.UTF_8));
+        // java.io.File, not Path: a blank path name is invalid on Windows and Path.of throws there
+        assertFalse(new java.io.File(" ", HungTestWatchdog.DUMP_FILE).exists());
+    }
+
+    /** A folder name the file system rejects is reported, not thrown: the JVM must still be stopped. */
+    @Test
+    void anUnusableDumpFolderIsReportedNotThrown() {
+        java.io.ByteArrayOutputStream printed = new java.io.ByteArrayOutputStream();
+        HungTestWatchdog.report("HUNG TEST: x", "bad\u0000folder", new java.io.PrintStream(printed, true,
+                java.nio.charset.StandardCharsets.UTF_8));
+
+        assertTrue(printed.toString(java.nio.charset.StandardCharsets.UTF_8)
+                .contains("could not write the thread dump to bad"));
     }
 
     @Test
