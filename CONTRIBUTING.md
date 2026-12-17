@@ -25,7 +25,7 @@ cd intellij-openspec
 
 The tests are two suites. `cliFixtureTest` holds the plain-JUnit contract tests that replay captured CLI releases, marked `@CliFixtureSuite`; `test` holds everything else. `./gradlew build` runs both and measures coverage over both, and CI runs them as parallel jobs. Mark a new plain-JUnit test that reads `FixtureVersions` with `@CliFixtureSuite`; `CliFixtureSuiteGuardTest` fails until you do.
 
-A single test in either suite that runs longer than 5 minutes stops the run. `HungTestWatchdog` prints every thread's stack, naming the test, to the log and to `build/test-results/<suite>/hung-test-thread-dump.txt`, then ends the test JVM, so a hang fails CI within minutes and shows where it stuck. Each suite also has a 60-minute task timeout. The slowest test takes about 11 seconds, so a test that needs minutes belongs outside these suites, as `cliMatrix` and `uiSmoke` are.
+A single test in either suite that runs longer than 5 minutes stops the run. `HungTestWatchdog` prints every thread's stack, naming the test, to the log and to `build/test-results/<suite>/hung-test-thread-dump.txt`, then ends the test JVM, so a hang fails CI within minutes and shows where it stuck. Each suite also has a 30-minute task timeout. The watchdog stays off when a debugger is attached (`--debug-jvm`, an IDE debug run), so a test paused at a breakpoint isn't stopped. The slowest test takes about 11 seconds, so a test that needs minutes belongs outside these suites, as `cliMatrix` and `uiSmoke` are.
 
 Or use the Makefile shortcuts: `make build`, `make test`, `make install`.
 

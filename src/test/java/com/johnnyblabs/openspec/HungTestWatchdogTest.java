@@ -56,6 +56,9 @@ class HungTestWatchdogTest {
         holder.start();
         assertTrue(holding.await(10, TimeUnit.SECONDS));
         waiter.start();
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (waiter.getState() != Thread.State.BLOCKED && System.nanoTime() < deadline) Thread.sleep(10);
+        assertEquals(Thread.State.BLOCKED, waiter.getState());
         try {
             HungTestWatchdog dog = watchdog(Duration.ofMillis(200));
             dog.executionStarted(test("stuck"));
@@ -85,6 +88,21 @@ class HungTestWatchdogTest {
 
         assertFalse(halted.await(1, TimeUnit.SECONDS));
         assertEquals(List.of(), reports);
+        assertEquals(0, dog.timedTests(), "a finished test is no longer timed");
+    }
+
+    /** The timer can fire just as the test finishes, too late for cancel(false) to stop it: nothing is reported. */
+    @Test
+    void aTimerFiringAfterItsTestFinishedReportsNothing() {
+        HungTestWatchdog dog = watchdog(Duration.ofMinutes(5));
+        TestIdentifier racing = test("racing");
+        dog.executionStarted(racing);
+        dog.executionFinished(racing, TestExecutionResult.successful());
+
+        dog.hung(racing);
+
+        assertEquals(List.of(), reports);
+        assertEquals(0, halts.get());
     }
 
     @Test
@@ -127,12 +145,33 @@ class HungTestWatchdogTest {
     }
 
     @Test
-    void theDumpIsWrittenWhereCiUploadsTestResults(@TempDir Path dir) throws Exception {
+    void theDumpIsPrintedAndWrittenWhereCiUploadsTestResults(@TempDir Path dir) throws Exception {
         Path folder = dir.resolve("test-results/test");
-        HungTestWatchdog.reportToStderrAndFile("HUNG TEST: x\n\"main\" id=1 RUNNABLE\n", folder.toString());
+        java.io.ByteArrayOutputStream printed = new java.io.ByteArrayOutputStream();
+        HungTestWatchdog.report("HUNG TEST: x\n", folder.toString(),
+                new java.io.PrintStream(printed, true, java.nio.charset.StandardCharsets.UTF_8));
 
-        assertEquals("HUNG TEST: x\n\"main\" id=1 RUNNABLE\n",
-                Files.readString(folder.resolve(HungTestWatchdog.DUMP_FILE)));
+        assertEquals("HUNG TEST: x\n", Files.readString(folder.resolve(HungTestWatchdog.DUMP_FILE)));
+        assertEquals("HUNG TEST: x\n" + System.lineSeparator(), printed.toString(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void withNoDumpFolderTheDumpIsOnlyPrinted(@TempDir Path dir) {
+        java.io.ByteArrayOutputStream printed = new java.io.ByteArrayOutputStream();
+        HungTestWatchdog.report("HUNG TEST: x", " ", new java.io.PrintStream(printed, true,
+                java.nio.charset.StandardCharsets.UTF_8));
+
+        assertTrue(printed.toString(java.nio.charset.StandardCharsets.UTF_8).startsWith("HUNG TEST: x"));
+        assertFalse(Files.exists(Path.of(" ").resolve(HungTestWatchdog.DUMP_FILE)));
+    }
+
+    @Test
+    void underADebuggerTheWatchdogIsOff() {
+        assertTrue(HungTestWatchdog.debuggerAttached(
+                List.of("-Xmx2g", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005")));
+        assertTrue(HungTestWatchdog.debuggerAttached(List.of("-Xrunjdwp:transport=dt_socket")));
+        assertFalse(HungTestWatchdog.debuggerAttached(List.of("-Xmx2g", "-javaagent:jacocoagent.jar")));
+        assertFalse(HungTestWatchdog.debuggerAttached(List.of()));
     }
 
     /** The platform finds the watchdog itself: without this registration the build's timeout does nothing. */
@@ -146,8 +185,8 @@ class HungTestWatchdogTest {
     /** The build turns it on for this suite, with a bound far above the slowest test (about 11s locally). */
     @Test
     void theBuildTurnsItOnForThisSuite() {
-        Duration timeout = HungTestWatchdog.timeoutFromProperty(System.getProperty(HungTestWatchdog.TIMEOUT_PROPERTY));
-        assertEquals(Duration.ofMinutes(5), timeout);
+        assertEquals(Duration.ofMinutes(5), new HungTestWatchdog().timeout(),
+                "the watchdog the platform builds (run through Gradle, not under a debugger)");
         String dir = System.getProperty(HungTestWatchdog.DUMP_DIR_PROPERTY);
         assertNotNull(dir);
         assertTrue(Path.of(dir).endsWith(Path.of("test-results", "test")), dir);

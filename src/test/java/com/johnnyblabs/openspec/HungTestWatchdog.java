@@ -44,13 +44,20 @@ public final class HungTestWatchdog implements TestExecutionListener {
     private final Duration timeout;
     private final Consumer<String> report;
     private final Runnable onHang;
+    /** The unique id of the last test any instance saw start: lets a test prove the platform's listener reached it. */
+    private static volatile String lastStartedTest;
     private final Map<String, ScheduledFuture<?>> running = new ConcurrentHashMap<>();
     private volatile ScheduledExecutorService timer;
 
-    /** The instance the JUnit Platform loads: configured from system properties, off when no timeout is set. */
+    /**
+     * The instance the JUnit Platform loads: configured from system properties, off when no timeout is set and off under
+     * a debugger, where a test paused at a breakpoint isn't hung.
+     */
     public HungTestWatchdog() {
-        this(timeoutFromProperty(System.getProperty(TIMEOUT_PROPERTY)),
-                dump -> reportToStderrAndFile(dump, System.getProperty(DUMP_DIR_PROPERTY)),
+        this(debuggerAttached(ManagementFactory.getRuntimeMXBean().getInputArguments()) ? null
+                        : timeoutFromProperty(System.getProperty(TIMEOUT_PROPERTY)),
+                dump -> report(dump, System.getProperty(DUMP_DIR_PROPERTY),
+                        new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8)),
                 () -> Runtime.getRuntime().halt(1));
     }
 
@@ -58,6 +65,16 @@ public final class HungTestWatchdog implements TestExecutionListener {
         this.timeout = timeout;
         this.report = report;
         this.onHang = onHang;
+    }
+
+    /** The bound this watchdog applies, or null when it is off. */
+    Duration timeout() {
+        return timeout;
+    }
+
+    /** Whether the JVM was started with a JDWP agent ({@code --debug-jvm}, an IDE debug run). */
+    static boolean debuggerAttached(java.util.List<String> jvmArguments) {
+        return jvmArguments.stream().anyMatch(a -> a.startsWith("-agentlib:jdwp") || a.startsWith("-Xrunjdwp"));
     }
 
     /** The configured timeout, or null (the watchdog is off) when the property is missing, not a number or not positive. */
@@ -73,6 +90,7 @@ public final class HungTestWatchdog implements TestExecutionListener {
 
     @Override
     public void executionStarted(TestIdentifier test) {
+        if (test.isTest()) lastStartedTest = test.getUniqueId();
         if (timeout == null || !test.isTest()) return;
         String id = test.getUniqueId();
         running.put(id, timer().schedule(() -> hung(test), timeout.toMillis(), TimeUnit.MILLISECONDS));
@@ -84,7 +102,17 @@ public final class HungTestWatchdog implements TestExecutionListener {
         if (pending != null) pending.cancel(false);
     }
 
-    private void hung(TestIdentifier test) {
+    static String lastStartedTest() {
+        return lastStartedTest;
+    }
+
+    /** How many tests are being timed now. */
+    int timedTests() {
+        return running.size();
+    }
+
+    void hung(TestIdentifier test) {
+        // A timer that fired as the test finished: cancel(false) can't stop a task already running.
         if (!running.containsKey(test.getUniqueId())) return;
         report.accept("HUNG TEST: " + test.getDisplayName() + " [" + test.getUniqueId() + "] was still running after "
                 + timeout.toSeconds() + "s; stopping the test JVM.\n\n" + threadDump());
@@ -136,10 +164,12 @@ public final class HungTestWatchdog implements TestExecutionListener {
         return out.toString();
     }
 
-    static void reportToStderrAndFile(String dump, String dir) {
-        // The process's own stderr, not System.err: Gradle replaces System.err in the test JVM and keeps what it
-        // captures in result files that a cancelled job never writes.
-        PrintStream stderr = new PrintStream(new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
+    /**
+     * Prints the dump to {@code stderr} (in the JVM, the process's own stderr, not System.err: Gradle replaces System.err
+     * in the test JVM and keeps what it captures in result files that a cancelled job never writes) and writes it to
+     * {@code dir} when one is given.
+     */
+    static void report(String dump, String dir, PrintStream stderr) {
         stderr.println(dump);
         stderr.flush();
         if (dir == null || dir.isBlank()) return;

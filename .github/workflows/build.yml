@@ -18,7 +18,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # A hang outside any test (the test tasks bound themselves, see hungTestBounds in build.gradle.kts) fails here
+    # A hang the test tasks' own 30-minute timeout can't reach (see hungTestBounds in build.gradle.kts) fails here
     # instead of after GitHub's six-hour default. Each job normally takes 10-15 minutes.
     timeout-minutes: 60
     steps:
@@ -65,7 +65,10 @@ jobs:
         if: always()
         with:
           name: test-results
-          path: build/test-results/test/
+          # Both suites: a hung test's thread dump is written to its own suite's folder.
+          path: |
+            build/test-results/test/
+            build/test-results/cliFixtureTest/
 
       - name: Sign plugin
         if: github.ref == 'refs/heads/main'

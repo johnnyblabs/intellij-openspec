@@ -107,13 +107,14 @@ dependencies {
 
 // A hung test must fail the run within minutes and say where it hung, not hold a CI job until it is cancelled.
 // HungTestWatchdog (registered in the test resources) stops the test JVM when one test outlives the bound, after
-// printing every thread's stack to the log and to build/test-results/<task>/; the task timeout is the backstop for a
-// hang outside any test. Not cliMatrix or uiSmoke: their single tests run for minutes.
+// printing every thread's stack to the log and to build/test-results/<task>/; it stays off under a debugger. The task
+// timeout is the backstop for a hang outside any test, and sits well inside CI's 60-minute job limit. Not cliMatrix or
+// uiSmoke: their single tests run for minutes.
 fun hungTestBounds(task: Test) {
     task.systemProperty("openspec.test.hangTimeoutSeconds", "300")
     task.systemProperty("openspec.test.hangDumpDir",
         layout.buildDirectory.dir("test-results/${task.name}").get().asFile.path)
-    task.timeout = Duration.ofMinutes(60)
+    task.timeout = Duration.ofMinutes(30)
 }
 
 tasks.test {
