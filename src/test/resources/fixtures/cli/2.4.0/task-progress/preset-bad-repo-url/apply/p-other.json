@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets[1] in /fixture/demo-project/openspec/config.yaml needs an HTTPS or SSH URL in repo.",
+      "target": "config.presets[1]",
+      "fix": "Use a URL like https://github.com/acme/presets or git@github.com:acme/presets.git. For a local folder, use path instead."
+    }
+  ]
+}

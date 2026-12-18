@@ -1,0 +1,55 @@
+{
+  "changeName": "p-plain-schema",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-plain-schema",
+  "schemaName": "todo-local",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/p-plain-schema/proposal.md"
+    ],
+    "todo": [
+      "/fixture/demo-project/openspec/changes/p-plain-schema/todo.md"
+    ]
+  },
+  "progress": {
+    "total": 3,
+    "complete": 1,
+    "remaining": 2
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/p-plain-schema/todo.md",
+      "line": 1
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/p-plain-schema/todo.md",
+      "line": 2
+    },
+    {
+      "id": "3",
+      "description": "c",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/p-plain-schema/todo.md",
+      "line": 3
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "instruction": "Work through the tasks.",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/demo-project/openspec/config.yaml (1 problem). Lifecycle actions were not loaded.",
+    "issues": [
+      "Could not parse /fixture/demo-project/openspec/config.yaml (Nested mappings are not allowed in compact mappings at line 3, column 11:)."
+    ],
+    "fix": "Fix lifecycle: in /fixture/demo-project/openspec/config.yaml, then check it with openspec lifecycle actions."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

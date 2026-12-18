@@ -93,6 +93,18 @@ public class ArtifactFileWatcher implements Disposable {
     }
 
     /** True between {@link #start()} and {@link #dispose()}: its timers are live. */
+    /** The file it watches, relative to the change, for tests. */
+    @org.jetbrains.annotations.TestOnly
+    public String outputPathForTest() {
+        return outputPath;
+    }
+
+    /** The change folder it watches, for tests. */
+    @org.jetbrains.annotations.TestOnly
+    public String changeDirForTest() {
+        return changeDir;
+    }
+
     public boolean isRunning() {
         return !disposed && (refreshTimer != null || timeoutTimer != null);
     }

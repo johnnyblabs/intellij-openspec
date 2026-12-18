@@ -1,0 +1,42 @@
+{
+  "changeName": "p-other",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-other",
+  "schemaName": "spec-driven",
+  "preset": "other",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/p-other/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/p-other/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 1,
+    "complete": 1,
+    "remaining": 0
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "t",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/p-other/tasks.md",
+      "line": 1
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "all_done",
+  "missingPrerequisites": [
+    "specs",
+    "design"
+  ],
+  "warnings": [
+    "This change has no delta specs and does not declare `skip_specs: true`, so `openspec validate p-other` fails on it. Write the delta specs before implementing (`openspec instructions specs --change p-other`), or add `skip_specs: true` to /fixture/demo-project/openspec/changes/p-other/.openspec.yaml if this change really changes no specified behavior."
+  ],
+  "instruction": "All tracked tasks are complete.\nReview or verify the change as appropriate before archiving.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

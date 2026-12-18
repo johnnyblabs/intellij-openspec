@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_invalid",
+      "message": "Preset 'team' from /fixture/demo-project/collection sets schema to a path, schemas/team-flow.",
+      "target": "preset",
+      "fix": "Use the schema's name: the name of its folder in the preset collection's schemas folder, or of a built-in schema."
+    }
+  ]
+}

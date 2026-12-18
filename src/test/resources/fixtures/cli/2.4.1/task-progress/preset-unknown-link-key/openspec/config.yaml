@@ -1,0 +1,5 @@
+schema: spec-driven
+presets:
+  - path: ../collection
+    use: [team]
+    extra: 1

@@ -1,0 +1,22 @@
+{
+  "changes": [
+    {
+      "name": "p-plain-schema",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-18T17:33:02.223Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "p-not-linked",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-18T17:33:02.222Z",
+      "status": "in-progress"
+    }
+  ],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

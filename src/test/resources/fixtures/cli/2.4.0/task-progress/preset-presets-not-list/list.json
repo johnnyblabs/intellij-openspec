@@ -1,0 +1,16 @@
+{
+  "changes": [],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets in /fixture/demo-project/openspec/config.yaml must be a list.",
+      "target": "config.presets",
+      "fix": "Start each entry under presets with \"- repo:\" or \"- path:\"."
+    }
+  ]
+}

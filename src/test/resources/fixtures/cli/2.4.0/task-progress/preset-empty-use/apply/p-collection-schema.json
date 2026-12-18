@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets[0] in /fixture/demo-project/openspec/config.yaml doesn't list any presets in use.",
+      "target": "config.presets[0]",
+      "fix": "List at least one preset, such as use: [my-preset]."
+    }
+  ]
+}

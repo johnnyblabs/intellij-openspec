@@ -1,0 +1,43 @@
+{
+  "changes": [
+    {
+      "name": "p-broken-meta",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:33:50.834Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-plain-schema",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-18T17:33:50.834Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "p-empty-preset",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:33:50.833Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-number-preset",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:33:50.833Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-preset-only",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-18T17:33:50.833Z",
+      "status": "in-progress"
+    }
+  ],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

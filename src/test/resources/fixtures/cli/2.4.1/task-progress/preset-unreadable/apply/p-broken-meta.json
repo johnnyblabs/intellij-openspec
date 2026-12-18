@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_unreadable",
+      "message": "Can't tell which preset the change 'p-broken-meta' uses.",
+      "target": "preset",
+      "fix": "Fix preset in /fixture/demo-project/openspec/changes/p-broken-meta/.openspec.yaml."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+schema: spec-driven
+presets:
+  - path: ../collection
+    use: [team]
+  - repo: https://127.0.0.1:9/acme/other.git
+    sha: "0123456"
+    use: [other]

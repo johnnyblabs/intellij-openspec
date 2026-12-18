@@ -1,0 +1,16 @@
+{
+  "changes": [],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "Couldn't read presets from /fixture/demo-project/openspec/config.yaml: Nested mappings are not allowed in compact mappings at line 3, column 11:",
+      "target": "config.presets",
+      "fix": "Fix the YAML in /fixture/demo-project/openspec/config.yaml."
+    }
+  ]
+}

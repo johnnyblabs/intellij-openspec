@@ -1,0 +1,16 @@
+{
+  "changes": [],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_invalid",
+      "message": "Preset 'team' from /fixture/demo-project/collection uses the schema 'team-flow', which isn't valid: Invalid schema at '/fixture/demo-project/collection/schemas/team-flow/schema.yaml': Invalid schema: artifacts: Invalid input: expected array, received undefined",
+      "target": "preset",
+      "fix": "Fix /fixture/demo-project/collection/schemas/team-flow/schema.yaml."
+    }
+  ]
+}

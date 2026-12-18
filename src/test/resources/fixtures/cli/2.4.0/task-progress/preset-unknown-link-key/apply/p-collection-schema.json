@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets[0] in /fixture/demo-project/openspec/config.yaml has an unknown field: extra.",
+      "target": "config.presets[0]",
+      "fix": "Use only repo, sha, path, use."
+    }
+  ]
+}

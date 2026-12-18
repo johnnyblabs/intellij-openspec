@@ -1,0 +1,12 @@
+✖ Error: Invalid metadata: [
+  {
+    "origin": "string",
+    "code": "too_small",
+    "minimum": 1,
+    "inclusive": true,
+    "path": [
+      "schema"
+    ],
+    "message": "schema is required"
+  }
+]

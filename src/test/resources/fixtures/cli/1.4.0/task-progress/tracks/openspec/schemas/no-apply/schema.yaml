@@ -1,0 +1,15 @@
+name: no-apply
+version: 1
+description: Task progress capture
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: The proposal
+    template: proposal.md
+    instruction: Write the proposal.
+  - id: tasks
+    generates: work.md
+    description: The tasks
+    template: tasks.md
+    instruction: Write the tasks.
+    requires: [proposal]

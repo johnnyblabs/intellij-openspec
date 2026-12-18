@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_not_linked",
+      "message": "Change 'p-not-linked' uses the preset 'ghost', which isn't linked. Linked presets: team.",
+      "target": "preset",
+      "fix": "Link it again with: openspec preset add ghost <repo-or-path>"
+    }
+  ]
+}

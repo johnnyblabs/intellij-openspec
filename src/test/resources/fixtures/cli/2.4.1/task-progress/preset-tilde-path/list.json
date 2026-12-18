@@ -1,0 +1,16 @@
+{
+  "changes": [],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets[0] in /fixture/demo-project/openspec/config.yaml has a path that OpenSpec can't use: ~/collection.",
+      "target": "config.presets[0]",
+      "fix": "Set path to the folder's absolute path, or its path from this file's folder."
+    }
+  ]
+}

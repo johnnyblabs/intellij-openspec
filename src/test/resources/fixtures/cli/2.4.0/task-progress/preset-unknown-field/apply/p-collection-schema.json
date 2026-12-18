@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_invalid",
+      "message": "Preset 'team' from /fixture/demo-project/collection sets extra, which a preset can't set.",
+      "target": "preset",
+      "fix": "Remove it from /fixture/demo-project/collection/presets/team.yaml. A preset can set schema, context, rules, operations, lifecycle."
+    }
+  ]
+}

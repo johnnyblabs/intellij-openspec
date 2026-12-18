@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets[0] in /fixture/demo-project/openspec/config.yaml lists 'team' twice in use.",
+      "target": "config.presets[0]",
+      "fix": "List each preset once."
+    }
+  ]
+}

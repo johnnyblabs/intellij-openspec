@@ -1,0 +1,12 @@
+✖ Error: Invalid metadata: [
+  {
+    "origin": "string",
+    "code": "invalid_format",
+    "format": "regex",
+    "pattern": "/^\\d{4}-\\d{2}-\\d{2}$/",
+    "path": [
+      "created"
+    ],
+    "message": "created must be YYYY-MM-DD format"
+  }
+]

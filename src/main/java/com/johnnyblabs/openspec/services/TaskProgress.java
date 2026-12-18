@@ -69,9 +69,14 @@ public final class TaskProgress {
             return counts;
         }
         Path openspec = openspecDir(project);
+        return openspec == null ? counts : diskListCounts(openspec, changes, TaskFiles.Reading.target());
+    }
+
+    /** With no CLI, each change's list counts as {@code reading} reads them; none when the CLI would stop. */
+    static Map<String, int[]> diskListCounts(Path openspec, List<Change> changes, TaskFiles.Reading reading) {
+        Map<String, int[]> counts = new HashMap<>();
         for (Change change : changes) {
-            Path dir = Path.of(change.getPath());
-            int[] c = openspec == null ? null : TaskFiles.count(TaskFiles.listSide(dir, openspec));
+            int[] c = TaskFiles.count(TaskFiles.listSide(Path.of(change.getPath()), openspec, reading));
             if (c != null) counts.put(change.getName(), c);
         }
         return counts;
@@ -101,8 +106,17 @@ public final class TaskProgress {
             }
         }
         Path openspec = openspecDir(project);
-        if (openspec == null) return null;
-        List<Path> files = TaskFiles.applySide(Path.of(changeDir), openspec);
+        return openspec == null ? null : diskApplyCounts(Path.of(changeDir), openspec, TaskFiles.Reading.target());
+    }
+
+    /**
+     * With no CLI, the change's apply counts as {@code reading} reads its files: null when the CLI would give no count
+     * (it stops on the root's preset links, or refuses the change), no tracking when the schema configures none.
+     */
+    static @Nullable ApplyCounts diskApplyCounts(Path changeDir, Path openspec, TaskFiles.Reading reading) {
+        TaskFiles.ApplySide side = TaskFiles.applySide(changeDir, openspec, reading);
+        if (!side.answered()) return null;
+        List<Path> files = side.files();
         if (files == null) return new ApplyCounts(0, 0, false, List.of());
         int[] c = TaskFiles.count(files);
         return c == null ? null : new ApplyCounts(c[0], c[1], true, List.of());

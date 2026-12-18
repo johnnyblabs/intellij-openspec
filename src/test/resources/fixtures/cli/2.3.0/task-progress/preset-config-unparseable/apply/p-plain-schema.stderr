@@ -1,0 +1,1 @@
+Warning: could not parse /fixture/demo-project/openspec/config.yaml (Nested mappings are not allowed in compact mappings at line 3, column 11:); ignoring it.

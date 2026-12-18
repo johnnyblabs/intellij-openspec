@@ -133,7 +133,18 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
         // The plugin's target release's reading: the files its schema's apply.tracks matches.
         String openspec = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project);
         if (openspec == null) return ApplyState.fromTasks(null);
-        return ApplyState.fromTrackedFiles(com.johnnyblabs.openspec.util.TaskFiles.applySide(Path.of(changeDir), Path.of(openspec)));
+        return diskState(Path.of(changeDir), Path.of(openspec), com.johnnyblabs.openspec.util.TaskFiles.Reading.target());
+    }
+
+    /**
+     * The apply state as {@code reading} reads the change's files; null where the CLI would give no answer (it stops on
+     * the root's preset links, or refuses the change), as with a CLI answer that can't be read.
+     */
+    static @org.jetbrains.annotations.Nullable ApplyState diskState(Path changeDir, Path openspec,
+                                                                     com.johnnyblabs.openspec.util.TaskFiles.Reading reading) {
+        com.johnnyblabs.openspec.util.TaskFiles.ApplySide side =
+                com.johnnyblabs.openspec.util.TaskFiles.applySide(changeDir, openspec, reading);
+        return side.answered() ? ApplyState.fromTrackedFiles(side.files()) : null;
     }
 
     /** Runs {@code instructions apply}; tests replace it. */

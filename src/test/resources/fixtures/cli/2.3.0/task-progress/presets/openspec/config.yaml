@@ -1,0 +1,6 @@
+schema: spec-driven
+presets:
+  - path: ../collection
+    use: [team, plain]
+  - path: ../collection-own
+    use: [own-builtin]

@@ -1,0 +1,16 @@
+{
+  "changes": [],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_collection_missing",
+      "message": "The preset collection at /fixture/demo-project/nowhere isn't on this machine.",
+      "target": "config.presets",
+      "fix": "To link its presets from a git repo instead, run: openspec preset add team <repo>"
+    }
+  ]
+}

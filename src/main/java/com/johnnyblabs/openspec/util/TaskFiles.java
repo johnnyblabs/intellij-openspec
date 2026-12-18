@@ -25,6 +25,9 @@ import java.util.Map;
  * The schema is the change's ({@code .openspec.yaml}), else the project's ({@code config.yaml}), else
  * {@code spec-driven}; it is read from {@code openspec/schemas/<name>/schema.yaml}, else the built-in
  * {@code spec-driven} (which tracks {@code tasks.md}). A user-global schema isn't read: with a CLI, the CLI resolves it.
+ * From 1.4.0 a change file the CLI can't read is refused; before it, the config's schema is used instead. From 2.4.0 a change's preset decides its schema first ({@code chooseSchema}), as {@link LinkedPresets} reads the
+ * root's links; links the CLI would stop on give no answer for any change. A change file the CLI can't read, or a
+ * preset it can't resolve, counts {@code tasks.md} on the list side and has no apply count.
  */
 public final class TaskFiles {
 
@@ -35,19 +38,166 @@ public final class TaskFiles {
     private static final String BUILT_IN = "spec-driven";
     private static final String TASKS_MD = "tasks.md";
 
-    /** The files {@code list} counts for the change. */
-    public static List<Path> listSide(Path changeDir, Path openspecDir) {
-        Map<?, ?> schema = schema(changeDir, openspecDir);
-        String generates = schema == null ? null : trackedGenerates(schema);
+    /**
+     * The release whose rules the plugin reads a change by, and the CLI's global data directory, where a git preset
+     * collection is downloaded. The release decides only whether a change's preset counts (from 2.4.0); the rest is the
+     * target release's reading.
+     */
+    public record Reading(String release, Path dataDir) {
+        /** The plugin's target release, with the data directory this machine gives the CLI. */
+        public static Reading target() {
+            return at(null);
+        }
+
+        /** The detected CLI's release when one is available, else the target release. */
+        public static Reading detected(@Nullable com.johnnyblabs.openspec.services.CliDetectionService detection) {
+            return at(detection != null && detection.isAvailable() ? detection.getDetectedVersion() : null);
+        }
+
+        /** {@code release}, or the target release when it's unknown (no CLI detected). */
+        public static Reading at(@Nullable String release) {
+            return new Reading(release != null ? release : PluginVersions.targetCliVersion(),
+                    com.johnnyblabs.openspec.coordination.CoordinationPaths.resolve().globalDataDir());
+        }
+
+        boolean presets() {
+            return CliVersion.atLeast(release, OperationLifecycle.PRESET_FLOOR);
+        }
+
+        /** From 1.4.0 a change file the CLI can't read is refused; before it, the config's schema counts. */
+        boolean readsMetadata() {
+            return CliVersion.atLeast(release, METADATA_FLOOR);
+        }
+    }
+
+    /**
+     * What {@code instructions apply} would count: {@code answered} false when it would give no count (the CLI stops,
+     * or refuses the change); else {@code files}, null when the schema configures no task tracking.
+     */
+    public record ApplySide(boolean answered, @Nullable List<Path> files) {
+        public static final ApplySide NO_ANSWER = new ApplySide(false, null);
+    }
+
+    /** {@link #listSide(Path, Path, Reading)} at the target release. */
+    public static @Nullable List<Path> listSide(Path changeDir, Path openspecDir) {
+        return listSide(changeDir, openspecDir, Reading.target());
+    }
+
+    /** The files {@code list} counts for the change; null when it gives no count (the CLI stops). */
+    public static @Nullable List<Path> listSide(Path changeDir, Path openspecDir, Reading reading) {
+        Resolution r = resolve(changeDir, openspecDir, reading);
+        if (!r.answered) return null;
+        String generates = r.schema == null ? null : trackedGenerates(r.schema);
         List<Path> files = generates == null ? List.of() : outputs(changeDir, generates);
         return files.isEmpty() ? List.of(changeDir.resolve(TASKS_MD)) : files;
     }
 
-    /** The files {@code instructions apply} counts, or {@code null} when the schema configures no task tracking. */
-    public static @Nullable List<Path> applySide(Path changeDir, Path openspecDir) {
-        Map<?, ?> schema = schema(changeDir, openspecDir);
-        String tracks = schema == null ? TASKS_MD : tracks(schema);
-        return tracks == null ? null : outputs(changeDir, tracks);
+    /** {@link #applySide(Path, Path, Reading)} at the target release. */
+    public static ApplySide applySide(Path changeDir, Path openspecDir) {
+        return applySide(changeDir, openspecDir, Reading.target());
+    }
+
+    /** The files {@code instructions apply} counts. */
+    public static ApplySide applySide(Path changeDir, Path openspecDir, Reading reading) {
+        Resolution r = resolve(changeDir, openspecDir, reading);
+        if (!r.answered || r.refused) return ApplySide.NO_ANSWER;
+        String tracks = r.schema == null ? TASKS_MD : tracks(r.schema);
+        return new ApplySide(true, tracks == null ? null : outputs(changeDir, tracks));
+    }
+
+    /**
+     * How the CLI resolves a change's schema. {@code answered} false: the CLI stops every command that reads the root's
+     * changes. {@code refused}: it can't read the change (its {@code .openspec.yaml}, or its preset), so {@code list}
+     * counts {@code tasks.md} and {@code apply} refuses it. {@code schema}: null when it can't be found, which counts
+     * {@code tasks.md} on both sides.
+     */
+    private record Resolution(boolean answered, boolean refused, @Nullable Map<?, ?> schema) {
+        static final Resolution STOPS = new Resolution(false, false, null);
+        static final Resolution REFUSED = new Resolution(true, true, null);
+    }
+
+    private static Resolution resolve(Path changeDir, Path openspecDir, Reading reading) {
+        LinkedPresets.Links links = null;
+        if (reading.presets()) {
+            links = LinkedPresets.read(openspecDir, reading.dataDir());
+            if (links.kind() == LinkedPresets.Kind.STOPS || links.kind() == LinkedPresets.Kind.UNKNOWN) {
+                return Resolution.STOPS;
+            }
+        }
+        Path metaFile = changeDir.resolve(".openspec.yaml");
+        if (Files.isRegularFile(metaFile)) {
+            Map<?, ?> meta = metadata(metaFile, reading.presets());
+            if (reading.readsMetadata()) {
+                if (meta == null) return Resolution.REFUSED;
+                if (reading.presets() && meta.containsKey("preset")) {
+                    LinkedPresets.Schema preset = links.schemas().get((String) meta.get("preset"));
+                    return preset == null ? Resolution.REFUSED : new Resolution(true, false, presetSchema(preset));
+                }
+                if (!(meta.get("schema") instanceof String own)) return Resolution.REFUSED; // neither schema nor preset
+                // The change's own name is used as written: a .yaml suffix isn't dropped (no such schema is listed).
+                // A name no schema has is refused; one only the user's global schemas have counts tasks.md, as
+                // those aren't read here.
+                Map<?, ?> schema = schemaNamed(own, openspecDir, false);
+                if (schema == null && !userSchema(own, reading.dataDir())) return Resolution.REFUSED;
+                return new Resolution(true, false, schema);
+            }
+            // Before 1.4.0 a change file that can't be read, or names no schema there is, falls back to the config's.
+            if (meta != null && meta.get("schema") instanceof String own) {
+                Map<?, ?> schema = schemaNamed(own, openspecDir, false);
+                if (schema != null) return new Resolution(true, false, schema);
+            }
+        }
+        String name = schemaName(openspecDir.resolve("config.yaml"));
+        return new Resolution(true, false, schemaNamed(name != null ? name : BUILT_IN, openspecDir, true));
+    }
+
+    /**
+     * A change's {@code .openspec.yaml} as {@code readChangeMetadata} accepts it, or null when it throws: YAML that
+     * doesn't parse to a mapping, a {@code schema} (or, from 2.4.0, {@code preset}) that isn't non-empty text, or a
+     * {@code created} that isn't {@code YYYY-MM-DD}. An unknown schema name isn't checked here.
+     */
+    private static @Nullable Map<?, ?> metadata(Path file, boolean presets) {
+        Object raw;
+        try {
+            raw = CliYaml.load(Files.readString(file, StandardCharsets.UTF_8));
+        } catch (IOException | RuntimeException | StackOverflowError e) {
+            return null;
+        }
+        if (!(raw instanceof Map<?, ?> meta)) return null;
+        if (meta.containsKey("schema") && !nonEmptyText(meta.get("schema"))) return null;
+        if (presets && meta.containsKey("preset") && !nonEmptyText(meta.get("preset"))) return null;
+        if (meta.containsKey("created") && !(meta.get("created") instanceof String c && CREATED.matcher(c).matches())) {
+            return null;
+        }
+        return meta;
+    }
+
+    /** The release from which a change file the CLI can't read is refused, not passed over for the config's schema. */
+    static final String METADATA_FLOOR = "1.4.0";
+
+    private static final java.util.regex.Pattern CREATED = java.util.regex.Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
+
+    private static boolean nonEmptyText(@Nullable Object value) {
+        return value instanceof String s && !s.isEmpty();
+    }
+
+    /** A linked preset's schema: its collection's {@code schema.yaml}, or the built-in schema of that name. */
+    private static @Nullable Map<?, ?> presetSchema(LinkedPresets.Schema preset) {
+        return preset.dir() == null ? builtIn(preset.name()) : load(preset.dir().resolve("schema.yaml"));
+    }
+
+    /**
+     * The first file {@code instructions apply} tracks for the change, relative to it with forward slashes, else
+     * {@code tasks.md}: the file the workflow panel links to.
+     */
+    public static String trackedTaskFile(Path changeDir, Path openspecDir, Reading reading) {
+        try {
+            List<Path> files = applySide(changeDir, openspecDir, reading).files();
+            return files == null || files.isEmpty() ? TASKS_MD
+                    : changeDir.relativize(files.getFirst()).toString().replace('\\', '/');
+        } catch (RuntimeException e) {
+            return TASKS_MD;
+        }
     }
 
     /**
@@ -137,22 +287,42 @@ public final class TaskFiles {
         return java.util.regex.Pattern.compile(regex.toString());
     }
 
-    /** The change's schema, read from the project or built in; {@code null} when it can't be resolved. */
+    /** The change's schema at the target release, read from the project or built in; null when it can't be resolved. */
     static @Nullable Map<?, ?> schema(Path changeDir, Path openspecDir) {
-        String name = schemaName(changeDir.resolve(".openspec.yaml"));
-        if (name == null) name = schemaName(openspecDir.resolve("config.yaml"));
-        if (name == null) name = BUILT_IN;
-        // resolveSchema: a trailing .yaml/.yml is dropped, and a name that leaves schemas/ is no schema.
-        name = name.replaceFirst("\\.ya?ml$", "");
+        return resolve(changeDir, openspecDir, Reading.target()).schema();
+    }
+
+    /**
+     * Schema {@code name}, read from {@code openspec/schemas/<name>/schema.yaml}, else built in; null otherwise. A
+     * config's name loses a trailing {@code .yaml}/{@code .yml} ({@code resolveSchema}); a change's is used as written.
+     */
+    private static @Nullable Map<?, ?> schemaNamed(String name, Path openspecDir, boolean fromConfig) {
+        // A name that leaves schemas/ is no schema.
+        if (fromConfig) name = name.replaceFirst("\\.ya?ml$", "");
         if (name.contains("/") || name.contains("\\") || name.contains("..") || Path.of(name).isAbsolute()) return null;
         Path file = openspecDir.resolve("schemas").resolve(name).resolve("schema.yaml");
-        if (Files.isRegularFile(file)) {
-            try {
-                return CliYaml.load(Files.readString(file, StandardCharsets.UTF_8)) instanceof Map<?, ?> m ? m : null;
-            } catch (IOException | RuntimeException e) {
-                return null;
-            }
+        return Files.isRegularFile(file) ? load(file) : builtIn(name);
+    }
+
+    /** Whether the user's global schemas ({@code <data>/schemas/<name>/schema.yaml}) have one named {@code name}. */
+    private static boolean userSchema(String name, Path dataDir) {
+        if (name.contains("/") || name.contains("\\") || name.contains("..")) return false;
+        try {
+            return Files.isRegularFile(dataDir.resolve("schemas").resolve(name).resolve("schema.yaml"));
+        } catch (RuntimeException e) {
+            return false;
         }
+    }
+
+    private static @Nullable Map<?, ?> load(Path file) {
+        try {
+            return CliYaml.load(Files.readString(file, StandardCharsets.UTF_8)) instanceof Map<?, ?> m ? m : null;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static @Nullable Map<?, ?> builtIn(String name) {
         return BUILT_IN.equals(name) ? Map.of("artifacts", List.of(Map.of("id", "tasks", "generates", TASKS_MD)),
                 "apply", Map.of("tracks", TASKS_MD)) : null;
     }

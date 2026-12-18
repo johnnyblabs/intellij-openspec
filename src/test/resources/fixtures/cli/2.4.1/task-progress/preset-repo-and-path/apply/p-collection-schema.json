@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets[0] in /fixture/demo-project/openspec/config.yaml sets both repo and path.",
+      "target": "config.presets[0]",
+      "fix": "Keep repo and sha to link from a git repo, or path to link from a local folder."
+    }
+  ]
+}

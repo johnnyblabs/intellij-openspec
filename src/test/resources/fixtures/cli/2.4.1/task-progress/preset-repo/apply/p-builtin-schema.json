@@ -1,0 +1,49 @@
+{
+  "changeName": "p-builtin-schema",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-builtin-schema",
+  "schemaName": "spec-driven",
+  "preset": "plain",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/p-builtin-schema/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/p-builtin-schema/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 2,
+    "complete": 1,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "t",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/p-builtin-schema/tasks.md",
+      "line": 1
+    },
+    {
+      "id": "2",
+      "description": "u",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/p-builtin-schema/tasks.md",
+      "line": 2
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "missingPrerequisites": [
+    "specs",
+    "design"
+  ],
+  "warnings": [
+    "This change has no delta specs and does not declare `skip_specs: true`, so `openspec validate p-builtin-schema` fails on it. Write the delta specs before implementing (`openspec instructions specs --change p-builtin-schema`), or add `skip_specs: true` to /fixture/demo-project/openspec/changes/p-builtin-schema/.openspec.yaml if this change really changes no specified behavior."
+  ],
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

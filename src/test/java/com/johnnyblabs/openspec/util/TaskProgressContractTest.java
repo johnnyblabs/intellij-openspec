@@ -28,9 +28,32 @@ import static org.junit.jupiter.api.Assertions.*;
 @CliFixtureSuite
 class TaskProgressContractTest {
 
-    static final List<String> RELEASES = FixtureVersions.versionsWith("task-progress", List.of("1.3.0", "1.5.0", "1.6.0",
-            "1.7.0", "1.8.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "2.3.0"));
+    static final List<String> RELEASES = FixtureVersions.versionsWith("task-progress", List.of("1.3.0", "1.4.0", "1.5.0", "1.6.0",
+            "1.7.0", "1.8.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "2.3.0", "2.4.0", "2.4.1"));
     static final Set<String> PROJECTS = Set.of("grammar", "markers", "edges", "tracks");
+    /** Change files with no usable {@code schema:}, captured on every release. */
+    static final String NO_SCHEMA = "no-schema";
+    /** The releases the preset projects ran on: one before presets, and those with them. */
+    static final List<String> PRESET_RELEASES = FixtureVersions.versionsWith("task-progress/presets",
+            List.of("2.3.0", "2.4.0", "2.4.1"));
+    static final Set<String> PRESET_PROJECTS = Set.of("presets", "preset-repo", "preset-no-templates",
+            "preset-schema-folder-only", "preset-not-linked", "preset-unreadable", "preset-config-unparseable-no-key",
+            "preset-project-only-schema", "preset-no-file", "preset-missing-collection", "preset-repo-missing",
+            "preset-schema-case", "preset-schema-path", "preset-bad-repo-link", "preset-bad-repo-url",
+            "preset-bad-preset-yaml", "preset-presets-not-list", "preset-path-with-sha", "preset-tilde-path",
+            "preset-config-unparseable", "preset-bad-settings", "preset-bad-schema", "preset-config-yml",
+            "preset-name-conflict", "preset-empty-list", "preset-repo-and-path", "preset-unknown-link-key",
+            "preset-empty-use", "preset-non-kebab-use", "preset-duplicate-use", "preset-unknown-field",
+            "preset-backslash-path", "preset-root-backslash-path", "preset-url-credentials", "preset-url-upper-scheme",
+            "preset-url-space", "preset-url-ssh-password", "preset-url-file", "preset-url-ssh", "preset-url-short-ssh",
+            "preset-url-no-suffix");
+    /** The release from which {@code list} counts a schema's tracked files (before it, {@code tasks.md} only). */
+    static final String TRACKED_LIST = "1.6.0";
+    /**
+     * Where 2.4 stops on what a preset or its schema sets, which the port doesn't check (recorded in
+     * {@code docs/cli-parity.md}): the port still counts there.
+     */
+    static final Set<String> NOT_PORTED = Set.of("preset-bad-settings", "preset-bad-schema");
     /** Made unreadable only while the CLI ran: the captured tree holds its readable bytes, so the port can't replay it. */
     static final String UNREADABLE = "t-unreadable";
 
@@ -68,8 +91,11 @@ class TaskProgressContractTest {
     void everyReleaseCapturedEveryProject() throws IOException {
         for (String v : RELEASES) {
             assertEquals(v, Files.readString(FixtureVersions.CLI.resolve(v).resolve("task-progress/version.txt")).strip());
+            Set<String> expected = new TreeSet<>(PROJECTS);
+            expected.add(NO_SCHEMA);
+            if (PRESET_RELEASES.contains(v)) expected.addAll(PRESET_PROJECTS);
             try (Stream<Path> d = Files.list(FixtureVersions.CLI.resolve(v).resolve("task-progress"))) {
-                assertEquals(new TreeSet<>(PROJECTS), new TreeSet<>(d.filter(Files::isDirectory)
+                assertEquals(expected, new TreeSet<>(d.filter(Files::isDirectory)
                         .map(p -> p.getFileName().toString()).toList()), v);
             }
             assertTrue(listed(v, "edges").size() >= 11 && listed(v, "tracks").size() >= 5, v + ": every case captured");
@@ -140,7 +166,7 @@ class TaskProgressContractTest {
                 JsonObject oracle = JsonParser.parseString(Files.readString(dir(TARGET, project).resolve("apply")
                         .resolve(name + ".json"))).getAsJsonObject();
                 JsonObject p = oracle.getAsJsonObject("progress");
-                ApplyState port = ApplyState.fromTrackedFiles(TaskFiles.applySide(openspec.resolve("changes").resolve(name), openspec));
+                ApplyState port = ApplyState.fromTrackedFiles(TaskFiles.applySide(openspec.resolve("changes").resolve(name), openspec).files());
                 if (p.get("total").getAsInt() != port.total() || p.get("complete").getAsInt() != port.complete()) {
                     wrong.add("apply " + project + "/" + name + ": " + p + " vs " + port.complete() + "/" + port.total());
                 }
@@ -160,6 +186,99 @@ class TaskProgressContractTest {
             }
         }
         assertEquals(List.of(), wrong, String.join("\n", wrong));
+    }
+
+    /**
+     * With no CLI, at each captured release (the {@code no-schema} project on all, the preset projects from 2.3.0): a change's preset decides its schema from 2.4.0, links the CLI stops on
+     * give no count for any change, and a change file or preset the CLI can't read counts {@code tasks.md} for the list
+     * and has no apply count. Each project is replayed with its collections, and a git collection's commit at
+     * {@link PresetDownloads#collectionDir} under a data folder of the test's own.
+     */
+    @Test
+    void theNoCliPortFollowsEachReleasesPresets(@TempDir Path tmp) throws IOException {
+        List<String> wrong = new ArrayList<>();
+        int counted = 0, listNoAnswer = 0, applyNoAnswer = 0, notPorted = 0;
+        for (String v : RELEASES) {
+            List<String> projects = new ArrayList<>();
+            if (PRESET_RELEASES.contains(v)) projects.addAll(new TreeSet<>(PRESET_PROJECTS));
+            projects.add(NO_SCHEMA);
+            for (String project : projects) {
+                Path root = copyTree(dir(v, project), tmp.resolve(v).resolve(project));
+                Path openspec = root.resolve("openspec");
+                Path data = tmp.resolve(v).resolve(project + "-data");
+                Files.createDirectories(data);
+                if (Files.isDirectory(root.resolve("data"))) copyTree(root.resolve("data"), data);
+                TaskFiles.Reading reading = new TaskFiles.Reading(v, data);
+                boolean stopped = !Files.readString(dir(v, project).resolve("list.exit")).strip().equals("0");
+                Map<String, int[]> listed = listed(v, project);
+                boolean difference = NOT_PORTED.contains(project) && stopped;
+                if (difference) notPorted++;
+                for (String change : applyChanges(v, project)) {
+                    String where = v + " " + project + "/" + change;
+                    Path changeDir = openspec.resolve("changes").resolve(change);
+                    List<Path> listFiles = TaskFiles.listSide(changeDir, openspec, reading);
+                    TaskFiles.ApplySide apply = TaskFiles.applySide(changeDir, openspec, reading);
+                    if (difference) {
+                        if (listFiles == null || !apply.answered()) wrong.add(where + ": a recorded difference now agrees");
+                        continue;
+                    }
+                    if (stopped) {
+                        if (listFiles != null) wrong.add("list " + where + ": the CLI stops, the port counts");
+                        else listNoAnswer++;
+                    } else if (CliVersion.atLeast(v, TRACKED_LIST) // before it, list counted only tasks.md: not ported
+                            && !java.util.Arrays.equals(listed.get(change), TaskFiles.count(listFiles))) {
+                        wrong.add("list " + where + ": " + java.util.Arrays.toString(listed.get(change)) + " vs "
+                                + java.util.Arrays.toString(TaskFiles.count(listFiles)));
+                    }
+                    var parsed = JsonParser.parseString(Files.readString(dir(v, project).resolve("apply")
+                            .resolve(change + ".json")));
+                    // 1.4.0 refuses a change file in text, not JSON: no answer either way.
+                    JsonObject oracle = parsed.isJsonObject() ? parsed.getAsJsonObject() : new JsonObject();
+                    if (!oracle.has("progress")) {
+                        if (apply.answered()) wrong.add("apply " + where + ": the CLI refuses, the port counts");
+                        else applyNoAnswer++;
+                        continue;
+                    }
+                    if (!apply.answered()) {
+                        wrong.add("apply " + where + ": the CLI counts, the port has no answer");
+                        continue;
+                    }
+                    JsonObject p = oracle.getAsJsonObject("progress");
+                    ApplyState port = ApplyState.fromTrackedFiles(apply.files());
+                    if (p.get("total").getAsInt() != port.total() || p.get("complete").getAsInt() != port.complete()) {
+                        wrong.add("apply " + where + ": " + p + " vs " + port.complete() + "/" + port.total());
+                    }
+                    counted++;
+                }
+            }
+        }
+        assertEquals(List.of(), wrong, String.join("\n", wrong));
+        // Neither a port that always counts nor one that never does passes.
+        assertTrue(counted >= 40, "apply counts compared: " + counted);
+        assertTrue(listNoAnswer >= 30, "list no-answers: " + listNoAnswer);
+        assertTrue(applyNoAnswer >= 40, "apply no-answers: " + applyNoAnswer);
+        assertEquals(2 * FixtureVersions.atLeast(PRESET_RELEASES, OperationLifecycle.PRESET_FLOOR).size(), notPorted,
+                "the recorded differences are the only projects the port counts where the CLI stops");
+    }
+
+    /** With a CLI, a run the CLI stopped on its links reads as no counts. */
+    @Test
+    void aStoppedRunReadsAsNoCounts() throws IOException {
+        int stopped = 0;
+        for (String v : PRESET_RELEASES) {
+            for (String project : PRESET_PROJECTS) {
+                Path list = dir(v, project).resolve("list.json");
+                if (Files.readString(dir(v, project).resolve("list.exit")).strip().equals("0")) continue;
+                Map<String, int[]> read = ChangeListCounts.read(result(list));
+                assertTrue(read == null || read.isEmpty(), v + "/" + project);
+                for (String change : applyChanges(v, project)) {
+                    assertNull(ApplyState.read(result(dir(v, project).resolve("apply").resolve(change + ".json"))),
+                            v + "/" + project + "/" + change);
+                }
+                stopped++;
+            }
+        }
+        assertTrue(stopped >= 30, "stopped projects: " + stopped);
     }
 
     /** A tracked file the CLI couldn't read (1.13.2+): its path and reason reach the reader, as Verify reports them. */

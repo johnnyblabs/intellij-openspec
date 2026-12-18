@@ -1,0 +1,4 @@
+schema: spec-driven
+presets:
+  - path: ../collection
+    use: [bare]

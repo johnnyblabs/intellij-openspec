@@ -45,4 +45,37 @@ public class WorkflowPanelDisposalTest extends OpenSpecIntegrationTestBase {
             workflowPanel.disposeForTest();
         }
     }
+
+    /**
+     * Apply's task watcher finds its tracked file off the EDT and starts afterwards. If another watcher starts meanwhile
+     * (a generation, or a switch to another change), the late one must not replace it; uncontested, it starts.
+     */
+    public void testALateTaskWatcherDoesntReplaceANewerOne() throws Exception {
+        CliDetectionTestSupport.fakeUnavailable(getProject().getService(CliDetectionService.class));
+        Path first = Files.createTempDirectory("task-watcher-first");
+        Path second = Files.createTempDirectory("task-watcher-second");
+        WorkflowActionPanel workflowPanel = new WorkflowActionPanel(getProject());
+        try {
+            workflowPanel.startTaskWatcherForTest("first", first.toString());
+            workflowPanel.startFileWatcherForTest(second.toString(), "proposal.md");   // before the first's callback runs
+            settle(workflowPanel);
+            assertEquals(second + "|proposal.md", workflowPanel.runningWatcherForTest());
+
+            workflowPanel.startTaskWatcherForTest("first", first.toString());
+            settle(workflowPanel);
+            assertEquals("uncontested, the task watcher starts on the tracked file",
+                    first + "|tasks.md", workflowPanel.runningWatcherForTest());
+        } finally {
+            workflowPanel.disposeForTest();
+        }
+    }
+
+    private static void settle(WorkflowActionPanel panel) throws InterruptedException {
+        long end = System.currentTimeMillis() + 10_000;
+        do {
+            PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+            Thread.sleep(20);
+        } while (!panel.idleForTest() && System.currentTimeMillis() < end);
+        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+    }
 }

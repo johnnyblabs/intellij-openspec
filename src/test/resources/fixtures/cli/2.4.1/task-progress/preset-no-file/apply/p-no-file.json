@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_not_found",
+      "message": "There's no preset named 'no-file' in /fixture/demo-project/collection.",
+      "target": "preset",
+      "fix": "Check the name. A preset is a file in the preset collection's presets folder, such as presets/no-file.yaml."
+    }
+  ]
+}

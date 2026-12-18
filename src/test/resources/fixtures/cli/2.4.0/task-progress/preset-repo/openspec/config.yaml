@@ -1,0 +1,5 @@
+schema: spec-driven
+presets:
+  - repo: https://127.0.0.1:9/acme/team-presets.git
+    sha: "0123456789abcdef0123456789abcdef01234567"
+    use: [team, plain]

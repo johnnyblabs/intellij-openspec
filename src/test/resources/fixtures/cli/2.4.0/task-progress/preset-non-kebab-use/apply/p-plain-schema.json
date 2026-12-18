@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets[0] in /fixture/demo-project/openspec/config.yaml lists 'Team' in use. A preset's name must be kebab-case with lowercase letters, numbers, and single hyphen separators.",
+      "target": "config.presets[0]",
+      "fix": "Use the name of a file in the preset collection's presets folder, without \".yaml\"."
+    }
+  ]
+}

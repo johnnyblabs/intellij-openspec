@@ -1775,24 +1775,37 @@ public class WorkflowActionPanel extends JPanel {
 
     private void startTaskWatcher(String changeName, String changeDir) {
         disposeWatcher();
+        int generation = watcherGeneration;
         // Its periodic refresh looks at the first file the change's schema tracks (tasks.md for spec-driven), so an
-        // agent's external edit to a custom schema's task file is noticed too.
-        activeWatcher = new ArtifactFileWatcher(
-                changeDir, trackedTaskFile(changeDir),
-                () -> onTaskFileChanged(changeName, changeDir),
-                () -> OpenSpecNotifier.info(project, "Apply", "No task progress detected yet. Check tasks.md manually.")
-        );
-        activeWatcher.start();
+        // agent's external edit to a custom schema's task file is noticed too. Finding that file reads the schema and,
+        // on 2.4, the project's linked presets (possibly outside the project), so it's read off the EDT.
+        onPool(() -> {
+            String tracked = trackedTaskFile(changeDir);
+            ApplicationManager.getApplication().invokeLater(() -> {
+                // Another watcher started, or the panel switched change or stopped watching, while this was found.
+                if (released || generation != watcherGeneration) return;
+                activeWatcher = new ArtifactFileWatcher(
+                        changeDir, tracked,
+                        () -> onTaskFileChanged(changeName, changeDir),
+                        () -> OpenSpecNotifier.info(project, "Apply", "No task progress detected yet. Check " + tracked + " manually.")
+                );
+                activeWatcher.start();
+            }, project.getDisposed());
+        });
     }
 
-    /** The first file the change's schema tracks for apply, relative to the change, or {@code tasks.md}. */
+    /**
+     * The first file the change's schema tracks for apply, relative to the change, or {@code tasks.md}. Read from disk
+     * even with a CLI, so at the detected release (the target without one): a 2.4 preset change tracks its preset's.
+     */
     private String trackedTaskFile(String changeDir) {
-        String openspec = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project);
-        if (openspec == null) return "tasks.md";
         try {
-            Path dir = Path.of(changeDir);
-            java.util.List<Path> files = com.johnnyblabs.openspec.util.TaskFiles.applySide(dir, Path.of(openspec));
-            return files == null || files.isEmpty() ? "tasks.md" : dir.relativize(files.getFirst()).toString().replace('\\', '/');
+            if (project.isDisposed()) return "tasks.md";
+            String openspec = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project);
+            if (openspec == null) return "tasks.md";
+            return com.johnnyblabs.openspec.util.TaskFiles.trackedTaskFile(Path.of(changeDir), Path.of(openspec),
+                    com.johnnyblabs.openspec.util.TaskFiles.Reading.detected(
+                            project.getService(com.johnnyblabs.openspec.services.CliDetectionService.class)));
         } catch (RuntimeException e) {
             return "tasks.md";
         }
@@ -2929,7 +2942,14 @@ public class WorkflowActionPanel extends JPanel {
         activeWatcher.start();
     }
 
+    /**
+     * Bumped each time the watcher is disposed (every start and every change switch disposes first), so a task watcher
+     * whose tracked file was found off the EDT starts only if nothing replaced or stopped it meanwhile. EDT only.
+     */
+    private int watcherGeneration;
+
     private void disposeWatcher() {
+        watcherGeneration++;
         if (activeWatcher != null) {
             activeWatcher.dispose();
             activeWatcher = null;
@@ -2958,6 +2978,18 @@ public class WorkflowActionPanel extends JPanel {
     @org.jetbrains.annotations.TestOnly
     void disposeForTest() {
         releaseResources();
+    }
+
+    @org.jetbrains.annotations.TestOnly
+    void startTaskWatcherForTest(String changeName, String changeDir) {
+        startTaskWatcher(changeName, changeDir);
+    }
+
+    /** The running watcher's change folder and file ({@code dir|file}), or null when none runs. */
+    @org.jetbrains.annotations.TestOnly
+    @Nullable String runningWatcherForTest() {
+        return activeWatcher != null && activeWatcher.isRunning()
+                ? activeWatcher.changeDirForTest() + "|" + activeWatcher.outputPathForTest() : null;
     }
 
     @org.jetbrains.annotations.TestOnly

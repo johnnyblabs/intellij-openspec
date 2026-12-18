@@ -45,7 +45,7 @@ class TaskFilesTest {
         write(openspec().resolve("config.yaml"), "schema: todo\n");
         Path c = change("c");
         write(c.resolve("todo.md"), "- [x] a\n- [ ] b\n");
-        assertArrayEquals(new int[]{1, 2}, TaskFiles.count(TaskFiles.applySide(c, openspec())));
+        assertArrayEquals(new int[]{1, 2}, TaskFiles.count(TaskFiles.applySide(c, openspec()).files()));
         assertArrayEquals(new int[]{1, 2}, TaskFiles.count(TaskFiles.listSide(c, openspec())));
     }
 
@@ -57,38 +57,70 @@ class TaskFilesTest {
         write(c.resolve(".openspec.yaml"), "schema: todo\n");
         write(c.resolve("todo.md"), "- [ ] a\n");
         write(c.resolve("tasks.md"), "- [x] t\n- [x] u\n");
-        assertArrayEquals(new int[]{0, 1}, TaskFiles.count(TaskFiles.applySide(c, openspec())));
+        assertArrayEquals(new int[]{0, 1}, TaskFiles.count(TaskFiles.applySide(c, openspec()).files()));
+    }
+
+    /** A reading at the target release whose global data folder is the test's own (no user schemas). */
+    private TaskFiles.Reading reading() throws IOException {
+        return new TaskFiles.Reading(PluginVersions.targetCliVersion(), Files.createDirectories(root.resolve("data")));
     }
 
     @Test
-    void aTrailingYamlExtensionIsDropped() throws IOException {
+    void aConfigsTrailingYamlExtensionIsDropped() throws IOException {
+        schema("todo", "todo.md");
+        write(openspec().resolve("config.yaml"), "schema: todo.yaml\n");
+        Path c = change("c");
+        write(c.resolve("todo.md"), "- [ ] a\n");
+        assertEquals(List.of(c.resolve("todo.md")), TaskFiles.applySide(c, openspec(), reading()).files());
+    }
+
+    /** From 1.4.0 a change's own name is used as written, and no schema is named todo.yaml: the CLI refuses it. */
+    @Test
+    void aChangesTrailingYamlExtensionIsRefused() throws IOException {
         schema("todo", "todo.md");
         Path c = change("c");
         write(c.resolve(".openspec.yaml"), "schema: todo.yaml\n");
         write(c.resolve("todo.md"), "- [ ] a\n");
-        assertEquals(List.of(c.resolve("todo.md")), TaskFiles.applySide(c, openspec()));
+        assertFalse(TaskFiles.applySide(c, openspec(), reading()).answered());
+        assertEquals(List.of(c.resolve("tasks.md")), TaskFiles.listSide(c, openspec(), reading()));
     }
 
     @Test
-    void aNameThatLeavesSchemasIsNoSchema() throws IOException {
+    void aConfigNameThatLeavesSchemasIsNoSchema() throws IOException {
         Files.createDirectories(openspec().resolve("schemas")); // so the ".." path would resolve without the guard
+        Files.createDirectories(root.resolve("outside"));
+        Files.writeString(root.resolve("outside/schema.yaml"), "name: x\napply:\n  tracks: todo.md\n");
+        write(openspec().resolve("config.yaml"), "schema: ../../outside\n");
+        Path c = change("c");
+        write(c.resolve("todo.md"), "- [ ] a\n");
+        write(c.resolve("tasks.md"), "- [x] t\n");
+        assertNull(TaskFiles.schema(c, openspec()));
+        assertEquals(List.of(c.resolve("tasks.md")), TaskFiles.applySide(c, openspec(), reading()).files(),
+                "unresolvable: tasks.md");
+        assertEquals(List.of(c.resolve("tasks.md")), TaskFiles.listSide(c, openspec(), reading()));
+    }
+
+    @Test
+    void aChangeNameThatLeavesSchemasIsRefused() throws IOException {
         Files.createDirectories(root.resolve("outside"));
         Files.writeString(root.resolve("outside/schema.yaml"), "name: x\napply:\n  tracks: todo.md\n");
         Path c = change("c");
         write(c.resolve(".openspec.yaml"), "schema: ../../outside\n");
-        write(c.resolve("todo.md"), "- [ ] a\n");
         write(c.resolve("tasks.md"), "- [x] t\n");
-        assertNull(TaskFiles.schema(c, openspec()));
-        assertEquals(List.of(c.resolve("tasks.md")), TaskFiles.applySide(c, openspec()), "unresolvable: tasks.md");
-        assertEquals(List.of(c.resolve("tasks.md")), TaskFiles.listSide(c, openspec()));
+        assertFalse(TaskFiles.applySide(c, openspec(), reading()).answered());
+        assertEquals(List.of(c.resolve("tasks.md")), TaskFiles.listSide(c, openspec(), reading()));
     }
 
+    /** A change naming no schema there is: refused, unless the user's global schemas have it (not read: tasks.md). */
     @Test
-    void anUnknownSchemaCountsTasksMd() throws IOException {
+    void anUnknownChangeSchemaIsRefusedUnlessTheUserHasIt() throws IOException {
         Path c = change("c");
         write(c.resolve(".openspec.yaml"), "schema: nowhere\n");
         write(c.resolve("tasks.md"), "- [x] t\n");
-        assertArrayEquals(new int[]{1, 1}, TaskFiles.count(TaskFiles.applySide(c, openspec())));
+        TaskFiles.Reading reading = reading();
+        assertFalse(TaskFiles.applySide(c, openspec(), reading).answered());
+        write(reading.dataDir().resolve("schemas/nowhere/schema.yaml"), "name: nowhere\n");
+        assertArrayEquals(new int[]{1, 1}, TaskFiles.count(TaskFiles.applySide(c, openspec(), reading).files()));
     }
 
     @Test
@@ -104,7 +136,7 @@ class TaskFilesTest {
         Path c = change("c");
         write(c.resolve(".openspec.yaml"), "schema: escape\n");
         write(change("other").resolve("tasks.md"), "- [ ] a\n");
-        assertEquals(List.of(), TaskFiles.applySide(c, openspec()));
+        assertEquals(List.of(), TaskFiles.applySide(c, openspec()).files());
     }
 
     @Test

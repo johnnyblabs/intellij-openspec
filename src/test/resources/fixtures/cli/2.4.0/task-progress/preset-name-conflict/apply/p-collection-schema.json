@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_name_conflict",
+      "message": "/fixture/demo-project/openspec/config.yaml links two presets named 'team': one from ../collection and one from ../collection-own.",
+      "target": "config.presets",
+      "fix": "Remove 'team' from one of them."
+    }
+  ]
+}

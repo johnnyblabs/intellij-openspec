@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "Invalid metadata: [\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"schema\"\n    ],\n    \"message\": \"schema or preset is required\"\n  }\n]"
+    }
+  ]
+}

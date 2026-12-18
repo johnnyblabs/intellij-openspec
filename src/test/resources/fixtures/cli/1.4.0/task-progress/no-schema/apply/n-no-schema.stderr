@@ -1,0 +1,10 @@
+✖ Error: Invalid metadata: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "schema"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "Unknown schema 'todo-local.yaml'. Available: spec-driven, todo-local"
+    }
+  ]
+}

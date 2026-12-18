@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "name": "p-builtin-schema",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-18T17:33:24.722Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "p-collection-builtin-name",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-18T17:33:24.722Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "p-plain-schema",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-18T17:33:24.722Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "p-collection-schema",
+      "completedTasks": 1,
+      "totalTasks": 3,
+      "lastModified": "2026-12-18T17:33:24.721Z",
+      "status": "in-progress"
+    }
+  ],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

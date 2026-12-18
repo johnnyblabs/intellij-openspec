@@ -1,0 +1,16 @@
+{
+  "changes": [],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_download_failed",
+      "message": "Couldn't download the preset collection https://127.0.0.1:9/acme/team-presets.git: this machine can't reach its git host (unable to access 'https://127.0.0.1:9/acme/team-presets.git/': Failed to connect to 127.0.0.1 port 9 after 0 ms: Couldn't connect to server).",
+      "target": "preset",
+      "fix": "Run openspec list somewhere with internet access, such as your own terminal. Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path."
+    }
+  ]
+}

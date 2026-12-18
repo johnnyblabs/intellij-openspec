@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_invalid",
+      "message": "Preset 'shadow' from /fixture/demo-project/collection uses the schema 'todo-local', which isn't in its preset collection or built in.",
+      "target": "preset",
+      "fix": "Add the schema as /fixture/demo-project/collection/schemas/todo-local, or use a built-in schema."
+    }
+  ]
+}

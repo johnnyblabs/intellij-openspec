@@ -1,0 +1,53 @@
+{
+  "changes": [
+    {
+      "name": "n-unknown-schema",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-18T17:31:57.615Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "n-yaml-suffix",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:31:57.615Z",
+      "status": "complete"
+    },
+    {
+      "name": "n-bad-created",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:31:57.614Z",
+      "status": "complete"
+    },
+    {
+      "name": "n-other-schema",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-18T17:31:57.614Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "n-plain-schema",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:31:57.614Z",
+      "status": "complete"
+    },
+    {
+      "name": "n-empty-schema",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:31:57.613Z",
+      "status": "complete"
+    },
+    {
+      "name": "n-no-schema",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:31:57.613Z",
+      "status": "complete"
+    }
+  ]
+}

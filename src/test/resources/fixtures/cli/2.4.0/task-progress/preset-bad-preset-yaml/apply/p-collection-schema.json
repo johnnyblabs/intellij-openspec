@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_invalid",
+      "message": "Preset 'team' from /fixture/demo-project/collection can't be read: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:",
+      "target": "preset",
+      "fix": "Fix /fixture/demo-project/collection/presets/team.yaml."
+    }
+  ]
+}

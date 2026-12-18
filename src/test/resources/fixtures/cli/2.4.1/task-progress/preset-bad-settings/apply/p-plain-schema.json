@@ -1,0 +1,11 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_invalid",
+      "message": "Preset 'team' from /fixture/demo-project/collection isn't valid: Invalid 'context' field (must be string)",
+      "target": "preset",
+      "fix": "Fix /fixture/demo-project/collection/presets/team.yaml."
+    }
+  ]
+}

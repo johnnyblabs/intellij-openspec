@@ -1,0 +1,57 @@
+{
+  "changes": [
+    {
+      "name": "n-unknown-schema",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-18T17:32:09.871Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "n-bad-created",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:32:09.870Z",
+      "status": "complete"
+    },
+    {
+      "name": "n-other-schema",
+      "completedTasks": 1,
+      "totalTasks": 2,
+      "lastModified": "2026-12-18T17:32:09.870Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "n-yaml-suffix",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:32:09.870Z",
+      "status": "complete"
+    },
+    {
+      "name": "n-empty-schema",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:32:09.869Z",
+      "status": "complete"
+    },
+    {
+      "name": "n-plain-schema",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:32:09.869Z",
+      "status": "complete"
+    },
+    {
+      "name": "n-no-schema",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-18T17:32:09.868Z",
+      "status": "complete"
+    }
+  ],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

@@ -1470,15 +1470,62 @@ From `scripts/capture-change-discovery.py`, on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.13.
 
 ## `<v>/task-progress/` — how each release counts a change's tasks
 
-Captured by `scripts/capture-task-progress.py` on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.13.0, 1.13.1, 1.13.2, 1.14.0 and 2.3.0, each project in a fresh isolated HOME. Projects:
+Captured by `scripts/capture-task-progress.py` on 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.13.0, 1.13.1, 1.13.2, 1.14.0, 2.3.0, 2.4.0 and 2.4.1, each project in a fresh isolated HOME. Projects:
 
 - **`grammar` and `markers`:** the `1.13.2/task-grammar` and `task-markers` trees, replayed byte for byte (CRLF, BOM and lone-CR lines are the input).
 - **`edges`:** one change per edge line.
 - **`tracks`:** six custom-schema layouts: a nested glob, a todo file, no apply block, tracks naming no artifact, a glob matching nothing, and `t-unreadable`. That last one's tracked `todo.md` is made unreadable (`chmod 000`) only while the CLI runs, so its stored copy is readable and the no-CLI port isn't compared on it. Before 1.13.2, apply fails the run on it.
 
+- **`no-schema`** (every release): the config names `todo-local`, a schema of the project's that tracks `todo.md`. The change files: only `created:` (`n-no-schema`), `schema: ""`, a `created:` that isn't `YYYY-MM-DD`, `todo-local.yaml`, `no-such-schema`, `spec-driven` (`n-other-schema`) and `todo-local` (`n-plain-schema`). From 1.4.0 `list` counts the first five from `tasks.md` and `apply` refuses them (in text on 1.4.0, `change_error` from 1.5.0; on 2.4.x a missing schema reads "schema or preset is required"), while the last two count with their own schema. 1.3.0's `apply` counts the change's own schema when it names a real one and the config's otherwise. Before 1.6.0 `list` counts only `tasks.md`.
+
 Each project holds its input tree (`openspec/...`), `list.json|.exit|.stderr` (`list --json`), and `apply/<change>.json|.exit|.stderr` (`instructions apply --change <change> --json`).
 
-Replayed by `TaskProgressContractTest` and `TaskProgressTest`.
+On 2.3.0, 2.4.0 and 2.4.1 forty-one more projects hold preset changes. Each also keeps its preset collections (`collection/`, `collection-own/`), linked from config.yaml by a relative `path:`:
+
+- **`presets`:**
+  - `team` names `team-flow`, a schema only its collection has, which tracks `todo.md`.
+  - `plain` names the built-in `spec-driven`.
+  - `own-builtin` names `spec-driven` in a second collection that defines its own, tracking `todo.md`.
+  - A plain change sits beside them.
+- **`preset-not-linked`:** a change names `ghost`, which no link uses.
+- **`preset-project-only-schema`:** the linked preset `shadow` names `todo-local`, which only the project has.
+- **`preset-no-file`:** the linked `no-file` has no `presets/no-file.yaml`.
+- **`preset-missing-collection`:** the only link points to a folder that isn't there.
+- **`preset-repo`:** `team` and `plain` come through a `repo:` link (a refused local address) instead of a path. The commit is placed before the runs where the CLI downloads it, found with a probe run as in `preset-download/`. Its copy is under `data/`, at the path `download.txt` gives relative to the CLI's data folder.
+- **`preset-repo-missing`:** the same link with nothing placed. 2.4 tries the download, and every command fails with `preset_download_failed`.
+- **`preset-unreadable`:**
+  - `preset: ""` and `preset: 3`: `list` counts `tasks.md`, and `apply` fails for that change with `preset_unreadable`.
+  - A preset-only change, with no `schema:`. 2.4 counts it with its preset's schema. On 2.3.0 `list` counts `tasks.md` and `apply` fails.
+- **`preset-schema-folder-only`:** the collection's `schemas/spec-driven/` has no `schema.yaml`, so the built-in one is used.
+- **`preset-no-templates`:** a collection schema with no `templates/` folder counts as usual.
+- **`preset-config-unparseable-no-key`:** a config that doesn't parse and has no `presets` key links nothing. The preset change is `preset_not_linked`, while the plain change still counts.
+- **Projects whose every command stops on 2.4:**
+  - `preset-schema-case`: the schema is named in another case than its folder.
+  - `preset-schema-path`: the schema is named as a path.
+  - `preset-bad-repo-link`: a short `sha` beside a working `path:` link.
+  - `preset-bad-settings`: `context: 1`.
+  - `preset-bad-schema`: a `schema.yaml` with no artifacts.
+  - `preset-config-unparseable`: a config that doesn't parse and has a `presets` key.
+  - `preset-bad-repo-url`: a `repo:` link whose address `repoUrlProblem` refuses.
+  - `preset-bad-preset-yaml`: a preset file that doesn't parse.
+  - `preset-presets-not-list`: `presets:` is a mapping.
+  - `preset-path-with-sha`: a `path:` link with a `sha`.
+  - `preset-tilde-path`: a `path:` starting with `~` (the folder it would name under `openspec/` exists).
+  - `preset-name-conflict`, `preset-repo-and-path`, `preset-unknown-link-key`, `preset-empty-use`, `preset-non-kebab-use`, `preset-duplicate-use`: one link rule each.
+  - `preset-unknown-field`: a preset file with a field a preset can't have.
+  - `preset-root-backslash-path`: a `path:` of `\collection`, absolute on Windows only.
+  - `preset-url-credentials`, `preset-url-upper-scheme`, `preset-url-space`, `preset-url-ssh-password`, `preset-url-file`: refused repo addresses.
+- **Projects that count:** `preset-config-yml` (the config is `config.yml`), `preset-backslash-path` (`..\collection`), and the accepted addresses `preset-url-ssh`, `preset-url-short-ssh` and `preset-url-no-suffix`. `preset-empty-list` (`presets: []`) links nothing: its preset change is `preset_not_linked`.
+- **Decoys.** `preset-bad-repo-url`, `preset-bad-repo-link` and every `preset-url-*` project also have a commit planted where the plugin would look for the link's download (`decoy.txt` names each file under `data/`), so a refused link stops the CLI only because of the rule it breaks.
+
+Each broken project also has a plain change. What the captures show:
+
+- **2.3.0 ignores `preset:`.**
+- **2.4.x counts a preset change with its preset's schema.** The collection's schema wins over a built-in of the same name.
+- **A change whose preset isn't linked:** `list` counts it from `tasks.md`, and only that change's `apply` fails, with `preset_not_linked`.
+- **Every other broken project:** `list` returns no changes and every `apply` fails. That includes the plain change, because 2.4 loads every linked preset before either command runs (`prepareLinkedPresets`).
+
+Replayed by `TaskProgressContractTest`, `TaskProgressTest`, `TaskProgressPresetTest` and `ApplyDiskStateTest`. The no-CLI port doesn't check `preset-bad-settings` and `preset-bad-schema` (a deliberate difference in `docs/cli-parity.md`); the contract test asserts it still counts there.
 
 ## `<v>/config-schema-default/` — which config sets a run's schema beside a `store:` pointer
 

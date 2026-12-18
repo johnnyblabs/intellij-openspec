@@ -1,0 +1,16 @@
+{
+  "changes": [],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets[1] in /fixture/demo-project/openspec/config.yaml needs the full hash of a commit in sha.",
+      "target": "config.presets[1]",
+      "fix": "Set sha to all 40 characters of the commit hash, in quotes if it has only digits."
+    }
+  ]
+}

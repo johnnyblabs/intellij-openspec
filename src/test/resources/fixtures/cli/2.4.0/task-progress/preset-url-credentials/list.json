@@ -1,0 +1,16 @@
+{
+  "changes": [],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_link_invalid",
+      "message": "presets[1] in /fixture/demo-project/openspec/config.yaml has a username or password in its repo URL.",
+      "target": "config.presets[1]",
+      "fix": "Remove the @ and everything between it and https://."
+    }
+  ]
+}
