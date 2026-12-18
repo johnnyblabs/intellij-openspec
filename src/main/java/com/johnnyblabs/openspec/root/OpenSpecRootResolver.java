@@ -215,13 +215,27 @@ public final class OpenSpecRootResolver implements Disposable {
         return next;
     }
 
-    /** Once, on the way into the ignored-pointer state; the tree's hint carries it after that. */
+    /**
+     * Once on the way into the ignored-pointer state, and again only when it turns between an accepted value and a
+     * refused one; the tree's hint carries it after that.
+     */
     private void notifyIgnoredPointer(Snapshot old, Snapshot next) {
         String text = RootProvenance.ignoredPointerText(next.resolution());
-        if (text == null || old.resolution().ignoredStoreId() != null) return;
+        if (text == null || ignoredKind(old.resolution()) == ignoredKind(next.resolution())) return;
+        Path root = next.resolution().root();
+        Path config = root == null ? null : RootResolver.configFileOf(root);
+        com.intellij.notification.NotificationAction[] actions = config == null
+                ? new com.intellij.notification.NotificationAction[0]
+                : new com.intellij.notification.NotificationAction[]{
+                        com.johnnyblabs.openspec.util.OpenSpecNotifier.openConfigKeyAction(config, "store")};
         com.johnnyblabs.openspec.util.OpenSpecNotifier.notify(project,
                 com.johnnyblabs.openspec.util.OpenSpecNotifier.GROUP_SYSTEM, "OpenSpec store ignored", text,
-                com.intellij.notification.NotificationType.INFORMATION);
+                com.intellij.notification.NotificationType.INFORMATION, actions);
+    }
+
+    /** 0 when no pointer was ignored, 1 for an accepted value, 2 for a refused one. */
+    static int ignoredKind(RootResolution r) {
+        return r.refusedPointer() != null ? 2 : r.ignoredStoreId() != null ? 1 : 0;
     }
 
     private void updateWatches(LocalFileSystem lfs, @Nullable String base, @Nullable Path openspecDir,

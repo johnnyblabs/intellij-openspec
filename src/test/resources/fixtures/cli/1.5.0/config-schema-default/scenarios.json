@@ -1308,6 +1308,681 @@
       "change_in": null
     },
     {
+      "name": "map-shared-changes",
+      "config": "store:\n  id: demo\n  checkout: shared\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-shared-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-shared-changes' at openspec/changes/add-map-shared-changes/\nSchema: spec-driven\nNext: openspec status --change add-map-shared-changes",
+          "stderr": "- Creating change 'add-map-shared-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-shared-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-shared-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-shared-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-shared-changes\",\n    \"changesDir\": \"<W>/map-shared-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-shared-changes/openspec/changes/add-map-shared-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-shared-changes/openspec/changes/add-map-shared-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-shared-changes/openspec/changes/add-map-shared-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-shared-changes/openspec/changes/add-map-shared-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-shared-changes/openspec/changes/add-map-shared-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-shared-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-shared-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-shared-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-shared-changes\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-shared-changes/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-shared-changes/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-shared-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-shared-specs",
+      "config": "store:\n  id: demo\n  checkout: shared\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-shared-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-shared-specs' at openspec/changes/add-map-shared-specs/\nSchema: spec-driven\nNext: openspec status --change add-map-shared-specs",
+          "stderr": "- Creating change 'add-map-shared-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-shared-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-shared-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-shared-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-shared-specs\",\n    \"changesDir\": \"<W>/map-shared-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-shared-specs/openspec/changes/add-map-shared-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-shared-specs/openspec/changes/add-map-shared-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-shared-specs/openspec/changes/add-map-shared-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-shared-specs/openspec/changes/add-map-shared-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-shared-specs/openspec/changes/add-map-shared-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-shared-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-shared-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-shared-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-shared-specs\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-shared-specs/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-shared-specs/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-shared-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-shared-config-only",
+      "config": "store:\n  id: demo\n  checkout: shared\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-shared-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/map-shared-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-shared-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-shared-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/map-shared-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/map-shared-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Error: Invalid store declaration in <W>/map-shared-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-shared-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "map-checkout-other-changes",
+      "config": "store:\n  id: demo\n  checkout: other\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-other-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-checkout-other-changes' at openspec/changes/add-map-checkout-other-changes/\nSchema: spec-driven\nNext: openspec status --change add-map-checkout-other-changes",
+          "stderr": "- Creating change 'add-map-checkout-other-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-checkout-other-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-other-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-other-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-checkout-other-changes\",\n    \"changesDir\": \"<W>/map-checkout-other-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-checkout-other-changes/openspec/changes/add-map-checkout-other-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-other-changes/openspec/changes/add-map-checkout-other-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-other-changes/openspec/changes/add-map-checkout-other-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-other-changes/openspec/changes/add-map-checkout-other-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-other-changes/openspec/changes/add-map-checkout-other-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-checkout-other-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-checkout-other-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-checkout-other-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-checkout-other-changes\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-checkout-other-changes/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-checkout-other-changes/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-checkout-other-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-other-specs",
+      "config": "store:\n  id: demo\n  checkout: other\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-other-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-checkout-other-specs' at openspec/changes/add-map-checkout-other-specs/\nSchema: spec-driven\nNext: openspec status --change add-map-checkout-other-specs",
+          "stderr": "- Creating change 'add-map-checkout-other-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-checkout-other-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-other-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-other-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-checkout-other-specs\",\n    \"changesDir\": \"<W>/map-checkout-other-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-checkout-other-specs/openspec/changes/add-map-checkout-other-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-other-specs/openspec/changes/add-map-checkout-other-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-other-specs/openspec/changes/add-map-checkout-other-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-other-specs/openspec/changes/add-map-checkout-other-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-other-specs/openspec/changes/add-map-checkout-other-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-checkout-other-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-checkout-other-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-checkout-other-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-checkout-other-specs\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-checkout-other-specs/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-checkout-other-specs/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-checkout-other-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-other-config-only",
+      "config": "store:\n  id: demo\n  checkout: other\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-other-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/map-checkout-other-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-checkout-other-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-other-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/map-checkout-other-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/map-checkout-other-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Error: Invalid store declaration in <W>/map-checkout-other-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-checkout-other-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "map-checkout-empty-changes",
+      "config": "store:\n  id: demo\n  checkout:\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-empty-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-checkout-empty-changes' at openspec/changes/add-map-checkout-empty-changes/\nSchema: spec-driven\nNext: openspec status --change add-map-checkout-empty-changes",
+          "stderr": "- Creating change 'add-map-checkout-empty-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-checkout-empty-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-empty-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-empty-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-checkout-empty-changes\",\n    \"changesDir\": \"<W>/map-checkout-empty-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-checkout-empty-changes/openspec/changes/add-map-checkout-empty-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-empty-changes/openspec/changes/add-map-checkout-empty-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-empty-changes/openspec/changes/add-map-checkout-empty-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-empty-changes/openspec/changes/add-map-checkout-empty-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-empty-changes/openspec/changes/add-map-checkout-empty-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-checkout-empty-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-checkout-empty-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-checkout-empty-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-checkout-empty-changes\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-checkout-empty-changes/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-checkout-empty-changes/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-checkout-empty-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-empty-specs",
+      "config": "store:\n  id: demo\n  checkout:\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-empty-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-checkout-empty-specs' at openspec/changes/add-map-checkout-empty-specs/\nSchema: spec-driven\nNext: openspec status --change add-map-checkout-empty-specs",
+          "stderr": "- Creating change 'add-map-checkout-empty-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-checkout-empty-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-empty-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-empty-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-checkout-empty-specs\",\n    \"changesDir\": \"<W>/map-checkout-empty-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-checkout-empty-specs/openspec/changes/add-map-checkout-empty-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-empty-specs/openspec/changes/add-map-checkout-empty-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-empty-specs/openspec/changes/add-map-checkout-empty-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-empty-specs/openspec/changes/add-map-checkout-empty-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-checkout-empty-specs/openspec/changes/add-map-checkout-empty-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-checkout-empty-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-checkout-empty-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-checkout-empty-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-checkout-empty-specs\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-checkout-empty-specs/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-checkout-empty-specs/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-checkout-empty-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-empty-config-only",
+      "config": "store:\n  id: demo\n  checkout:\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-empty-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/map-checkout-empty-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-checkout-empty-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-empty-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/map-checkout-empty-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/map-checkout-empty-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Error: Invalid store declaration in <W>/map-checkout-empty-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-checkout-empty-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "map-id-number-changes",
+      "config": "store:\n  id: 42\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-id-number-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-id-number-changes' at openspec/changes/add-map-id-number-changes/\nSchema: spec-driven\nNext: openspec status --change add-map-id-number-changes",
+          "stderr": "- Creating change 'add-map-id-number-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-id-number-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-id-number-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-id-number-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-id-number-changes\",\n    \"changesDir\": \"<W>/map-id-number-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-id-number-changes/openspec/changes/add-map-id-number-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-id-number-changes/openspec/changes/add-map-id-number-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-id-number-changes/openspec/changes/add-map-id-number-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-id-number-changes/openspec/changes/add-map-id-number-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-id-number-changes/openspec/changes/add-map-id-number-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-id-number-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-id-number-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-id-number-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-id-number-changes\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-id-number-changes/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-id-number-changes/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-id-number-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-id-number-specs",
+      "config": "store:\n  id: 42\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-id-number-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-id-number-specs' at openspec/changes/add-map-id-number-specs/\nSchema: spec-driven\nNext: openspec status --change add-map-id-number-specs",
+          "stderr": "- Creating change 'add-map-id-number-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-id-number-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-id-number-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-id-number-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-id-number-specs\",\n    \"changesDir\": \"<W>/map-id-number-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-id-number-specs/openspec/changes/add-map-id-number-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-id-number-specs/openspec/changes/add-map-id-number-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-id-number-specs/openspec/changes/add-map-id-number-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-id-number-specs/openspec/changes/add-map-id-number-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-id-number-specs/openspec/changes/add-map-id-number-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-id-number-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-id-number-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-id-number-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-id-number-specs\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-id-number-specs/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-id-number-specs/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-id-number-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-id-number-config-only",
+      "config": "store:\n  id: 42\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-id-number-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/map-id-number-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-id-number-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-id-number-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/map-id-number-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/map-id-number-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Error: Invalid store declaration in <W>/map-id-number-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-id-number-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
+      "name": "map-no-id-changes",
+      "config": "store:\n  checkout: shared\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-no-id-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-no-id-changes' at openspec/changes/add-map-no-id-changes/\nSchema: spec-driven\nNext: openspec status --change add-map-no-id-changes",
+          "stderr": "- Creating change 'add-map-no-id-changes' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-no-id-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-no-id-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-no-id-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-no-id-changes\",\n    \"changesDir\": \"<W>/map-no-id-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-no-id-changes/openspec/changes/add-map-no-id-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-no-id-changes/openspec/changes/add-map-no-id-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-no-id-changes/openspec/changes/add-map-no-id-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-no-id-changes/openspec/changes/add-map-no-id-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-no-id-changes/openspec/changes/add-map-no-id-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-no-id-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-no-id-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-no-id-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-no-id-changes\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-no-id-changes/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-no-id-changes/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-no-id-changes/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-no-id-specs",
+      "config": "store:\n  checkout: shared\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-no-id-specs"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-map-no-id-specs' at openspec/changes/add-map-no-id-specs/\nSchema: spec-driven\nNext: openspec status --change add-map-no-id-specs",
+          "stderr": "- Creating change 'add-map-no-id-specs' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/map-no-id-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-no-id-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-no-id-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/map-no-id-specs\",\n    \"changesDir\": \"<W>/map-no-id-specs/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/map-no-id-specs/openspec/changes/add-map-no-id-specs\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/map-no-id-specs/openspec/changes/add-map-no-id-specs/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/map-no-id-specs/openspec/changes/add-map-no-id-specs/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/map-no-id-specs/openspec/changes/add-map-no-id-specs/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/map-no-id-specs/openspec/changes/add-map-no-id-specs/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-map-no-id-specs\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/map-no-id-specs\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/map-no-id-specs\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/map-no-id-specs\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/map-no-id-specs/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/map-no-id-specs/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/map-no-id-specs/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-no-id-config-only",
+      "config": "store:\n  checkout: shared\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-no-id-config-only"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "✖ Error: Invalid store declaration in <W>/map-no-id-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-no-id-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-no-id-config-only",
+            "--json"
+          ],
+          "exit": 1,
+          "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"invalid_store_pointer\",\n      \"message\": \"Invalid store declaration in <W>/map-no-id-config-only/openspec/config.yaml: the store key must be a single store id string.\",\n      \"target\": \"store.pointer\",\n      \"fix\": \"Edit <W>/map-no-id-config-only/openspec/config.yaml so the store key is a registered store id, or remove it.\"\n    }\n  ]\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "Error: Invalid store declaration in <W>/map-no-id-config-only/openspec/config.yaml: the store key must be a single store id string.\nFix: Edit <W>/map-no-id-config-only/openspec/config.yaml so the store key is a registered store id, or remove it."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": null
+    },
+    {
       "name": "beside-lifecycle-changes",
       "config": "store: demo\nlifecycle:\n  actions: *nope\n",
       "planning": "changes",
@@ -1520,6 +2195,51 @@
           "exit": 0,
           "stdout": "Doctor\n\nRoot\n  Location: <W>/string-changes-store-metadata\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/string-changes-store-metadata/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.\nFix: Remove the store: line from <W>/string-changes-store-metadata/openspec/config.yaml, or move the planning files into the store.",
           "stderr": "Warning: <W>/string-changes-store-metadata/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "number-specs-store-metadata",
+      "config": "store: 42\n",
+      "planning": "specs+metadata",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-number-specs-store-metadata"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-number-specs-store-metadata' at openspec/changes/add-number-specs-store-metadata/\nSchema: spec-driven\nNext: openspec status --change add-number-specs-store-metadata",
+          "stderr": "- Creating change 'add-number-specs-store-metadata' with schema 'spec-driven'...\nWarning: ignoring invalid store: field in <W>/number-specs-store-metadata/openspec/config.yaml (must be a single store id string)."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-number-specs-store-metadata",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-number-specs-store-metadata\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/number-specs-store-metadata\",\n    \"changesDir\": \"<W>/number-specs-store-metadata/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/number-specs-store-metadata/openspec/changes/add-number-specs-store-metadata\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/number-specs-store-metadata/openspec/changes/add-number-specs-store-metadata/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/number-specs-store-metadata/openspec/changes/add-number-specs-store-metadata/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/number-specs-store-metadata/openspec/changes/add-number-specs-store-metadata/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/number-specs-store-metadata/openspec/changes/add-number-specs-store-metadata/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-number-specs-store-metadata\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"design\",\n      \"specs\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/number-specs-store-metadata\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/number-specs-store-metadata\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/number-specs-store-metadata\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/number-specs-store-metadata/openspec/config.yaml declares a store: pointer that cannot be used (the store key must be a single store id string).\nFix: Fix or remove the store: line in <W>/number-specs-store-metadata/openspec/config.yaml.",
+          "stderr": "Warning: ignoring invalid store: field in <W>/number-specs-store-metadata/openspec/config.yaml (must be a single store id string)."
         },
         {
           "args": [

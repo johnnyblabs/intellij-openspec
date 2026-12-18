@@ -41,8 +41,8 @@ public class ConfigSchemaDefaultContractTest extends OpenSpecIntegrationTestBase
     private static final String UNWARNED_BAD_POINTER = "schema-empty-bad-pointer-config-only";
 
     /** The advisories each of these releases' layouts call for, as captured: a guard against a re-capture that changed outcomes. */
-    private static final Map<String, Integer> ADVISORIES = Map.of("1.3.0", 31, "1.5.0", 22, "1.13.0", 22,
-            "1.13.1", 20, "2.2.0", 20, "2.3.0", 22, "2.4.0", 22, "2.4.1", 22);
+    private static final Map<String, Integer> ADVISORIES = Map.of("1.3.0", 47, "1.5.0", 33, "1.13.0", 33,
+            "1.13.1", 30, "2.2.0", 30, "2.3.0", 32, "2.4.0", 32, "2.4.1", 32);
 
     private static List<String> versions() {
         return FixtureVersions.versionsWith("config-schema-default/scenarios.json", RELEASES);
@@ -103,7 +103,7 @@ public class ConfigSchemaDefaultContractTest extends OpenSpecIntegrationTestBase
         List<String> names = null;
         for (String version : versions()) {
             List<String> these = layouts(version).stream().map(l -> l.get("name").getAsString()).toList();
-            assertEquals(version, 41, these.size());
+            assertEquals(version, 57, these.size());
             if (names == null) names = these;
             assertEquals(version, names, these);
         }
@@ -145,6 +145,68 @@ public class ConfigSchemaDefaultContractTest extends OpenSpecIntegrationTestBase
             // A release captured later has no count here yet: the oracle above still holds it to its capture.
             if (ADVISORIES.containsKey(version)) {
                 assertEquals(version + " advisories", ADVISORIES.get(version).intValue(), advisories);
+            }
+        }
+    }
+
+    private static final java.util.regex.Pattern IGNORED = java.util.regex.Pattern.compile(
+            "^Warning: \\S+ declares store '(.*)', but this directory is a real OpenSpec root; the declaration is ignored\\.$",
+            java.util.regex.Pattern.MULTILINE);
+    private static final java.util.regex.Pattern REFUSED = java.util.regex.Pattern.compile(
+            "^Warning: ignoring invalid store: field in \\S+ (\\(.*\\))\\.$", java.util.regex.Pattern.MULTILINE);
+
+    /**
+     * The store warning {@code new change} printed, as the editor words it (no prefix, the project's file name), or
+     * null. {@code new change} warns wherever the pointer is read and not followed; where it's followed or stops the
+     * run, it prints neither (only {@code update} still warns about a refused value there, from 2.3.0).
+     */
+    private static String storeWarning(JsonObject layout) {
+        JsonObject create = layout.getAsJsonArray("runs").get(0).getAsJsonObject();
+        String out = create.get("stderr").getAsString() + "\n" + create.get("stdout").getAsString();
+        java.util.regex.Matcher ignored = IGNORED.matcher(out);
+        if (ignored.find()) return "openspec/config.yaml declares store '" + ignored.group(1)
+                + "', but this directory is a real OpenSpec root; the declaration is ignored.";
+        java.util.regex.Matcher refused = REFUSED.matcher(out);
+        if (refused.find()) return "ignoring invalid store: field in openspec/config.yaml " + refused.group(1) + ".";
+        return null;
+    }
+
+    /** The store warnings each release's layouts call for, as captured: a guard against a re-capture that changed outcomes. */
+    private static final Map<String, Integer> STORE_WARNINGS = Map.of("1.3.0", 0, "1.5.0", 32, "1.13.0", 32,
+            "1.13.1", 29, "2.2.0", 29, "2.3.0", 31, "2.4.0", 31, "2.4.1", 31);
+
+    /**
+     * The editor marks the store: key exactly where {@code new change} warned, with its words: each layout, each
+     * release. The key is the element marked, as a WARNING.
+     */
+    public void testTheStoreKeyIsMarkedWhereTheCliWarned() throws Exception {
+        for (String version : versions()) {
+            follow(version);
+            Map<String, String> wrong = new LinkedHashMap<>();
+            int marked = 0;
+            for (JsonObject layout : layouts(version)) {
+                String name = layout.get("name").getAsString();
+                PsiFile file = build("store-" + version + "-" + name, layout);
+                ProblemDescriptor[] problems = new ConfigValidationInspection().checkFile(
+                        file, InspectionManager.getInstance(getProject()), false);
+                List<ProblemDescriptor> store = Arrays.stream(problems)
+                        .filter(p -> p.getDescriptionTemplate().contains("store")).toList();
+                String expected = storeWarning(layout);
+                String actual = store.isEmpty() ? null : store.get(0).getDescriptionTemplate();
+                if (store.size() > 1) wrong.put(name, "marked " + store.size() + " times");
+                if (!java.util.Objects.equals(expected, actual)) wrong.put(name, actual + " | the CLI: " + expected);
+                if (!store.isEmpty()) {
+                    marked++;
+                    ProblemDescriptor p = store.get(0);
+                    if (p.getHighlightType() != ProblemHighlightType.WARNING) wrong.put(name + " (type)", "" + p.getHighlightType());
+                    if (!p.getPsiElement().getText().startsWith("store")) {
+                        wrong.put(name + " (element)", p.getPsiElement().getText());
+                    }
+                }
+            }
+            assertEquals(version + ": " + wrong, Map.of(), wrong);
+            if (STORE_WARNINGS.containsKey(version)) {
+                assertEquals(version + " store warnings", STORE_WARNINGS.get(version).intValue(), marked);
             }
         }
     }

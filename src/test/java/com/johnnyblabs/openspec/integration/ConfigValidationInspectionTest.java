@@ -126,8 +126,54 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
     /** Beside specs/ or changes/ the CLI reads the pointer but doesn't follow it, and the schema defaults. */
     public void testAPointerBesideAPlanningTreeIsNudged() throws Exception {
         follow("2.4.1");
-        assertEquals(1, inspect(configIn("pointer-beside-changes", "store: demo\n", "changes")).length);
-        assertEquals(1, inspect(configIn("pointer-beside-specs", "store: demo\n", "specs")).length);
+        assertEquals(1, nudges(inspect(configIn("pointer-beside-changes", "store: demo\n", "changes"))));
+        assertEquals(1, nudges(inspect(configIn("pointer-beside-specs", "store: demo\n", "specs"))));
+    }
+
+    /** The advisories among {@code problems}: other checks (the store key's warning) may mark the same config. */
+    private static long nudges(ProblemDescriptor[] problems) {
+        return java.util.Arrays.stream(problems)
+                .filter(p -> p.getDescriptionTemplate().startsWith("OpenSpec config.yaml has no 'schema' field")).count();
+    }
+
+    /** The store key beside a planning tree carries the CLI's warning, on its own line, as a WARNING. */
+    public void testAPointerBesideAPlanningTreeIsMarkedOnItsKey() throws Exception {
+        follow("2.4.1");
+        ProblemDescriptor[] problems = inspect(configIn("store-mark", "schema: spec-driven\ncontext: x\nstore: demo\n",
+                "changes"));
+        assertEquals(1, problems.length);
+        assertEquals("openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the"
+                + " declaration is ignored.", problems[0].getDescriptionTemplate());
+        assertEquals(ProblemHighlightType.WARNING, problems[0].getHighlightType());
+        assertEquals("on the store key's line", 2, problems[0].getLineNumber());
+    }
+
+    /** A value the release refuses: before 2.4.0 a map is one, and the CLI names a single id. */
+    public void testARefusedPointerGetsTheReleasesWarning() throws Exception {
+        String map = "schema: spec-driven\n\"store\":\n  id: demo\n";
+        follow("2.3.0");
+        ProblemDescriptor[] problems = inspect(configIn("store-map-230", map, "specs"));
+        assertEquals(1, problems.length);
+        assertEquals("ignoring invalid store: field in openspec/config.yaml (must be a single store id string).",
+                problems[0].getDescriptionTemplate());
+        assertEquals("a quoted key is the same key", 1, problems[0].getLineNumber());
+        follow("2.4.1");
+        problems = inspect(configIn("store-map-241", map, "specs"));
+        assertEquals(1, problems.length);
+        assertTrue("from 2.4.0 the map is accepted: " + problems[0].getDescriptionTemplate(),
+                problems[0].getDescriptionTemplate().startsWith("openspec/config.yaml declares store 'demo'"));
+        problems = inspect(configIn("store-number-241", "schema: spec-driven\nstore: 42\n", "changes"));
+        assertEquals("ignoring invalid store: field in openspec/config.yaml (must be a store id, or a map with id and"
+                + " checkout).", problems[0].getDescriptionTemplate());
+    }
+
+    /** In a config-only folder the CLI follows the pointer or stops on it: no mark. Before 1.5.0, an unknown key. */
+    public void testAConfigOnlyPointerAndAnOldReleaseAreNotMarked() throws Exception {
+        follow("2.4.1");
+        assertEquals(0, inspect(configIn("store-only-ok", "schema: spec-driven\nstore: demo\n")).length);
+        assertEquals(0, inspect(configIn("store-only-bad", "schema: spec-driven\nstore: 42\n")).length);
+        follow("1.3.0");
+        assertEquals(0, inspect(configIn("store-130", "schema: spec-driven\nstore: 42\n", "changes")).length);
     }
 
     /** With no CLI detected the editor follows the target release, which reads store pointers. */
@@ -137,16 +183,16 @@ public class ConfigValidationInspectionTest extends OpenSpecIntegrationTestBase 
                 detection, getTestRootDisposable());
         CliDetectionTestSupport.fakeUnavailable(detection);
         assertEquals(0, inspect(configIn("no-cli-pointer-only", "store: demo\n")).length);
-        assertEquals(1, inspect(configIn("no-cli-pointer-beside-changes", "store: demo\n", "changes")).length);
+        assertEquals(1, nudges(inspect(configIn("no-cli-pointer-beside-changes", "store: demo\n", "changes"))));
     }
 
     /** A pointer beside a planning tree with linked presets: from 2.4.0 the presets exempt it, before they don't. */
     public void testAPointerAndPresetsBesideAPlanningTree() throws Exception {
         String config = "store: demo\n" + presetsNoSchema();
         follow("2.4.1");
-        assertEquals(0, inspect(configIn("presets-pointer-241", config, "changes")).length);
+        assertEquals(0, nudges(inspect(configIn("presets-pointer-241", config, "changes"))));
         follow("2.3.0");
-        assertEquals(1, inspect(configIn("presets-pointer-230", config, "changes")).length);
+        assertEquals(1, nudges(inspect(configIn("presets-pointer-230", config, "changes"))));
     }
 
     /** A schema the CLI can't use gets its warning on the key, in place of the nudge. */

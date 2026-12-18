@@ -63,8 +63,15 @@ public final class RootProvenance {
         return "This file is in " + where + ", outside this project. " + commitAdvice(r);
     }
 
-    /** The hint and notification when the project's own planning tree overrides a {@code store:} pointer. */
+    /**
+     * The hint and notification when the project's own planning tree overrides a {@code store:} pointer: one the
+     * release accepts, or one it refuses, with {@code doctor}'s reason.
+     */
     public static @Nullable String ignoredPointerText(RootResolution r) {
+        if (r.refusedPointer() != null) {
+            return "config.yaml has a store: value that can't be used (" + r.refusedPointer()
+                    + "), so it's ignored and this project's own openspec/ tree is used.";
+        }
         if (r.ignoredStoreId() == null) return null;
         return "config.yaml names store '" + r.ignoredStoreId()
                 + "', but this project has its own openspec/ tree, so the store is ignored.";

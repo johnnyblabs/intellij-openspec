@@ -121,6 +121,27 @@ public final class OpenSpecNotifier {
         };
     }
 
+    /**
+     * Opens a project's {@code config.yaml} with the caret on a top-level {@code key}, found in the file as it is when
+     * the action runs.
+     */
+    public static NotificationAction openConfigKeyAction(@NotNull java.nio.file.Path config, @NotNull String key) {
+        return new NotificationAction("Open config.yaml") {
+            @Override
+            public void actionPerformed(@NotNull AnActionEvent e, @NotNull Notification notification) {
+                Project project = e.getProject();
+                VirtualFile file = com.intellij.openapi.vfs.LocalFileSystem.getInstance().findFileByNioFile(config);
+                if (project != null && file != null) {
+                    com.intellij.openapi.editor.Document document =
+                            com.intellij.openapi.fileEditor.FileDocumentManager.getInstance().getDocument(file);
+                    int offset = document == null ? 0 : ConfigYaml.keyOffset(document.getText(), key);
+                    new OpenFileDescriptor(project, file, offset).navigate(true);
+                }
+                notification.expire();
+            }
+        };
+    }
+
     /** Opens upstream's install instructions in the browser; offered wherever the plugin reports a missing CLI. */
     public static NotificationAction installInstructionsAction() {
         return new NotificationAction(CliInstallHints.INSTALL_DOCS_LABEL) {

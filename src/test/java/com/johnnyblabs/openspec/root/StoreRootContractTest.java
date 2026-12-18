@@ -310,7 +310,11 @@ class StoreRootContractTest {
             }
         }
         String stderr = scenario.get("stderr").getAsString();
-        String expectedWarning = stderr.contains("the declaration is ignored") ? norm(stderr.replace("<W>", w.toString())) : null;
+        // Beside a planning tree the pointer is read but not followed: an accepted value is ignored, a refused one
+        // dropped, each with its own warning, which the resolver carries word for word.
+        String expectedWarning = actual.root() == null ? null : stderr.lines()
+                .filter(l -> l.contains("the declaration is ignored") || l.contains("ignoring invalid store: field"))
+                .findFirst().map(l -> norm(l.replace("<W>", w.toString()))).orElse(null);
         assertEquals(expectedWarning, actual.warning() == null ? null : norm(actual.warning()), "pointer-ignored warning");
     }
 

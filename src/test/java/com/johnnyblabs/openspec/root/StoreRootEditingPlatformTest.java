@@ -130,6 +130,72 @@ public class StoreRootEditingPlatformTest extends HeavyPlatformTestCase {
         assertEquals(2, settledCount(ignored));
     }
 
+    public void testARefusedPointerIsAHintAndNotifiedOnceWithTheCliReason() throws Exception {
+        Files.createDirectories(base.resolve("openspec/changes"));
+        List<Notification> ignored = collectIgnoredNotifications();
+
+        Files.writeString(base.resolve("openspec/config.yaml"), "store: 42\n");
+        resolveOffEdt();
+        DefaultMutableTreeNode hint = hintUnderRoot(SpecTreeModel.HINT_IGNORED_POINTER);
+        assertNotNull("a refused value is shown too", hint);
+        // 2.1.1: before the map form, doctor's reason names a single id.
+        assertEquals("config.yaml has a store: value that can't be used (the store key must be a single store id"
+                + " string), so it's ignored and this project's own openspec/ tree is used.", String.valueOf(hint));
+        assertEquals("the root stays the project's own", base.toRealPath(), resolver.snapshot().resolution().root());
+        assertEquals(1, settledCount(ignored));
+        assertEquals(String.valueOf(hint), ignored.get(0).getContent());
+        assertEquals("the notification opens the config at the key", List.of("Open config.yaml"),
+                ignored.get(0).getActions().stream().map(a -> a.getTemplateText()).toList());
+
+        // Another refused value: still the same state, so no second notification.
+        Files.writeString(base.resolve("openspec/config.yaml"), "store: [a, b]\n");
+        resolveOffEdt();
+        assertEquals("notified once while the value stays refused", 1, settledCount(ignored));
+
+        // Turning to an accepted value, and back, is news each time.
+        Files.writeString(base.resolve("openspec/config.yaml"), "store: demo\n");
+        resolveOffEdt();
+        assertEquals(2, settledCount(ignored));
+        assertTrue(ignored.get(1).getContent(), ignored.get(1).getContent().startsWith("config.yaml names store 'demo'"));
+        Files.writeString(base.resolve("openspec/config.yaml"), "store:\n");
+        resolveOffEdt();
+        assertEquals(3, settledCount(ignored));
+    }
+
+    public void testTheNotificationActionOpensTheConfigAtTheStoreKey() throws Exception {
+        Files.createDirectories(base.resolve("openspec/changes"));
+        Files.writeString(base.resolve("openspec/config.yaml"), "schema: spec-driven\ncontext: x\nstore: 42\n");
+        List<Notification> ignored = collectIgnoredNotifications();
+        resolveOffEdt();
+        assertEquals(1, settledCount(ignored));
+
+        com.intellij.notification.NotificationAction action =
+                (com.intellij.notification.NotificationAction) ignored.get(0).getActions().get(0);
+        action.actionPerformed(com.intellij.testFramework.TestActionEvent.createTestEvent(action,
+                com.intellij.openapi.actionSystem.impl.SimpleDataContext.getProjectContext(getProject())), ignored.get(0));
+        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+
+        com.intellij.openapi.editor.Editor editor = FileEditorManager.getInstance(getProject()).getSelectedTextEditor();
+        assertNotNull("config.yaml is open", editor);
+        assertEquals("config.yaml", editor.getVirtualFile().getName());
+        String text = editor.getDocument().getText();
+        assertEquals("the caret is on the store: key", text.indexOf("store:"), editor.getCaretModel().getOffset());
+    }
+
+    public void testBeforeStorePointersNothingIsShown() throws Exception {
+        resolver.setInputsForTests(release -> new RootResolver.Inputs(machine.resolve("config/openspec/config.json"),
+                CoordinationPaths.resolve(Map.of("XDG_DATA_HOME", machine.resolve("data").toString())::get, false, null),
+                "1.3.0"));
+        Files.createDirectories(base.resolve("openspec/changes"));
+        List<Notification> ignored = collectIgnoredNotifications();
+        for (String value : List.of("42", "demo")) {
+            Files.writeString(base.resolve("openspec/config.yaml"), "store: " + value + "\n");
+            resolveOffEdt();
+            assertNull(value, hintUnderRoot(SpecTreeModel.HINT_IGNORED_POINTER));
+        }
+        assertEquals(0, settledCount(ignored));
+    }
+
     // ---- Only the not-set-up hint initializes ---------------------------------------------------------------------
 
     public void testOnlyTheNotSetUpHintInitializes() throws Exception {

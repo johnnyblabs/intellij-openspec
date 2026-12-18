@@ -1076,6 +1076,561 @@
       "change_in": "project"
     },
     {
+      "name": "map-shared-changes",
+      "config": "store:\n  id: demo\n  checkout: shared\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-shared-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-shared-changes'...\n✔ Created change 'add-map-shared-changes' at openspec/changes/add-map-shared-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-shared-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-shared-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-shared-specs",
+      "config": "store:\n  id: demo\n  checkout: shared\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-shared-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-shared-specs'...\n✔ Created change 'add-map-shared-specs' at openspec/changes/add-map-shared-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-shared-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-shared-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-shared-config-only",
+      "config": "store:\n  id: demo\n  checkout: shared\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-shared-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-shared-config-only'...\n✔ Created change 'add-map-shared-config-only' at openspec/changes/add-map-shared-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-shared-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-shared-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-other-changes",
+      "config": "store:\n  id: demo\n  checkout: other\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-other-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-checkout-other-changes'...\n✔ Created change 'add-map-checkout-other-changes' at openspec/changes/add-map-checkout-other-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-other-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-other-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-other-specs",
+      "config": "store:\n  id: demo\n  checkout: other\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-other-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-checkout-other-specs'...\n✔ Created change 'add-map-checkout-other-specs' at openspec/changes/add-map-checkout-other-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-other-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-other-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-other-config-only",
+      "config": "store:\n  id: demo\n  checkout: other\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-other-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-checkout-other-config-only'...\n✔ Created change 'add-map-checkout-other-config-only' at openspec/changes/add-map-checkout-other-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-other-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-other-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-empty-changes",
+      "config": "store:\n  id: demo\n  checkout:\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-empty-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-checkout-empty-changes'...\n✔ Created change 'add-map-checkout-empty-changes' at openspec/changes/add-map-checkout-empty-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-empty-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-empty-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-empty-specs",
+      "config": "store:\n  id: demo\n  checkout:\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-empty-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-checkout-empty-specs'...\n✔ Created change 'add-map-checkout-empty-specs' at openspec/changes/add-map-checkout-empty-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-empty-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-empty-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-checkout-empty-config-only",
+      "config": "store:\n  id: demo\n  checkout:\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-checkout-empty-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-checkout-empty-config-only'...\n✔ Created change 'add-map-checkout-empty-config-only' at openspec/changes/add-map-checkout-empty-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-checkout-empty-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-checkout-empty-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-id-number-changes",
+      "config": "store:\n  id: 42\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-id-number-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-id-number-changes'...\n✔ Created change 'add-map-id-number-changes' at openspec/changes/add-map-id-number-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-id-number-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-id-number-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-id-number-specs",
+      "config": "store:\n  id: 42\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-id-number-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-id-number-specs'...\n✔ Created change 'add-map-id-number-specs' at openspec/changes/add-map-id-number-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-id-number-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-id-number-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-id-number-config-only",
+      "config": "store:\n  id: 42\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-id-number-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-id-number-config-only'...\n✔ Created change 'add-map-id-number-config-only' at openspec/changes/add-map-id-number-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-id-number-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-id-number-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-no-id-changes",
+      "config": "store:\n  checkout: shared\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-no-id-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-no-id-changes'...\n✔ Created change 'add-map-no-id-changes' at openspec/changes/add-map-no-id-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-no-id-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-no-id-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-no-id-specs",
+      "config": "store:\n  checkout: shared\n",
+      "planning": "specs",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-no-id-specs"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-no-id-specs'...\n✔ Created change 'add-map-no-id-specs' at openspec/changes/add-map-no-id-specs/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-no-id-specs",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-no-id-specs\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "map-no-id-config-only",
+      "config": "store:\n  checkout: shared\n",
+      "planning": null,
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-map-no-id-config-only"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-map-no-id-config-only'...\n✔ Created change 'add-map-no-id-config-only' at openspec/changes/add-map-no-id-config-only/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-map-no-id-config-only",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-map-no-id-config-only\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
       "name": "beside-lifecycle-changes",
       "config": "store: demo\nlifecycle:\n  actions: *nope\n",
       "planning": "changes",
@@ -1247,6 +1802,43 @@
           ],
           "exit": 0,
           "stdout": "{\n  \"changeName\": \"add-string-changes-store-metadata\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
+      "name": "number-specs-store-metadata",
+      "config": "store: 42\n",
+      "planning": "specs+metadata",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-number-specs-store-metadata"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-number-specs-store-metadata'...\n✔ Created change 'add-number-specs-store-metadata' at openspec/changes/add-number-specs-store-metadata/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-number-specs-store-metadata",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-number-specs-store-metadata\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
           "stderr": "- Loading change status..."
         },
         {

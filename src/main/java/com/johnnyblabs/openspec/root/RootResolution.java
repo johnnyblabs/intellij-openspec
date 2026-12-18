@@ -15,10 +15,24 @@ import java.nio.file.Path;
  * @param binding the binding file a dedicated checkout resolved through (the CLI's {@code root.binding}, from 2.4.0)
  * @param dedicatedProject the directory whose config declares a dedicated checkout, resolved or not: where the
  *                         binding lives, so its changes re-resolve
+ * @param refusedPointer why the release refused a {@code store:} value it ignored beside the local planning tree
+ *                       ({@code doctor}'s {@code root_pointer_invalid} reason); {@code null} when there was none
  */
 public record RootResolution(@Nullable Path root, @Nullable Source source, @Nullable String storeId,
                              @Nullable Problem problem, @Nullable String warning, @Nullable String ignoredStoreId,
-                             @Nullable Path binding, @Nullable Path dedicatedProject) {
+                             @Nullable Path binding, @Nullable Path dedicatedProject, @Nullable String refusedPointer) {
+
+    /** A resolution with no refused store pointer. */
+    public RootResolution(@Nullable Path root, @Nullable Source source, @Nullable String storeId,
+                          @Nullable Problem problem, @Nullable String warning, @Nullable String ignoredStoreId,
+                          @Nullable Path binding, @Nullable Path dedicatedProject) {
+        this(root, source, storeId, problem, warning, ignoredStoreId, binding, dedicatedProject, null);
+    }
+
+    /** Whether a {@code store:} key was ignored beside the local planning tree, accepted or refused. */
+    public boolean pointerIgnored() {
+        return ignoredStoreId != null || refusedPointer != null;
+    }
 
     /** A resolution that didn't come through a dedicated checkout. */
     public RootResolution(@Nullable Path root, @Nullable Source source, @Nullable String storeId,

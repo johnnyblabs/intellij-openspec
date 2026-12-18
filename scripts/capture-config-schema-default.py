@@ -56,6 +56,13 @@ POINTERS = [
     ("list", "store: [a, b]\n"),
     ("null", "store:\n"),
     ("empty-string", "store: \"\"\n"),
+    # The 2.4.0 map form's other edges (project-config.js parseStoreDeclaration): a shared checkout is accepted;
+    # another checkout, an empty one, a non-string id and a missing id are refused.
+    ("map-shared", "store:\n  id: demo\n  checkout: shared\n"),
+    ("map-checkout-other", "store:\n  id: demo\n  checkout: other\n"),
+    ("map-checkout-empty", "store:\n  id: demo\n  checkout:\n"),
+    ("map-id-number", "store:\n  id: 42\n"),
+    ("map-no-id", "store:\n  checkout: shared\n"),
     # From 2.3.0 the pointer is read without the lifecycle: block; before, the alias makes the config unreadable.
     ("beside-lifecycle", "store: demo\nlifecycle:\n  actions: *nope\n"),
 ]
@@ -65,7 +72,9 @@ for name, text in POINTERS:
     LAYOUTS += [(f"{name}-changes", text, "changes"), (f"{name}-specs", text, "specs"), (f"{name}-config-only", text, None)]
 # A specs/ or changes/ folder holding store metadata: planning before 1.13.1, a store kept at that path from it.
 LAYOUTS += [("string-specs-store-metadata", "store: demo\n", "specs+metadata"),
-            ("string-changes-store-metadata", "store: demo\n", "changes+metadata")]
+            ("string-changes-store-metadata", "store: demo\n", "changes+metadata"),
+            # A refused value there: a store from 1.13.1, so the run stops on it as in a config-only folder.
+            ("number-specs-store-metadata", "store: 42\n", "specs+metadata")]
 # A schema: key the CLI can't use (it warns and defaults), with no store:.
 LAYOUTS += [("schema-null-changes", "schema:\n", "changes"),
             ("schema-empty-changes", "schema: \"\"\n", "changes"),

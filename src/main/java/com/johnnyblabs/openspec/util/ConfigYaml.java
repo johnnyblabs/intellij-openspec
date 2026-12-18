@@ -55,6 +55,16 @@ public final class ConfigYaml {
      * unresolved alias, an unknown tag) doesn't hide the key. Upstream reports no line for the {@code lifecycle} config
      * item; this is where the plugin points the user. Reads the text, not a file: callers do their own I/O.
      */
+    /**
+     * Where a top-level {@code key:} starts, plain or quoted, or 0 when it can't be found at the start of a line (an
+     * indented or flow root mapping).
+     */
+    public static int keyOffset(String text, String key) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^([\"']?)" + java.util.regex.Pattern.quote(key)
+                + "\\1\\s*:").matcher(text);
+        return m.find() ? m.start() : 0;
+    }
+
     public static int lifecycleKeyLine(String text) {
         List<Event> events;
         try {

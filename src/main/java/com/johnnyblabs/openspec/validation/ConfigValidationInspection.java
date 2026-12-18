@@ -56,7 +56,7 @@ public class ConfigValidationInspection extends LocalInspectionTool {
             // defaults the schema. So it's flagged wherever the config parses, in place of the advisory below.
             if (root != null && root.containsKey("schema")
                     && !(root.get("schema") instanceof String schema && !schema.isEmpty())) {
-                PsiElement element = findNonEmptyElement(file, keyOffset(text, "schema"));
+                PsiElement element = findNonEmptyElement(file, ConfigYaml.keyOffset(text, "schema"));
                 if (element != null) {
                     problems.add(manager.createProblemDescriptor(element, INVALID_SCHEMA,
                             (LocalQuickFix) null, ProblemHighlightType.WARNING, isOnTheFly));
@@ -91,11 +91,29 @@ public class ConfigValidationInspection extends LocalInspectionTool {
                             isOnTheFly));
                 }
             }
+            // A store: key beside a planning tree: from 1.5.0 the CLI reads it but doesn't follow it, and warns on
+            // new change, status and doctor (an accepted value) or new change, doctor and update (a refused one). Its
+            // own words, less the "Warning:" prefix the severity carries, with the file named as in the project. In a
+            // config-only folder the CLI follows the pointer or stops on it, which the root's problem reports.
+            com.johnnyblabs.openspec.root.RootResolver.StoreKey store =
+                    ValidationRelease.has(release, com.johnnyblabs.openspec.root.RootResolver.STORE_POINTER)
+                            ? com.johnnyblabs.openspec.root.RootResolver.storeKey(text, release) : null;
+            if (store != null && file.getVirtualFile().getParent() != null
+                    && OpenSpecFileUtil.hasPlanningShape(file.getVirtualFile().getParent(), () -> release)) {
+                PsiElement element = findNonEmptyElement(file, ConfigYaml.keyOffset(text, "store"));
+                if (element != null) {
+                    String message = store.refused()
+                            ? com.johnnyblabs.openspec.root.RootResolver.invalidStoreField(CONFIG_NAME, release)
+                            : com.johnnyblabs.openspec.root.RootResolver.ignoredDeclaration(CONFIG_NAME, store.acceptedId());
+                    problems.add(manager.createProblemDescriptor(element, message,
+                            (LocalQuickFix) null, ProblemHighlightType.WARNING, isOnTheFly));
+                }
+            }
             // skillsScope (CLI 2.1+): any value but project or global, an empty one included, is what upstream's
             // config reader warns about. It ignores the value and still applies the rest of the config.
             if (parsed instanceof java.util.Map<?, ?> map && map.containsKey("skillsScope")
                     && !"project".equals(map.get("skillsScope")) && !"global".equals(map.get("skillsScope"))) {
-                PsiElement element = findNonEmptyElement(file, keyOffset(text, "skillsScope"));
+                PsiElement element = findNonEmptyElement(file, ConfigYaml.keyOffset(text, "skillsScope"));
                 if (element != null) {
                     problems.add(manager.createProblemDescriptor(element, INVALID_SKILLS_SCOPE,
                             (LocalQuickFix) null, ProblemHighlightType.WARNING, isOnTheFly));
@@ -111,20 +129,14 @@ public class ConfigValidationInspection extends LocalInspectionTool {
         return problems.toArray(ProblemDescriptor.EMPTY_ARRAY);
     }
 
+    /** How the store warnings name the file: the CLI gives its absolute path, the editor the project's own. */
+    static final String CONFIG_NAME = "openspec/config.yaml";
+
     /** The CLI's own warning for a {@code schema:} that isn't a non-empty string, word for word (1.3.0 to 2.4.1). */
     static final String INVALID_SCHEMA = "Invalid 'schema' field in config (must be non-empty string)";
 
     /** CLI 2.1's own warning for an invalid {@code skillsScope}, word for word. */
     static final String INVALID_SKILLS_SCOPE = "Invalid 'skillsScope' field in config (must be \"project\" or \"global\")";
-
-    /**
-     * Where a top-level {@code key:} starts, plain or quoted, or 0 when it can't be found at the start of a line (an
-     * indented or flow root mapping).
-     */
-    private static int keyOffset(String text, String key) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^([\"']?)" + key + "\\1\\s*:").matcher(text);
-        return m.find() ? m.start() : 0;
-    }
 
     private static PsiElement findNonEmptyElement(PsiFile file, int offset) {
         PsiElement element = file.findElementAt(offset);

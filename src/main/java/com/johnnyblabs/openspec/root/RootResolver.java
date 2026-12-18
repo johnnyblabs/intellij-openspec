@@ -139,10 +139,18 @@ public final class RootResolver {
     private static RootResolution resolveNearest(Path nearest, Path start, Inputs inputs, boolean pointers) {
         Pointer pointer = pointers ? readPointer(configFile(nearest), inputs.followedRelease()) : Pointer.NONE;
         if (hasPlanningShape(nearest.resolve(OPENSPEC_DIR), inputs.followedRelease())) {
-            String warning = pointer.value() == null ? null
-                    : "Warning: " + pointer.file() + " declares store '" + pointer.value()
-                    + "', but this directory is a real OpenSpec root; the declaration is ignored.";
-            return new RootResolution(nearest, RootResolution.Source.NEAREST, null, null, warning, pointer.value());
+            // Read but not followed. A value the release refuses is dropped with readProjectConfig's warning; a config
+            // it can't parse at all is reported as unreadable instead, so it isn't a refused pointer.
+            if (pointer.value() != null) {
+                return new RootResolution(nearest, RootResolution.Source.NEAREST, null, null,
+                        "Warning: " + ignoredDeclaration(pointer.file().toString(), pointer.value()), pointer.value());
+            }
+            if (pointer.malformed() != null && !UNPARSEABLE.equals(pointer.malformed())) {
+                return new RootResolution(nearest, RootResolution.Source.NEAREST, null, null,
+                        "Warning: " + invalidStoreField(pointer.file().toString(), inputs.followedRelease()), null,
+                        null, null, pointerProblem(pointer.malformed(), inputs.followedRelease()));
+            }
+            return new RootResolution(nearest, RootResolution.Source.NEAREST, null, null, null);
         }
         if (pointer.malformed() != null) {
             return RootResolution.problem(new RootResolution.Problem("invalid_store_pointer",
@@ -157,6 +165,36 @@ public final class RootResolver {
             return resolveDedicated(nearest, pointer.value(), start, inputs, pointer.file());
         }
         return resolveStore(pointer.value(), RootResolution.Source.DECLARED, inputs, pointer.file());
+    }
+
+    /** {@code root-selection.js}'s warning for a pointer read beside a planning tree, without its prefix. */
+    public static String ignoredDeclaration(String file, String storeId) {
+        return file + " declares store '" + storeId + "', but this directory is a real OpenSpec root; the declaration"
+                + " is ignored.";
+    }
+
+    /**
+     * {@code project-config.js} {@code readProjectConfig}'s warning for a {@code store:} value the release refuses,
+     * without its prefix. From 2.4.0 one wording covers every refused value, a bad map included.
+     */
+    public static String invalidStoreField(String file, @Nullable String release) {
+        return "ignoring invalid store: field in " + file + (has(release, STORE_CHECKOUTS)
+                ? " (must be a store id, or a map with id and checkout)." : " (must be a single store id string).");
+    }
+
+    /** A config's {@code store:} key as a release reads it: the id it accepts, or else that it refuses the value. */
+    public record StoreKey(@Nullable String acceptedId, boolean refused) {
+    }
+
+    /**
+     * {@code text}'s {@code store:} key as {@code release} reads it, or {@code null} when it has none or the release
+     * can't parse the config (reported as unreadable, not as a refused pointer). For callers holding the text.
+     */
+    public static @Nullable StoreKey storeKey(String text, @Nullable String release) {
+        Pointer p = parsePointer(text, null, release);
+        if (p.value() != null) return new StoreKey(p.value(), false);
+        if (p.malformed() != null && !UNPARSEABLE.equals(p.malformed())) return new StoreKey(null, true);
+        return null;
     }
 
     /** {@code project-config.js} {@code storePointerProblem}: 2.4.0 rewords {@code non_string} for the map form. */
@@ -597,9 +635,19 @@ public final class RootResolver {
      */
     static Pointer readPointer(@Nullable Path config, @Nullable String release) {
         if (config == null) return Pointer.NONE;
+        String text;
+        try {
+            text = Files.readString(config);
+        } catch (Exception e) {
+            return new Pointer(config, null, UNPARSEABLE);
+        }
+        return parsePointer(text, config, release);
+    }
+
+    private static Pointer parsePointer(String text, @Nullable Path config, @Nullable String release) {
         Object raw;
         try {
-            raw = ConfigYaml.load(Files.readString(config), ValidationRelease.readsLifecycleApart(release));
+            raw = ConfigYaml.load(text, ValidationRelease.readsLifecycleApart(release));
         } catch (Exception e) {
             return new Pointer(config, null, UNPARSEABLE);
         }
