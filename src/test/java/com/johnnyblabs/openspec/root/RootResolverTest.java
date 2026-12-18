@@ -320,4 +320,16 @@ class RootResolverTest {
         Files.createDirectories(config.getParent());
         Files.writeString(config, json);
     }
+
+    /** The store key as the inspection reads it: accepted, refused, or nothing for no key or an unparseable config. */
+    @Test
+    void storeKeyReadsTheKeyAsTheReleaseDoes() {
+        assertEquals(new RootResolver.StoreKey("demo", false), RootResolver.storeKey("store: demo\n", "2.4.1"));
+        assertEquals(new RootResolver.StoreKey(null, true), RootResolver.storeKey("store: 42\n", "2.4.1"));
+        assertEquals(new RootResolver.StoreKey(null, true), RootResolver.storeKey("store:\n  id: demo\n", "2.3.0"));
+        assertEquals(new RootResolver.StoreKey("demo", false), RootResolver.storeKey("store:\n  id: demo\n", "2.4.0"));
+        assertNull(RootResolver.storeKey("schema: spec-driven\n", "2.4.1"), "no key");
+        assertNull(RootResolver.storeKey("store: demo\nstore: other\n", "2.4.1"),
+                "a config the CLI can't parse is reported as unreadable, not as a refused pointer");
+    }
 }
