@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.dialogs;
 
+import com.intellij.openapi.application.WriteAction;
 import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.util.Disposer;
 import com.johnnyblabs.openspec.integration.OpenSpecIntegrationTestBase;
@@ -152,7 +153,8 @@ public class CreateLifecycleNoticeTest extends OpenSpecIntegrationTestBase {
 
     /**
      * The project's schemas, a captured {@code schemas --json} list kept to {@code names}: one hides the selector (no
-     * schema passed), two show it with spec-driven selected (the Settings default).
+     * schema passed), two show it with the config's schema as the default. The Settings default is set too, to show it
+     * doesn't preselect.
      */
     private String[] savedDefaultSchema;
 
@@ -186,7 +188,7 @@ public class CreateLifecycleNoticeTest extends OpenSpecIntegrationTestBase {
                 version + "/lifecycle-presets/preset-with-actions", stem, com.johnnyblabs.openspec.util.LifecycleBypass.CREATE));
     }
 
-    public void testOnAPresetReleaseNewChangeReadsWithTheSchemaItWillCreateWith() {
+    public void testOnAPresetReleaseNewChangeReadsWithTheSchemaItWillCreateWith() throws Exception {
         for (String version : presetReleases()) {
             schemas("spec-driven");
             events.clear();
@@ -198,7 +200,11 @@ public class CreateLifecycleNoticeTest extends OpenSpecIntegrationTestBase {
             schemas("spec-driven", "my-fork");
             events.clear();
             cli = presetCli(version);
+            // The config names my-fork, so spec-driven is a schema the user picks, passing --schema.
+            WriteAction.runAndWait(() -> com.intellij.openapi.vfs.VfsUtil.saveText(getConfigFile(), "schema: my-fork\n"));
             NewChangeDialog dialog = newChange();
+            assertEquals(com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT, dialog.getCreation());
+            dialog.selectForTest("spec-driven");
             assertEquals(new com.johnnyblabs.openspec.util.ChangeCreation.Schema("spec-driven"), dialog.getCreation());
             dialog.clickOkForTest();
             assertEquals(version, "openspec instructions create --schema spec-driven --json", cli.commands().get(0));
@@ -206,7 +212,7 @@ public class CreateLifecycleNoticeTest extends OpenSpecIntegrationTestBase {
         }
     }
 
-    public void testOnAPresetReleaseProposeReadsWithTheSchemaItWillCreateWith() {
+    public void testOnAPresetReleaseProposeReadsWithTheSchemaItWillCreateWith() throws Exception {
         for (String version : presetReleases()) {
             schemas("spec-driven");
             events.clear();
@@ -217,7 +223,11 @@ public class CreateLifecycleNoticeTest extends OpenSpecIntegrationTestBase {
             schemas("spec-driven", "my-fork");
             events.clear();
             cli = presetCli(version);
+            // The config names my-fork, so spec-driven is a schema the user picks, passing --schema.
+            WriteAction.runAndWait(() -> com.intellij.openapi.vfs.VfsUtil.saveText(getConfigFile(), "schema: my-fork\n"));
             ProposeChangeDialog dialog = propose(true);
+            assertEquals(com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT, dialog.getCreation());
+            dialog.selectForTest("spec-driven");
             assertEquals(new com.johnnyblabs.openspec.util.ChangeCreation.Schema("spec-driven"), dialog.getCreation());
             dialog.clickOkForTest();
             assertEquals(version, "openspec instructions create --schema spec-driven --json", cli.commands().get(0));

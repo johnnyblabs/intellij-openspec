@@ -13,9 +13,13 @@ import java.util.List;
  * release, as {@link CliArgs} resolves it), the items are the linked presets, the first as the default passing no flag, as upstream's workflows run
  * {@code new change}, then each schema as using no preset; the default is preselected, whatever the Settings default
  * schema, since upstream ranks a preset's schema first. A {@code presets} key whose names can't be read still gets
- * the default item, so the change never silently opts out. Otherwise the items are the schemas, shown only when there
- * are several, with the Settings default preselected; and when presets are linked but won't apply (an older CLI, or
- * none), the notice says so.
+ * the default item, so the change never silently opts out. Otherwise the first item is the default, preselected and
+ * passing no flag: it names the schema {@code openspec new change} picks with no {@code --schema} (the config's, else
+ * {@code spec-driven}), as upstream's {@code new} and {@code propose} workflows preserve the configured default; the
+ * other schemas follow. They are shown only when there are several schemas, or the default isn't one of them. The
+ * Settings default schema never preselects: an IDE-local setting would override the project's committed config. When
+ * presets are linked but won't apply (an older CLI, or none), or the default names a schema the CLI will refuse, the
+ * notice says so.
  */
 public final class CreationOptions {
 
@@ -23,6 +27,10 @@ public final class CreationOptions {
     public static final String PRESET_LABEL = "Preset or schema:";
     public static final String TOOLTIP = "The first linked preset is the default, as openspec new change uses it. A"
             + " schema creates the change with no preset.";
+    /** From this release {@code openspec schemas} lists the resolved root's schemas, a store's included. */
+    static final String SCHEMAS_FROM_ROOT = "1.9.0";
+    public static final String SCHEMA_TOOLTIP = "The default is the schema this project's config.yaml names, or"
+            + " spec-driven when it names none, as openspec new change picks it. Another schema passes --schema.";
 
     private CreationOptions() {
     }
@@ -49,9 +57,15 @@ public final class CreationOptions {
      *                     file can't be read): then nothing says presets aren't linked
      * @param release      the detected CLI release, or null when it isn't known
      * @param cliAvailable whether the CLI will create the change (otherwise the plugin's own scaffold does)
+     * @param configSchema the schema a change gets with no flag ({@link ConfigYaml#newChangeSchema}), or null when the
+     *                     config isn't known
+     * @param storeRoot    whether the root is a store the project points to: before 1.9.0 {@code openspec schemas}
+     *                     lists the project's schemas there, not the store's, so an unlisted default isn't called
+     *                     unknown
      */
     public static Built build(List<String> presets, boolean presetsKey, boolean configKnown, List<String> schemas,
-                              @Nullable String release, boolean cliAvailable, @Nullable String settingsDefault) {
+                              @Nullable String release, boolean cliAvailable, @Nullable String configSchema,
+                              boolean storeRoot) {
         boolean linked = !presets.isEmpty() || presetsKey;
         // An undetected release counts as the target release, as CliArgs resolves it, so every flag offered resolves.
         boolean applies = cliAvailable && CliVersion.atLeast(release != null ? release : PluginVersions.targetCliVersion(),
@@ -73,12 +87,26 @@ public final class CreationOptions {
             for (String schema : schemas) items.add(new Item(schema + " (schema, no preset)", new ChangeCreation.Schema(schema)));
             return new Built(items, 0, items.size() > 1, true, null);
         }
-        int selected = 0;
-        for (String schema : schemas) {
-            if (schema.equals(settingsDefault)) selected = items.size();
-            items.add(new Item(schema, new ChangeCreation.Schema(schema)));
+        String unknown = null;
+        if (configSchema == null) {
+            items.add(new Item(cliAvailable ? "Default (as OpenSpec chooses)" : "Default (the project's schema)",
+                    ChangeCreation.DEFAULT));
+        } else {
+            items.add(new Item(configSchema + " (default)", ChangeCreation.DEFAULT));
+            boolean listIsTheRoots = !storeRoot
+                    || CliVersion.atLeast(release != null ? release : PluginVersions.targetCliVersion(), SCHEMAS_FROM_ROOT);
+            if (listIsTheRoots && !schemas.isEmpty() && !schemas.contains(configSchema)) {
+                // The CLI's own words (validateSchemaName), its list sorted by code unit as listSchemas sorts it.
+                unknown = "Unknown schema '" + configSchema + "'. Available: "
+                        + String.join(", ", schemas.stream().sorted().toList());
+            }
         }
-        return new Built(items, selected, schemas.size() > 1, false, linked ? notice(presets, release, cliAvailable) : null);
+        for (String schema : schemas) {
+            if (!schema.equals(configSchema)) items.add(new Item(schema, new ChangeCreation.Schema(schema)));
+        }
+        String presetsNotice = linked ? notice(presets, release, cliAvailable) : null;
+        String notice = presetsNotice == null ? unknown : unknown == null ? presetsNotice : presetsNotice + " " + unknown;
+        return new Built(items, 0, schemas.size() > 1 || unknown != null, false, notice);
     }
 
     /** Why the linked presets won't apply to this change, in plain terms. */

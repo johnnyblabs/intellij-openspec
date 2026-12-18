@@ -513,6 +513,60 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
     }
 
     /** A healthy store at {@code <machine>/stores/<dir>}, registered as {@code id}, with one main spec. */
+    /**
+     * A new change's default schema is the store's, where the pointer is followed ({@code new-change-schema}'s
+     * {@code store-followed}: the change records {@code store-flow}). Before 1.9.0 {@code openspec schemas} lists the
+     * project's schemas there, so the store's isn't called unknown; from 1.9.0 the list is the store's. Without the CLI
+     * the scaffold writes the store's schema too.
+     */
+    public void testANewChangesDefaultIsTheStoresSchema() throws Exception {
+        Path store = store("demo", "demo");
+        Files.writeString(store.resolve("openspec/config.yaml"), "schema: store-flow\n");
+        Files.createDirectories(base.resolve("openspec"));
+        Files.writeString(base.resolve("openspec/config.yaml"), "store: demo\nschema: beta-flow\n");
+        List<String> captured = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith(
+                "new-change-schema/scenarios.json", List.of("1.8.0", "1.9.0"));
+        String before = com.johnnyblabs.openspec.util.FixtureVersions.below(captured, "1.9.0").getLast();
+        String from = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(captured, "1.9.0").getFirst();
+        for (String version : List.of(before, from)) {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(
+                    getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class), version);
+            resolver.invalidate();
+            resolveOffEdt();
+            com.johnnyblabs.openspec.services.SchemaService schemas = new com.johnnyblabs.openspec.services.SchemaService(getProject());
+            schemas.seedSchemaListForTest(listedBeside(before));   // the project's schemas, as a release before 1.9.0 lists them
+            com.intellij.testFramework.ServiceContainerUtil.replaceService(getProject(),
+                    com.johnnyblabs.openspec.services.SchemaService.class, schemas, getTestRootDisposable());
+            com.johnnyblabs.openspec.util.CreationOptions.Built built = com.johnnyblabs.openspec.dialogs.SchemaChoice.gather(getProject());
+            assertEquals(version, "store-flow (default)", built.items().get(built.selected()).label());
+            assertEquals(com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT, built.items().get(built.selected()).creation());
+            if (version.equals(before)) {
+                assertNull(version + " lists the project's schemas beside a store: not the CLI's refusal", built.notice());
+            } else {
+                assertEquals("from 1.9.0 the list is the store's: one without store-flow is the CLI's refusal",
+                        "Unknown schema 'store-flow'. Available: alpha-flow, beta-flow, spec-driven, zeta-flow", built.notice());
+            }
+        }
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class));
+        VirtualFile change = getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
+                .createEmptyChange("add-thing", null);
+        assertTrue(new String(change.findChild(".openspec.yaml").contentsToByteArray()).startsWith("schema: store-flow\n"));
+    }
+
+    /** The {@code schemas --json} list captured for {@code store-followed} on {@code version}. */
+    private static String listedBeside(String version) throws Exception {
+        com.google.gson.JsonObject capture = com.google.gson.JsonParser.parseString(Files.readString(
+                com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve(version).resolve("new-change-schema/scenarios.json")))
+                .getAsJsonObject();
+        for (com.google.gson.JsonElement e : capture.getAsJsonArray("layouts")) {
+            if (e.getAsJsonObject().get("name").getAsString().equals("store-followed")) {
+                return e.getAsJsonObject().getAsJsonObject("schemas").get("stdout").getAsString();
+            }
+        }
+        throw new AssertionError("no store-followed layout on " + version);
+    }
+
     private Path store(String id, String dir) throws Exception {
         Path store = machine.resolve("stores").resolve(dir);
         Files.createDirectories(store.resolve(".openspec-store"));

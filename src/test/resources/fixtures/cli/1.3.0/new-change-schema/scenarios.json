@@ -1,0 +1,446 @@
+{
+  "version": "1.3.0",
+  "integrity": "sha512-+4I7cV9CohpfILW8Mqj9xOET74F0wSczrpTbCLe9bwJbqg3krC3PC6/YQDR+CuPMjLMbQhPZtLat6YYCoBAXwA==",
+  "layouts": [
+    {
+      "name": "schema-second",
+      "config": "schema: beta-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-second'...\n✔ Created change 'add-schema-second' at openspec/changes/add-schema-second/ (schema: beta-flow)"
+      },
+      "change_schema": "beta-flow",
+      "change_yaml": "schema: beta-flow\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-last",
+      "config": "schema: zeta-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-last'...\n✔ Created change 'add-schema-last' at openspec/changes/add-schema-last/ (schema: zeta-flow)"
+      },
+      "change_schema": "zeta-flow",
+      "change_yaml": "schema: zeta-flow\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-first",
+      "config": "schema: alpha-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-first'...\n✔ Created change 'add-schema-first' at openspec/changes/add-schema-first/ (schema: alpha-flow)"
+      },
+      "change_schema": "alpha-flow",
+      "change_yaml": "schema: alpha-flow\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-builtin",
+      "config": "schema: spec-driven\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-builtin'...\n✔ Created change 'add-schema-builtin' at openspec/changes/add-schema-builtin/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "quoted",
+      "config": "schema: \"beta-flow\"\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-quoted'...\n✔ Created change 'add-quoted' at openspec/changes/add-quoted/ (schema: beta-flow)"
+      },
+      "change_schema": "beta-flow",
+      "change_yaml": "schema: beta-flow\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "no-schema-key",
+      "config": "context: A demo project\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-no-schema-key'...\n✔ Created change 'add-no-schema-key' at openspec/changes/add-no-schema-key/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "no-config",
+      "config": null,
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-no-config'...\n✔ Created change 'add-no-config' at openspec/changes/add-no-config/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "empty-config",
+      "config": "",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-empty-config'...\nopenspec/config.yaml is not a valid YAML object\n✔ Created change 'add-empty-config' at openspec/changes/add-empty-config/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-null",
+      "config": "schema:\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-null'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-null' at openspec/changes/add-schema-null/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-empty",
+      "config": "schema: \"\"\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-empty'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-empty' at openspec/changes/add-schema-empty/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-blank",
+      "config": "schema: \" \"\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-blank'...\n✖ Failed to create change 'add-schema-blank'\n✖ Error: Unknown schema ' '. Available: alpha-flow, beta-flow, spec-driven, zeta-flow"
+      },
+      "change_schema": null,
+      "change_yaml": null,
+      "change_in": null
+    },
+    {
+      "name": "schema-number",
+      "config": "schema: 3\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-number'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-number' at openspec/changes/add-schema-number/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-list",
+      "config": "schema: [beta-flow]\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-list'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-list' at openspec/changes/add-schema-list/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-unknown",
+      "config": "schema: missing-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-unknown'...\n✖ Failed to create change 'add-schema-unknown'\n✖ Error: Unknown schema 'missing-flow'. Available: alpha-flow, beta-flow, spec-driven, zeta-flow"
+      },
+      "change_schema": null,
+      "change_yaml": null,
+      "change_in": null
+    },
+    {
+      "name": "schema-trailing-space",
+      "config": "schema: \"beta-flow \"\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-trailing-space'...\n✖ Failed to create change 'add-schema-trailing-space'\n✖ Error: Unknown schema 'beta-flow '. Available: alpha-flow, beta-flow, spec-driven, zeta-flow"
+      },
+      "change_schema": null,
+      "change_yaml": null,
+      "change_in": null
+    },
+    {
+      "name": "schema-yes",
+      "config": "schema: yes\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-yes'...\n✖ Failed to create change 'add-schema-yes'\n✖ Error: Unknown schema 'yes'. Available: alpha-flow, beta-flow, spec-driven, zeta-flow"
+      },
+      "change_schema": null,
+      "change_yaml": null,
+      "change_in": null
+    },
+    {
+      "name": "schema-on",
+      "config": "schema: on\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-on'...\n✖ Failed to create change 'add-schema-on'\n✖ Error: Unknown schema 'on'. Available: alpha-flow, beta-flow, spec-driven, zeta-flow"
+      },
+      "change_schema": null,
+      "change_yaml": null,
+      "change_in": null
+    },
+    {
+      "name": "schema-tilde",
+      "config": "schema: ~\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-tilde'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-tilde' at openspec/changes/add-schema-tilde/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-hex",
+      "config": "schema: 0x10\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-hex'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-hex' at openspec/changes/add-schema-hex/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "schema-map",
+      "config": "schema:\n  name: beta-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-schema-map'...\nInvalid 'schema' field in config (must be non-empty string)\n✔ Created change 'add-schema-map' at openspec/changes/add-schema-map/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "root-list",
+      "config": "- schema\n- beta-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-root-list'...\n✔ Created change 'add-root-list' at openspec/changes/add-root-list/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "root-scalar",
+      "config": "beta-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-root-scalar'...\nopenspec/config.yaml is not a valid YAML object\n✔ Created change 'add-root-scalar' at openspec/changes/add-root-scalar/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "yml-only",
+      "config": {
+        "config.yml": "schema: beta-flow\n"
+      },
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-yml-only'...\n✔ Created change 'add-yml-only' at openspec/changes/add-yml-only/ (schema: beta-flow)"
+      },
+      "change_schema": "beta-flow",
+      "change_yaml": "schema: beta-flow\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "yaml-unparseable-beside-yml",
+      "config": {
+        "config.yaml": "schema: a\nschema: b\n",
+        "config.yml": "schema: beta-flow\n"
+      },
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-yaml-unparseable-beside-yml'...\nFailed to parse openspec/config.yaml: YAMLParseError: Map keys must be unique at line 2, column 1:\n\nschema: a\nschema: b\n^\n\n    at Composer.onError (<INSTALL>/node_modules/yaml/dist/compose/composer.js:70:34)\n    at Object.resolveBlockMap (<INSTALL>/node_modules/yaml/dist/compose/resolve-block-map.js:64:13)\n    at resolveCollection (<INSTALL>/node_modules/yaml/dist/compose/compose-collection.js:13:27)\n    at Object.composeCollection (<INSTALL>/node_modules/yaml/dist/compose/compose-collection.js:59:16)\n    at Object.composeNode (<INSTALL>/node_modules/yaml/dist/compose/compose-node.js:34:42)\n    at Object.composeDoc (<INSTALL>/node_modules/yaml/dist/compose/compose-doc.js:35:23)\n    at Composer.next (<INSTALL>/node_modules/yaml/dist/compose/composer.js:152:40)\n    at next (<anonymous>)\n    at Composer.compose (<INSTALL>/node_modules/yaml/dist/compose/composer.js:134:25)\n    at compose.next (<anonymous>) {\n  code: 'DUPLICATE_KEY',\n  pos: [ 10, 11 ],\n  linePos: [ { line: 2, col: 1 }, { line: 2, col: 2 } ]\n}\n✔ Created change 'add-yaml-unparseable-beside-yml' at openspec/changes/add-yaml-unparseable-beside-yml/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "yaml-and-yml",
+      "config": {
+        "config.yaml": "schema: alpha-flow\n",
+        "config.yml": "schema: beta-flow\n"
+      },
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-yaml-and-yml'...\n✔ Created change 'add-yaml-and-yml' at openspec/changes/add-yaml-and-yml/ (schema: alpha-flow)"
+      },
+      "change_schema": "alpha-flow",
+      "change_yaml": "schema: alpha-flow\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "unparseable",
+      "config": "schema: beta-flow\nschema: alpha-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-unparseable'...\nFailed to parse openspec/config.yaml: YAMLParseError: Map keys must be unique at line 2, column 1:\n\nschema: beta-flow\nschema: alpha-flow\n^\n\n    at Composer.onError (<INSTALL>/node_modules/yaml/dist/compose/composer.js:70:34)\n    at Object.resolveBlockMap (<INSTALL>/node_modules/yaml/dist/compose/resolve-block-map.js:64:13)\n    at resolveCollection (<INSTALL>/node_modules/yaml/dist/compose/compose-collection.js:13:27)\n    at Object.composeCollection (<INSTALL>/node_modules/yaml/dist/compose/compose-collection.js:59:16)\n    at Object.composeNode (<INSTALL>/node_modules/yaml/dist/compose/compose-node.js:34:42)\n    at Object.composeDoc (<INSTALL>/node_modules/yaml/dist/compose/compose-doc.js:35:23)\n    at Composer.next (<INSTALL>/node_modules/yaml/dist/compose/composer.js:152:40)\n    at next (<anonymous>)\n    at Composer.compose (<INSTALL>/node_modules/yaml/dist/compose/composer.js:134:25)\n    at compose.next (<anonymous>) {\n  code: 'DUPLICATE_KEY',\n  pos: [ 18, 19 ],\n  linePos: [ { line: 2, col: 1 }, { line: 2, col: 2 } ]\n}\n✔ Created change 'add-unparseable' at openspec/changes/add-unparseable/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "beside-lifecycle",
+      "config": "schema: beta-flow\nlifecycle:\n  actions: *nope\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "- Creating change 'add-beside-lifecycle'...\nFailed to parse openspec/config.yaml: ReferenceError: Unresolved alias (the anchor must be set before the alias): nope\n    at Alias.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/Alias.js:79:19)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Object.addPairToJSMap (<INSTALL>/node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34)\n    at YAMLMap.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/YAMLMap.js:124:28)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Object.addPairToJSMap (<INSTALL>/node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34)\n    at YAMLMap.toJSON (<INSTALL>/node_modules/yaml/dist/nodes/YAMLMap.js:124:28)\n    at Object.toJS (<INSTALL>/node_modules/yaml/dist/nodes/toJS.js:22:26)\n    at Document.toJS (<INSTALL>/node_modules/yaml/dist/doc/Document.js:302:26)\n    at parse (<INSTALL>/node_modules/yaml/dist/public-api.js:78:16)\n✔ Created change 'add-beside-lifecycle' at openspec/changes/add-beside-lifecycle/ (schema: spec-driven)"
+      },
+      "change_schema": "spec-driven",
+      "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
+      "change_in": "project"
+    }
+  ]
+}

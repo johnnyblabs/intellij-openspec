@@ -157,7 +157,9 @@ public class NewChangePresetSelectorTest extends OpenSpecIntegrationTestBase {
         });
         NewChangeDialog dialog = newChange();
         assertEquals("Schema:", dialog.schemaLabelForTest());
-        assertEquals(List.of("local-flow", "spec-driven"), dialog.schemaItemsForTest());
+        // The captured config says schema: spec-driven: the default, passing no flag, then the other schema.
+        assertEquals(List.of("spec-driven (default)", "local-flow"), dialog.schemaItemsForTest());
+        assertEquals(ChangeCreation.DEFAULT, dialog.getCreation());
         assertTrue(dialog.noticeForTest(), dialog.noticeForTest().startsWith("This project links presets (team, other)."
                 + " OpenSpec " + older + " ignores them"));
         assertTrue("the notice is on screen, under the form", dialog.noticeShownForTest().contains(
@@ -176,13 +178,13 @@ public class NewChangePresetSelectorTest extends OpenSpecIntegrationTestBase {
         assertTrue(dialog.noticeForTest(), dialog.noticeForTest().contains("Without OpenSpec, the plugin creates a plain"
                 + " change with a project schema"));
         assertTrue(dialog.noticeShownForTest().contains("Without OpenSpec"));
-        // Not the Settings default, which is also the scaffold's fallback: so the chosen schema is what's written.
-        dialog.selectForTest("spec-driven");
+        // The default, as new change would pick it: the config's schema (spec-driven), not the Settings default.
+        assertEquals(ChangeCreation.DEFAULT, dialog.getCreation());
         com.johnnyblabs.openspec.actions.NewChangeActionTestHook.create(getProject(), "add-export", dialog.getCreation());
         VirtualFile metadata = getChangeDir("add-export").findChild(".openspec.yaml");
         assertNotNull(metadata);
         String text = VfsUtil.loadText(metadata);
-        assertTrue("the chosen schema, not the fallback: " + text, text.startsWith("schema: spec-driven\n"));
+        assertTrue("the config's schema, not the Settings default: " + text, text.startsWith("schema: spec-driven\n"));
         assertFalse(text, text.contains("preset:"));
     }
 

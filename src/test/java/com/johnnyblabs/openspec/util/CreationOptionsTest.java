@@ -32,10 +32,10 @@ class CreationOptionsTest {
 
     private static void presetsComeFirst(String release) {
         {
-            CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, release, true, "local-flow");
+            CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, release, true, "local-flow", false);
             assertEquals(List.of("team (default)", "other (preset)", "local-flow (schema, no preset)",
                     "spec-driven (schema, no preset)"), labels(built), release);
-            assertEquals(ChangeCreation.DEFAULT, preselected(built), "the Settings default schema doesn't win: " + release);
+            assertEquals(ChangeCreation.DEFAULT, preselected(built), "a preset ranks ahead of the config's schema: " + release);
             assertEquals(new ChangeCreation.Preset("other"), built.items().get(1).creation());
             assertEquals(new ChangeCreation.Schema("spec-driven"), built.items().get(3).creation());
             assertTrue(built.visible());
@@ -47,7 +47,7 @@ class CreationOptionsTest {
     /** An undetected release counts as the target release, as {@link CliArgs} resolves it. */
     @Test
     void anUndetectedReleaseFollowsTheTargetRelease() {
-        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, null, true, "");
+        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, null, true, "spec-driven", false);
         boolean targetHasPresets = CliVersion.atLeast(PluginVersions.targetCliVersion(), OperationLifecycle.PRESET_FLOOR);
         assertEquals(targetHasPresets, built.presetsOffered());
         if (!targetHasPresets) {
@@ -59,18 +59,20 @@ class CreationOptionsTest {
     /** While the root resolves, or its config can't be read, nothing says no preset is linked: the default passes no flag. */
     @Test
     void anUnknownConfigDefaultsToWhatOpenSpecChooses() {
-        CreationOptions.Built built = CreationOptions.build(List.of(), false, false, SCHEMAS, "2.4.1", true, "spec-driven");
+        CreationOptions.Built built = CreationOptions.build(List.of(), false, false, SCHEMAS, "2.4.1", true, null, false);
         assertEquals(List.of("Default (as OpenSpec chooses)", "local-flow (schema, no preset)",
                 "spec-driven (schema, no preset)"), labels(built));
         assertEquals(ChangeCreation.DEFAULT, preselected(built));
-        CreationOptions.Built old = CreationOptions.build(List.of(), false, false, SCHEMAS, "2.3.0", true, "spec-driven");
-        assertEquals(SCHEMAS, labels(old), "below 2.4 no preset can apply");
+        CreationOptions.Built old = CreationOptions.build(List.of(), false, false, SCHEMAS, "2.3.0", true, null, false);
+        assertEquals(List.of("Default (as OpenSpec chooses)", "local-flow", "spec-driven"), labels(old),
+                "below 2.4 no preset can apply, and the default still passes no flag");
+        assertEquals(ChangeCreation.DEFAULT, preselected(old));
         assertNull(old.notice());
     }
 
     @Test
     void aChoiceOfOneIsntShown() {
-        CreationOptions.Built built = CreationOptions.build(List.of("team"), true, true, List.of(), "2.4.1", true, "");
+        CreationOptions.Built built = CreationOptions.build(List.of("team"), true, true, List.of(), "2.4.1", true, "spec-driven", false);
         assertEquals(List.of("team (default)"), labels(built));
         assertFalse(built.visible());
         assertEquals(ChangeCreation.DEFAULT, preselected(built));
@@ -78,14 +80,14 @@ class CreationOptionsTest {
 
     @Test
     void oneSchemaAndOnePresetStillShowTheSelector() {
-        CreationOptions.Built built = CreationOptions.build(List.of("team"), true, true, List.of("spec-driven"), "2.4.1", true, "");
+        CreationOptions.Built built = CreationOptions.build(List.of("team"), true, true, List.of("spec-driven"), "2.4.1", true, "spec-driven", false);
         assertTrue(built.visible(), "the preset can be opted out of");
         assertEquals(List.of("team (default)", "spec-driven (schema, no preset)"), labels(built));
     }
 
     @Test
     void aPresetsKeyWithUnreadableNamesStillDefaultsToThePreset() {
-        CreationOptions.Built built = CreationOptions.build(List.of(), true, true, SCHEMAS, "2.4.1", true, "spec-driven");
+        CreationOptions.Built built = CreationOptions.build(List.of(), true, true, SCHEMAS, "2.4.1", true, "spec-driven", false);
         assertEquals("Default (first linked preset)", labels(built).get(0));
         assertEquals(ChangeCreation.DEFAULT, preselected(built));
         assertTrue(built.presetsOffered());
@@ -93,9 +95,9 @@ class CreationOptionsTest {
 
     @Test
     void belowPresetsTheSchemasAreOfferedAndTheNoticeNamesTheRelease() {
-        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, "2.3.0", true, "spec-driven");
-        assertEquals(SCHEMAS, labels(built));
-        assertEquals(new ChangeCreation.Schema("spec-driven"), preselected(built));
+        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, "2.3.0", true, "spec-driven", false);
+        assertEquals(List.of("spec-driven (default)", "local-flow"), labels(built));
+        assertEquals(ChangeCreation.DEFAULT, preselected(built));
         assertFalse(built.presetsOffered());
         assertEquals("This project links presets (team, other). OpenSpec 2.3.0 ignores them, so this change gets a"
                 + " project schema, without the presets' schema, context, rules or lifecycle actions. Update OpenSpec to 2.4"
@@ -104,7 +106,7 @@ class CreationOptionsTest {
 
     @Test
     void withoutTheCliTheNoticeNamesThePluginsScaffold() {
-        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, List.of("spec-driven"), null, false, "");
+        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, List.of("spec-driven"), null, false, "spec-driven", false);
         assertFalse(built.visible());
         assertEquals("This project links presets (team, other). Without OpenSpec, the plugin creates a plain change"
                 + " with a project schema, without the presets' schema, context, rules or lifecycle actions.", built.notice());
@@ -113,28 +115,71 @@ class CreationOptionsTest {
     /** Presets need OpenSpec itself: without it, even a release that has them offers schemas only. */
     @Test
     void withoutTheCliNoReleaseOffersPresets() {
-        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, "2.4.1", false, "");
+        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, "2.4.1", false, "spec-driven", false);
         assertFalse(built.presetsOffered());
-        assertEquals(SCHEMAS, labels(built));
+        assertEquals(List.of("spec-driven (default)", "local-flow"), labels(built));
         assertTrue(built.notice().contains("Without OpenSpec"), built.notice());
     }
 
     @Test
     void theNoticeShowsEvenWhenTheSelectorDoesnt() {
-        CreationOptions.Built built = CreationOptions.build(List.of("team"), true, true, List.of("spec-driven"), "2.3.0", true, "");
+        CreationOptions.Built built = CreationOptions.build(List.of("team"), true, true, List.of("spec-driven"), "2.3.0", true, "spec-driven", false);
         assertFalse(built.visible());
         assertNotNull(built.notice());
     }
 
+    /** The capture's schemas ({@code new-change-schema}): the config names one listed second, which the CLI picks. */
+    static final List<String> LISTED = List.of("alpha-flow", "beta-flow", "spec-driven", "zeta-flow");
+
     @Test
-    void withNoPresetsItIsTheSchemasAsBefore() {
-        CreationOptions.Built several = CreationOptions.build(List.of(), false, true, SCHEMAS, "2.4.1", true, "spec-driven");
-        assertEquals(SCHEMAS, labels(several));
-        assertEquals(new ChangeCreation.Schema("spec-driven"), preselected(several));
-        assertTrue(several.visible());
-        assertNull(several.notice());
-        assertEquals(0, CreationOptions.build(List.of(), false, true, SCHEMAS, "2.4.1", true, "").selected());
-        assertFalse(CreationOptions.build(List.of(), false, true, List.of("spec-driven"), "2.4.1", true, "").visible());
+    void withNoPresetsTheConfigsSchemaIsTheDefaultAndPassesNoFlag() {
+        CreationOptions.Built built = CreationOptions.build(List.of(), false, true, LISTED, "2.4.1", true, "beta-flow", false);
+        assertEquals(List.of("beta-flow (default)", "alpha-flow", "spec-driven", "zeta-flow"), labels(built));
+        assertEquals(0, built.selected());
+        assertEquals(ChangeCreation.DEFAULT, preselected(built));
+        assertEquals(new ChangeCreation.Schema("alpha-flow"), built.items().get(1).creation());
+        assertTrue(built.visible());
+        assertFalse(built.presetsOffered());
+        assertNull(built.notice());
+        assertFalse(CreationOptions.build(List.of(), false, true, List.of("spec-driven"), "2.4.1", true, "spec-driven",
+                false).visible(), "one schema, and it's the default: nothing to choose");
+    }
+
+    @Test
+    void aDefaultTheCliWillRefuseIsNamedAndTheNoticeQuotesTheCli() {
+        // Upper case sorts first by code unit, as the CLI's Available list sorts; the selector keeps the list's order.
+        List<String> listed = List.of("alpha-flow", "Beta", "spec-driven");
+        CreationOptions.Built built = CreationOptions.build(List.of(), false, true, listed, "2.4.1", true, "missing-flow", false);
+        assertEquals(List.of("missing-flow (default)", "alpha-flow", "Beta", "spec-driven"), labels(built));
+        assertEquals(ChangeCreation.DEFAULT, preselected(built));
+        assertEquals("Unknown schema 'missing-flow'. Available: Beta, alpha-flow, spec-driven", built.notice());
+        CreationOptions.Built one = CreationOptions.build(List.of(), false, true, List.of("spec-driven"), "2.4.1", true,
+                "beta-flow ", false);
+        assertTrue(one.visible(), "the one listed schema is the way out");
+        assertEquals("Unknown schema 'beta-flow '. Available: spec-driven", one.notice());
+    }
+
+    /** Before 1.9.0 {@code openspec schemas} lists the project's schemas where the root is a store, not the store's. */
+    @Test
+    void aStoresSchemaIsCalledUnknownOnlyWhereTheListIsTheStores() {
+        assertNull(CreationOptions.build(List.of(), false, true, LISTED, "1.8.0", true, "store-flow", true).notice());
+        assertEquals("Unknown schema 'store-flow'. Available: alpha-flow, beta-flow, spec-driven, zeta-flow",
+                CreationOptions.build(List.of(), false, true, LISTED, "1.9.0", true, "store-flow", true).notice());
+        assertNotNull(CreationOptions.build(List.of(), false, true, LISTED, "1.8.0", true, "store-flow", false).notice(),
+                "the project's own root: the list is its own");
+    }
+
+    @Test
+    void withoutTheCliAnUnknownConfigIsTheProjectsSchema() {
+        assertEquals("Default (the project's schema)",
+                labels(CreationOptions.build(List.of(), false, false, SCHEMAS, null, false, null, false)).get(0));
+    }
+
+    @Test
+    void theNoticesJoin() {
+        CreationOptions.Built built = CreationOptions.build(PRESETS, true, true, SCHEMAS, "2.3.0", true, "missing-flow", false);
+        assertTrue(built.notice().startsWith("This project links presets"), built.notice());
+        assertTrue(built.notice().endsWith("Unknown schema 'missing-flow'. Available: local-flow, spec-driven"), built.notice());
     }
 
     @Test

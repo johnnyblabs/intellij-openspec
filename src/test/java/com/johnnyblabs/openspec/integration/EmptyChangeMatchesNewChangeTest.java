@@ -51,4 +51,60 @@ public class EmptyChangeMatchesNewChangeTest extends OpenSpecIntegrationTestBase
         String yaml = new String(change.findChild(".openspec.yaml").contentsToByteArray());
         assertTrue(yaml, yaml.contains("schema: research-first"));
     }
+
+    /**
+     * With no schema chosen, the schema {@code new change} gave a change with no flag, on every captured layout of the
+     * newest capture ({@code new-change-schema}), the {@code .openspec.yaml} as it wrote it: never the Settings
+     * default, which is set here to a schema that would win if it were read. A name the CLI refused: a blank or
+     * space-padded one is refused here too; another is written, as the scaffold has no schema list to check it against.
+     */
+    public void testWithNoSchemaChosenItUsesTheSchemaNewChangeWould() throws Exception {
+        String version = FixtureVersions.versionsWith("new-change-schema/scenarios.json", List.of("2.4.1")).getLast();
+        com.google.gson.JsonObject capture = com.google.gson.JsonParser.parseString(Files.readString(
+                Path.of("src/test/resources/fixtures/cli", version, "new-change-schema/scenarios.json"))).getAsJsonObject();
+        com.johnnyblabs.openspec.settings.OpenSpecSettings.getInstance(getProject()).setDefaultSchema("alpha-flow");
+        ScaffoldingService scaffolding = getProject().getService(ScaffoldingService.class);
+        VirtualFile openspec = getConfigFile().getParent();
+        int checked = 0;
+        for (com.google.gson.JsonElement e : capture.getAsJsonArray("layouts")) {
+            com.google.gson.JsonObject layout = e.getAsJsonObject();
+            String name = layout.get("name").getAsString();
+            if (name.startsWith("store-")) continue;   // the store's config: the root resolver's ground
+            java.util.Map<String, String> files = new java.util.LinkedHashMap<>();
+            com.google.gson.JsonElement config = layout.get("config");
+            if (config.isJsonPrimitive()) files.put("config.yaml", config.getAsString());
+            else if (config.isJsonObject()) config.getAsJsonObject().entrySet().forEach(f -> files.put(f.getKey(), f.getValue().getAsString()));
+            com.intellij.openapi.application.WriteAction.runAndWait(() -> {
+                for (String file : List.of("config.yaml", "config.yml")) {
+                    VirtualFile old = openspec.findChild(file);
+                    if (old != null) old.delete(this);
+                }
+                for (var f : files.entrySet()) com.intellij.openapi.vfs.VfsUtil.saveText(openspec.createChildData(this, f.getKey()), f.getValue());
+            });
+            String change = "add-" + name;
+            if (!layout.get("change_yaml").isJsonNull()) {
+                VirtualFile dir = scaffolding.createEmptyChange(change, null);
+                String yaml = new String(dir.findChild(".openspec.yaml").contentsToByteArray())
+                        .replaceAll("(?m)^created:.*$", "created: <DATE>");
+                assertEquals(version + " " + name, layout.get("change_yaml").getAsString(), yaml);
+            } else {
+                String refused = java.util.regex.Pattern.compile("Unknown schema '(.*)'\\.").matcher(
+                        layout.getAsJsonObject("run").get("stderr").getAsString()).results().findFirst().orElseThrow().group(1);
+                if (refused.isBlank() || !refused.equals(refused.strip())) {
+                    try {
+                        scaffolding.createEmptyChange(change, null);
+                        fail(name + ": a blank or padded schema names none, and the CLI refused it");
+                    } catch (java.io.IOException expected) {
+                        assertTrue(expected.getMessage(), expected.getMessage().contains("'" + refused + "'"));
+                    }
+                } else {
+                    VirtualFile dir = scaffolding.createEmptyChange(change, null);
+                    assertTrue(name, new String(dir.findChild(".openspec.yaml").contentsToByteArray())
+                            .startsWith("schema: " + refused + "\n"));
+                }
+            }
+            checked++;
+        }
+        assertEquals(27, checked);
+    }
 }

@@ -1203,6 +1203,26 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 - `add-invalid-lifecycle`: `preset add team <collection>` (text only; it has no `--json`) refuses a preset whose lifecycle block is invalid, exit 1, and `config-after.yaml` shows the config unchanged.
 - On 2.3.0, `presets:` is ignored (`lifecycle actions` has no `presets`), `preset` is an unknown command, the reads list the project's actions only, and `instructions create --schema` is refused (`change_error`, "Missing required option --change"): 2.3.0 reads `create` as the create surface only with neither `--change` nor `--schema` (`dist/cli/index.js:745`), while 2.4.0 needs only no `--change`.
 
+### `<version>/new-change-schema/`: the schema `new change` gives a change with no `--schema` (1.3.0 to 2.4.1)
+
+`scripts/capture-new-change-schema.py` on 1.3.0, 1.4.1, 1.5.0, 1.8.0, 1.9.0, 1.13.0, 2.0.0, 2.2.0, 2.3.0, 2.4.0 and 2.4.1, one `scenarios.json` each. Every layout is a project with a `changes/` folder and three project schemas, `alpha-flow`, `beta-flow` and `zeta-flow` (copies of spec-driven), under one of 27 config forms:
+- a schema listed first, second or last, `spec-driven`, quoted;
+- no key, no config, an empty config, null, `""`, `" "`, a number, a list, a map, `~`, `0x10`, `yes`, `on`, `"beta-flow "`, an unknown name;
+- a list or scalar root, an unparseable config, a `lifecycle:` alias;
+- `config.yml` alone, beside an unparseable `config.yaml`, and beside a good one.
+
+From 1.5.0 two more point to a store `demo` whose config says `schema: store-flow`: `store-followed` (a config-only `openspec/`) and `store-ignored` (beside `changes/`). Each layout records `schemas --json`, the `new change` run, the `.openspec.yaml` written (`change_yaml`, date as `<DATE>`), its schema, and where the change landed.
+
+- **Every release.**
+  - A non-empty string `schema:` is the change's, wherever it's listed, read from `config.yaml`, else `config.yml`.
+  - Anything else gives `spec-driven`, with `Invalid 'schema' field in config (must be non-empty string)` for a value it refuses.
+  - An unparseable `config.yaml` gives `spec-driven` and isn't replaced by `config.yml`.
+  - An unlisted name (including `" "`, `"beta-flow "`, and `yes` and `on`, which are strings in YAML 1.2) stops with `Unknown schema '<name>'. Available: <names>`.
+  - `schemas --json` is sorted by name.
+- **2.3.0.** The `lifecycle:` alias no longer makes the config unreadable, so its schema applies.
+- **1.9.0.** Beside a followed store, `schemas --json` lists the store's schemas (`spec-driven, store-flow`); before, the project's. The change takes the store's schema on every release from 1.5.0.
+- **Tests:** `NewChangeSchemaContractTest` (the reader and the selector, notice included, on every layout and release), `EmptyChangeMatchesNewChangeTest` (the no-CLI scaffold, 2.4.1), `StoreRootPlatformTest` and `ProposeRunPanelTest`.
+
 ### `<version>/new-change-presets/`: creating a change in a project that links presets (2.4.0, 2.4.1, with 2.3.0 as the baseline)
 
 `scripts/capture-lifecycle.py --new-change-only 2.3.0 2.4.0 2.4.1` (also part of `--presets-only` and a full run from 2.3.0). One project, captured as `config.yaml`. It has `ok`'s main spec, a project schema `local-flow` (a copy of spec-driven), and a collection at `/fixture/home/collection` linked as two entries:

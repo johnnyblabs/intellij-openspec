@@ -116,9 +116,7 @@ public class NewChangeDialog extends DialogWrapper {
 
     /** Selects the item labelled {@code label}, as a user would. */
     public void selectForTest(String label) {
-        for (int i = 0; i < schema.combo().getItemCount(); i++) {
-            if (schema.combo().getItemAt(i).label().equals(label)) schema.combo().setSelectedIndex(i);
-        }
+        schema.selectForTest(label);
     }
 
     /** A comment row, wrapped, in the context-help colour, as the hint below the form is. */

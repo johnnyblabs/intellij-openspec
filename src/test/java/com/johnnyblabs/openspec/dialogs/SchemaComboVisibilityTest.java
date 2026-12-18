@@ -47,7 +47,8 @@ public class SchemaComboVisibilityTest extends BasePlatformTestCase {
         schemas("spec-driven", "research-first");
         assertTrue(propose(true).isSchemaComboVisible());
         assertTrue(newChange().isSchemaComboVisible());
-        assertEquals(new com.johnnyblabs.openspec.util.ChangeCreation.Schema("spec-driven"), newChange().getCreation());
+        // The default passes no --schema, so the CLI uses the config's schema.
+        assertEquals(com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT, newChange().getCreation());
     }
 
     public void testNeverInAHandoff() {

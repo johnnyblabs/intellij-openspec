@@ -127,6 +127,10 @@ public class ProposeChangeDialog extends DialogWrapper {
     }
 
     /** Presses OK as a user would, for tests that can't show the dialog. */
+    public void selectForTest(String label) {
+        schema.selectForTest(label);
+    }
+
     public void clickOkForTest() {
         doOKAction();
     }

@@ -26,6 +26,25 @@ public final class OpenSpecFileUtil {
     }
 
     /**
+     * The config of the root the CLI resolves ({@link #getOpenSpecRoot}: a store's, for a project
+     * that points to one), {@code config.yaml} else {@code config.yml}, from the in-memory file system: empty when the
+     * root has neither (so it links no presets), null when the root isn't resolved yet or the file can't be read.
+     */
+    public static @org.jetbrains.annotations.Nullable String rootConfigText(Project project) {
+        VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
+        if (root == null) return null;
+        VirtualFile file = root.findChild("config.yaml");
+        if (file == null) file = root.findChild("config.yml");
+        if (file == null) return "";
+        if (file.isDirectory()) return null;
+        try {
+            return com.intellij.openapi.vfs.VfsUtilCore.loadText(file);
+        } catch (java.io.IOException e) {
+            return null;
+        }
+    }
+
+    /**
      * The resolved {@code openspec/} directory: the project's own, an ancestor's, or a store's ({@link
      * OpenSpecRootResolver}). Reads only the in-memory file system and the resolver's cache: no refresh, no disk read,
      * no CLI, so it is safe in action updates, inspections and file-event handlers. {@code null} while the first

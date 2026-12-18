@@ -55,7 +55,7 @@ public class ConfigValidationInspection extends LocalInspectionTool {
             // commands where the root is local, doctor and, from 2.3.0, update where a pointer is followed), and
             // defaults the schema. So it's flagged wherever the config parses, in place of the advisory below.
             if (root != null && root.containsKey("schema")
-                    && !(root.get("schema") instanceof String schema && !schema.isEmpty())) {
+                    && !ConfigYaml.usableSchema(root.get("schema"))) {
                 PsiElement element = findNonEmptyElement(file, ConfigYaml.keyOffset(text, "schema"));
                 if (element != null) {
                     problems.add(manager.createProblemDescriptor(element, INVALID_SCHEMA,

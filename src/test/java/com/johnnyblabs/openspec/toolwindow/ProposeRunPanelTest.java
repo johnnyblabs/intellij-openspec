@@ -252,6 +252,50 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
         }
     }
 
+    /**
+     * With no presets, the FF form's default is the schema the config names ({@code new-change-schema}'s
+     * {@code schema-second}: the change records {@code beta-flow}, listed second), passing no flag, the tooltip says
+     * where it comes from, and the Settings default doesn't preselect.
+     */
+    public void testFastForwardDefaultsToTheConfigsSchema() throws Exception {
+        String version = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("new-change-schema/scenarios.json",
+                List.of("2.4.1")).getLast();
+        com.google.gson.JsonObject layout = null;
+        for (com.google.gson.JsonElement e : com.google.gson.JsonParser.parseString(com.johnnyblabs.openspec.util.CliFixtures
+                .text(version + "/new-change-schema/scenarios.json")).getAsJsonObject().getAsJsonArray("layouts")) {
+            if (e.getAsJsonObject().get("name").getAsString().equals("schema-second")) layout = e.getAsJsonObject();
+        }
+        assertNotNull(layout);
+        String config = layout.get("config").getAsString();
+        com.intellij.openapi.vfs.VirtualFile file = getConfigFile();
+        com.intellij.openapi.application.WriteAction.runAndWait(() -> com.intellij.openapi.vfs.VfsUtil.saveText(file, config));
+        com.johnnyblabs.openspec.services.SchemaService schemas = new com.johnnyblabs.openspec.services.SchemaService(getProject());
+        schemas.seedSchemaListForTest(layout.getAsJsonObject("schemas").get("stdout").getAsString());
+        ServiceContainerUtil.replaceService(getProject(), com.johnnyblabs.openspec.services.SchemaService.class, schemas,
+                getTestRootDisposable());
+        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), version);
+        com.johnnyblabs.openspec.settings.OpenSpecSettings settings = com.johnnyblabs.openspec.settings.OpenSpecSettings.getInstance(getProject());
+        String saved = settings.getDefaultSchema();
+        settings.setDefaultSchema("alpha-flow");
+        try {
+            workflowPanel.activateFfInput();
+            waitFor(() -> workflowPanel.ffChoiceForTest().combo().getItemCount() > 0);
+            dispatch();
+            com.johnnyblabs.openspec.dialogs.SchemaChoice choice = workflowPanel.ffChoiceForTest();
+            assertEquals(layout.get("change_schema").getAsString() + " (default)", choice.combo().getItemAt(0).label());
+            assertEquals(List.of("beta-flow (default)", "alpha-flow", "spec-driven", "zeta-flow"),
+                    java.util.stream.IntStream.range(0, choice.combo().getItemCount())
+                            .mapToObj(i -> choice.combo().getItemAt(i).label()).toList());
+            assertEquals(com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT, choice.selected());
+            assertEquals(com.johnnyblabs.openspec.util.CreationOptions.SCHEMA_TOOLTIP, choice.combo().getToolTipText());
+            assertNull(choice.notice());
+            choice.selectForTest("alpha-flow");
+            assertEquals(new com.johnnyblabs.openspec.util.ChangeCreation.Schema("alpha-flow"), choice.selected());
+        } finally {
+            settings.setDefaultSchema(saved);
+        }
+    }
+
     public void testFastForwardContinueCreatesTheChangeAsBefore() throws Exception {
         List<String> events = ffGo(com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE);
         waitFor(() -> events.contains("new change"));

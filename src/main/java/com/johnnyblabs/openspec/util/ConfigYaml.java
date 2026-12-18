@@ -32,7 +32,35 @@ public final class ConfigYaml {
     private static final java.util.regex.Pattern PRESETS_KEY =
             java.util.regex.Pattern.compile("^(['\"]?)presets\\1\\s*:", java.util.regex.Pattern.MULTILINE);
 
+    /** The schema the CLI gives a change when its config names none it can use (the root's {@code defaultSchema}). */
+    public static final String DEFAULT_SCHEMA = "spec-driven";
+
     private ConfigYaml() {
+    }
+
+    /**
+     * Whether {@code value} is a {@code schema:} value the CLI keeps: a non-empty string, kept as written, with no
+     * trimming ({@code project-config.js}: {@code z.string().min(1)}). It warns about any other value and drops it.
+     */
+    public static boolean usableSchema(@org.jetbrains.annotations.Nullable Object value) {
+        return value instanceof String s && !s.isEmpty();
+    }
+
+    /**
+     * The schema {@code openspec new change} gives a change when no {@code --schema} is passed, from the config's
+     * {@code text} on {@code release}: its {@code schema:} when {@link #usableSchema usable}, else {@link
+     * #DEFAULT_SCHEMA}, which is also what a config the release can't parse gives (from 2.3.0 the {@code lifecycle:}
+     * block is read apart). A name the CLI doesn't know is still returned: the CLI then refuses it.
+     */
+    public static String newChangeSchema(String text, @org.jetbrains.annotations.Nullable String release) {
+        Object root;
+        try {
+            root = load(text, com.johnnyblabs.openspec.validation.ValidationRelease.readsLifecycleApart(release));
+        } catch (RuntimeException | StackOverflowError e) {
+            return DEFAULT_SCHEMA;
+        }
+        return root instanceof java.util.Map<?, ?> map && usableSchema(map.get("schema")) ? (String) map.get("schema")
+                : DEFAULT_SCHEMA;
     }
 
     public static Object load(String text, boolean withoutLifecycle) {
