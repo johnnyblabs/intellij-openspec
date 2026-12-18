@@ -51,15 +51,6 @@ public final class ScaffoldingService {
         this.project = project;
     }
 
-    /**
-     * Creates a change the way {@code openspec new change <name> [--schema <schema>]} does, for when the CLI isn't
-     * available: the change folder with only {@code .openspec.yaml} (schema and created date), and no artifact. Every
-     * artifact, the proposal first, is then generated or written. A blank {@code schema} uses the schema {@code new
-     * change} would with no {@code --schema}: the root's config's ({@link
-     * com.johnnyblabs.openspec.util.ConfigYaml#newChangeSchema}), else {@code spec-driven}, never the Settings default.
-     * With no schema list it can't refuse an unknown name as the CLI does, but a blank or space-padded one, which names
-     * no schema, is refused. Unlike the CLI, it doesn't write {@code openspec/config.yaml} when the project has none.
-     */
     /** The schema {@code new change} gives a change with no flag, from the root's config, on the target release. */
     private String configSchema() {
         String config = ApplicationManager.getApplication().runReadAction(
@@ -68,6 +59,16 @@ public final class ScaffoldingService {
                 : com.johnnyblabs.openspec.util.ConfigYaml.newChangeSchema(config, null);
     }
 
+    /**
+     * Creates a change the way {@code openspec new change <name> [--schema <schema>]} does, for when the CLI isn't
+     * available: the change folder with only {@code .openspec.yaml} (schema and created date), and no artifact. Every
+     * artifact, the proposal first, is then generated or written. A blank {@code schema} uses the schema {@code new
+     * change} would with no {@code --schema}: the root's config's ({@link
+     * com.johnnyblabs.openspec.util.ConfigYaml#newChangeSchema}), else {@code spec-driven}, never the Settings default.
+     * With no schema list it can't refuse an unknown name as the CLI does, but one that can't be written as {@code
+     * schema: <name>} and read back the same ({@link com.johnnyblabs.openspec.util.ConfigYaml#writableSchema}: blank,
+     * space-padded, {@code yes}, {@code a: b}), which names no listed schema, is refused. Unlike the CLI, it doesn't write {@code openspec/config.yaml} when the project has none.
+     */
     public VirtualFile createEmptyChange(String changeName, @Nullable String schema) throws IOException {
         VirtualFile changesDir = OpenSpecFileUtil.getChangesDir(project);
         if (changesDir == null) {
@@ -77,9 +78,9 @@ public final class ScaffoldingService {
         }
         String safeName = changeName.toLowerCase().replaceAll("[^a-z0-9-]", "-");
         String effective = schema != null && !schema.isBlank() ? schema : configSchema();
-        if (effective.isBlank() || !effective.equals(effective.strip())) {
-            throw new IOException("config.yaml's schema '" + effective + "' names no schema: it is blank or has spaces"
-                    + " around it. Fix the schema: line in config.yaml.");
+        if (!com.johnnyblabs.openspec.util.ConfigYaml.writableSchema(effective)) {
+            throw new IOException("The schema '" + effective + "' the config names can't be a schema here: it is blank,"
+                    + " has spaces around it, or would read back as something else. Fix the schema: line in the config.");
         }
         VirtualFile finalChangesDir = changesDir;
         // A user action creates it, so it's one undoable command with a name.

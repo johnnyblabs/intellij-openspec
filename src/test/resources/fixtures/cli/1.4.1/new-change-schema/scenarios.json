@@ -441,6 +441,54 @@
       "change_schema": "spec-driven",
       "change_yaml": "schema: spec-driven\ncreated: <DATE>\n",
       "change_in": "project"
+    },
+    {
+      "name": "mixed-case-unknown",
+      "config": "schema: missing-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"Gamma-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"workspace-planning\",\n    \"description\": \"Workspace planning workflow for cross-area changes\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "- Creating change 'add-mixed-case-unknown' with schema 'spec-driven'...\n✖ Error: Unknown schema 'missing-flow'. Available: Gamma-flow, alpha-flow, beta-flow, spec-driven, workspace-planning, zeta-flow"
+      },
+      "change_schema": null,
+      "change_yaml": null,
+      "change_in": null
+    },
+    {
+      "name": "mixed-case-listed",
+      "config": "schema: Gamma-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"Gamma-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"workspace-planning\",\n    \"description\": \"Workspace planning workflow for cross-area changes\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "Created change 'add-mixed-case-listed' at openspec/changes/add-mixed-case-listed/\nSchema: Gamma-flow",
+        "stderr": "- Creating change 'add-mixed-case-listed' with schema 'spec-driven'..."
+      },
+      "change_schema": "Gamma-flow",
+      "change_yaml": "schema: Gamma-flow\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "broken-schema",
+      "config": "schema: broken-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"workspace-planning\",\n    \"description\": \"Workspace planning workflow for cross-area changes\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "Created change 'add-broken-schema' at openspec/changes/add-broken-schema/\nSchema: broken-flow",
+        "stderr": "- Creating change 'add-broken-schema' with schema 'spec-driven'..."
+      },
+      "change_schema": "broken-flow",
+      "change_yaml": "schema: broken-flow\ncreated: <DATE>\n",
+      "change_in": "project"
     }
   ]
 }

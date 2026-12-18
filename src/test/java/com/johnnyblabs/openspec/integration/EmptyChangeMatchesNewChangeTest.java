@@ -55,8 +55,9 @@ public class EmptyChangeMatchesNewChangeTest extends OpenSpecIntegrationTestBase
     /**
      * With no schema chosen, the schema {@code new change} gave a change with no flag, on every captured layout of the
      * newest capture ({@code new-change-schema}), the {@code .openspec.yaml} as it wrote it: never the Settings
-     * default, which is set here to a schema that would win if it were read. A name the CLI refused: a blank or
-     * space-padded one is refused here too; another is written, as the scaffold has no schema list to check it against.
+     * default, which is set here to a schema that would win if it were read. A name the CLI refused: one that can't be
+     * written and read back the same (blank, padded) is refused here too; another is written, as the scaffold has no
+     * schema list to check it against.
      */
     public void testWithNoSchemaChosenItUsesTheSchemaNewChangeWould() throws Exception {
         String version = FixtureVersions.versionsWith("new-change-schema/scenarios.json", List.of("2.4.1")).getLast();
@@ -87,13 +88,18 @@ public class EmptyChangeMatchesNewChangeTest extends OpenSpecIntegrationTestBase
                 String yaml = new String(dir.findChild(".openspec.yaml").contentsToByteArray())
                         .replaceAll("(?m)^created:.*$", "created: <DATE>");
                 assertEquals(version + " " + name, layout.get("change_yaml").getAsString(), yaml);
+            } else if (name.equals("broken-schema")) {
+                // From 1.13 the CLI stops on the schema's unparseable schema.yaml; the scaffold doesn't read schema
+                // files, so it records the name, as 1.3.0 to 1.9.0 did.
+                VirtualFile dir = scaffolding.createEmptyChange(change, null);
+                assertTrue(new String(dir.findChild(".openspec.yaml").contentsToByteArray()).startsWith("schema: broken-flow\n"));
             } else {
                 String refused = java.util.regex.Pattern.compile("Unknown schema '(.*)'\\.").matcher(
                         layout.getAsJsonObject("run").get("stderr").getAsString()).results().findFirst().orElseThrow().group(1);
-                if (refused.isBlank() || !refused.equals(refused.strip())) {
+                if (!com.johnnyblabs.openspec.util.ConfigYaml.writableSchema(refused)) {
                     try {
                         scaffolding.createEmptyChange(change, null);
-                        fail(name + ": a blank or padded schema names none, and the CLI refused it");
+                        fail(name + ": a name that doesn't read back the same names no schema, and the CLI refused it");
                     } catch (java.io.IOException expected) {
                         assertTrue(expected.getMessage(), expected.getMessage().contains("'" + refused + "'"));
                     }
@@ -105,6 +111,6 @@ public class EmptyChangeMatchesNewChangeTest extends OpenSpecIntegrationTestBase
             }
             checked++;
         }
-        assertEquals(27, checked);
+        assertEquals(30, checked);
     }
 }

@@ -11,6 +11,10 @@ Each layout is one project with a `changes/` folder and three project-local sche
 config can name one that isn't listed first. In it, `openspec schemas --json` (the list the plugin's selector shows),
 then `openspec new change <name>` with no flag, then the `.openspec.yaml` it wrote.
 
+Two more layouts add a fourth project schema, `Gamma-flow`, whose capital sorts differently in the CLI's two lists:
+the config names an unknown schema (so `new change` prints its `Available:` list) or `Gamma-flow` itself. A third adds
+`broken-flow`, whose `schema.yaml` isn't YAML, and names it.
+
 From 1.5.0 two more layouts point to a store `demo` the CLI sets up, whose config names its own schema `store-flow`:
 the project's openspec/ holds only a config (so the pointer is followed), naming `beta-flow` beside `store:`, and the
 same beside a `changes/` folder (so the pointer is ignored). The change lands in the store, or in the project.
@@ -82,6 +86,12 @@ LAYOUTS = [
     # From 2.3.0 the lifecycle: block is read apart; before, its alias makes the whole config unreadable.
     ("beside-lifecycle", "schema: beta-flow\nlifecycle:\n  actions: *nope\n"),
 ]
+# Layouts with one more project schema, for the order of the CLI's "Available:" list (listSchemas sorts by code unit,
+# `schemas --json` by localeCompare): an upper-case name sorts first in one and among the others in the other.
+EXTRA_SCHEMA_LAYOUTS = [("mixed-case-unknown", "schema: missing-flow\n", "Gamma-flow"),
+                        ("mixed-case-listed", "schema: Gamma-flow\n", "Gamma-flow"),
+                        # A project schema whose schema.yaml doesn't parse: `schemas --json` skips it; does new change?
+                        ("broken-schema", "schema: broken-flow\n", "broken-flow!")]
 
 
 class Capture:
@@ -128,14 +138,16 @@ class Capture:
         (store / "openspec" / "config.yaml").write_text("schema: store-flow\n")
         (store / "openspec" / "specs").mkdir(parents=True, exist_ok=True)
 
-    def layout(self, name, text, planning=True):
+    def layout(self, name, text, planning=True, extra=None):
         project = self.w / name
         openspec = project / "openspec"
         openspec.mkdir(parents=True)
         if planning:
             (openspec / "changes").mkdir()
-        for schema in PROJECT_SCHEMAS:
+        for schema in PROJECT_SCHEMAS + ([extra.rstrip("!")] if extra else []):
             self.copy_schema(openspec, schema)
+        if extra and extra.endswith("!"):   # broken: its schema.yaml isn't YAML
+            (openspec / "schemas" / extra.rstrip("!") / "schema.yaml").write_text("name: [unclosed\n")
         files = text if isinstance(text, dict) else ({} if text is None else {"config.yaml": text})
         for file, content in files.items():
             (openspec / file).write_text(content)
@@ -157,6 +169,7 @@ class Capture:
 
     def build(self):
         layouts = [self.layout(*layout) for layout in LAYOUTS]
+        layouts += [self.layout(name, text, extra=extra) for name, text, extra in EXTRA_SCHEMA_LAYOUTS]
         if key(self.version) >= key("1.5.0"):
             self.setup_store()
             layouts.append(self.layout("store-followed", "store: demo\nschema: beta-flow\n", planning=False))

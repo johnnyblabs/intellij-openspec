@@ -512,7 +512,6 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
         });
     }
 
-    /** A healthy store at {@code <machine>/stores/<dir>}, registered as {@code id}, with one main spec. */
     /**
      * A new change's default schema is the store's, where the pointer is followed ({@code new-change-schema}'s
      * {@code store-followed}: the change records {@code store-flow}). Before 1.9.0 {@code openspec schemas} lists the
@@ -543,8 +542,9 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
             if (version.equals(before)) {
                 assertNull(version + " lists the project's schemas beside a store: not the CLI's refusal", built.notice());
             } else {
-                assertEquals("from 1.9.0 the list is the store's: one without store-flow is the CLI's refusal",
-                        "Unknown schema 'store-flow'. Available: alpha-flow, beta-flow, spec-driven, zeta-flow", built.notice());
+                assertNotNull("from 1.9.0 the list is the store's: one without store-flow is the CLI's refusal", built.notice());
+                assertTrue(built.notice(), built.notice().contains(
+                        ": Unknown schema 'store-flow'. Available: alpha-flow, beta-flow, spec-driven, zeta-flow. Pick"));
             }
         }
         com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
@@ -552,6 +552,61 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
         VirtualFile change = getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
                 .createEmptyChange("add-thing", null);
         assertTrue(new String(change.findChild(".openspec.yaml").contentsToByteArray()).startsWith("schema: store-flow\n"));
+    }
+
+    /** A project with no store at all, before 1.9.0: its own list, so an unlisted default is the CLI's refusal. */
+    public void testWithNoStoreAnUnlistedDefaultIsCalledUnknownBefore190() throws Exception {
+        List<String> captured = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith(
+                "new-change-schema/scenarios.json", List.of("1.8.0", "1.9.0"));
+        String before = com.johnnyblabs.openspec.util.FixtureVersions.below(captured, "1.9.0").getLast();
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class), before);
+        com.johnnyblabs.openspec.services.SchemaService schemas = new com.johnnyblabs.openspec.services.SchemaService(getProject());
+        schemas.seedSchemaListForTest(listedBeside(before));
+        com.intellij.testFramework.ServiceContainerUtil.replaceService(getProject(),
+                com.johnnyblabs.openspec.services.SchemaService.class, schemas, getTestRootDisposable());
+
+        Files.createDirectories(base.resolve("openspec/changes"));
+        Files.writeString(base.resolve("openspec/config.yaml"), "schema: missing-flow\n");
+        VfsUtil.markDirtyAndRefresh(false, true, true, LocalFileSystem.getInstance().refreshAndFindFileByNioFile(base));
+        resolveOffEdt();
+        assertFalse(resolver.snapshot().resolution().storeBacked());
+
+        com.johnnyblabs.openspec.util.CreationOptions.Built built = com.johnnyblabs.openspec.dialogs.SchemaChoice.gather(getProject());
+        assertEquals("missing-flow (default)", built.items().get(0).label());
+        assertNotNull("no store: the project's own list, so the CLI's refusal on " + before, built.notice());
+    }
+
+    /**
+     * The other side of the store gate: where the config read is the project's own, an unlisted default is the CLI's
+     * refusal on any release, before 1.9.0 too. Also while the resolver's snapshot still names a store the project's
+     * new planning tree has replaced: the config read is then the project's, not the store's.
+     */
+    public void testOnTheProjectsOwnRootAnUnlistedDefaultIsCalledUnknownBefore190() throws Exception {
+        List<String> captured = com.johnnyblabs.openspec.util.FixtureVersions.versionsWith(
+                "new-change-schema/scenarios.json", List.of("1.8.0", "1.9.0"));
+        String before = com.johnnyblabs.openspec.util.FixtureVersions.below(captured, "1.9.0").getLast();
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class), before);
+        com.johnnyblabs.openspec.services.SchemaService schemas = new com.johnnyblabs.openspec.services.SchemaService(getProject());
+        schemas.seedSchemaListForTest(listedBeside(before));
+        com.intellij.testFramework.ServiceContainerUtil.replaceService(getProject(),
+                com.johnnyblabs.openspec.services.SchemaService.class, schemas, getTestRootDisposable());
+
+        // A store the project points to, resolved; then a planning tree appears beside the pointer, which makes the
+        // project's own openspec/ the root, before the resolver has looked again.
+        store("demo", "demo");
+        Files.createDirectories(base.resolve("openspec"));
+        Files.writeString(base.resolve("openspec/config.yaml"), "store: demo\nschema: missing-flow\n");
+        resolveOffEdt();
+        assertTrue(resolver.snapshot().resolution().storeBacked());
+        Files.createDirectories(base.resolve("openspec/changes"));
+        VfsUtil.markDirtyAndRefresh(false, true, true, LocalFileSystem.getInstance().refreshAndFindFileByNioFile(base));
+
+        com.johnnyblabs.openspec.util.CreationOptions.Built built = com.johnnyblabs.openspec.dialogs.SchemaChoice.gather(getProject());
+        assertEquals("missing-flow (default)", built.items().get(0).label());
+        assertNotNull("the project's own config, so its list: the CLI's refusal on " + before, built.notice());
+        assertTrue(built.notice(), built.notice().contains("Unknown schema 'missing-flow'."));
     }
 
     /** The {@code schemas --json} list captured for {@code store-followed} on {@code version}. */
@@ -567,6 +622,7 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
         throw new AssertionError("no store-followed layout on " + version);
     }
 
+    /** A healthy store at {@code <machine>/stores/<dir>}, registered as {@code id}, with one main spec. */
     private Path store(String id, String dir) throws Exception {
         Path store = machine.resolve("stores").resolve(dir);
         Files.createDirectories(store.resolve(".openspec-store"));

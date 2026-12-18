@@ -126,11 +126,12 @@ public class ProposeChangeDialog extends DialogWrapper {
         }
     }
 
-    /** Presses OK as a user would, for tests that can't show the dialog. */
+    /** Selects the item labelled {@code label}, as a user would; an unknown label fails. */
     public void selectForTest(String label) {
         schema.selectForTest(label);
     }
 
+    /** Presses OK as a user would, for tests that can't show the dialog. */
     public void clickOkForTest() {
         doOKAction();
     }

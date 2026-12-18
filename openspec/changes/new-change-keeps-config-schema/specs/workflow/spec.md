@@ -26,11 +26,11 @@ When the flows that create a change offer schemas only, the first item SHALL be 
 
 #### Scenario: A schema the CLI will refuse
 - **WHEN** the config's schema is a non-empty string that isn't among the schemas listed, such as `missing-flow`, `yes` or `"beta-flow "`, and the root is the project's own
-- **THEN** the default SHALL still name it and pass no `--schema`, and the selector SHALL show the CLI's words: `Unknown schema 'missing-flow'. Available: alpha-flow, beta-flow, spec-driven, zeta-flow`
+- **THEN** the default SHALL still name it and pass no `--schema`, and the selector SHALL say creating with it will fail, in the CLI's words, `Unknown schema 'missing-flow'. Available: alpha-flow, beta-flow, spec-driven, zeta-flow`, its list sorted as the CLI sorts it
 
 #### Scenario: A project pointing to a store
 - **WHEN** the project's `config.yaml` only points to a store whose config says `schema: store-flow`
-- **THEN** the default SHALL name `store-flow`, and SHALL NOT be called unknown, since releases before 2.0.0 list the project's schemas rather than the store's
+- **THEN** the default SHALL name `store-flow`, and SHALL NOT be called unknown on a release before 1.9.0, which lists the project's schemas there rather than the store's
 
 #### Scenario: The Settings default schema
 - **WHEN** the Settings default schema is `alpha-flow` and the config's schema is `beta-flow`
@@ -42,4 +42,4 @@ When the flows that create a change offer schemas only, the first item SHALL be 
 
 #### Scenario: Without the CLI
 - **WHEN** the CLI isn't available, `config.yaml` says `schema: beta-flow`, and a change is created with no schema chosen
-- **THEN** the plugin's scaffold SHALL record `schema: beta-flow` in the change's `.openspec.yaml`, not the Settings default schema; a blank or space-padded name SHALL be refused, as the CLI refuses it
+- **THEN** the plugin's scaffold SHALL record `schema: beta-flow` in the change's `.openspec.yaml`, not the Settings default schema; a name that can't be written as `schema: <name>` and read back the same, such as a blank or space-padded one, SHALL be refused

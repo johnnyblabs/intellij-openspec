@@ -34,7 +34,16 @@ class NewChangeSchemaContractTest {
     /** Either side of each rule: 2.3.0 reads the lifecycle block apart; 1.9.0 lists a followed store's schemas. */
     private static final List<String> REQUIRED = List.of("1.3.0", "1.5.0", "1.8.0", "1.9.0", "2.2.0", "2.3.0", "2.4.1");
     private static final Pattern UNKNOWN = Pattern.compile("(Unknown schema '(.*)'\\. Available: .*)$", Pattern.MULTILINE);
-    private static final Set<String> LAYOUTS = Set.of("schema-second", "schema-last", "schema-first", "schema-builtin",
+    /** The schema folders each layout's project holds ({@code schemas/<name>/schema.yaml}); a store holds its own. */
+    private static Set<String> onDisk(String name) {
+        Set<String> folders = new java.util.HashSet<>(Set.of("alpha-flow", "beta-flow", "zeta-flow"));
+        if (name.startsWith("mixed-case")) folders.add("Gamma-flow");
+        if (name.equals("broken-schema")) folders.add("broken-flow");
+        if (name.equals("store-followed")) return Set.of("store-flow");
+        return folders;
+    }
+
+    private static final Set<String> LAYOUTS = Set.of("mixed-case-unknown", "mixed-case-listed", "broken-schema", "schema-second", "schema-last", "schema-first", "schema-builtin",
             "quoted", "no-schema-key", "no-config", "empty-config", "schema-null", "schema-empty", "schema-blank",
             "schema-number", "schema-list", "schema-unknown", "schema-trailing-space", "schema-yes", "schema-on",
             "schema-tilde", "schema-hex", "schema-map", "root-list", "root-scalar", "yml-only",
@@ -90,6 +99,11 @@ class NewChangeSchemaContractTest {
         if (!layout.get("change_schema").isJsonNull()) {
             assertEquals(0, run.get("exit").getAsInt(), version + " " + name);
             expected = layout.get("change_schema").getAsString();
+        } else if (name.equals("broken-schema") && !refused.find(0)) {
+            // From 1.13 the CLI reads the named schema's file and fails on it: the name is kept, the failure is
+            // the schema's, not an unknown name, so the dialog doesn't predict it.
+            assertTrue(run.get("stderr").getAsString().contains("broken-flow/schema.yaml"), run.toString());
+            expected = "broken-flow";
         } else {
             assertTrue(refused.find(), "no change, and no Unknown schema line: " + run);
             expected = refused.group(2);
@@ -105,7 +119,7 @@ class NewChangeSchemaContractTest {
             listed.add(s.getAsJsonObject().get("name").getAsString());
         }
         CreationOptions.Built built = CreationOptions.build(List.of(), false, true, listed, version, true, schema,
-                name.equals("store-followed"));
+                name.equals("store-followed"), onDisk(name).contains(schema));
         CreationOptions.Item first = built.items().get(built.selected());
         assertEquals(0, built.selected());
         assertEquals(schema + " (default)", first.label());
@@ -113,7 +127,9 @@ class NewChangeSchemaContractTest {
         assertEquals(1, built.items().stream().filter(i -> i.label().equals(schema) || i.label().equals(schema + " (default)")).count(),
                 "the default is listed once: " + built.items());
         if (refused.find(0)) {
-            assertEquals(refused.group(1), built.notice(), "the CLI's own words, its list in the CLI's order");
+            assertNotNull(built.notice(), "the CLI refused the default: " + refused.group(1));
+            assertTrue(built.notice().contains(": " + refused.group(1) + ". Pick another schema"),
+                    "the CLI's own words, its list in the CLI's order: " + built.notice());
         } else {
             assertNull(built.notice(), "the CLI took the default: nothing to warn about");
         }

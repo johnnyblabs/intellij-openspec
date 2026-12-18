@@ -7,14 +7,14 @@
 
 ## 2. Scaffold
 
-- [x] 2.1 `ScaffoldingService.createEmptyChange`: with no schema chosen, the config's schema, not the Settings default; refuse a blank or space-padded name
+- [x] 2.1 `ScaffoldingService.createEmptyChange`: with no schema chosen, the config's schema, not the Settings default; refuse a name that can't be written and read back the same
 
 ## 3. Tests
 
-- [x] 3.1 Capture `scripts/capture-new-change-schema.py` on ten releases; a contract test holds the reader to the schema each captured `new change` recorded (or the name its `Unknown schema` error quotes), and the selector built from the captured list to the same, on every layout and release
+- [x] 3.1 Capture `scripts/capture-new-change-schema.py` on eleven releases; a contract test holds the reader to the schema each captured `new change` recorded (or the name its `Unknown schema` error quotes), and the selector built from the captured list to the same, on every layout and release
 - [x] 3.2 `CreationOptionsTest`, the selector tests (New Change, Fast-Forward, Propose) and the store root: items, preselection, flags, the notice; the presets branch unchanged; `NewChangeDialog.selectForTest` fails on an unknown label
 - [x] 3.3 The scaffold test: the config's schema without the CLI, and the refused blank name
-- [ ] 3.4 Mutations through `scripts/mutation-check.py`
+- [x] 3.4 Mutations through `scripts/mutation-check.py`: all 19 killed (the config reader, writable names, the default item, the store gate and its release, the undetected release, the `Available:` order, the on-disk exemption, the notice join, `storeRoot`'s two halves, the scaffold's config schema and refusal, and the `config.yml` fallback). `storeRoot` without its store check first survived; a plain-project control now kills it
 
 ## 4. Docs and checks
 

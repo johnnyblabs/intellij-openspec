@@ -116,6 +116,14 @@ public class OpenSpecSettingsPanelModalityTest extends BasePlatformTestCase {
                 panel.defaultSchemaComboForTest().getSelectedItem());
     }
 
+    /** The Default schema now only feeds the built-in init; its tooltip says so, and that new changes follow config.yaml. */
+    public void testTheDefaultSchemaSaysWhatItSets() {
+        OpenSpecSettingsPanel panel = new OpenSpecSettingsPanel(getProject());
+        String tip = panel.defaultSchemaComboForTest().getToolTipText();
+        assertEquals(OpenSpecSettingsPanel.DEFAULT_SCHEMA_TOOLTIP, tip);
+        assertTrue(tip, tip.contains("without the OpenSpec CLI") && tip.contains("config.yaml"));
+    }
+
     public void testRefreshClearsAStaleValidationResult() throws Exception {
         OpenSpecSettingsPanel panel = new OpenSpecSettingsPanel(getProject());
         panel.simulateFirstShownForTest();

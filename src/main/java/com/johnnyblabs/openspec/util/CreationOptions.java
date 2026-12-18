@@ -62,10 +62,13 @@ public final class CreationOptions {
      * @param storeRoot    whether the root is a store the project points to: before 1.9.0 {@code openspec schemas}
      *                     lists the project's schemas there, not the store's, so an unlisted default isn't called
      *                     unknown
+     * @param defaultOnDisk whether the root holds {@code schemas/<configSchema>/schema.yaml}: {@code openspec schemas}
+     *                     leaves out a schema whose file doesn't parse, which {@code new change} doesn't refuse as
+     *                     unknown, and the list may predate a schema added since; either way it isn't called unknown
      */
     public static Built build(List<String> presets, boolean presetsKey, boolean configKnown, List<String> schemas,
                               @Nullable String release, boolean cliAvailable, @Nullable String configSchema,
-                              boolean storeRoot) {
+                              boolean storeRoot, boolean defaultOnDisk) {
         boolean linked = !presets.isEmpty() || presetsKey;
         // An undetected release counts as the target release, as CliArgs resolves it, so every flag offered resolves.
         boolean applies = cliAvailable && CliVersion.atLeast(release != null ? release : PluginVersions.targetCliVersion(),
@@ -89,16 +92,19 @@ public final class CreationOptions {
         }
         String unknown = null;
         if (configSchema == null) {
-            items.add(new Item(cliAvailable ? "Default (as OpenSpec chooses)" : "Default (the project's schema)",
+            // Without the CLI the plugin's scaffold chooses, and with no config it can read that is spec-driven.
+            items.add(new Item(cliAvailable ? "Default (as OpenSpec chooses)" : ConfigYaml.DEFAULT_SCHEMA + " (default)",
                     ChangeCreation.DEFAULT));
         } else {
             items.add(new Item(configSchema + " (default)", ChangeCreation.DEFAULT));
             boolean listIsTheRoots = !storeRoot
                     || CliVersion.atLeast(release != null ? release : PluginVersions.targetCliVersion(), SCHEMAS_FROM_ROOT);
-            if (listIsTheRoots && !schemas.isEmpty() && !schemas.contains(configSchema)) {
+            if (listIsTheRoots && !defaultOnDisk && !schemas.isEmpty() && !schemas.contains(configSchema)) {
                 // The CLI's own words (validateSchemaName), its list sorted by code unit as listSchemas sorts it.
-                unknown = "Unknown schema '" + configSchema + "'. Available: "
-                        + String.join(", ", schemas.stream().sorted().toList());
+                unknown = "The config names the schema '" + configSchema + "', which OpenSpec doesn't list, so creating"
+                        + " the change with the default will fail: Unknown schema '" + configSchema + "'. Available: "
+                        + String.join(", ", schemas.stream().sorted().toList())
+                        + ". Pick another schema, or fix schema: in the config.";
             }
         }
         for (String schema : schemas) {

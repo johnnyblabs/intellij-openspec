@@ -53,7 +53,17 @@ public record SchemaChoice(JComboBox<CreationOptions.Item> combo, boolean visibl
         // The Settings default schema doesn't take part: the CLI preserves the configured default.
         String configSchema = config == null ? null : ConfigYaml.newChangeSchema(config, release);
         return CreationOptions.build(presets, presetsKey, config != null, schemas, release, cliAvailable, configSchema,
-                storeRoot(project));
+                storeRoot(project), configSchema != null && onDisk(project, configSchema));
+    }
+
+    /** Whether the root holds {@code schemas/<schema>/schema.yaml}, a project schema the CLI's list may leave out. */
+    static boolean onDisk(Project project, String schema) {
+        com.intellij.openapi.application.Application app = com.intellij.openapi.application.ApplicationManager.getApplication();
+        if (app == null || project.isDisposed() || schema.contains("/") || schema.contains("\\")) return false;
+        return app.runReadAction((com.intellij.openapi.util.Computable<Boolean>) () -> {
+            VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
+            return root != null && root.findFileByRelativePath("schemas/" + schema + "/schema.yaml") != null;
+        });
     }
 
     /** Whether the root whose config {@link #configText} reads is a store the project points to, not its own. */

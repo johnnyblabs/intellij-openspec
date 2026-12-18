@@ -443,6 +443,54 @@
       "change_in": "project"
     },
     {
+      "name": "mixed-case-unknown",
+      "config": "schema: missing-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"Gamma-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "- Creating change 'add-mixed-case-unknown' with schema 'missing-flow'...\n✖ Error: Unknown schema 'missing-flow'. Available: Gamma-flow, alpha-flow, beta-flow, spec-driven, zeta-flow"
+      },
+      "change_schema": null,
+      "change_yaml": null,
+      "change_in": null
+    },
+    {
+      "name": "mixed-case-listed",
+      "config": "schema: Gamma-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"Gamma-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 0,
+        "stdout": "Created change 'add-mixed-case-listed' at openspec/changes/add-mixed-case-listed/\nSchema: Gamma-flow\nNext: openspec status --change add-mixed-case-listed",
+        "stderr": "- Creating change 'add-mixed-case-listed' with schema 'Gamma-flow'..."
+      },
+      "change_schema": "Gamma-flow",
+      "change_yaml": "schema: Gamma-flow\ncreated: <DATE>\n",
+      "change_in": "project"
+    },
+    {
+      "name": "broken-schema",
+      "config": "schema: broken-flow\n",
+      "schemas": {
+        "exit": 0,
+        "stdout": "[\n  {\n    \"name\": \"alpha-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"beta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  },\n  {\n    \"name\": \"spec-driven\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"package\"\n  },\n  {\n    \"name\": \"zeta-flow\",\n    \"description\": \"Default OpenSpec workflow - proposal → specs → design → tasks\",\n    \"artifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"source\": \"project\"\n  }\n]"
+      },
+      "run": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "- Creating change 'add-broken-schema' with schema 'broken-flow'...\n✖ Error: Failed to parse schema at '<W>/broken-schema/openspec/schemas/broken-flow/schema.yaml': Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^"
+      },
+      "change_schema": null,
+      "change_yaml": null,
+      "change_in": null
+    },
+    {
       "name": "store-followed",
       "config": "store: demo\nschema: beta-flow\n",
       "schemas": {

@@ -144,7 +144,7 @@ public class OpenSpecSettingsPanel {
     private JComboBox<String> defaultSchemaCombo;
     /** What the setting does now that a new change follows the project's config.yaml, as the CLI does. */
     static final String DEFAULT_SCHEMA_TOOLTIP = "The schema written to config.yaml when the plugin sets up a project"
-            + " without OpenSpec. New changes use the schema in the project's config.yaml, as openspec new change does.";
+            + " without the OpenSpec CLI. New changes use the schema in the project's config.yaml, as openspec new change does.";
     private JButton forkButton;
     private JButton newSchemaButton;
     private JButton refreshSchemasButton;

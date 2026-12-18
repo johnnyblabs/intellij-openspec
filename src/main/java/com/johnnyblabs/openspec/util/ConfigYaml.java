@@ -47,6 +47,19 @@ public final class ConfigYaml {
     }
 
     /**
+     * Whether {@code schema: <name>}, written unquoted as {@code new change} writes it, reads back as {@code name}: not
+     * blank, no surrounding spaces, and no YAML that reads as another value or type ({@code yes}, {@code ~},
+     * {@code a: b}, {@code #x}). A schema folder's name always does.
+     */
+    public static boolean writableSchema(String name) {
+        try {
+            return load("schema: " + name + "\n", false) instanceof java.util.Map<?, ?> map && name.equals(map.get("schema"));
+        } catch (RuntimeException | StackOverflowError e) {
+            return false;
+        }
+    }
+
+    /**
      * The schema {@code openspec new change} gives a change when no {@code --schema} is passed, from the config's
      * {@code text} on {@code release}: its {@code schema:} when {@link #usableSchema usable}, else {@link
      * #DEFAULT_SCHEMA}, which is also what a config the release can't parse gives (from 2.3.0 the {@code lifecycle:}

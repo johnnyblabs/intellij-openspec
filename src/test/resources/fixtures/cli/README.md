@@ -1211,6 +1211,8 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 - a list or scalar root, an unparseable config, a `lifecycle:` alias;
 - `config.yml` alone, beside an unparseable `config.yaml`, and beside a good one.
 
+Three more add a fourth project schema: `mixed-case-unknown` and `mixed-case-listed` add `Gamma-flow` and name an unknown schema or it, and `broken-schema` adds `broken-flow`, whose `schema.yaml` isn't YAML, and names it.
+
 From 1.5.0 two more point to a store `demo` whose config says `schema: store-flow`: `store-followed` (a config-only `openspec/`) and `store-ignored` (beside `changes/`). Each layout records `schemas --json`, the `new change` run, the `.openspec.yaml` written (`change_yaml`, date as `<DATE>`), its schema, and where the change landed.
 
 - **Every release.**
@@ -1218,6 +1220,8 @@ From 1.5.0 two more point to a store `demo` whose config says `schema: store-flo
   - Anything else gives `spec-driven`, with `Invalid 'schema' field in config (must be non-empty string)` for a value it refuses.
   - An unparseable `config.yaml` gives `spec-driven` and isn't replaced by `config.yml`.
   - An unlisted name (including `" "`, `"beta-flow "`, and `yes` and `on`, which are strings in YAML 1.2) stops with `Unknown schema '<name>'. Available: <names>`.
+  - That `Available:` list is sorted by code unit (`Gamma-flow` first), while `schemas --json` sorts with `localeCompare` (`Gamma-flow` third).
+  - `schemas --json` leaves out `broken-flow`. `new change` doesn't call it unknown: 1.3.0 to 1.9.0 record it, and 1.13.0 on stop with the parse error of its `schema.yaml`.
   - `schemas --json` is sorted by name.
 - **2.3.0.** The `lifecycle:` alias no longer makes the config unreadable, so its schema applies.
 - **1.9.0.** Beside a followed store, `schemas --json` lists the store's schemas (`spec-driven, store-flow`); before, the project's. The change takes the store's schema on every release from 1.5.0.
