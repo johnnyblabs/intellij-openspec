@@ -130,7 +130,7 @@ public class ConfigValidationInspection extends LocalInspectionTool {
     }
 
     /** How the store warnings name the file: the CLI gives its absolute path, the editor the project's own. */
-    static final String CONFIG_NAME = "openspec/config.yaml";
+    static final String CONFIG_NAME = com.johnnyblabs.openspec.root.RootResolver.OPENSPEC_DIR + "/config.yaml";
 
     /** The CLI's own warning for a {@code schema:} that isn't a non-empty string, word for word (1.3.0 to 2.4.1). */
     static final String INVALID_SCHEMA = "Invalid 'schema' field in config (must be non-empty string)";

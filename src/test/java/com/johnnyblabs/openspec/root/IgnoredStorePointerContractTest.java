@@ -50,9 +50,13 @@ class IgnoredStorePointerContractTest {
      */
     private static final String UNREADABLE = "the config file could not be read as YAML";
 
+    /** The releases either side of each rule the warnings turn on: 1.5.0 pointers, 1.13.1 store folders, 2.3.0 the
+     * lifecycle block read apart, 2.4.0 the map form. */
+    private static final List<String> REQUIRED = List.of("1.3.0", "1.5.0", "1.13.0", "1.13.1", "2.2.0", "2.3.0", "2.4.0");
+
     static Stream<Object[]> layouts() throws IOException {
         List<Object[]> out = new ArrayList<>();
-        for (String version : FixtureVersions.versionsWith(FIXTURE)) {
+        for (String version : FixtureVersions.versionsWith(FIXTURE, REQUIRED)) {
             JsonObject root = JsonParser.parseString(Files.readString(FixtureVersions.CLI.resolve(version).resolve(FIXTURE)))
                     .getAsJsonObject();
             for (JsonElement e : root.getAsJsonArray("layouts")) {
@@ -66,10 +70,7 @@ class IgnoredStorePointerContractTest {
 
     @Test
     void everyReleaseTheRulesTurnOnIsCaptured() throws IOException {
-        List<String> captured = FixtureVersions.versionsWith(FIXTURE);
-        for (String required : List.of("1.3.0", "1.5.0", "1.13.0", "1.13.1", "2.2.0", "2.3.0", "2.4.0")) {
-            assertTrue(captured.contains(required), "missing " + FIXTURE + " for " + required + ": " + captured);
-        }
+        // versionsWith fails unless every required release is captured.
         assertTrue(layouts().count() >= 8 * 38, "layouts beside a planning tree: " + layouts().count());
     }
 
