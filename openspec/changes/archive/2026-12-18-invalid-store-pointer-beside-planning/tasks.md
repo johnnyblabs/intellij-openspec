@@ -17,4 +17,4 @@
 ## 4. Docs and checks
 
 - [x] 4.1 CHANGELOG, `docs/cli-parity.md` (the port, the 2.4.0 release change, two deliberate differences), `docs/feature-reference.md`, and the fixture index
-- [ ] 4.2 `openspec validate --all --strict`, the full build, and the maintainer's uiSmoke run
+- [x] 4.2 `openspec validate --all --strict`, the full build, and the maintainer's uiSmoke run
