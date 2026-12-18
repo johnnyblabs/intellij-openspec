@@ -139,7 +139,7 @@ public class StoreRootEditingPlatformTest extends HeavyPlatformTestCase {
         DefaultMutableTreeNode hint = hintUnderRoot(SpecTreeModel.HINT_IGNORED_POINTER);
         assertNotNull("a refused value is shown too", hint);
         // 2.1.1: before the map form, doctor's reason names a single id.
-        assertEquals("config.yaml has a store: value that can't be used (the store key must be a single store id"
+        assertEquals("config.yaml declares a store: pointer that can't be used (the store key must be a single store id"
                 + " string), so it's ignored and this project's own openspec/ tree is used.", String.valueOf(hint));
         assertEquals("the root stays the project's own", base.toRealPath(), resolver.snapshot().resolution().root());
         assertEquals(1, settledCount(ignored));

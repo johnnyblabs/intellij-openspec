@@ -29,11 +29,6 @@ public record RootResolution(@Nullable Path root, @Nullable Source source, @Null
         this(root, source, storeId, problem, warning, ignoredStoreId, binding, dedicatedProject, null);
     }
 
-    /** Whether a {@code store:} key was ignored beside the local planning tree, accepted or refused. */
-    public boolean pointerIgnored() {
-        return ignoredStoreId != null || refusedPointer != null;
-    }
-
     /** A resolution that didn't come through a dedicated checkout. */
     public RootResolution(@Nullable Path root, @Nullable Source source, @Nullable String storeId,
                           @Nullable Problem problem, @Nullable String warning, @Nullable String ignoredStoreId) {

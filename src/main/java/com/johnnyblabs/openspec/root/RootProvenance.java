@@ -69,7 +69,7 @@ public final class RootProvenance {
      */
     public static @Nullable String ignoredPointerText(RootResolution r) {
         if (r.refusedPointer() != null) {
-            return "config.yaml has a store: value that can't be used (" + r.refusedPointer()
+            return "config.yaml declares a store: pointer that can't be used (" + r.refusedPointer()
                     + "), so it's ignored and this project's own openspec/ tree is used.";
         }
         if (r.ignoredStoreId() == null) return null;

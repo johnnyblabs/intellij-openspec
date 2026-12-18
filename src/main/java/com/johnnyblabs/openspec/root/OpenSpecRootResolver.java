@@ -222,6 +222,7 @@ public final class OpenSpecRootResolver implements Disposable {
     private void notifyIgnoredPointer(Snapshot old, Snapshot next) {
         String text = RootProvenance.ignoredPointerText(next.resolution());
         if (text == null || ignoredKind(old.resolution()) == ignoredKind(next.resolution())) return;
+        // A pointer was read, so the config exists; the null checks only guard a file removed since.
         Path root = next.resolution().root();
         Path config = root == null ? null : RootResolver.configFileOf(root);
         com.intellij.notification.NotificationAction[] actions = config == null

@@ -103,7 +103,7 @@ public class ConfigSchemaDefaultContractTest extends OpenSpecIntegrationTestBase
         List<String> names = null;
         for (String version : versions()) {
             List<String> these = layouts(version).stream().map(l -> l.get("name").getAsString()).toList();
-            assertEquals(version, 57, these.size());
+            assertEquals(version, 58, these.size());
             if (names == null) names = these;
             assertEquals(version, names, these);
         }
@@ -123,9 +123,10 @@ public class ConfigSchemaDefaultContractTest extends OpenSpecIntegrationTestBase
                         .filter(p -> p.getHighlightType() == ProblemHighlightType.ERROR)
                         .map(ProblemDescriptor::getDescriptionTemplate).toList();
                 if (!errors.isEmpty()) {
-                    // Only the lifecycle alias, before 2.3.0 reads the config without the block, is unreadable.
+                    // Only the lifecycle alias, before 2.3.0 reads the config without the block, and the config
+                    // captured as unparseable on purpose are unreadable.
                     boolean unreadable = name.startsWith("beside-lifecycle-")
-                            && FixtureVersions.compare(version, "2.3.0") < 0;
+                            && FixtureVersions.compare(version, "2.3.0") < 0 || name.startsWith("unparseable-");
                     if (!unreadable) wrong.put(name, "unexpected syntax error " + errors);
                     continue;
                 }

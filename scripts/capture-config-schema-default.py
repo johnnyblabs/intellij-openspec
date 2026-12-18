@@ -74,7 +74,9 @@ for name, text in POINTERS:
 LAYOUTS += [("string-specs-store-metadata", "store: demo\n", "specs+metadata"),
             ("string-changes-store-metadata", "store: demo\n", "changes+metadata"),
             # A refused value there: a store from 1.13.1, so the run stops on it as in a config-only folder.
-            ("number-specs-store-metadata", "store: 42\n", "specs+metadata")]
+            ("number-specs-store-metadata", "store: 42\n", "specs+metadata"),
+            # A config the CLI can't parse, with no store: key: doctor still reports an unusable pointer.
+            ("unparseable-no-store-changes", "context: a\ncontext: b\n", "changes")]
 # A schema: key the CLI can't use (it warns and defaults), with no store:.
 LAYOUTS += [("schema-null-changes", "schema:\n", "changes"),
             ("schema-empty-changes", "schema: \"\"\n", "changes"),

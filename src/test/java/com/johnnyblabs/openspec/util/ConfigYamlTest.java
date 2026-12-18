@@ -17,6 +17,15 @@ class ConfigYamlTest {
         return ConfigYaml.load(text, true);
     }
 
+    /** A top-level key's start, plain or quoted; a key is matched as written, never as a pattern. */
+    @Test
+    void keyOffsetFindsTheTopLevelKeyAsWritten() {
+        assertEquals(11, ConfigYaml.keyOffset("context: x\nstore: demo\n", "store"));
+        assertEquals(11, ConfigYaml.keyOffset("context: x\n\"store\": 42\n", "store"));
+        assertEquals(0, ConfigYaml.keyOffset("context:\n  store: x\n", "store"), "indented isn't top level");
+        assertEquals(7, ConfigYaml.keyOffset("aXb: 1\na.b: 2\n", "a.b"), "a dot in the key is a dot");
+    }
+
     @Test
     void withoutRemovalItReadsAsTheCliReaderDoes() {
         for (String text : List.of("schema: s\nlifecycle:\n  actions: {}\n", "- a\n- b\n", "", "# only a comment\n",

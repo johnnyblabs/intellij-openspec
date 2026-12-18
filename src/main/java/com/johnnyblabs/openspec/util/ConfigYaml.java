@@ -50,12 +50,6 @@ public final class ConfigYaml {
     }
 
     /**
-     * The 1-based line of the first root-mapping key that {@link #withoutLifecycle} leaves out, or 0 when the root
-     * mapping has none or the text's events can't be read. Reads events only, so a value that can't be composed (an
-     * unresolved alias, an unknown tag) doesn't hide the key. Upstream reports no line for the {@code lifecycle} config
-     * item; this is where the plugin points the user. Reads the text, not a file: callers do their own I/O.
-     */
-    /**
      * Where a top-level {@code key:} starts, plain or quoted, or 0 when it can't be found at the start of a line (an
      * indented or flow root mapping).
      */
@@ -65,6 +59,12 @@ public final class ConfigYaml {
         return m.find() ? m.start() : 0;
     }
 
+    /**
+     * The 1-based line of the first root-mapping key that {@link #withoutLifecycle} leaves out, or 0 when the root
+     * mapping has none or the text's events can't be read. Reads events only, so a value that can't be composed (an
+     * unresolved alias, an unknown tag) doesn't hide the key. Upstream reports no line for the {@code lifecycle} config
+     * item; this is where the plugin points the user. Reads the text, not a file: callers do their own I/O.
+     */
     public static int lifecycleKeyLine(String text) {
         List<Event> events;
         try {

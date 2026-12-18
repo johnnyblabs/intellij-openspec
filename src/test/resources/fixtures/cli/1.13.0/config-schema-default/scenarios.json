@@ -2253,6 +2253,51 @@
       "change_in": "project"
     },
     {
+      "name": "unparseable-no-store-changes",
+      "config": "context: a\ncontext: b\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-unparseable-no-store-changes"
+          ],
+          "exit": 0,
+          "stdout": "Created change 'add-unparseable-no-store-changes' at openspec/changes/add-unparseable-no-store-changes/\nSchema: spec-driven\nNext: openspec status --change add-unparseable-no-store-changes",
+          "stderr": "- Creating change 'add-unparseable-no-store-changes' with schema 'spec-driven'...\nWarning: could not parse <W>/unparseable-no-store-changes/openspec/config.yaml (Map keys must be unique at line 2, column 1:); ignoring it."
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-unparseable-no-store-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-unparseable-no-store-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"planningHome\": {\n    \"kind\": \"repo\",\n    \"root\": \"<W>/unparseable-no-store-changes\",\n    \"changesDir\": \"<W>/unparseable-no-store-changes/openspec/changes\",\n    \"defaultSchema\": \"spec-driven\"\n  },\n  \"changeRoot\": \"<W>/unparseable-no-store-changes/openspec/changes/add-unparseable-no-store-changes\",\n  \"artifactPaths\": {\n    \"proposal\": {\n      \"outputPath\": \"proposal.md\",\n      \"resolvedOutputPath\": \"<W>/unparseable-no-store-changes/openspec/changes/add-unparseable-no-store-changes/proposal.md\",\n      \"existingOutputPaths\": []\n    },\n    \"specs\": {\n      \"outputPath\": \"specs/**/*.md\",\n      \"resolvedOutputPath\": \"<W>/unparseable-no-store-changes/openspec/changes/add-unparseable-no-store-changes/specs/**/*.md\",\n      \"existingOutputPaths\": []\n    },\n    \"design\": {\n      \"outputPath\": \"design.md\",\n      \"resolvedOutputPath\": \"<W>/unparseable-no-store-changes/openspec/changes/add-unparseable-no-store-changes/design.md\",\n      \"existingOutputPaths\": []\n    },\n    \"tasks\": {\n      \"outputPath\": \"tasks.md\",\n      \"resolvedOutputPath\": \"<W>/unparseable-no-store-changes/openspec/changes/add-unparseable-no-store-changes/tasks.md\",\n      \"existingOutputPaths\": []\n    }\n  },\n  \"isPlanningComplete\": false,\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"nextSteps\": [\n    \"Run openspec instructions proposal --change \\\"add-unparseable-no-store-changes\\\" --json before writing that artifact.\"\n  ],\n  \"actionContext\": {\n    \"mode\": \"repo-local\",\n    \"sourceOfTruth\": \"repo\",\n    \"planningArtifacts\": [\n      \"proposal\",\n      \"specs\",\n      \"design\",\n      \"tasks\"\n    ],\n    \"linkedContext\": [],\n    \"allowedEditRoots\": [\n      \"<W>/unparseable-no-store-changes\"\n    ],\n    \"requiresAffectedAreaSelection\": false,\n    \"constraints\": [\n      \"Repo-local change artifacts and implementation edits are scoped to this project.\"\n    ]\n  },\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\",\n      \"requires\": []\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"proposal\"\n      ],\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"requires\": [\n        \"specs\",\n        \"design\"\n      ],\n      \"missingDeps\": [\n        \"specs\",\n        \"design\"\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"<W>/unparseable-no-store-changes\",\n    \"source\": \"nearest\"\n  }\n}",
+          "stderr": ""
+        },
+        {
+          "args": [
+            "doctor"
+          ],
+          "exit": 0,
+          "stdout": "Doctor\n\nRoot\n  Location: <W>/unparseable-no-store-changes\n  OpenSpec root: ok\n\nReferences\n  (none declared)\n\nNote: <W>/unparseable-no-store-changes/openspec/config.yaml declares a store: pointer that cannot be used (the config file could not be read as YAML).\nFix: Fix or remove the store: line in <W>/unparseable-no-store-changes/openspec/config.yaml.",
+          "stderr": "Warning: could not parse <W>/unparseable-no-store-changes/openspec/config.yaml (Map keys must be unique at line 2, column 1:); ignoring it."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
       "name": "schema-null-changes",
       "config": "schema:\n",
       "planning": "changes",

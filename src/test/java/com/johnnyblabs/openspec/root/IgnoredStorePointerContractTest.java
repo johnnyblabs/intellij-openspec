@@ -44,9 +44,9 @@ class IgnoredStorePointerContractTest {
     private static final Pattern DOCTOR_REFUSED = Pattern.compile(
             "declares a store: pointer that cannot be used \\((.*)\\)\\.$", Pattern.MULTILINE);
     /**
-     * doctor's reason for a config it can't parse at all (before 2.3.0, the lifecycle alias). new change reports that
-     * config as unreadable, not its pointer as refused, and the editor marks the YAML error, so the plugin doesn't
-     * show it as an ignored pointer.
+     * doctor's reason for a config it can't parse at all, whether or not it has a store: key (before 2.3.0 that
+     * includes the lifecycle alias). new change reports that config as unreadable, not its pointer as refused, and
+     * the editor marks the YAML error, so the plugin doesn't show it as an ignored pointer.
      */
     private static final String UNREADABLE = "the config file could not be read as YAML";
 
@@ -99,9 +99,16 @@ class IgnoredStorePointerContractTest {
         String created = create.get("stderr").getAsString() + "\n" + create.get("stdout").getAsString();
         if (!"project".equals(layout.get("change_in").isJsonNull() ? null : layout.get("change_in").getAsString())) {
             // The CLI followed the pointer (a store kept at specs/ or changes/, from 1.13.1) or stopped on it: no
-            // ignored pointer. The resolver's own answer there is StoreRootContractTest's to hold.
+            // ignored pointer and no warning. Where it stopped, the resolver resolves nothing either; where it
+            // followed, StoreRootContractTest holds the store root (this test registers no store).
             assertNull(actual.ignoredStoreId(), "ignored id where the CLI didn't stay local");
             assertNull(actual.refusedPointer(), "refused value where the CLI didn't stay local");
+            assertNull(actual.warning(), "a pointer warning where the CLI didn't stay local");
+            // A layout with no store: key that made no change failed for another reason (a schema it doesn't have).
+            boolean pointer = Pattern.compile("(?m)^store:").matcher(layout.get("config").getAsString()).find();
+            if (layout.get("change_in").isJsonNull() && pointer) {
+                assertFalse(actual.resolved(), "the CLI stopped, but the resolver found " + actual.root());
+            }
             return;
         }
         assertEquals(project, actual.root(), "the root stays the project's own");
@@ -132,15 +139,19 @@ class IgnoredStorePointerContractTest {
         }
     }
 
-    /** The one recorded difference stays as narrow as recorded: an unreadable config, only before 2.3.0. */
+    /**
+     * The recorded difference stays as narrow as recorded: doctor calls the config unreadable exactly where it can't
+     * be parsed (the lifecycle alias before 2.3.0, and the config captured as unparseable), from 1.5.0.
+     */
     @ParameterizedTest(name = "{0} {1}")
     @MethodSource("layouts")
-    void doctorCallsTheConfigUnreadableOnlyForTheLifecycleAliasBefore23(String version, String name, JsonObject layout) {
+    void doctorCallsTheConfigUnreadableOnlyWhereItCantBeParsed(String version, String name, JsonObject layout) {
         boolean unreadable = false;
         for (JsonElement r : layout.getAsJsonArray("runs")) {
             if (r.getAsJsonObject().get("stdout").getAsString().contains("(" + UNREADABLE + ")")) unreadable = true;
         }
-        assertEquals(name.startsWith("beside-lifecycle-") && FixtureVersions.compare(version, "2.3.0") < 0
-                && FixtureVersions.compare(version, "1.5.0") >= 0, unreadable, version + " " + name);
+        boolean unparseable = name.startsWith("unparseable-")
+                || name.startsWith("beside-lifecycle-") && FixtureVersions.compare(version, "2.3.0") < 0;
+        assertEquals(unparseable && FixtureVersions.compare(version, "1.5.0") >= 0, unreadable, version + " " + name);
     }
 }

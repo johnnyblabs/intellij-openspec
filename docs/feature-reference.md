@@ -43,7 +43,7 @@ The tab presents at one of three tiers:
 The plugin finds the OpenSpec root the way the OpenSpec CLI does, so every surface (the tree, changes, Validate, Sync Specs, archive, the workflow panel, Explore, inspections) works on the same files the CLI works on:
 
 1. The nearest `openspec/` folder, in the project or a parent folder, that has `specs/` or `changes/` or a config file.
-2. If that folder holds only a config with a `store:` line (CLI 1.5+), the registered store it names. A `store:` line next to `specs/` or `changes/` is ignored, as the CLI ignores it. The Browse tree then shows a hint saying so, and the plugin notifies once, with an action that opens `config.yaml` at the key. For a value your OpenSpec release can't use (a number, a list, an empty value, or a map it doesn't accept), the hint gives OpenSpec's reason. The config editor marks the `store:` key there with OpenSpec's own warning.
+2. If that folder holds only a config with a `store:` line (CLI 1.5+), the registered store it names. A `store:` line next to `specs/` or `changes/` is ignored, as the CLI ignores it. The Browse tree then shows a hint saying so, and the plugin notifies once, with an action that opens `config.yaml` at the key. For a value your OpenSpec release can't use (a number, a list, no value at all, or a map it doesn't accept), the hint gives OpenSpec's reason. The config editor marks the `store:` key there with OpenSpec's own warning.
 3. Otherwise, the machine-wide `defaultStore` from the CLI's global config (CLI 1.7+).
 
 A store is used only when it is registered, its `.openspec-store/store.yaml` names the same id, and it has a healthy `openspec/` folder. Otherwise the tool window shows the CLI's reason and fix.

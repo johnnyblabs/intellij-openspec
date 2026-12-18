@@ -1853,6 +1853,43 @@
       "change_in": "project"
     },
     {
+      "name": "unparseable-no-store-changes",
+      "config": "context: a\ncontext: b\n",
+      "planning": "changes",
+      "runs": [
+        {
+          "args": [
+            "new",
+            "change",
+            "add-unparseable-no-store-changes"
+          ],
+          "exit": 0,
+          "stdout": "",
+          "stderr": "- Creating change 'add-unparseable-no-store-changes'...\nFailed to parse openspec/config.yaml: YAMLParseError: Map keys must be unique at line 2, column 1:\n\ncontext: a\ncontext: b\n^\n\n    at Composer.onError (<INSTALL>/node_modules/yaml/dist/compose/composer.js:70:34)\n    at Object.resolveBlockMap (<INSTALL>/node_modules/yaml/dist/compose/resolve-block-map.js:64:13)\n    at resolveCollection (<INSTALL>/node_modules/yaml/dist/compose/compose-collection.js:13:27)\n    at Object.composeCollection (<INSTALL>/node_modules/yaml/dist/compose/compose-collection.js:59:16)\n    at Object.composeNode (<INSTALL>/node_modules/yaml/dist/compose/compose-node.js:34:42)\n    at Object.composeDoc (<INSTALL>/node_modules/yaml/dist/compose/compose-doc.js:35:23)\n    at Composer.next (<INSTALL>/node_modules/yaml/dist/compose/composer.js:152:40)\n    at next (<anonymous>)\n    at Composer.compose (<INSTALL>/node_modules/yaml/dist/compose/composer.js:134:25)\n    at compose.next (<anonymous>) {\n  code: 'DUPLICATE_KEY',\n  pos: [ 11, 12 ],\n  linePos: [ { line: 2, col: 1 }, { line: 2, col: 2 } ]\n}\n✔ Created change 'add-unparseable-no-store-changes' at openspec/changes/add-unparseable-no-store-changes/ (schema: spec-driven)"
+        },
+        {
+          "args": [
+            "status",
+            "--change",
+            "add-unparseable-no-store-changes",
+            "--json"
+          ],
+          "exit": 0,
+          "stdout": "{\n  \"changeName\": \"add-unparseable-no-store-changes\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"design\",\n        \"specs\"\n      ]\n    }\n  ]\n}",
+          "stderr": "- Loading change status..."
+        },
+        {
+          "args": [
+            "update"
+          ],
+          "exit": 0,
+          "stdout": "No configured tools found.\nRun \"openspec init\" to set up tools.",
+          "stderr": ""
+        }
+      ],
+      "change_in": "project"
+    },
+    {
       "name": "schema-null-changes",
       "config": "schema:\n",
       "planning": "changes",
