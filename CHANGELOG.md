@@ -11,6 +11,10 @@
 - **Lifecycle actions from linked presets.** With OpenSpec 2.4, a project can link presets, and a preset's own lifecycle actions apply to the changes that use it. The tool window's **Lifecycle actions** node now lists each linked preset's actions under **Preset: <name>**, and shows a warning row when a preset's actions can't be used. New Change, Propose and Fast-Forward with Direct API, Archive and Bulk Archive name a preset's actions before they run, marked with the preset's name, and say when a preset's lifecycle is invalid and which changes that stops.
 - **Setting up a tool for the whole machine says what to do when an edited skill stops it.** If Manage AI Tools' machine-wide setup fails because a machine-wide skill contains edits, the warning keeps OpenSpec's message and offers to run `openspec init` in the terminal.
 
+### Changed
+
+- **Supports OpenSpec 2.4.** The plugin works with OpenSpec CLI 1.3.0 through 2.4.x and targets 2.4.1. Without OpenSpec installed, it now follows 2.4.1: the built-in validator and the config editor accept a change that names a preset, task counts follow a change's preset, and a `store:` map with a bound dedicated checkout is followed. The update preview names a shared skill or router file you edited in a project set up by OpenSpec 2.3.0 or 2.4.0, since updating it with 2.4.1 overwrites it.
+
 ### Fixed
 
 - **Adding a tool or setting up a project no longer edits `openspec/config.yaml`.** OpenSpec 2.4.1 records `skillsScope: project` in the project's config, a file the team commits, whenever `openspec init` is given `--scope project` with a tool. Initialize, and Manage AI Tools' **Add** and **Configure**, now give OpenSpec the project scope in a way that installs the skills in the same place without recording it. **Install into this project**, where you choose to keep the skills in the project, still records it. Its tool list says so first and names the file, and the result shows OpenSpec's message, with **Open config.yaml** after a save, or a warning when OpenSpec couldn't save it or skipped it for a store.

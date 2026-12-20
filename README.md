@@ -12,14 +12,14 @@ An IDE-native client for the [OpenSpec](https://github.com/fission-ai/openspec) 
 - **Changes browser & Change Deltas pane** — a Changes tree beside a pane that shows what the selected change will add, modify or remove in your specs, with its Validate verdict. Artifact-status badges and task counts on the tree show where each change stands, and Search Everywhere searches requirement and scenario text. With OpenSpec 2.3, the tree also lists the lifecycle actions your config attaches to hooks, read-only
 - **Validation you can navigate** — real-time editor inspections and quick-fixes matching the OpenSpec CLI's own parser, plus a Validate action (from the toolbar or the Project View context menu, scoped to the clicked change or spec) whose results render grouped by file with clickable file:line links and per-severity coloring
 - **Change lifecycle** — create, implement, verify, and archive OpenSpec changes from a dedicated tool window, with schema-aware completeness gates and task-level progress. Continue a change from its right-click menu or the workflow panel; Verify reports without archiving, or hands the full check to your AI tool's verify workflow; Bulk Archive archives oldest first and asks before archiving an unfinished change. With OpenSpec CLI 1.5 or later, archiving runs through your CLI's own rules, and a refusal shows the CLI's reason and suggested fix. Sync Specs previews exactly what your CLI's archive would write, including retiring a capability, and offers to add the retirement marker when OpenSpec asks for it
-- **Works with your AI tooling** — detects the AI coding tools OpenSpec supports (87 on OpenSpec 2.1 through 2.3, including Claude Code, GitHub Copilot, Cursor and Gemini CLI), the way the OpenSpec CLI detects them, and hands generation off to the one you already use, or calls the Anthropic, OpenAI, or Google APIs directly with your own key. On OpenSpec 2.2, **Ask the Agent** hands a plain-words request to OpenSpec's `/openspec` router, which answers, or runs the right OpenSpec skill (or several in order)
+- **Works with your AI tooling** — detects the AI coding tools OpenSpec supports (87 on OpenSpec 2.1 through 2.4, including Claude Code, GitHub Copilot, Cursor and Gemini CLI), the way the OpenSpec CLI detects them, and hands generation off to the one you already use, or calls the Anthropic, OpenAI, or Google APIs directly with your own key. On OpenSpec 2.2, **Ask the Agent** hands a plain-words request to OpenSpec's `/openspec` router, which answers, or runs the right OpenSpec skill (or several in order)
 - **Schema authoring** — fork, create, and validate custom workflow schemas, with template editing and resolution-provenance tags straight from the CLI
 - **Stores & worksets** — browse and manage the OpenSpec CLI 1.5 coordination model, with health diagnostics and graceful support back to the 1.4 workspace model
 - **Setup wizard** — guided onboarding for new and existing projects; the plugin works with or without the OpenSpec CLI installed and degrades gracefully
 
 Compatible with IntelliJ IDEA, PyCharm, GoLand, WebStorm, RubyMine, and the rest of the JetBrains IDE family, 2024.2 and later. Spec browsing and validation are fully language-agnostic.
 
-Works with OpenSpec CLI 1.3.0 through 2.3.x, targeting 2.3.0, or with no CLI installed.
+Works with OpenSpec CLI 1.3.0 through 2.4.x, targeting 2.4.1, or with no CLI installed.
 <!-- Plugin description end -->
 
 > **Maintenance: Living** — updated as part of every relevant change. See the [documentation index](docs/README.md) for the full doc map and each doc's maintenance class.
@@ -35,7 +35,7 @@ flowchart LR
     subgraph IDE["JetBrains IDE"]
         P["OpenSpec plugin<br/>tool window · inspections · actions"]
     end
-    P -- "runs" --> CLI["OpenSpec CLI<br/>1.3.0 – 2.3.x"]
+    P -- "runs" --> CLI["OpenSpec CLI<br/>1.3.0 – 2.4.x"]
     P -. "no CLI installed" .-> BI["Built-in fallback<br/>validator · spec sync"]
     CLI --> FS[("openspec/<br/>specs · changes")]
     BI --> FS
@@ -112,18 +112,18 @@ brew install openspec                        # macOS and Linux
 
 ## Supported OpenSpec CLI versions
 
-**Supported: 1.3.0 through 2.3.x, targeting 2.3.0.** Plugin X.Y supports CLI releases up to X.Y.x, and each new CLI minor gets its own plugin release. The full per-version contract is in [OpenSpec client coverage → Version support](docs/openspec-support.md#version-support).
+**Supported: 1.3.0 through 2.4.x, targeting 2.4.1.** Plugin X.Y supports CLI releases up to X.Y.x, and each new CLI minor gets its own plugin release. The full per-version contract is in [OpenSpec client coverage → Version support](docs/openspec-support.md#version-support).
 
 | CLI | What the plugin does |
 |-----|----------------------|
-| **2.0.x – 2.3.x** | OpenSpec 2's skills-only layout: skills in `.agents/skills`, linked from each tool's folder, for the project or the whole machine. Update previews the 1.x → 2.x migration. Validation and archive follow each release. 2.2: Ask the Agent reaches the `/openspec` router. 2.3: your agent's workflow skills handle the project's lifecycle actions (refresh them with Update); the plugin's own New Change and Archive don't run them. [2.x note](docs/cli-versions/2.x.md) |
+| **2.0.x – 2.4.x** | OpenSpec 2's skills-only layout: skills in `.agents/skills`, linked from each tool's folder, for the project or the whole machine. Update previews the 1.x → 2.x migration. Validation and archive follow each release. 2.2: Ask the Agent reaches the `/openspec` router. 2.3: your agent's workflow skills handle the project's lifecycle actions (refresh them with Update); the plugin's own New Change and Archive don't run them. 2.4: linked presets, a store's dedicated checkout, and an update that stops on edited machine-wide skills, each followed by the plugin. [2.x note](docs/cli-versions/2.x.md) |
 | **1.15.x – 1.17.x** | Update shows what it will change before applying it. The standalone binary (no Node.js) is detected. |
 | **1.5.x – 1.14.x** | Stores and worksets in the Coordination tab, with health and write actions. The built-in validator follows each release's rules. |
 | **1.4.x** | The legacy coordination model: workspaces, context stores and initiatives. |
 | **1.3.x** | The minimum: the change lifecycle and validation, without coordination. |
-| **No CLI** | Spec browsing, the lifecycle tool window, and the built-in validator and spec sync, following 2.3.0 (the validator doesn't check a `lifecycle:` block). |
+| **No CLI** | Spec browsing, the lifecycle tool window, and the built-in validator and spec sync, following 2.4.1 (the validator doesn't check a `lifecycle:` block). |
 | **Below 1.3.0** | A one-time upgrade notice; CLI features are off and the built-in paths take over. |
-| **Newer than 2.3.x** | Keeps working, with no warning, until the plugin release for that CLI line. |
+| **Newer than 2.4.x** | Keeps working, with no warning, until the plugin release for that CLI line. |
 
 ---
 

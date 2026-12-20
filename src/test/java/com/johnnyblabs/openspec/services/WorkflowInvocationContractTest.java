@@ -123,7 +123,7 @@ class WorkflowInvocationContractTest {
     @Test
     void theRoutersSpellingIsUpstreamsForEveryTool() throws IOException {
         List<String> withRouter = FixtureVersions.atLeast(releases(), "2.2.0");
-        assertTrue(withRouter.containsAll(List.of("2.2.0", "2.3.0")), "sanity: the releases with a router: " + withRouter);
+        assertTrue(withRouter.containsAll(List.of("2.2.0", "2.3.0", "2.4.0", "2.4.1")), "sanity: the releases with a router: " + withRouter);
         for (String v : withRouter) {
             java.util.Map<String, Integer> spellings = new java.util.TreeMap<>();
             java.util.Set<String> plainWords = new java.util.TreeSet<>();

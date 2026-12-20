@@ -51,7 +51,11 @@ class UpdateMigrationAtRiskContractTest {
             Map.entry("shared-2x-edited-from-2.1.1", Set.of(".agents/skills/openspec-explore/SKILL.md")),
             Map.entry("shared-2x-edited-from-2.2.0", Set.of(".agents/skills/openspec-explore/SKILL.md")),
             Map.entry("router-dropped-reference-edited-from-2.2.0",
-                    Set.of(".agents/skills/openspec/references/without-skills.md")));
+                    Set.of(".agents/skills/openspec/references/without-skills.md")),
+            Map.entry("shared-2x-edited-from-2.3.0", Set.of(".agents/skills/openspec-explore/SKILL.md")),
+            Map.entry("router-reference-edited-from-2.3.0", Set.of(".agents/skills/openspec/references/answers.md")),
+            Map.entry("router-skill-edited-from-2.3.0", Set.of(".agents/skills/openspec/SKILL.md")),
+            Map.entry("shared-2x-edited-from-2.4.0", Set.of(".agents/skills/openspec-explore/SKILL.md")));
 
     /**
      * The unedited 2.x cases, by release, and the shared skills each plan updates though nobody edited them: an older
@@ -60,10 +64,10 @@ class UpdateMigrationAtRiskContractTest {
      */
     /** The cases with files at risk, by release: a row per captured 2.x release. */
     static final Map<String, Integer> WITH_RISK = Map.of("2.0.0", 3, "2.1.0", 7, "2.1.1", 10, "2.2.0", 14, "2.3.0", 15,
-            "2.4.0", 14, "2.4.1", 14);
+            "2.4.0", 17, "2.4.1", 18);
 
     /** The router reference files checked, by release from 2.2.0. */
-    static final Map<String, Integer> ROUTER_REFERENCES = Map.of("2.2.0", 9, "2.3.0", 12, "2.4.0", 12, "2.4.1", 15);
+    static final Map<String, Integer> ROUTER_REFERENCES = Map.of("2.2.0", 9, "2.3.0", 12, "2.4.0", 18, "2.4.1", 23);
 
     static final Map<String, Set<String>> UNEDITED_2X_PLANNED;
     static {
@@ -84,7 +88,21 @@ class UpdateMigrationAtRiskContractTest {
             planned.put(v + "/shared-2x-unedited-from-2.1.0", core);
             planned.put(v + "/router-from-2.2.0", coreAndRouter);
         }
+        // From 2.4.0 a 2.3.0 project's texts are rewritten too: every core skill and the router.
+        for (String v : FixtureVersions.atLeast(UpdateMigrationTest.RELEASES_2X, "2.4.0")) {
+            planned.put(v + "/router-from-2.3.0", coreAndRouter);
+        }
+        // From 2.4.1 a 2.4.0 project's explore skill and router are rewritten.
+        for (String v : FixtureVersions.atLeast(UpdateMigrationTest.RELEASES_2X, "2.4.1")) {
+            planned.put(v + "/router-from-2.4.0", skillsAndRouter("openspec-explore"));
+        }
         UNEDITED_2X_PLANNED = java.util.Collections.unmodifiableMap(planned);
+    }
+
+    private static Set<String> skillsAndRouter(String... names) {
+        Set<String> all = new TreeSet<>(skills(names));
+        all.add(".agents/skills/openspec/SKILL.md");
+        return all;
     }
 
     private static Set<String> skills(String... names) {
@@ -177,7 +195,8 @@ class UpdateMigrationAtRiskContractTest {
         }
         assertEquals(UNEDITED_2X_PLANNED.size(), checked, "every listed negative was captured and checked");
         Set<String> captured = cases().stream().map(Case::id).filter(id -> id.endsWith("/shared-2x-unedited-from-2.0.0-custom")
-                || id.endsWith("/shared-2x-unedited-from-2.1.0") || id.endsWith("/router-from-2.2.0")).collect(Collectors.toSet());
+                || id.endsWith("/shared-2x-unedited-from-2.1.0") || id.endsWith("/router-from-2.2.0")
+                || id.endsWith("/router-from-2.3.0") || id.endsWith("/router-from-2.4.0")).collect(Collectors.toSet());
         assertEquals(new TreeSet<>(captured), new TreeSet<>(UNEDITED_2X_PLANNED.keySet()), "add a row for each captured negative");
     }
 
@@ -232,13 +251,16 @@ class UpdateMigrationAtRiskContractTest {
     /** The router as a release wrote it, or added to an older project, is never at risk. */
     @Test
     void anUneditedOrNewRouterIsNotAtRisk() throws IOException {
-        // Every release from 2.2.0 (the router's): unedited, added to a 2.1.1 project, and (2.3.0 on) a 2.2.0 one.
+        // Every release from 2.2.0 (the router's): unedited, added to a 2.1.1 project, (2.3.0 on) a 2.2.0 one, (2.4.0 on) a 2.3.0 one, (2.4.1 on) a 2.4.0 one.
         int checked = 0;
-        for (Case c : routerCases(Set.of("router-unedited", "router-from-2.1.1", "router-from-2.2.0"))) {
+        for (Case c : routerCases(Set.of("router-unedited", "router-from-2.1.1", "router-from-2.2.0", "router-from-2.3.0",
+                "router-from-2.4.0"))) {
             assertEquals(Set.of(), atRisk(c), c.id());
             checked++;
         }
-        assertEquals(2 * routerReleases("2.2.0").size() + routerReleases("2.3.0").size(), checked, "sanity: cases checked");
+        assertEquals(2 * routerReleases("2.2.0").size() + routerReleases("2.3.0").size() + routerReleases("2.4.0").size()
+                + routerReleases("2.4.1").size(),
+                checked, "sanity: cases checked");
     }
 
     /**
@@ -297,7 +319,8 @@ class UpdateMigrationAtRiskContractTest {
     void everyRouterReferenceAReleaseWroteIsKnownAndAnEditedOneIsNot() throws IOException {
         Map<String, Integer> checked = new java.util.TreeMap<>();
         for (Case c : routerCases(Set.of("router-unedited", "router-copy-edited", "router-from-2.2.0",
-                "router-dropped-reference-edited-from-2.2.0"))) {
+                "router-dropped-reference-edited-from-2.2.0", "router-from-2.3.0", "router-reference-edited-from-2.3.0",
+                "router-skill-edited-from-2.3.0", "router-from-2.4.0"))) {
             String name = c.id().substring(c.id().indexOf('/') + 1);
             JsonObject before = json(c.dir().resolve("before.json")).getAsJsonObject("project");
             JsonObject texts = json(c.dir().getParent().resolve("texts.json"));

@@ -1,0 +1,25 @@
+## 1. Captures
+
+- [ ] 1.1 Compare 2.4.1 with 2.3.0 by running both from the capture cache, every capture family included; record each difference and where the plugin follows it (design Context)
+- [ ] 1.2 Add `*-from-2.3.0` update cases (unedited and edited shared skill, router) to `capture-update-migration-fixtures.py` and capture them on 2.4.0 and 2.4.1
+- [ ] 1.3 `released-skill-fingerprints.txt` from 2.4.1, and every capture script that captures each release covers 2.4.1
+
+## 2. Code and guards
+
+- [ ] 2.1 `openspecTargetVersion=2.4.1`
+- [ ] 2.2 2.4.1 in `ValidatorVerdictVersionStabilityTest.FLOOR` and `CliVersionAtLeastTest`, with ordering pairs against 2.3.10 and 2.10.0
+- [ ] 2.3 Replay guards with a per-release count or set gain 2.4.1's, each read from the capture
+- [ ] 2.4 Contract tests on the from-2.3.0 cases: unedited is quiet, edited is named
+- [ ] 2.5 Behaviour that follows the target with no CLI is checked on 2.4.1
+
+## 3. This repository
+
+- [ ] 3.1 Install CLI 2.4.1 so `openspec --version` equals the target, run `openspec update`, restore customizations, and commit the refreshed managed skills separately
+
+## 4. Docs and verification
+
+- [ ] 4.1 "OpenSpec CLI 1.3.0 through 2.4.x, targeting 2.4.1" on every public surface; a CHANGELOG entry
+- [ ] 4.2 Full CLI parity sweep for 2.4.1 (every row's *Swept* release, closed rows removed, each finding tracked)
+- [ ] 4.3 Workflow ↔ UI parity audit over 2.4.1's templates, findings tracked
+- [ ] 4.4 Gates: `change-review plan` and `pr`, mutations, `./gradlew build`, `verifyPlugin`, `openspec validate --all --strict`
+- [ ] 4.5 uiSmoke on 2.4.1 by the maintainer before merge

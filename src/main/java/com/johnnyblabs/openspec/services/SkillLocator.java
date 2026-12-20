@@ -31,7 +31,7 @@ public final class SkillLocator {
 
     private static final String SHARED = ".agents/skills";
     /** The target release's rules, for a 2.x project with no CLI detected; held to the target by SkillLookupContractTest. */
-    static final String NEWEST = "2.3.0";
+    static final String NEWEST = "2.4.1";
 
     private SkillLocator() {
     }

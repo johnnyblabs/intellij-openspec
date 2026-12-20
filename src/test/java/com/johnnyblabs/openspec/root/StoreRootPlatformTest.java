@@ -177,7 +177,7 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
 
         VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(getProject());
         assertNotNull(root);
-        assertEquals("the target (2.2.0) follows the pointer", machine.resolve("stores/demo/openspec").toString()
+        assertEquals("the target follows the pointer", machine.resolve("stores/demo/openspec").toString()
                 .replace('\\', '/'), root.getPath());
     }
 
@@ -473,6 +473,21 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
                     mine.resolve("openspec/specs/cap-a/spec.md"));
             assertTrue("the checkout's own specs are the root's", OpenSpecFileUtil.isUnderOpenSpec(spec, getProject()));
         });
+    }
+
+    /** With no CLI the plugin follows its target release: from a 2.4 target, a bound dedicated checkout is the root. */
+    public void testWithNoCliADedicatedCheckoutFollowsTheTarget() throws Exception {
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class));
+        assertTrue("this release targets 2.4 or later", com.johnnyblabs.openspec.util.CliVersion.atLeast(
+                com.johnnyblabs.openspec.util.PluginVersions.targetCliVersion(), "2.4.0"));
+        Path mine = checkout(base.resolve("openspec/.local/demo"), "demo");
+        declareDedicated("demo");
+        Files.writeString(base.resolve("openspec/.local/store-checkout.yaml"), binding("demo", mine));
+
+        resolveOffEdt();
+
+        assertEquals(mine.toRealPath(), resolver.snapshot().resolution().root());
     }
 
     public void testFilesInTheLocalStateFolderAreNotOpenSpecFiles() throws Exception {

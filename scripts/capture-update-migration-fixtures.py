@@ -212,6 +212,52 @@ def router_dropped_reference_edited_from_220(project, home, v):
     append(project, ".agents/skills/openspec/references/without-skills.md")
 
 
+def _from_230(v):
+    if key(v) < key("2.4.0"):
+        raise Skip("2.4.0 is the first release after 2.3.0")
+
+
+def router_from_230(project, home, v):
+    """A 2.3.0 project updated by a 2.4 release, unedited: 2.4 rewrites the router's texts, and nothing is at risk."""
+    _from_230(v)
+    run(cli("2.3.0") + ["init", "--tools", "claude", "--scope", "project", "."], project, home)
+
+
+def router_reference_edited_from_230(project, home, v):
+    """2.3.0's answers.md edited, then a 2.4 update rewrites it: the edit is overwritten (at risk, an update)."""
+    router_from_230(project, home, v)
+    append(project, ".agents/skills/openspec/references/answers.md")
+
+
+def shared_2x_edited_from_230(project, home, v):
+    """A shared skill 2.3.0 wrote, then edited: a 2.4 release writes new text, so the edited copy is overwritten."""
+    router_from_230(project, home, v)
+    append(project, ".agents/skills/openspec-explore/SKILL.md")
+
+
+def router_skill_edited_from_230(project, home, v):
+    """The router's SKILL.md 2.3.0 wrote, then edited: a 2.4 update rewrites it (at risk, an update)."""
+    router_from_230(project, home, v)
+    append(project, ".agents/skills/openspec/SKILL.md")
+
+
+def _from_240(v):
+    if key(v) < key("2.4.1"):
+        raise Skip("2.4.1 is the first release after 2.4.0")
+
+
+def router_from_240(project, home, v):
+    """A 2.4.0 project updated by a later release, unedited: nothing is at risk."""
+    _from_240(v)
+    run(cli("2.4.0") + ["init", "--tools", "claude", "--scope", "project", "."], project, home)
+
+
+def shared_2x_edited_from_240(project, home, v):
+    """A shared skill 2.4.0 wrote, then edited: a later release rewrites it (at risk, an update)."""
+    router_from_240(project, home, v)
+    append(project, ".agents/skills/openspec-explore/SKILL.md")
+
+
 def router_unedited(project, home, v):
     """The router as the release wrote it: nothing of it is planned (the at-risk negative)."""
     _router_release(v)
@@ -364,6 +410,12 @@ CASES = {
     "router-reference-edited": router_reference_edited,
     "router-copy-edited": router_copy_edited,
     "router-from-2.2.0": router_from_220,
+    "router-from-2.3.0": router_from_230,
+    "router-reference-edited-from-2.3.0": router_reference_edited_from_230,
+    "shared-2x-edited-from-2.3.0": shared_2x_edited_from_230,
+    "router-skill-edited-from-2.3.0": router_skill_edited_from_230,
+    "router-from-2.4.0": router_from_240,
+    "shared-2x-edited-from-2.4.0": shared_2x_edited_from_240,
     "router-dropped-reference-edited-from-2.2.0": router_dropped_reference_edited_from_220,
     "router-skill-edited": router_skill_edited,
     "shared-2x-edited": shared_2x_edited,

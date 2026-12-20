@@ -23,9 +23,9 @@ import java.util.stream.Stream;
  */
 public class ProjectSkillsScopeContractTest extends BasePlatformTestCase {
 
-    static final List<String> RELEASES = FixtureVersions.versionsWith("skills-scope", List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0"));
+    static final List<String> RELEASES = FixtureVersions.versionsWith("skills-scope", List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"));
     /** The releases that captured the machine-wide cases (2.1.0 on, when init gained a scope). */
-    static final List<String> MACHINE_WIDE = FixtureVersions.versionsWith("machine-wide", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0"));
+    static final List<String> MACHINE_WIDE = FixtureVersions.versionsWith("machine-wide", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"));
     /** The captured layouts whose project is the home folder itself. */
     static final Set<String> AT_HOME = Set.of("skills-scope/home-project", "machine-wide/project-is-home",
             "machine-wide/project-is-home-scoped");

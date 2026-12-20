@@ -37,7 +37,7 @@ class UpdateMigrationTest {
      * skipped silently: {@link #theCapturedCasesAreExactlyTheMatrix} then fails until {@link #CASES} names its cases.
      */
     static final List<String> RELEASES_2X = FixtureVersions.atLeast(
-            FixtureVersions.versionsWith("update-migration", List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0")), "2.0.0");
+            FixtureVersions.versionsWith("update-migration", List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1")), "2.0.0");
 
     /** The captured cases that move a 1.x layout to 2.x, and so show the banner on a 2.x CLI. */
     static final Set<String> MIGRATIONS = Set.of("unedited", "edited", "notes-beside-skill", "shared-folder",
@@ -62,6 +62,13 @@ class UpdateMigrationTest {
             "router-from-2.1.1", "router-reference-edited", "router-unedited", "router-skill-edited", "router-from-2.2.0",
             "router-dropped-reference-edited-from-2.2.0", "shared-2x-unedited-from-2.1.0");
 
+    /** The cases from 2.4.0 on: 2.3.0 projects updated by a 2.4 release. */
+    private static final Set<String> FROM_2_3 = Set.of("router-from-2.3.0", "router-reference-edited-from-2.3.0",
+            "shared-2x-edited-from-2.3.0", "router-skill-edited-from-2.3.0");
+
+    /** The cases from 2.4.1 on: 2.4.0 projects updated by a later release. */
+    private static final Set<String> FROM_2_4 = Set.of("router-from-2.4.0", "shared-2x-edited-from-2.4.0");
+
     /** Every captured case, by release: an exact guard, so a missing or extra capture fails instead of going unread. */
     static final Map<String, Set<String>> CASES = Map.of(
             "2.0.0", union(COMMON, OFFLINE, Set.of("shared-2x-edited")),
@@ -75,8 +82,8 @@ class UpdateMigrationTest {
                     "router-from-2.1.1", "router-reference-edited", "router-unedited", "router-skill-edited",
                     "router-from-2.2.0", "router-dropped-reference-edited-from-2.2.0", "shared-2x-edited-from-2.2.0",
                     "shared-2x-unedited-from-2.1.0")),
-            "2.4.0", union(COMMON, OFFLINE, LATER_2X, AFTER_ROUTER_2X),
-            "2.4.1", union(COMMON, OFFLINE, LATER_2X, AFTER_ROUTER_2X));
+            "2.4.0", union(COMMON, OFFLINE, LATER_2X, AFTER_ROUTER_2X, FROM_2_3),
+            "2.4.1", union(COMMON, OFFLINE, LATER_2X, AFTER_ROUTER_2X, FROM_2_3, FROM_2_4));
 
     @SafeVarargs
     private static Set<String> union(Set<String>... sets) {
@@ -94,7 +101,9 @@ class UpdateMigrationTest {
             "router-from-2.1.1", "router-unedited", "router-reference-edited", "router-copy-edited",
             "router-skill-edited", "router-from-2.2.0", "router-dropped-reference-edited-from-2.2.0",
             "shared-2x-edited", "shared-2x-edited-from-2.0.0", "shared-2x-edited-from-2.1.1", "shared-2x-edited-from-2.2.0",
-            "shared-2x-unedited-from-2.0.0-custom", "shared-2x-unedited-from-2.1.0");
+            "shared-2x-unedited-from-2.0.0-custom", "shared-2x-unedited-from-2.1.0",
+            "router-from-2.3.0", "router-reference-edited-from-2.3.0", "shared-2x-edited-from-2.3.0",
+            "router-skill-edited-from-2.3.0", "router-from-2.4.0", "shared-2x-edited-from-2.4.0");
 
     static Plan plan(Path json, Path exit) throws IOException {
         var run = new CliRunner.CliResult(Integer.parseInt(Files.readString(exit).strip()), Files.readString(json), "");
@@ -152,7 +161,7 @@ class UpdateMigrationTest {
         int deletes = 0;
         for (var s : seeds.entrySet()) {
             Set<String> commands = listedCommandFiles(s.getValue()[0], s.getValue()[1]);
-            for (String v : FixtureVersions.versionsWith("update-migration/" + s.getKey(), List.of("2.0.0", "2.1.1", "2.2.0", "2.3.0"))) {
+            for (String v : FixtureVersions.versionsWith("update-migration/" + s.getKey(), List.of("2.0.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"))) {
                 for (String name : List.of(s.getKey(), s.getKey() + "-edited")) {
                     Path dir = FixtureVersions.CLI.resolve(v).resolve("update-migration").resolve(name);
                     Plan plain = plan(dir.resolve("plan.json"), dir.resolve("plan.exit"));

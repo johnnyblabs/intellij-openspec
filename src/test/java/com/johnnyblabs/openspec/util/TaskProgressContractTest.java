@@ -58,7 +58,7 @@ class TaskProgressContractTest {
     static final String UNREADABLE = "t-unreadable";
 
     /** The plugin's target release: the one its no-CLI counting follows. */
-    static final String TARGET = "2.3.0";
+    static final String TARGET = CliFixtures.targetVersion();
 
     private static Path dir(String v, String project) {
         return FixtureVersions.CLI.resolve(v).resolve("task-progress").resolve(project);

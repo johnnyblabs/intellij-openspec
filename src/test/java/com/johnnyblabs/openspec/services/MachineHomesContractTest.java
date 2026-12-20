@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 @CliFixtureSuite
 class MachineHomesContractTest {
 
-    static final List<String> RELEASES = FixtureVersions.versionsWith("machine-homes", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0"));
+    static final List<String> RELEASES = FixtureVersions.versionsWith("machine-homes", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"));
     /** Every captured case, the same on each release: an exact guard. */
     static final Set<String> CASES = new TreeSet<>(List.of("default",
             "claude-config-dir-moved", "claude-config-dir-default-only", "autohand-home-moved", "autohand-home-default-only",
