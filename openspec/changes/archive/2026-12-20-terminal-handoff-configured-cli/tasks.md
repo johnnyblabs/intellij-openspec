@@ -18,7 +18,7 @@
 
 - [x] 3.1 CHANGELOG Unreleased entry
 - [x] 3.2 Gates: `change-review plan` and `pr`, mutations, full build, `openspec validate --all --strict`
-- [ ] 3.3 uiSmoke run by the maintainer before merge
+- [x] 3.3 uiSmoke run by the maintainer before merge
 
 ## Notes
 
