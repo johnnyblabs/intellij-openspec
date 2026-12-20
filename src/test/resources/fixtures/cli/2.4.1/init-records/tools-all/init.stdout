@@ -1,0 +1,37 @@
+- Creating OpenSpec structure...
+▌ OpenSpec structure created
+
+OpenSpec Setup Complete
+
+Created: Amp, Antigravity, AtomCode, Auggie (Augment CLI), IBM Bob, Claude Code, Cline, Command Code, CodeArts, Codex, DeepSeek Harness, Devin Desktop (formerly Windsurf), ForgeCode, CodeBuddy Code (CLI), Code Studio, Continue, CoStrict, Crush, Cursor, EasyCode, Factory Droid, Gemini CLI, GitHub Copilot, GigaCode, Grok Build, GSD, Hermes Agent, iFlow, Junie, Kilo Code, Kimi Code, Kiro, Lingma, MiniMax Code, Mistral Vibe, Oh My Pi, OpenCode, Pi, SourceCraft Code Assistant, Qoder, Qwen Code, Rovo Dev CLI, Zoo Code, Trae, Veai, Warp, Zed Agent, ZCode, Other / Universal (shared .agents skills), AiderDesk, Antigravity CLI, AstrBot, Autohand Code CLI, OpenClaw, Codemaker, Cortex Code, Deep Agents, Dexto, Eve, Firebender, fx, Goose, inference.sh, Jazz, Kimchi, Kode, Loaf, MCPJam, Moxby, Mux, OpenHands, Ona, Posit Assistant, Qoder CN, Replit, Reasonix, Sarvam Code, Tabnine CLI, Terramind, Tinycloud, Trae CN, Zencoder, Zenflow, Neovate, Pochi, PromptScript, AdaL
+7 skills in .agents/skills/ (also in .augment/skills/, .bob/skills/, .claude/skills/, .commandcode/skills/, .codeartsdoer/skills/, .devin/skills/, .forge/skills/, .codebuddy/skills/, .codestudio/skills/, .continue/skills/, .crush/skills/, .grok/skills/, .hermes/skills/, .iflow/skills/, .junie/skills/, .kiro/skills/, .lingma/skills/, .minimax/skills/, .vibe/skills/, .qoder/skills/, .qwen/skills/, .rovodev/skills/, .roo/skills/, .trae/skills/, .zcode/skills/, .aider-desk/skills/, data/skills/, .autohand/skills/, skills/, .codemaker/skills/, .cortex/skills/, agent/skills/, .goose/skills/, .inferencesh/skills/, .jazz/skills/, .kimchi/skills/, .kode/skills/, .mcpjam/skills/, .moxby/skills/, .mux/skills/, .openhands/skills/, .ona/skills/, .posit/assistant/skills/, .reasonix/skills/, .tabnine/agent/skills/, .terramind/skills/, .tinycloud/skills/, .zencoder/skills/, .neovate/skills/, .pochi/skills/, .adal/skills/)
+Skipped GitHub Copilot cloud files (opt-in). Enable with 'openspec init --copilot-cloud'.
+Setup required for AtomCode: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Setup required for DeepSeek Harness: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Setup required for CoStrict: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Setup required for EasyCode: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Setup required for GigaCode: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Setup required for GSD: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Setup required for Hermes Agent: Hermes loads this project's .hermes/skills only once you trust the repo: run `hermes skills trust` in this project (Hermes v2026.6.5 or later). On older versions, add this project's .hermes/skills directory to skills.external_dirs in ~/.hermes/config.yaml instead.
+Setup required for Oh My Pi: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Setup required for SourceCraft Code Assistant: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Setup required for Veai: Skills are in the universal skills folder. If your tool needs its own folder, see https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md#link-another-tool
+Config: openspec/config.yaml (schema: spec-driven)
+
+Getting started:
+  Start your first change: /openspec-propose "your idea" (Amp, Antigravity, AtomCode, Auggie (Augment CLI), IBM Bob, Claude Code, Cline, Command Code, CodeArts, DeepSeek Harness, Devin Desktop (formerly Windsurf), ForgeCode, CodeBuddy Code (CLI), Code Studio, Continue, CoStrict, Crush, Cursor, EasyCode, Factory Droid, Gemini CLI, GitHub Copilot, GigaCode, Grok Build, Hermes Agent, iFlow, Junie, Kilo Code, Kiro, Lingma, MiniMax Code, Mistral Vibe, Oh My Pi, OpenCode, Pi, Qoder, Qwen Code, Zoo Code, Trae, Veai, Warp, Zed Agent, ZCode, Other / Universal (shared .agents skills), AiderDesk, Antigravity CLI, AstrBot, Autohand Code CLI, OpenClaw, Codemaker, Cortex Code, Deep Agents, Dexto, Eve, Firebender, fx, Goose, inference.sh, Jazz, Kimchi, Kode, Loaf, MCPJam, Moxby, Mux, OpenHands, Ona, Posit Assistant, Qoder CN, Replit, Reasonix, Sarvam Code, Tabnine CLI, Terramind, Tinycloud, Trae CN, Zencoder, Zenflow, Neovate, Pochi, PromptScript, AdaL)
+  Start your first change: $openspec-propose "your idea" (Codex CLI or IDE); in the Codex desktop app, select openspec-propose from Skills in the sidebar (Codex)
+  Start your first change: ask GSD to use the openspec-propose skill with "your idea" (GSD)
+  Start your first change: /skill:openspec-propose "your idea" (Kimi Code)
+  Start your first change: ask SourceCraft Code Assistant to use the openspec-propose skill with "your idea" (SourceCraft Code Assistant)
+  Start your first change: ask Rovo Dev CLI to use the openspec-propose skill with "your idea" (Rovo Dev CLI)
+
+Note: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).
+Add them with `openspec config profile`.
+
+Learn more: https://github.com/Fission-AI/OpenSpec
+Feedback:   https://github.com/Fission-AI/OpenSpec/issues
+
+Restart your IDE to refresh skills.
+
+Saved "skillsScope: project". Commit openspec/config.yaml to share this choice with your team.

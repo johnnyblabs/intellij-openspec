@@ -1,0 +1,14 @@
+{
+  "args": [
+    "init",
+    "--tools",
+    "claude"
+  ],
+  "env": {
+    "OPENSPEC_SKILLS_SCOPE": "project"
+  },
+  "folders": [],
+  "setup": [
+    "machine"
+  ]
+}

@@ -212,7 +212,9 @@ public class ManageAiToolsDialog extends DialogWrapper {
 
     /**
      * "Install into this project": ticks the tool list off the EDT, opens it over this dialog, and on Install runs
-     * {@code init --tools <ticked> --scope project}. Cancelling runs nothing.
+     * {@code init --tools <ticked> --scope project}. From CLI 2.4.1 that run records {@code skillsScope: project} in
+     * the project's config; the list says so first, and the result shows the line the CLI prints. Cancelling runs
+     * nothing.
      */
     private void installIntoProject() {
         String basePath = project.getBasePath();
@@ -225,8 +227,10 @@ public class ManageAiToolsDialog extends DialogWrapper {
             List<com.johnnyblabs.openspec.services.InstallToolTicks.Row> rows =
                     com.johnnyblabs.openspec.services.InstallToolTicks.rows(java.nio.file.Path.of(basePath),
                             installEnvironment(basePath), version);
+            String savesTo = com.johnnyblabs.openspec.services.RecordedSkillsScope.installSaves(
+                    java.nio.file.Path.of(basePath), version);
             ApplicationManager.getApplication().invokeLater(() -> {
-                InstallToolListDialog list = new InstallToolListDialog(parent, rows);
+                InstallToolListDialog list = new InstallToolListDialog(parent, rows, savesTo);
                 if (!list.showAndGet()) return;
                 runCliAction(installArgs(list.ticked()), "Installing skills into this project", null, null);
             }, dialogModality, expired);
@@ -246,7 +250,7 @@ public class ManageAiToolsDialog extends DialogWrapper {
 
     /** The install's command: the ticked tools, into the project. */
     static com.johnnyblabs.openspec.util.CliArgs installArgs(List<com.johnnyblabs.openspec.services.AiToolRegistry.AiTool> ticked) {
-        return com.johnnyblabs.openspec.util.CliCommands.initInProject(
+        return com.johnnyblabs.openspec.util.CliCommands.initChoosingProjectScope(
                 com.johnnyblabs.openspec.services.InstallToolTicks.toolsArg(ticked));
     }
 
@@ -594,8 +598,28 @@ public class ManageAiToolsDialog extends DialogWrapper {
      */
     static void notifySucceeded(Project project, String title, @Nullable String setUpTool, boolean directApiConfigured,
                                 boolean cli2x, @Nullable String setupNote) {
+        notifySucceeded(project, title, setUpTool, directApiConfigured, cli2x, setupNote, null);
+    }
+
+    /**
+     * {@link #notifySucceeded(Project, String, String, boolean, boolean, String)}, plus, for an install, the line CLI
+     * 2.4.1 printed about the team's skills choice ({@code report}): the save, with an action that opens the config;
+     * a failed or skipped save as a warning.
+     */
+    static void notifySucceeded(Project project, String title, @Nullable String setUpTool, boolean directApiConfigured,
+                                boolean cli2x, @Nullable String setupNote, @Nullable com.johnnyblabs.openspec.services.InitScopeReport report) {
         if (setUpTool == null) {
-            OpenSpecNotifier.info(project, "AI Tools", title + " \u2014 done");
+            if (report == null) {
+                OpenSpecNotifier.info(project, "AI Tools", title + " \u2014 done");
+            } else if (report.saved() && project.getBasePath() != null) {
+                OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_SYSTEM, "AI Tools",
+                        title + " \u2014 done. " + escapeHtml(report.text()), NotificationType.INFORMATION,
+                        OpenSpecNotifier.openConfigKeyAction(
+                                java.nio.file.Path.of(project.getBasePath()).resolve(report.file()), "skillsScope"));
+            } else {
+                OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_SYSTEM, "AI Tools",
+                        title + " \u2014 done. " + escapeHtml(report.text()), NotificationType.WARNING);
+            }
             return;
         }
         String content = toolSetUpNotice(setUpTool, directApiConfigured, cli2x, setupNote);
@@ -615,6 +639,10 @@ public class ManageAiToolsDialog extends DialogWrapper {
                         }
                     });
         }
+    }
+
+    private static String escapeHtml(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     static final String SET_UP_DIRECT_API = "Set up Direct API\u2026";
@@ -637,23 +665,29 @@ public class ManageAiToolsDialog extends DialogWrapper {
         String saved = com.johnnyblabs.openspec.services.AiToolDetectionService.savedScope(
                 basePath == null ? null : java.nio.file.Path.of(basePath));
         if (tools == null || project.getBasePath() == null) {
-            return addArgs(com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE, false, saved, cliId);
+            return addArgs(com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE, false, false, saved, cliId);
         }
+        boolean keeps = com.johnnyblabs.openspec.services.RecordedSkillsScope.keepsProject(
+                java.nio.file.Path.of(basePath), tools.detectedCliVersion());
         return addArgs(tools.skillsScope(com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(project).snapshot()),
-                tools.isHomeFolder(), saved, cliId);
+                tools.isHomeFolder(), keeps, saved, cliId);
     }
 
     /**
      * {@link #addArgs(Project, String)} with the scope, the home-folder check and the saved scope already read. The
      * plugin's one choice of its own is the project scope for a project with no skills anywhere (a plain init would
      * install for the machine); it yields to a saved {@code global} scope, and never routes around the home-folder
-     * refusal (captured: {@code machine-wide/project-is-home}).
+     * refusal (captured: {@code machine-wide/project-is-home}). {@code keepsProject} (CLI 2.4.1+, the config records
+     * {@code skillsScope: project}) sends it to the project as the CLI would, ahead of the machine's skills and a saved
+     * {@code global} (captured: {@code init-records/saved-project+*}). The project scope goes through the environment
+     * only, so the run records nothing in the config.
      */
     static com.johnnyblabs.openspec.util.CliArgs addArgs(com.johnnyblabs.openspec.services.ProjectSkillsScope scope,
-                                                         boolean homeFolder, @Nullable String savedScope, String cliId) {
+                                                         boolean homeFolder, boolean keepsProject,
+                                                         @Nullable String savedScope, String cliId) {
         boolean savedGlobal = savedScope != null && savedScope.trim().equals("global");
-        boolean plain = homeFolder || scope == com.johnnyblabs.openspec.services.ProjectSkillsScope.ON_MACHINE
-                || (scope == com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE && savedGlobal);
+        boolean plain = homeFolder || (!keepsProject && (scope == com.johnnyblabs.openspec.services.ProjectSkillsScope.ON_MACHINE
+                || (scope == com.johnnyblabs.openspec.services.ProjectSkillsScope.NONE && savedGlobal)));
         return plain ? com.johnnyblabs.openspec.util.CliCommands.initKeepingScope(cliId)
                 : com.johnnyblabs.openspec.util.CliCommands.initInProject(cliId);
     }
@@ -685,9 +719,13 @@ public class ManageAiToolsDialog extends DialogWrapper {
                         String basePath = project.getBasePath();
                         VirtualFile projectDir = basePath != null
                                 ? LocalFileSystem.getInstance().findFileByPath(basePath) : null;
+                        // An install's run may record the team's skills choice in the config (CLI 2.4.1); the
+                        // refresh below brings that edit into the IDE too.
+                        com.johnnyblabs.openspec.services.InitScopeReport report = setUpTool == null
+                                ? com.johnnyblabs.openspec.services.InitScopeReport.from(result.stdout()) : null;
                         refreshThenPost(projectDir, dialogModality, expired, () -> {
                             loadTools();
-                            notifySucceeded(project, title, setUpTool, directApiConfigured(), twoX, note);
+                            notifySucceeded(project, title, setUpTool, directApiConfigured(), twoX, note, report);
                         });
                     } else {
                         ApplicationManager.getApplication().invokeLater(() -> {

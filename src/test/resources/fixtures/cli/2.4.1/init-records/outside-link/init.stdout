@@ -1,0 +1,18 @@
+
+OpenSpec Setup Complete
+
+Created: Claude Code
+7 skills in .agents/skills/ (also in .claude/skills/)
+Config: openspec/config.yaml (exists)
+
+Getting started:
+  Start your first change: /openspec-propose "your idea"
+
+Note: 6 more workflows are available (new, continue, ff, bulk-archive, verify, onboard).
+Add them with `openspec config profile`.
+
+Learn more: https://github.com/Fission-AI/OpenSpec
+Feedback:   https://github.com/Fission-AI/OpenSpec/issues
+
+Could not save the skills location in openspec/config.yaml. Path is outside the allowed directory: /private/fixture/around/project/openspec/config.yaml
+Update may ask again. To keep skills in this repo, set "skillsScope: project" by hand.

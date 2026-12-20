@@ -12,8 +12,9 @@ import java.util.function.Function;
 /**
  * The skills scope a user has saved for {@code openspec init} (CLI 2.1+), read as upstream's {@code resolveSkillScope}
  * reads it ({@code dist/core/init.js}): the {@code OPENSPEC_SKILLS_SCOPE} environment variable, else {@code skillsScope}
- * in the CLI's global {@code config.json}. The project's {@code openspec/config.yaml} isn't read here: {@code init}
- * doesn't.
+ * in the CLI's global {@code config.json}. From 2.4.1 {@code init} reads the project's recorded {@code skillsScope:
+ * project} first ({@code keepsProjectSkills}); that is {@link RecordedSkillsScope#keepsProject}, not read here, since
+ * it belongs to the project rather than the user.
  */
 public final class SavedSkillsScope {
 

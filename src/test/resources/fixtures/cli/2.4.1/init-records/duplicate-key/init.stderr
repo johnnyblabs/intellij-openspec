@@ -1,0 +1,1 @@
+✖ Error: The store declaration in /fixture/around/project/openspec/config.yaml is invalid (the config file could not be read as YAML). Fix or remove the store: line before running openspec init.

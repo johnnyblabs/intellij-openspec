@@ -1,0 +1,16 @@
+{
+  "args": [
+    "init",
+    "--tools",
+    "claude",
+    "--scope",
+    "project"
+  ],
+  "env": {},
+  "folders": [
+    "specs"
+  ],
+  "setup": [
+    "store"
+  ]
+}

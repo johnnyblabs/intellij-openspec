@@ -90,6 +90,11 @@ public final class RootResolver {
 
     // ---- The walk -------------------------------------------------------------------------------------------------
 
+    /** {@link #findQualifying}, for callers outside the package. */
+    public static @Nullable Path qualifyingRoot(Path start, @Nullable String release) {
+        return findQualifying(start, release);
+    }
+
     /** The nearest directory, from {@code start} upward, whose {@code openspec/} qualifies. */
     static @Nullable Path findQualifying(Path start, @Nullable String release) {
         for (Path dir = start; dir != null; dir = dir.getParent()) {
@@ -99,6 +104,11 @@ public final class RootResolver {
             }
         }
         return null;
+    }
+
+    /** {@link #hasPlanningShape}, for callers outside the package. */
+    public static boolean planningShape(Path openspecDir, @Nullable String release) {
+        return hasPlanningShape(openspecDir, release);
     }
 
     /**

@@ -196,7 +196,7 @@ public final class AiToolDetectionService {
     /**
      * One row of Manage AI Tools. {@code installsForMachine}: detected, not set up for the project, and
      * {@code openspec init} for it installs into this machine (CLI 2.1+), not the project; see
-     * {@link #installsForMachine(String, boolean, String, ToolStatus, AiToolRegistry.AiTool, boolean)}.
+     * {@link #installsForMachine(String, boolean, boolean, String, ToolStatus, AiToolRegistry.AiTool, boolean)}.
      */
     public record ToolInfo(String name, ToolStatus status, ToolType type, @Nullable String cliId, boolean viaShared,
                            boolean installsForMachine) {
@@ -217,12 +217,16 @@ public final class AiToolDetectionService {
      * every project on the machine, and the tool stays not set up for the project, as the CLI says. Never in the home
      * folder: there upstream's machine install refuses ("This is your home folder, where the global skills live";
      * captured as {@code machine-wide/project-is-home}, 2.2.0 {@code dist/core/init.js:271}), so the row doesn't say it
-     * installs for the machine; Configure still runs the plain init and shows the CLI's refusal. Pure, for tests.
+     * installs for the machine; Configure still runs the plain init and shows the CLI's refusal. From 2.4.1 a project
+     * config recording {@code skillsScope: project} counts as the project keeping its skills ({@code keepsProjectSkills},
+     * checked before any saved scope): {@code keepsProject} is {@link RecordedSkillsScope#keepsProject}. Pure, for tests.
      */
-    static boolean installsForMachine(@Nullable String cliVersion, boolean projectHasOwnSkills, @Nullable String savedScope,
-                                      ToolStatus status, AiToolRegistry.AiTool tool, boolean homeFolder) {
+    static boolean installsForMachine(@Nullable String cliVersion, boolean projectHasOwnSkills, boolean keepsProject,
+                                      @Nullable String savedScope, ToolStatus status, AiToolRegistry.AiTool tool,
+                                      boolean homeFolder) {
         return !homeFolder && cliVersion != null && CliVersion.atLeast(cliVersion, "2.1.0") && status == ToolStatus.DETECTED
-                && !projectHasOwnSkills && savesMachineOrNothing(savedScope) && AiToolRegistry.supportsGlobalSkills(tool);
+                && !projectHasOwnSkills && !keepsProject && savesMachineOrNothing(savedScope)
+                && AiToolRegistry.supportsGlobalSkills(tool);
     }
 
     /**
@@ -552,6 +556,7 @@ public final class AiToolDetectionService {
         // Upstream's projectHasOwnSkills: the project-only verdict, never in the home folder.
         boolean ownSkills = verdict != null && ownSkills(verdict);
         boolean atHome = verdict != null && atHome(verdict.base);
+        boolean keepsProject = verdict != null && RecordedSkillsScope.keepsProject(verdict.base, version);
         List<ToolInfo> configured = new ArrayList<>();
         List<ToolInfo> found = new ArrayList<>();
         List<ToolInfo> available = new ArrayList<>();
@@ -563,7 +568,7 @@ public final class AiToolDetectionService {
             boolean viaShared = status == ToolStatus.CONFIGURED && project.getBasePath() != null
                     && viaSharedFolder(Path.of(project.getBasePath()), tool);
             ToolInfo info = new ToolInfo(tool.name(), status, tool.type(), accepted ? tool.cliId() : null, viaShared,
-                    installsForMachine(version, ownSkills, savedScope, status, tool, atHome));
+                    installsForMachine(version, ownSkills, keepsProject, savedScope, status, tool, atHome));
             switch (status) {
                 case CONFIGURED -> configured.add(info);
                 case DETECTED -> found.add(info);

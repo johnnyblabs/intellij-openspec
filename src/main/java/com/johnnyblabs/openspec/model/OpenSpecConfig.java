@@ -14,8 +14,10 @@ public class OpenSpecConfig {
     private @Nullable SkillsScope skillsScope;
 
     /**
-     * The team's recorded skills scope ({@code skillsScope:}, CLI 2.1+). Only {@code openspec update} writes it, when a
-     * team keeps project skills; the plugin reads it and never writes it, so there is no setter.
+     * The team's recorded skills scope ({@code skillsScope:}, CLI 2.1+). {@code openspec update} writes it when a team
+     * keeps project skills, and from 2.4.1 so does {@code openspec init --scope project} with a tool, which the plugin
+     * runs only for Install into this project. The plugin's own code reads it and never writes it, so there is no
+     * setter.
      */
     public enum SkillsScope {
         PROJECT, GLOBAL;

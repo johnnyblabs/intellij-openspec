@@ -1,0 +1,12 @@
+{
+  "args": [
+    "init",
+    "--tools",
+    "all",
+    "--scope",
+    "project"
+  ],
+  "env": {},
+  "folders": [],
+  "setup": []
+}

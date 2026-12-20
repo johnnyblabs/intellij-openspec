@@ -34,12 +34,23 @@ public final class CliCommands {
     static final String SKILLS_SCOPE = "OPENSPEC_SKILLS_SCOPE";
 
     /**
-     * {@code init --tools <ids> --scope project}: {@code ids} is a comma list, {@code all} or {@code none}. The skills go
-     * into the project, as every release before 2.1 put them. {@code --scope} is dropped below 2.1.0 (2.0 rejects it);
-     * the environment value still reaches a 2.1 binary whose version wasn't detected, and older releases ignore it.
+     * {@code init --tools <ids>} with the project scope given through {@code OPENSPEC_SKILLS_SCOPE} alone:
+     * {@code ids} is a comma list, {@code all} or {@code none}. The skills go into the project on every release from
+     * 2.1.0, as every release before 2.1 put them (2.0 ignores the variable). Without {@code --scope}, CLI 2.4.1 doesn't
+     * record {@code skillsScope: project} in the project's config: only the flag counts as choosing it for the team.
      */
     @OfferedOn
     public static CliArgs initInProject(String tools) {
+        return CliArgs.command("init").flag("--tools", tools).env(SKILLS_SCOPE, "project");
+    }
+
+    /**
+     * {@code init --tools <ids> --scope project}: the user chose to keep the skills in this project. From CLI 2.4.1 a
+     * run that sets up a tool records {@code skillsScope: project} in the project's config and says so. {@code --scope}
+     * is dropped below 2.1.0 (2.0 rejects it), where the environment value, which 2.1+ also reads, is all that's left.
+     */
+    @OfferedOn
+    public static CliArgs initChoosingProjectScope(String tools) {
         return CliArgs.command("init").flag("--tools", tools).optional("--scope", "project").env(SKILLS_SCOPE, "project");
     }
 

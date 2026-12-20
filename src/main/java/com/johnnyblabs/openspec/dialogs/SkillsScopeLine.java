@@ -36,14 +36,19 @@ public final class SkillsScopeLine {
     static final String ON_MACHINE = "Skills: on this machine";
     static final String NOT_INSTALLED = "Skills: not installed";
     static final String CHECKING = "Skills: checking…";
-    static final String RECORDED = " · recorded in openspec/config.yaml";
+    static final String RECORDED = " · recorded in ";
     static final String INSTALL = "Install into this project";
     /** The first release whose init takes a scope. */
     static final String SCOPE_SINCE = "2.1.0";
 
     /** What the background read found. */
     @VisibleForTesting
-    record State(boolean visible, ProjectSkillsScope scope, boolean recordedProject, boolean canInstall) {
+    /** {@code recordedIn}: the config that records {@code skillsScope: project}, as {@code openspec/<file>}, or null. */
+    record State(boolean visible, ProjectSkillsScope scope, @Nullable String recordedIn, boolean canInstall) {
+        boolean recordedProject() {
+            return recordedIn != null;
+        }
+
     }
 
     private final JPanel panel = new JPanel(new BorderLayout(JBUI.scale(8), 0));
@@ -87,7 +92,7 @@ public final class SkillsScopeLine {
     @VisibleForTesting
     void apply(State state) {
         panel.setVisible(state.visible());
-        label.setText(text(state.scope(), state.recordedProject()));
+        label.setText(text(state.scope(), state.recordedIn()));
         if (install != null) install.setVisible(state.canInstall());
     }
 
@@ -101,7 +106,7 @@ public final class SkillsScopeLine {
         CliDetectionService cli = project.getService(CliDetectionService.class);
         String version = cli != null && cli.isAvailable() ? cli.getDetectedVersion() : null;
         String basePath = project.getBasePath();
-        if (basePath == null) return new State(false, ProjectSkillsScope.NONE, false, false);
+        if (basePath == null) return new State(false, ProjectSkillsScope.NONE, null, false);
         Path base = Path.of(basePath);
         com.johnnyblabs.openspec.services.AiToolDetectionService tools =
                 project.getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class);
@@ -110,18 +115,18 @@ public final class SkillsScopeLine {
                 version != null && !CliVersion.atLeast(version, SCOPE_SINCE)
                         ? home.holdsAny(".agents/skills", com.johnnyblabs.openspec.services.AiToolRegistry.skillNames(version))
                         : home.holdsAnyOnMachine(com.johnnyblabs.openspec.services.AiToolRegistry.skillNames(version)));
-        return new State(visible, scope, recordsProjectScope(base, version), canInstall(scope, version));
+        Path config = com.johnnyblabs.openspec.root.RootResolver.configFileOf(base);
+        String recordedIn = recordsProjectScope(base, version) && config != null
+                ? base.relativize(config).toString().replace('\\', '/') : null;
+        return new State(visible, scope, recordedIn, canInstall(scope, version));
     }
 
     /**
-     * Whether {@code openspec/config.yaml} records {@code skillsScope: project}; the only value upstream acts on. Read
-     * as {@code cliVersion} reads the file; with no CLI, as the newest release does.
+     * Whether the project's config ({@code config.yaml}, else {@code config.yml}) records {@code skillsScope: project};
+     * the only value upstream acts on. Read as {@code cliVersion} reads the file; with no CLI, as the newest release does.
      */
     static boolean recordsProjectScope(Path base, @Nullable String cliVersion) {
-        Path config = base.resolve("openspec/config.yaml");
-        if (!Files.isRegularFile(config)) return false;
-        OpenSpecConfig read = ConfigService.load(() -> Files.newInputStream(config), cliVersion).config();
-        return read.getSkillsScope() == OpenSpecConfig.SkillsScope.PROJECT;
+        return com.johnnyblabs.openspec.services.RecordedSkillsScope.recordsProject(base, cliVersion);
     }
 
     /** Scope only exists from 2.x: shown for CLI 2.1+, a 2.x layout, or skills installed for the machine. */
@@ -134,13 +139,14 @@ public final class SkillsScopeLine {
         return scope == ProjectSkillsScope.ON_MACHINE && cliVersion != null && CliVersion.atLeast(cliVersion, SCOPE_SINCE);
     }
 
-    static String text(ProjectSkillsScope scope, boolean recordedProject) {
+    /** The line: where the skills are, and the config that records the project choice ({@code recordedIn}), if any. */
+    static String text(ProjectSkillsScope scope, @Nullable String recordedIn) {
         String where = switch (scope) {
             case IN_PROJECT -> IN_PROJECT;
             case ON_MACHINE -> ON_MACHINE;
             case NONE -> NOT_INSTALLED;
         };
-        return recordedProject ? where + RECORDED : where;
+        return recordedIn != null ? where + RECORDED + recordedIn : where;
     }
 
     @VisibleForTesting

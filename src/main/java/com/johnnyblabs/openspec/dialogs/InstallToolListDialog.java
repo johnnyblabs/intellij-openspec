@@ -31,13 +31,38 @@ public final class InstallToolListDialog extends DialogWrapper {
             + "machine, ticked only for a first-time setup and otherwise marked detected. If the project has no "
             + "<code>openspec/</code> folder yet, init creates it too.</html>";
 
+    /**
+     * Said when the CLI's {@code init --scope project} will record the choice (CLI 2.4.1+): {@code file} is the config
+     * it edits, as {@link com.johnnyblabs.openspec.services.RecordedSkillsScope#installSaves} names it.
+     */
+    static String records(String file) {
+        return "<html>OpenSpec also saves <code>skillsScope: project</code> in <code>" + escape(file) + "</code>, so "
+                + "teammates keep the skills in this project. Commit that file to share the choice; OpenSpec may "
+                + "reformat it.</html>";
+    }
+
+    private static String escape(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    private final @Nullable String savesTo;
+
+    /** The notice's accessible name, for UI tests. */
+    static final String RECORDS_NAME = "Saves skillsScope: project";
+
     /** The label of an unticked detected row, as the CLI's picker marks it. */
     static final String DETECTED = " (detected)";
 
     private final Map<AiTool, JBCheckBox> boxes = new LinkedHashMap<>();
 
     public InstallToolListDialog(Component parent, List<InstallToolTicks.Row> rows) {
+        this(parent, rows, null);
+    }
+
+    /** {@code savesTo}: the config the install records the choice in, or {@code null} when it records nothing. */
+    public InstallToolListDialog(Component parent, List<InstallToolTicks.Row> rows, @Nullable String savesTo) {
         super(parent, false);
+        this.savesTo = savesTo;
         setTitle(TITLE);
         setOKButtonText("Install");
         for (InstallToolTicks.Row row : rows) {
@@ -66,12 +91,24 @@ public final class InstallToolListDialog extends DialogWrapper {
         JPanel panel = new JPanel(new BorderLayout());
         panel.add(explanation, BorderLayout.NORTH);
         panel.add(scroll, BorderLayout.CENTER);
+        if (savesTo != null) {
+            JBLabel saves = new JBLabel(records(savesTo));
+            saves.setForeground(JBColor.GRAY);
+            saves.setBorder(JBUI.Borders.emptyTop(8));
+            saves.getAccessibleContext().setAccessibleName(RECORDS_NAME);
+            panel.add(saves, BorderLayout.SOUTH);
+        }
         panel.setPreferredSize(new Dimension(JBUI.scale(420), JBUI.scale(360)));
         return panel;
     }
 
     private void updateOk() {
         setOKActionEnabled(!ticked().isEmpty());
+    }
+
+    @org.jetbrains.annotations.TestOnly
+    @Nullable String savesToForTest() {
+        return savesTo;
     }
 
     @org.jetbrains.annotations.TestOnly

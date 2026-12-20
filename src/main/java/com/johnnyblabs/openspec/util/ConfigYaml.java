@@ -222,6 +222,48 @@ public final class ConfigYaml {
         return out;
     }
 
+    /** What CLI 2.4.1's {@code rememberProjectSkills} does to a config's {@code skillsScope}. */
+    public enum SkillsScopeEdit {
+        /** It sets {@code skillsScope: project} and rewrites the file. */
+        SAVES,
+        /** The value already reads {@code project}, through an alias too: nothing to write, nothing printed. */
+        ALREADY_PROJECT,
+        /** It refuses: the file isn't a YAML mapping, or the value is anchored or an alias and isn't {@code project}. */
+        REFUSED
+    }
+
+    /**
+     * {@link SkillsScopeEdit} for {@code text}, as {@code project-skills-scope.js} decides it: a document that doesn't
+     * parse, or whose root is neither empty nor a mapping, is refused; a value that reads {@code project} (an alias
+     * resolved) is already saved; any other value with an anchor, or given by alias, is refused; else it saves.
+     */
+    public static SkillsScopeEdit skillsScopeEdit(String text) {
+        Object root;
+        List<Event> events;
+        try {
+            root = load(text, false);
+            events = events(new StringReader(text));
+        } catch (RuntimeException e) {
+            return SkillsScopeEdit.REFUSED;
+        }
+        if (root != null && !(root instanceof java.util.Map)) return SkillsScopeEdit.REFUSED;
+        List<int[]> pairs = rootPairs(events, SKILLS_SCOPE);
+        if (pairs.isEmpty()) return SkillsScopeEdit.SAVES;
+        int at = pairs.get(pairs.size() - 1)[0] + 1;
+        Event value = events.get(at);
+        if (value instanceof AliasEvent alias) {
+            ScalarEvent named = anchored(events, at, alias);
+            return named != null && PROJECT.equals(named.getValue()) ? SkillsScopeEdit.ALREADY_PROJECT
+                    : SkillsScopeEdit.REFUSED;
+        }
+        if (value instanceof ScalarEvent scalar && PROJECT.equals(scalar.getValue())) return SkillsScopeEdit.ALREADY_PROJECT;
+        boolean anchored = value instanceof org.snakeyaml.engine.v2.events.NodeEvent node && node.getAnchor().isPresent();
+        return anchored ? SkillsScopeEdit.REFUSED : SkillsScopeEdit.SAVES;
+    }
+
+    static final String SKILLS_SCOPE = "skillsScope";
+    private static final String PROJECT = "project";
+
     /** The scalar an alias at {@code at} names: the nearest earlier node with that anchor, or null when it isn't one. */
     private static ScalarEvent anchored(List<Event> events, int at, AliasEvent alias) {
         for (int i = at - 1; i >= 0; i--) {

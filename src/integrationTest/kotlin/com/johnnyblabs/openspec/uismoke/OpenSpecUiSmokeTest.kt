@@ -420,6 +420,9 @@ class OpenSpecUiSmokeTest {
 
             val list = ui.x { byTitle("Install Skills into This Project") }
             waitUntil("install list open over the dialog", timeout = 2.minutes) { list.present() }
+            check(list.x { byAccessibleName("Saves skillsScope: project") }.notPresent()) {
+                "CLI 2.1.1's init records no skillsScope, yet the list says it will"
+            }
             val claude = cast(list.x { byAccessibleName("Claude Code (detected)") }.component, AbstractButtonRef::class)
             val install = cast(list.x { byAccessibleName("Install") }.component, AbstractButtonRef::class)
             withContext(OnDispatcher.EDT) {
@@ -445,6 +448,63 @@ class OpenSpecUiSmokeTest {
         check(tree(home.resolve(".agents")) + tree(home.resolve(".claude")) == homeBefore) {
             "cancelling changed the machine's skills"
         }
+    }
+
+    /**
+     * Journey: on CLI 2.4.1, whose `init --scope project` records `skillsScope: project` in the project's config, the
+     * Install list says so and names the file before anything runs. Cancelling leaves the config as it was. The home
+     * folder is a throwaway one (HOME and XDG).
+     */
+    @Test
+    fun installToolListSaysItRecordsTheChoiceOn241() {
+        val cli = cachedCli("2.4.1")
+        val project = Files.createTempDirectory("openspec-ui-smoke-records-")
+        Files.createDirectories(project.resolve("openspec/specs"))
+        val config = project.resolve("openspec/config.yaml")
+        Files.writeString(config, "schema: spec-driven  # team\n")
+        Files.createDirectories(project.resolve(".idea"))
+        Files.writeString(project.resolve(".idea/openspec.xml"), """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <project version="4">
+              <component name="OpenSpecSettings">
+                <option name="cliPath" value="$cli" />
+              </component>
+            </project>
+        """.trimIndent() + "\n")
+        val home = Files.createTempDirectory("openspec-ui-smoke-home-")
+        Files.createDirectories(home.resolve(".agents/skills/openspec-explore"))
+        Files.writeString(home.resolve(".agents/skills/openspec-explore/SKILL.md"), "---\nname: openspec-explore\n---\n")
+        Files.createDirectories(home.resolve(".claude"))
+        val configBefore = Files.readAllBytes(config).toList()
+
+        val context = newContext(project).apply {
+            applyVMOptionsPatch {
+                withEnv("HOME", home.toString())
+                withEnv("XDG_CONFIG_HOME", home.resolve(".config").toString())
+                withEnv("XDG_DATA_HOME", home.resolve(".local/share").toString())
+                withEnv("XDG_STATE_HOME", home.resolve(".local/state").toString())
+                withEnv("OPENSPEC_TELEMETRY", "0")
+            }
+        }
+        context.runIdeWithDriver().useDriverAndCloseIde {
+            waitForIndicators(5.minutes)
+            invokeAction("OpenSpec.ManageTools", now = false)
+            val dialog = ui.x { byTitle("Manage AI Tools") }
+            waitUntil("Manage AI Tools open", timeout = 2.minutes) { dialog.present() }
+            val link = dialog.x { byAccessibleName("Install into this project") }
+            waitUntil("install link shown", timeout = 2.minutes) { link.present() }
+            withContext(OnDispatcher.EDT) { cast(link.component, HyperlinkLabelRef::class).doClick() }
+
+            val list = ui.x { byTitle("Install Skills into This Project") }
+            waitUntil("install list open over the dialog", timeout = 2.minutes) { list.present() }
+            val notice = list.x { byAccessibleName("Saves skillsScope: project") }
+            waitUntil("the list says the install records the choice") { notice.present() }
+            check(notice.hasSubtext("openspec/config.yaml")) { "the notice doesn't name the config it edits" }
+            list.x { byAccessibleName("Cancel") }.click(null)
+            waitUntil("install list closed on cancel") { list.notPresent() }
+            withContext(OnDispatcher.EDT) { cast(dialog.component, WindowRef::class).dispose() }
+        }
+        check(Files.readAllBytes(config).toList() == configBefore) { "cancelling changed openspec/config.yaml" }
     }
 
     /** A CLI release from the capture cache (scripts/install-cli-matrix.py), or a failure saying how to get it. */

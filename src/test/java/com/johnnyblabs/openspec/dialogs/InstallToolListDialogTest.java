@@ -71,6 +71,32 @@ public class InstallToolListDialogTest extends BasePlatformTestCase {
         assertTrue("the explanation says how detected tools are shown", InstallToolListDialog.EXPLANATION.contains("detected"));
     }
 
+    /**
+     * When the install records the team's choice (CLI 2.4.1, InitRecordsContractTest), the list says so and names the
+     * file the CLI edits; when it records nothing, it says nothing.
+     */
+    public void testTheListSaysWhenTheInstallRecordsTheChoice() {
+        List<InstallToolTicks.Row> rows = List.of(new InstallToolTicks.Row(AiToolRegistry.byId("claude"), true, true));
+        InstallToolListDialog saving = new InstallToolListDialog(new JPanel(), rows, "openspec/config.yml");
+        Disposer.register(getTestRootDisposable(), saving.getDisposable());
+        List<String> notices = recordsNotices(saving);
+        assertEquals(List.of(InstallToolListDialog.records("openspec/config.yml")), notices);
+        assertTrue(notices.get(0).contains("<code>skillsScope: project</code>"));
+        assertTrue(notices.get(0).contains("<code>openspec/config.yml</code>"));
+        assertTrue(notices.get(0).contains("Commit that file"));
+        assertTrue(notices.get(0).contains("reformat"));
+
+        assertEquals(List.of(), recordsNotices(open(rows)));
+        assertTrue(InstallToolListDialog.records("a<b>").contains("a&lt;b&gt;"));
+    }
+
+    private static List<String> recordsNotices(InstallToolListDialog dialog) {
+        return com.intellij.util.ui.UIUtil.findComponentsOfType(dialog.createCenterPanel(),
+                        com.intellij.ui.components.JBLabel.class).stream()
+                .filter(l -> InstallToolListDialog.RECORDS_NAME.equals(l.getAccessibleContext().getAccessibleName()))
+                .map(com.intellij.ui.components.JBLabel::getText).toList();
+    }
+
     /** The install's list follows the CLI's picker, which has no preferred tool: Settings' choice isn't read. */
     public void testTheListDoesNotReadThePreferredTool() throws Exception {
         String source = Files.readString(Path.of("src/main/java/com/johnnyblabs/openspec/dialogs/ManageAiToolsDialog.java"));
@@ -103,6 +129,10 @@ public class InstallToolListDialogTest extends BasePlatformTestCase {
         assertTrue(cancel > 0);
         assertTrue(body.indexOf("runCliAction(installArgs(list.ticked())") > cancel);
         assertEquals("one run, after confirming", 1, body.split("runCliAction\\(", -1).length - 1);
-        assertTrue("the list opens over Manage AI Tools", body.contains("new InstallToolListDialog(parent, rows)"));
+        assertTrue("the list opens over Manage AI Tools", body.contains("new InstallToolListDialog(parent, rows, savesTo)"));
+        assertTrue("it says what the detected CLI will record, read off the UI thread",
+                body.contains("String savesTo = com.johnnyblabs.openspec.services.RecordedSkillsScope.installSaves(\n"
+                        + "                    java.nio.file.Path.of(basePath), version);"));
+        assertTrue(body.indexOf("String savesTo") < body.indexOf("invokeLater"));
     }
 }

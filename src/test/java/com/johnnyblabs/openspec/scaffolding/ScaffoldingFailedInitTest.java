@@ -101,7 +101,8 @@ public class ScaffoldingFailedInitTest extends HeavyPlatformTestCase {
         assertEquals("the CLI's config is kept, not replaced", "schema: spec-driven\n# written by the CLI\n",
                 Files.readString(base.resolve("openspec/config.yaml")));
         assertEquals("the wizard's init with no tool detected, as InitNoToolsContractTest captured it",
-                List.of("init", "--tools", "none", "--scope", "project"), sent.get().resolve("2.1.0").argv());
+                List.of("init", "--tools", "none"), sent.get().resolve("2.1.0").argv());
+        assertEquals("the project scope through the environment", "project", sent.get().env().get("OPENSPEC_SKILLS_SCOPE"));
         assertEquals(1, raised.size());
         String content = raised.getFirst().getContent();
         assertTrue(content, content.contains(FailedInitNoticeContractTest.reasonLine(noGit)));

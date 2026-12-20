@@ -14,11 +14,19 @@ Writes, for each release in RELEASES (2.1.0, 2.1.1, 2.2.0, 2.3.0, 2.4.0 and 2.4.
                                                             (scripts/capture-machine-homes.py turns these into the
                                                             plugin's machine-tool-markers.txt)
 
+    fixtures/cli/<v>/skills-scope/tools-none-env/           Initialize's no-tools init: `init --tools none` with the
+                                                            scope through OPENSPEC_SKILLS_SCOPE only
+    fixtures/cli/<v>/init-records/<case>/                   (2.4.0 and 2.4.1) whether an init records skillsScope in the
+                                                            project config and what it prints: args.json, config-before.*,
+                                                            config-after.*, init.{stdout,stderr,exit}, layout.json
+
 2.0.0 gets only env-ignored/: an init with OPENSPEC_SKILLS_SCOPE=project, which must match one without it.
 Every run uses a throwaway HOME (scripts/lib/openspec_capture.py); 2.1.0 needs git and the network.
 
     python3 scripts/capture-skills-scope.py            # all releases
     CAPTURE_VERSIONS=2.1.1 python3 scripts/capture-skills-scope.py
+    CAPTURE_GROUPS=init-records CAPTURE_VERSIONS=2.4.0,2.4.1 python3 scripts/capture-skills-scope.py
+    CAPTURE_GROUPS=init-env python3 scripts/capture-skills-scope.py   # skills-scope/tools-none-env/ on 2.1.0+
 """
 import json
 import os
@@ -342,11 +350,164 @@ def capture_setup_notes(version, tmp):
     write_fixture(FIXTURES / version / "setup-notes.json", json.dumps(out, indent=2, sort_keys=True) + "\n")
 
 
+RECORD_RELEASES = ["2.4.0", "2.4.1"]
+SCOPE_PROJECT = ["init", "--tools", "claude", "--scope", "project"]
+PLAIN = ["init", "--tools", "claude"]
+
+# (case, config files before the run, extra folders under openspec/, init arguments, environment, setup)
+# setup: "machine" puts OpenSpec skills on the machine first; "global-config" saves skillsScope: global in the
+# CLI's global config; "store" registers the store "demo"; "read-only" makes the config unwritable; "home" runs in
+# the home folder; "outside-link" makes config.yaml a link to a file beside the project, outside it; "under-pointer"
+# puts the project, with no openspec/ of its own, inside a folder whose config points to the store.
+RECORD_CASES = [
+    ("scope-project", {}, [], SCOPE_PROJECT, {}, []),
+    ("tools-none", {}, [], ["init", "--tools", "none", "--scope", "project"], {}, []),
+    ("tools-all", {}, [], ["init", "--tools", "all", "--scope", "project"], {}, []),
+    ("no-scope", {}, [], PLAIN, {}, []),
+    ("env-project", {}, [], PLAIN, {"OPENSPEC_SKILLS_SCOPE": "project"}, []),
+    ("env-project+machine-skills", {}, [], PLAIN, {"OPENSPEC_SKILLS_SCOPE": "project"}, ["machine"]),
+    ("comments", {"config.yaml": "# team config\nschema: spec-driven  # ours\n"}, [], SCOPE_PROJECT, {}, []),
+    ("already", {"config.yaml": "schema: spec-driven\nskillsScope: project\n"}, [], SCOPE_PROJECT, {}, []),
+    ("alias-project", {"config.yaml": "schema: spec-driven\nx: &a project\nskillsScope: *a\n"}, [],
+     SCOPE_PROJECT, {}, []),
+    ("anchored-project", {"config.yaml": "schema: spec-driven\nskillsScope: &a project\ny: *a\n"}, [],
+     SCOPE_PROJECT, {}, []),
+    ("anchor-global", {"config.yaml": "schema: spec-driven\nskillsScope: &a global\ny: *a\n"}, [],
+     SCOPE_PROJECT, {}, []),
+    ("value-global", {"config.yaml": "schema: spec-driven\nskillsScope: global\n"}, [], SCOPE_PROJECT, {}, []),
+    ("value-team", {"config.yaml": "schema: spec-driven\nskillsScope: team\n"}, [], SCOPE_PROJECT, {}, []),
+    ("config-yml", {"config.yml": "schema: spec-driven\n"}, [], SCOPE_PROJECT, {}, []),
+    ("both-yaml-yml", {"config.yaml": "schema: spec-driven\n", "config.yml": "schema: spec-driven\n"}, [],
+     SCOPE_PROJECT, {}, []),
+    ("read-only", {"config.yaml": "schema: spec-driven\n"}, [], SCOPE_PROJECT, {}, ["read-only"]),
+    ("list-root", {"config.yaml": "- schema\n- spec-driven\n"}, [], SCOPE_PROJECT, {}, []),
+    ("nested-key", {"config.yaml": "schema: spec-driven\nnested:\n  skillsScope: project\n"}, [], SCOPE_PROJECT, {}, []),
+    ("value-capitalised", {"config.yaml": "schema: spec-driven\nskillsScope: Project\n"}, [], SCOPE_PROJECT, {}, []),
+    ("value-quoted", {"config.yaml": "schema: spec-driven\nskillsScope: 'project'\n"}, [], SCOPE_PROJECT, {}, []),
+    ("anchored-list", {"config.yaml": "schema: spec-driven\nskillsScope: &a [x]\ny: *a\n"}, [], SCOPE_PROJECT, {}, []),
+    ("duplicate-key", {"config.yaml": "schema: spec-driven\nskillsScope: global\nskillsScope: global\n"}, [],
+     SCOPE_PROJECT, {}, []),
+    ("bom", {"config.yaml": "\ufeffschema: spec-driven\n"}, [], SCOPE_PROJECT, {}, []),
+    ("outside-link", {"config.yaml": "schema: spec-driven\n"}, [], SCOPE_PROJECT, {}, ["outside-link"]),
+    ("under-pointer", {}, [], SCOPE_PROJECT, {}, ["store", "under-pointer"]),
+    ("under-pointer+specs", {}, [], SCOPE_PROJECT, {}, ["store", "under-pointer", "around-specs"]),
+    ("store-pointer", {"config.yaml": "schema: spec-driven\nstore: demo\n"}, [], SCOPE_PROJECT, {}, ["store"]),
+    ("store-pointer+specs", {"config.yaml": "schema: spec-driven\nstore: demo\n"}, ["specs"], SCOPE_PROJECT, {},
+     ["store"]),
+    # A plain init against a recorded project setting: 2.4.1 follows it, 2.4.0 doesn't read it.
+    ("saved-project+machine-skills", {"config.yaml": "schema: spec-driven\nskillsScope: project\n"}, [], PLAIN,
+     {}, ["machine"]),
+    ("saved-project+env-global", {"config.yaml": "schema: spec-driven\nskillsScope: project\n"}, [], PLAIN,
+     {"OPENSPEC_SKILLS_SCOPE": "global"}, []),
+    ("saved-project+global-config", {"config.yaml": "schema: spec-driven\nskillsScope: project\n"}, [], PLAIN,
+     {}, ["global-config"]),
+    ("saved-yml+machine-skills", {"config.yml": "schema: spec-driven\nskillsScope: project\n"}, [], PLAIN, {},
+     ["machine"]),
+    ("saved-project+home", {"config.yaml": "schema: spec-driven\nskillsScope: project\n"}, [], PLAIN, {},
+     ["home"]),
+]
+
+
+def capture_init_env(version, tmp):
+    """Initialize's no-tools init as the plugin sends it: `init --tools none` with OPENSPEC_SKILLS_SCOPE=project."""
+    project, home = fresh(tmp, "tools-none-env")
+    result = run(version, project, home, ["init", "--tools", "none"], {"OPENSPEC_SKILLS_SCOPE": "project"})
+    write_fixture(FIXTURES / version / "skills-scope/tools-none-env/exit", f"{result.returncode}\n")
+    write_layout(version, "tools-none-env", project, home)
+    config = project / "openspec/config.yaml"
+    if not config.is_file():
+        sys.exit(f"{version}: init --tools none wrote no openspec/config.yaml")
+    write_fixture(FIXTURES / version / "skills-scope/tools-none-env/config.yaml", config.read_text())
+
+
+def capture_init_records(version, tmp):
+    out = FIXTURES / version / "init-records"
+    names = []
+    for case, configs, folders, args, extra, setup in RECORD_CASES:
+        project, home = fresh(tmp, f"records-{case}")
+        if "machine" in setup:
+            seed = Path(tmp) / f"records-{case}" / "seed"
+            seed.mkdir()
+            ok(run(version, seed, home, ["init", "--tools", "claude", "--scope", "global"]), f"{case}: machine seed")
+        if "global-config" in setup:
+            (home / ".config/openspec").mkdir(parents=True, exist_ok=True)
+            (home / ".config/openspec/config.json").write_text('{"skillsScope": "global"}\n')
+        if "store" in setup:
+            ok(run(version, home, home, ["store", "setup", "demo", "--path", str(home / "stores/demo"),
+                                         "--no-init-git", "--json"]), f"{case}: store setup")
+        if "home" in setup:
+            project = home
+        spec_dir = project / "openspec"
+        for name, text in configs.items():
+            spec_dir.mkdir(parents=True, exist_ok=True)
+            if "outside-link" in setup:
+                outside = project.parent / "outside.yaml"
+                outside.write_text(text)
+                (spec_dir / name).symlink_to(outside)
+            else:
+                (spec_dir / name).write_text(text)
+        if "under-pointer" in setup:
+            (project.parent / "openspec").mkdir()
+            (project.parent / "openspec/config.yaml").write_text("schema: spec-driven\nstore: demo\n")
+            if "around-specs" in setup:
+                (project.parent / "openspec/specs").mkdir()
+        for folder in folders:
+            (spec_dir / folder).mkdir(parents=True)
+        if "read-only" in setup:
+            (spec_dir / "config.yaml").chmod(0o444)
+        result = run(version, project, home, args, extra)
+        base = out / case
+        doc = {"args": args, "env": extra, "setup": setup, "folders": folders}
+        write_fixture(base / "args.json", json.dumps(doc, indent=2, sort_keys=True) + "\n")
+        for name in ("config.yaml", "config.yml"):
+            if name in configs:
+                write_fixture(base / f"before-{name}", configs[name])
+            if (spec_dir / name).is_file():
+                write_fixture(base / f"after-{name}", (spec_dir / name).read_text())
+        if "outside-link" in setup:
+            write_fixture(base / "after-outside.yaml", (project.parent / "outside.yaml").read_text())
+        def clean(text):
+            # The folder around the project (a pointer repo, a linked config's target) isn't one sanitize knows.
+            for around in {str(project.parent), str(project.parent.resolve())}:
+                if project != home:
+                    text = text.replace(around + os.sep + project.name, str(project)).replace(around, "/fixture/around")
+            return sanitize(text, None if project == home else project, home)
+
+        write_fixture(base / "init.stdout", clean(result.stdout))
+        write_fixture(base / "init.stderr", clean(result.stderr))
+        write_fixture(base / "init.exit", f"{result.returncode}\n")
+        if "home" in setup:
+            files, _ = snapshot(home, skip=("openspec", ".config", ".local", ".cache", ".npm",
+                                            ".agents/.skill-lock.json"), content=recorded)
+            text = sanitize(json.dumps({"project": {}, "home": files}, indent=2, sort_keys=True) + "\n", None, home)
+        else:
+            if "machine" in setup:
+                shutil.rmtree(Path(tmp) / f"records-{case}" / "seed")
+            text = sanitize(json.dumps(layout(project, home), indent=2, sort_keys=True) + "\n", project, home)
+        write_fixture(base / "layout.json", text)
+        if "read-only" in setup:
+            (spec_dir / "config.yaml").chmod(0o644)
+        names.append(case)
+    write_fixture(out / "cases.txt", "\n".join(names) + "\n")
+
+
 def main():
     wanted = os.environ.get("CAPTURE_VERSIONS")
     versions = [v for v in RELEASES if not wanted or v in wanted.split(",")]
     if "2.1.0" in versions:
         require_git_and_network()
+    groups = os.environ.get("CAPTURE_GROUPS")
+    if groups:
+        for version in versions:
+            if "init-env" in groups.split(",") and key(version) >= key("2.1.0"):
+                print(version, "(init-env)")
+                with tempfile.TemporaryDirectory() as tmp:
+                    capture_init_env(version, tmp)
+            if "init-records" in groups.split(",") and version in RECORD_RELEASES:
+                print(version, "(init-records)")
+                with tempfile.TemporaryDirectory() as tmp:
+                    capture_init_records(version, tmp)
+        return
     for version in [v for v in NOTE_RELEASES if not wanted or v in wanted.split(",")]:
         print(version, "(setup notes)")
         with tempfile.TemporaryDirectory() as tmp:
@@ -358,6 +519,9 @@ def main():
                 capture_21(version, tmp)
                 capture_markers(version, tmp)
                 capture_setup_notes(version, tmp)
+                capture_init_env(version, tmp)
+                if version in RECORD_RELEASES:
+                    capture_init_records(version, tmp)
             else:
                 capture_20(tmp)
 

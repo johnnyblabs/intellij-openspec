@@ -122,11 +122,11 @@ public final class OpenSpecNotifier {
     }
 
     /**
-     * Opens a project's {@code config.yaml} with the caret on a top-level {@code key}, found in the file as it is when
-     * the action runs.
+     * Opens a project's {@code config.yaml} (or {@code config.yml}, named in the label) with the caret on a top-level
+     * {@code key}, found in the file as it is when the action runs.
      */
     public static NotificationAction openConfigKeyAction(@NotNull java.nio.file.Path config, @NotNull String key) {
-        return new NotificationAction("Open config.yaml") {
+        return new NotificationAction("Open " + config.getFileName()) {
             @Override
             public void actionPerformed(@NotNull AnActionEvent e, @NotNull Notification notification) {
                 Project project = e.getProject();

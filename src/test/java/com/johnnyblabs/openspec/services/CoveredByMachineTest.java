@@ -11,7 +11,7 @@ class CoveredByMachineTest {
     private static final AiToolRegistry.AiTool CLAUDE = AiToolRegistry.byId("claude");
 
     private static boolean forMachine(String version, boolean ownSkills, String saved, ToolStatus status, AiToolRegistry.AiTool tool) {
-        return AiToolDetectionService.installsForMachine(version, ownSkills, saved, status, tool, false);
+        return AiToolDetectionService.installsForMachine(version, ownSkills, false, saved, status, tool, false);
     }
 
     @Test
@@ -26,6 +26,14 @@ class CoveredByMachineTest {
         assertTrue(forMachine("2.2.0", false, " ", ToolStatus.DETECTED, CLAUDE), "a blank one is none");
         assertFalse(forMachine("2.2.0", false, null, ToolStatus.CONFIGURED, CLAUDE));
         assertFalse(forMachine("2.2.0", false, null, ToolStatus.DETECTED, AiToolRegistry.byId("eve")), "no global support");
+    }
+
+    /** A recorded project choice (keepsProjectSkills, 2.4.1) beats a saved global scope and the machine's skills. */
+    @Test
+    void aRecordedProjectChoiceKeepsTheProject() {
+        assertFalse(AiToolDetectionService.installsForMachine("2.4.1", false, true, "global", ToolStatus.DETECTED, CLAUDE, false));
+        assertFalse(AiToolDetectionService.installsForMachine("2.4.1", false, true, null, ToolStatus.DETECTED, CLAUDE, false));
+        assertTrue(AiToolDetectionService.installsForMachine("2.4.1", false, false, "global", ToolStatus.DETECTED, CLAUDE, false));
     }
 
     @Test

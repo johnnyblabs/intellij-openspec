@@ -1,0 +1,10 @@
+{
+  "args": [
+    "init",
+    "--tools",
+    "claude"
+  ],
+  "env": {},
+  "folders": [],
+  "setup": []
+}

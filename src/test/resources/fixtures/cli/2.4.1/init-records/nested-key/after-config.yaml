@@ -1,0 +1,4 @@
+schema: spec-driven
+nested:
+  skillsScope: project
+skillsScope: project

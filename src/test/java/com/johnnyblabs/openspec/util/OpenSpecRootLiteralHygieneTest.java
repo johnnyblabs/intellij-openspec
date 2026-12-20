@@ -45,8 +45,8 @@ class OpenSpecRootLiteralHygieneTest {
                     "init writes the project's own openspec/"),
             entry("com/johnnyblabs/openspec/scaffolding/ScaffoldingService.java:\"openspec\"",
                     "init writes the project's own openspec/"),
-            entry("com/johnnyblabs/openspec/dialogs/SkillsScopeLine.java:\"openspec/config.yaml\"",
-                    "skillsScope is read from the project's own config, as upstream's init does"),
+            entry("com/johnnyblabs/openspec/services/RecordedSkillsScope.java:\"openspec/config.yaml\"",
+                    "the file init creates and names when the project has no config (rememberProjectSkills)"),
             entry("com/johnnyblabs/openspec/services/ReleasedSkillFingerprints.java:"
                     + "\"/openspec/released-skill-fingerprints.txt\"", "a bundled resource"),
             entry("com/johnnyblabs/openspec/services/ReleasedSkillFingerprints.java:"

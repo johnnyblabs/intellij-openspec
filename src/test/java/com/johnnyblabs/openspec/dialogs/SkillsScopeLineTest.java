@@ -76,6 +76,18 @@ public class SkillsScopeLineTest extends HeavyPlatformTestCase {
         assertFalse(SkillsScopeLine.recordsProjectScope(base, "2.2.0"));
     }
 
+    /** The CLI reads {@code config.yml} when there's no {@code config.yaml} ({@code resolveConfigFilePath}). */
+    public void testTheRecordedScopeIsReadFromConfigYml() throws Exception {
+        Path yml = base.resolve("openspec/config.yml");
+        Files.createDirectories(yml.getParent());
+        Files.writeString(yml, "schema: spec-driven\nskillsScope: project\n");
+        assertTrue(SkillsScopeLine.recordsProjectScope(base, "2.4.1"));
+        assertEquals("Skills: in this project · recorded in openspec/config.yml",
+                SkillsScopeLine.text(ProjectSkillsScope.IN_PROJECT, "openspec/config.yml"));
+        Files.writeString(base.resolve("openspec/config.yaml"), "schema: spec-driven\n");
+        assertFalse("config.yaml wins", SkillsScopeLine.recordsProjectScope(base, "2.4.1"));
+    }
+
     /** The line reads the recorded scope as the detected CLI reads the config. */
     public void testTheLineReadsTheRecordedScopeAsTheDetectedCli() throws Exception {
         Path config = base.resolve("openspec/config.yaml");

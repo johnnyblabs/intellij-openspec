@@ -69,6 +69,40 @@ public class ManageAiToolsSetUpNoticeTest extends BasePlatformTestCase {
         assertTrue(actionTexts(last()).isEmpty());
     }
 
+    /**
+     * Install shows the line CLI 2.4.1 printed about the team's choice (init-records on 2.4.1): a save, with an action
+     * that opens the file it named; a refusal or a store skip as a warning with no action.
+     */
+    public void testInstallShowsTheCliLineAboutTheChoice() throws Exception {
+        java.nio.file.Path cases = com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve("2.4.1/init-records");
+        String title = "Installing skills into this project";
+        var saved = com.johnnyblabs.openspec.services.InitScopeReport.from(
+                java.nio.file.Files.readString(cases.resolve("config-yml/init.stdout")));
+        ManageAiToolsDialog.notifySucceeded(getProject(), title, null, false, true, null, saved);
+        assertEquals(title + " \u2014 done. " + saved.text(), last().getContent());
+        assertEquals(com.intellij.notification.NotificationType.INFORMATION, last().getType());
+        assertEquals("the action names the file the CLI edited", List.of("Open config.yml"), actionTexts(last()));
+
+        for (String refused : List.of("read-only", "anchor-global", "store-pointer")) {
+            var report = com.johnnyblabs.openspec.services.InitScopeReport.from(
+                    java.nio.file.Files.readString(cases.resolve(refused + "/init.stdout")));
+            ManageAiToolsDialog.notifySucceeded(getProject(), title, null, false, true, null, report);
+            assertEquals(refused, title + " \u2014 done. " + report.text(), last().getContent());
+            assertEquals(refused, com.intellij.notification.NotificationType.WARNING, last().getType());
+            assertTrue(refused, actionTexts(last()).isEmpty());
+        }
+
+        ManageAiToolsDialog.notifySucceeded(getProject(), title, null, false, true, null, null);
+        assertEquals("nothing printed, nothing added", title + " \u2014 done", last().getContent());
+    }
+
+    /** Only the install reads the report: a tool's set-up notice keeps its own wording. */
+    public void testTheRunReadsTheReportForTheInstallOnly() throws Exception {
+        String source = java.nio.file.Files.readString(ModalityCallScanner.mainSource("dialogs/ManageAiToolsDialog.java"));
+        assertTrue(source.contains("report = setUpTool == null\n                                ? com.johnnyblabs.openspec.services.InitScopeReport.from(result.stdout()) : null;"));
+        assertTrue(source.contains("notifySucceeded(project, title, setUpTool, directApiConfigured(), twoX, note, report);"));
+    }
+
     /** Add and Configure set a tool up, so they pass its name; Update covers every tool, so it doesn't. */
     public void testAddAndConfigurePassTheToolSoTheyGetTheSetUpNotice() throws Exception {
         String source = java.nio.file.Files.readString(ModalityCallScanner.mainSource("dialogs/ManageAiToolsDialog.java"));

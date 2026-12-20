@@ -1,0 +1,15 @@
+{
+  "args": [
+    "init",
+    "--tools",
+    "claude",
+    "--scope",
+    "project"
+  ],
+  "env": {},
+  "folders": [],
+  "setup": [
+    "store",
+    "under-pointer"
+  ]
+}

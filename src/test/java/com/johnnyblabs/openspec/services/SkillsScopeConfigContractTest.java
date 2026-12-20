@@ -91,7 +91,18 @@ class SkillsScopeConfigContractTest {
         // Writing the key means emitting `skillsScope:` from a string literal; comments may name it.
         java.util.regex.Pattern written = java.util.regex.Pattern.compile("\"[^\"\\n]*skillsScope\\s*:");
         assertTrue(written.matcher("String s = \"skillsScope: project\\n\";").find(), "positive control for the pattern");
+        // Text that only shows or reads the CLI's words, never written to a config: each names why, and must still
+        // mention the key, so a stale exemption fails.
+        java.util.Map<Path, String> displays = java.util.Map.of(
+                Path.of("src/main/java/com/johnnyblabs/openspec/dialogs/InstallToolListDialog.java"),
+                "the Install list's notice says what CLI 2.4.1's init will record",
+                Path.of("src/main/java/com/johnnyblabs/openspec/services/InitScopeReport.java"),
+                "matches the line CLI 2.4.1's init prints after it records the choice");
+        for (Path display : displays.keySet()) {
+            assertTrue(written.matcher(Files.readString(display)).find(), "stale exemption: " + display);
+        }
         for (Path p : mentions) {
+            if (displays.containsKey(p)) continue;
             assertFalse(written.matcher(Files.readString(p)).find(), p + " writes or templates skillsScope");
         }
         String builtIn = Files.readString(Path.of("src/main/java/com/johnnyblabs/openspec/scaffolding/ScaffoldingService.java"));

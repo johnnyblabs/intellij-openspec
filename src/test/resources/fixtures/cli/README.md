@@ -1029,6 +1029,32 @@ From `scripts/capture-skills-scope.py`, on 2.1.0 and 2.1.1 (2.0.0 has only `env-
 - **`setup-notes.json`** (2.1.0, 2.1.1, and 1.17.0 for Hermes only): the `Setup required for <tool>: <note>` lines `init` printed for Hermes and GSD, with `--scope project` and with the default scope. On 2.1, Hermes, which isn't a universal-folder tool, gets no note when the skills went to the machine; GSD gets one either way.
 - **`machine-markers.json`:** every path the `skills` installer (its version recorded) checks to call a tool installed on this machine, probed by patching `fs.existsSync` in a fresh `node` under an empty home. Each `home`, `configHome` or `cwd` (project) path is then created alone (after its parent folder) and recorded with the agents it adds and the OpenSpec tools those map to; the `agent` path also needs an `eve` dependency in `package.json` (`requiresDependency`). `absolute` paths are recorded but not tickable. `scripts/capture-machine-homes.py` ships the `cwd` ones as `project` and `projectDependency:<name>` markers. `skipped` lists the tools that map to the `universal` agent, which the CLI's picker never ticks from the machine.
 
+### `init-records/`: when `init` records the team's skills choice (2.4.0, 2.4.1)
+
+From `scripts/capture-skills-scope.py` (`CAPTURE_GROUPS=init-records CAPTURE_VERSIONS=2.4.0,2.4.1`). Each case runs one `init` in a fresh project and `HOME`. It records:
+- `args.json`: the arguments, the environment and the setup;
+- `before-<config>` and `after-<config>`: the configs before and after the run;
+- `init.{stdout,stderr,exit}`;
+- `layout.json`: where the skills went.
+
+`cases.txt` lists the cases.
+
+- **Recording (`init --scope project --tools claude`):**
+  - 2.4.1 saves `skillsScope: project` and prints `Saved "skillsScope: project". Commit <file> to share this choice with your team.`. It does this with no config (`scope-project`), with comments (`comments`: reformatted, `  #` becomes ` #`), over `global` or an unknown value, into `config.yml` (`config-yml`), and into `config.yaml` when both exist. It also saves `--tools all`.
+  - It stays silent when the value already reads `project`: `already`, an alias to `project` (`alias-project`), and an anchored `project` (`anchored-project`).
+  - It also saves over `Project` in capitals (`value-capitalised`), beside a nested `skillsScope` (`nested-key`), and into a config that starts with a BOM (`bom`). A quoted `'project'` counts as already saved (`value-quoted`).
+  - It prints `Could not save …` for an anchored `global` (`anchor-global`) or list (`anchored-list`), a read-only config (`read-only`), a list root (`list-root`: "The config must be a valid YAML mapping."), and a config linked to a file outside the project (`outside-link`: "Path is outside the allowed directory").
+  - `init` fails before any save, on both releases, for duplicate keys (`duplicate-key`: the config can't be read as YAML), and for a project with no `openspec/` inside a folder whose config points to a store (`under-pointer`). With `specs/` beside that pointer, the CLI doesn't follow it and 2.4.1 saves (`under-pointer+specs`). These outputs name the surrounding folder `/fixture/around`.
+  - It prints `Skipped saving …` for a store pointer from an `openspec/` with no planning folder (`store-pointer`). With `specs/` beside the pointer it saves (`store-pointer+specs`).
+  - 2.4.0 records nothing in any of these cases.
+- **Not recording:** `tools-none`, `no-scope`, and the scope given only through `OPENSPEC_SKILLS_SCOPE=project` (`env-project`, and `env-project+machine-skills`). The skills go into the project in both `env-project` cases, on both releases.
+- **Following:** a plain `init --tools claude` against a recorded `skillsScope: project`, with the machine's skills, a saved `global` in the environment or the global config, or `config.yml`. 2.4.1 installs into the project. 2.4.0 installs for the machine.
+- **The home folder:** `saved-project+home` runs in the home folder. 2.4.0 refuses there. 2.4.1 installs into it.
+
+`InitRecordsContractTest` replays them.
+
+`skills-scope/tools-none-env/` (2.1.0 to 2.4.1) holds Initialize's no-tools command as the plugin sends it: `init --tools none` with `OPENSPEC_SKILLS_SCOPE=project` and no `--scope`. It exits 0, writes no skills anywhere, and leaves a `config.yaml` with no `skillsScope`. `InitNoToolsContractTest` replays it, along with `env-project/`, the same command with a tool.
+
 ### `install-picker/`: what `init`'s tool picker selects (2.1.0, 2.1.1, 2.2.0, 2.3.0)
 
 From `scripts/capture-install-picker.py`. Each case builds a project and an isolated `HOME`, then runs `openspec init --scope project` with no `--tools` in a pseudo-terminal, without `CI` or `OPEN_SPEC_INTERACTIVE=0`, presses Enter on the welcome screen, reads the picker's first screen and cancels with Ctrl-C. `<case>/layout.json` is the project and `HOME` before the run (the `openspec/` tree left out; `picker.json`'s `openspecDir` says whether it was a folder). `<case>/picker.json` holds the CLI version, the header's tool count, the `Selected:` line and the first page's rows (name, tick, label). Every case has a `.cursor` folder and Codex on the machine. The ten cases:
