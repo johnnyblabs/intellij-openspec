@@ -91,7 +91,7 @@ class ApplyStateContractTest {
     void aGlobOfTrackedFilesIsReadFrom1140() {
         // Before 1.14.0 the CLI reads `tracks` as one path, so a glob matches no file and the change is blocked.
         List<String> captured = FixtureVersions.versionsWith("lifecycle-apply/tracks-glob-all-done",
-                List.of("1.3.0", "1.8.0", "1.14.0", "2.1.1", "2.2.0", "2.3.0"));
+                List.of("1.3.0", "1.8.0", "1.14.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"));
         for (String version : FixtureVersions.below(captured, "1.14.0")) {
             assertEquals(ApplyState.State.BLOCKED, state(version, "tracks-glob-all-done"), version);
         }

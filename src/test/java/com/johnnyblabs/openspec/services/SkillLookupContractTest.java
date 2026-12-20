@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class SkillLookupContractTest {
 
     static final List<String> RELEASES = FixtureVersions.versionsWith("skill-lookup/cases.json", List.of("1.6.0", "1.7.0", "1.8.0",
-            "1.10.0", "1.11.0", "1.14.0", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0"));
+            "1.10.0", "1.11.0", "1.14.0", "1.17.0", "2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"));
     /** The captured cases per release: an exact guard, so a re-capture that loses cases fails. */
     static final Map<String, Integer> CASES = Map.ofEntries(Map.entry("1.6.0", 92), Map.entry("1.7.0", 103),
             Map.entry("1.8.0", 261), Map.entry("1.10.0", 271), Map.entry("1.11.0", 271), Map.entry("1.14.0", 340),

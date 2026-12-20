@@ -24,7 +24,7 @@ class WorkflowInvocationLeftoverContractTest {
 
     private static final Path CLI = Path.of("src/test/resources/fixtures/cli");
     /** The releases that captured the leftover-commands setup (no 2.1.x capture exists). */
-    static final List<String> RELEASES = FixtureVersions.versionsWith("leftover-commands", List.of("2.0.0", "2.2.0", "2.3.0"));
+    static final List<String> RELEASES = FixtureVersions.versionsWith("leftover-commands", List.of("2.0.0", "2.2.0", "2.3.0", "2.4.0", "2.4.1"));
 
     @TempDir Path root;
 

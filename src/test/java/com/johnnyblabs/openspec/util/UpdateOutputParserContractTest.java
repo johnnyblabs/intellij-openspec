@@ -284,7 +284,7 @@ class UpdateOutputParserContractTest {
         }
 
         private static final List<String> RELEASES = FixtureVersions.versionsWith("update-migration/edited/applied.txt",
-                List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0"));
+                List.of("2.0.0", "2.1.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"));
         private static final String MOVE = "Move anything worth keeping into the skill, then delete by hand.";
 
         @Test

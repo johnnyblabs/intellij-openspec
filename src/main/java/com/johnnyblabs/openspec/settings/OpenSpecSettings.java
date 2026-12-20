@@ -253,7 +253,7 @@ public final class OpenSpecSettings implements PersistentStateComponent<OpenSpec
          */
         public String versionOverride = "";
         public String cliPath = "";
-        /** Workflow profile preset: {@code "core"}, {@code "custom"}, or {@code ""} (CLI default). See {@link OpenSpecSettings#getProfile()}. */
+        /** Workflow profile: {@code "core"}, {@code "custom"}, or {@code ""} (CLI default). See {@link OpenSpecSettings#getProfile()}. */
         public String profile = "";
         public boolean autoRefresh = true;
         /**

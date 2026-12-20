@@ -1,7 +1,7 @@
 ## 1. Captures
 
 - [ ] 1.1 Compare 2.4.1 with 2.3.0 by running both from the capture cache, every capture family included; record each difference and where the plugin follows it (design Context)
-- [ ] 1.2 Add `*-from-2.3.0` update cases (unedited and edited shared skill, router) to `capture-update-migration-fixtures.py` and capture them on 2.4.0 and 2.4.1
+- [ ] 1.2 Add `*-from-2.3.0` update cases (unedited, edited shared skill, edited router `SKILL.md` and `answers.md`) on 2.4.0 and 2.4.1, and `*-from-2.4.0` cases (unedited, edited shared skill) on 2.4.1
 - [ ] 1.3 `released-skill-fingerprints.txt` from 2.4.1, and every capture script that captures each release covers 2.4.1
 
 ## 2. Code and guards
@@ -9,8 +9,8 @@
 - [ ] 2.1 `openspecTargetVersion=2.4.1`
 - [ ] 2.2 2.4.1 in `ValidatorVerdictVersionStabilityTest.FLOOR` and `CliVersionAtLeastTest`, with ordering pairs against 2.3.10 and 2.10.0
 - [ ] 2.3 Replay guards with a per-release count or set gain 2.4.1's, each read from the capture
-- [ ] 2.4 Contract tests on the from-2.3.0 cases: unedited is quiet, edited is named
-- [ ] 2.5 Behaviour that follows the target with no CLI is checked on 2.4.1
+- [ ] 2.4 Contract tests on the new cases: unedited names no file at risk, edited names exactly the edited file
+- [ ] 2.5 Behaviour that follows the target with no CLI is checked on 2.4.1 (design D4): skill lookup, task counts, store checkouts
 
 ## 3. This repository
 

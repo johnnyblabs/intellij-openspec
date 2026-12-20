@@ -38,7 +38,7 @@ import java.util.TreeSet;
 public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
 
     static final List<String> RELEASES = FixtureVersions.versionsWith("change-discovery",
-            List.of("1.3.0", "1.5.0", "1.6.0", "1.7.0", "1.13.2", "1.14.0", "2.3.0"));
+            List.of("1.3.0", "1.5.0", "1.6.0", "1.7.0", "1.13.2", "1.14.0", "2.3.0", "2.4.0", "2.4.1"));
     static final Set<String> CASES = Set.of("mixed", "archive-hidden-only");
     static final String ARCHIVED_FLAG_SINCE = "1.14.0";
 

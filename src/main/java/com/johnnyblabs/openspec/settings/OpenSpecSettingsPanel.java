@@ -71,7 +71,7 @@ public class OpenSpecSettingsPanel {
      * Workflow profile combo. Replaces the pre-1.x "Schema profile:" combo that was
      * populated with {@code ["", "spec-driven"]} (schema-flavored values fed into the
      * workflow profile CLI API). Now populated with {@code ["", "core", "custom"]} —
-     * the OpenSpec workflow profile presets. Persisted via
+     * the OpenSpec workflow profiles. Persisted via
      * {@link OpenSpecSettings#getProfile()}.
      */
     private final JComboBox<String> profileCombo;
@@ -84,12 +84,12 @@ public class OpenSpecSettingsPanel {
     private final JBCheckBox autoRefreshCheckbox;
 
     /**
-     * Workflow profile presets the combo offers as switch targets. Empty string means
-     * "use CLI's active profile." Only CLI-accepted presets are listed — selecting an
-     * entry triggers {@code openspec config profile <preset>}, and unaccepted values
+     * Workflow profiles the combo offers as switch targets (not OpenSpec 2.4's linked presets). Empty string means
+     * "use CLI's active profile." Only CLI-accepted profiles are listed — selecting an
+     * entry triggers {@code openspec config profile <name>}, and unaccepted values
      * would fail on apply. {@code "custom"} is intentionally absent: the CLI rejects
      * {@code openspec config profile custom} ("Unknown profile preset 'custom'. Available
-     * presets: core"). A persisted legacy {@code "custom"} value renders as an orphan
+     * presets: core"; from 2.4.0 "Unknown profile ... Available profiles: core"). A persisted legacy {@code "custom"} value renders as an orphan
      * (see {@link #setProfile} + {@link WorkflowProfileRenderer}).
      */
     static final java.util.List<String> WORKFLOW_PROFILE_PRESETS =

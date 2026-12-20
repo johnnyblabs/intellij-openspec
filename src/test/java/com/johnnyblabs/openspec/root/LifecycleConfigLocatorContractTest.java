@@ -43,7 +43,7 @@ class LifecycleConfigLocatorContractTest {
     static final java.util.List<String> LIFECYCLE = com.johnnyblabs.openspec.util.FixtureVersions.atLeast(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith("lifecycle", java.util.List.of("2.3.0", "2.4.0", "2.4.1")), "2.3.0");
 
     /** Every release that captured the store cases; 2.2.0 reads no store config, 2.3.0 on does. */
-    private static final List<String> STORE_RELEASES = FixtureVersions.versionsWith("lifecycle-store", List.of("2.2.0", "2.3.0"));
+    private static final List<String> STORE_RELEASES = FixtureVersions.versionsWith("lifecycle-store", List.of("2.2.0", "2.3.0", "2.4.0", "2.4.1"));
 
     /** Every captured store case: an exact guard, so a lost case can't shrink the replay. */
     private static final Set<String> STORE_CASES = Set.of("store-pointer-with-block", "store-with-broken-block",

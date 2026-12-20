@@ -37,7 +37,9 @@ class MigrationNoticeTest {
             "router-from-2.1.1", "router-unedited", "router-reference-edited", "router-copy-edited",
             "router-skill-edited", "router-from-2.2.0", "router-dropped-reference-edited-from-2.2.0",
             "shared-2x-edited", "shared-2x-edited-from-2.0.0", "shared-2x-edited-from-2.1.1", "shared-2x-edited-from-2.2.0",
-            "shared-2x-unedited-from-2.0.0-custom", "shared-2x-unedited-from-2.1.0");
+            "shared-2x-unedited-from-2.0.0-custom", "shared-2x-unedited-from-2.1.0",
+            "router-from-2.3.0", "router-reference-edited-from-2.3.0", "router-skill-edited-from-2.3.0",
+            "shared-2x-edited-from-2.3.0", "router-from-2.4.0", "shared-2x-edited-from-2.4.0");
 
     @TempDir
     Path tmp;
