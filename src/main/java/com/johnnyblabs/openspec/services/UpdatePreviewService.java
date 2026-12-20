@@ -64,17 +64,12 @@ public final class UpdatePreviewService {
         Choice decide(UpdatePreviewModel model);
     }
 
-    /** Opens the project terminal with a command ready to run (or copies it); a seam for tests. */
-    interface Terminal {
-        void open(Project project, String command);
-    }
-
     /** Said when the terminal opens behind Manage AI Tools, which is modal. */
     static final String TERMINAL_BEHIND_DIALOG = "openspec update is ready in the terminal. Close Manage AI Tools to "
             + "answer its questions, then reopen it to see the result.";
 
-    /** The command a terminal hand-off prepares: the CLI's own interactive update. */
-    static final String TERMINAL_COMMAND = "openspec update";
+    /** The terminal tab for the hand-off, which runs the CLI's own interactive update. */
+    static final String TERMINAL_TAB = "openspec update";
 
     interface Background {
         void run(String title, Runnable task);
@@ -97,8 +92,6 @@ public final class UpdatePreviewService {
     private @Nullable String versionForTest;
     private java.nio.file.@Nullable Path rootForTest;
     private AtRiskReader atRiskReader = UpdateMigration::atRiskFiles;
-    private Terminal terminal = (p, command) ->
-            com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.launchOrCopy(p, command, command);
 
     public UpdatePreviewService(Project project) {
         this.project = project;
@@ -209,10 +202,11 @@ public final class UpdatePreviewService {
             }
             case TERMINAL -> {
                 LOG.info("Update preview: handed to the terminal");
-                terminal.open(project, TERMINAL_COMMAND);
-                if (origin == Origin.MANAGE_TOOLS) {
-                    OpenSpecNotifier.info(project, "OpenSpec update", TERMINAL_BEHIND_DIALOG);
-                }
+                // Said once the terminal has the command; when it was only copied, the copied notice says so instead.
+                Runnable behindDialog = origin == Origin.MANAGE_TOOLS
+                        ? () -> OpenSpecNotifier.info(project, "OpenSpec update", TERMINAL_BEHIND_DIALOG) : null;
+                com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.handOff(project, TERMINAL_TAB,
+                        com.johnnyblabs.openspec.util.CliCommands.updateInTerminal(), behindDialog, null);
                 onFinished.run();
             }
             case DISCARD_EDITS -> {
@@ -496,11 +490,6 @@ public final class UpdatePreviewService {
     void setThreadingForTest(Background background, Ui ui) {
         this.background = background;
         this.ui = ui;
-    }
-
-    @TestOnly
-    void setTerminalForTest(Terminal terminal) {
-        this.terminal = terminal;
     }
 
     @TestOnly

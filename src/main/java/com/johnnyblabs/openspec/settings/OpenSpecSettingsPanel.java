@@ -80,7 +80,6 @@ public class OpenSpecSettingsPanel {
     private JButton customizeWorkflowsButton;
     private JPanel customizeBanner;
     private JButton customizeDoneButton;
-    private TerminalLauncher terminalLauncher = OpenSpecTerminalLauncher::launchCommand;
     private final JSpinner cliTimeoutSpinner;
     private final JBCheckBox autoRefreshCheckbox;
 
@@ -1437,20 +1436,6 @@ public class OpenSpecSettingsPanel {
         };
     }
 
-    /**
-     * Indirection over the static {@link OpenSpecTerminalLauncher#launchCommand} so tests
-     * can stub the terminal launch outcome without standing up the Terminal tool window.
-     */
-    @FunctionalInterface
-    interface TerminalLauncher {
-        boolean launch(Project project, String command, String tabName);
-    }
-
-    /** Test-only injection point. */
-    void setTerminalLauncher(TerminalLauncher launcher) {
-        this.terminalLauncher = launcher;
-    }
-
     /** Visible for tests. */
     boolean isCustomizeBannerVisible() {
         return customizeBanner != null && customizeBanner.isVisible();
@@ -1537,21 +1522,22 @@ public class OpenSpecSettingsPanel {
         return banner;
     }
 
+    /**
+     * Opens the CLI's workflow picker in the terminal, through the CLI the plugin runs, then shows the "I'm done" banner.
+     * With no terminal the command is copied, and the notice links to the profiles documentation.
+     */
     private void onCustomizeWorkflowsClicked() {
-        String command = "openspec config profile";
-        boolean launched = terminalLauncher.launch(project, command, "OpenSpec");
-        if (launched) {
-            resetCustomizeBanner();
-            customizeBanner.setVisible(true);
-        } else {
-            java.awt.datatransfer.StringSelection sel = new java.awt.datatransfer.StringSelection(command);
-            java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(sel, sel);
-            OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_SYSTEM,
-                    "Customize workflows",
-                    OpenSpecTerminalLauncher.fallbackMessage(command),
-                    NotificationType.WARNING,
-                    aboutProfilesAction());
-        }
+        OpenSpecTerminalLauncher.handOff(project, "OpenSpec",
+                com.johnnyblabs.openspec.util.CliCommands.pickWorkflowsInTerminal(),
+                () -> {
+                    resetCustomizeBanner();
+                    customizeBanner.setVisible(true);
+                },
+                command -> OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_SYSTEM,
+                        "Customize workflows",
+                        OpenSpecTerminalLauncher.fallbackMessage(command),
+                        NotificationType.WARNING,
+                        aboutProfilesAction()));
     }
 
     /**

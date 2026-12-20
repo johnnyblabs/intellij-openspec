@@ -558,8 +558,8 @@ public class ManageAiToolsDialog extends DialogWrapper {
     static final String INIT_IN_TERMINAL = "Run openspec init in Terminal";
     /** What to do after the terminal run, which reviews the machine-wide skills but may not set this tool up. */
     static final String GUARD_RETRY = "Once you've reviewed the machine-wide skills there, set this tool up again here.";
-    /** The CLI's own advice for the guard: run again in a terminal without --tools, where init can ask. */
-    static final String INIT_COMMAND = "openspec init";
+    /** The terminal tab for the CLI's own advice on the guard: run init again without --tools, where it can ask. */
+    static final String INIT_TAB = "openspec init";
 
     /** Whether a failed run's stderr is the global-skill guard. Package-private for tests. */
     static boolean isGlobalSkillGuard(String stderr) {
@@ -585,8 +585,8 @@ public class ManageAiToolsDialog extends DialogWrapper {
                                                 @NotNull com.intellij.notification.Notification n) {
                         n.expire();
                         if (!project.isDisposed()) {
-                            com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.launchOrCopy(project, INIT_COMMAND,
-                                    INIT_COMMAND);
+                            com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.handOff(project, INIT_TAB,
+                                    com.johnnyblabs.openspec.util.CliCommands.initInTerminal(), null, null);
                         }
                     }
                 });

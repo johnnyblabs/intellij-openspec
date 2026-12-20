@@ -346,4 +346,19 @@ public final class CliCommands {
     public static CliArgs lifecycleActions() {
         return CliArgs.command("lifecycle", "actions").flag("--json");
     }
+
+    /** The interactive {@code update} a terminal hand-off types, where the CLI can ask (see {@code OpenSpecTerminalLauncher.handOff}). */
+    public static String[] updateInTerminal() {
+        return new String[]{"update"};
+    }
+
+    /** The interactive {@code init} a terminal hand-off types after the global-skill guard: no {@code --tools}, no {@code --force}. */
+    public static String[] initInTerminal() {
+        return new String[]{"init"};
+    }
+
+    /** The interactive workflow picker a terminal hand-off types: {@code config profile} with no preset. */
+    public static String[] pickWorkflowsInTerminal() {
+        return new String[]{"config", "profile"};
+    }
 }

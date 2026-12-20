@@ -324,7 +324,15 @@ public final class CliRunner {
         });
     }
 
-    private static String resolveCliPath(@Nullable CliDetectionService detection) {
+    /**
+     * The executable the plugin's runs use for {@code project}: the detected CLI (a working Settings path first), else
+     * the bare {@code openspec}. Terminal hand-offs start with it too, so the terminal runs the same release.
+     */
+    public static String executableFor(Project project) {
+        return resolveCliPath(project.getService(CliDetectionService.class));
+    }
+
+    static String resolveCliPath(@Nullable CliDetectionService detection) {
         if (detection != null && detection.isAvailable() && detection.getDetectedPath() != null) {
             return detection.getDetectedPath();
         }

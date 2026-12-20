@@ -84,17 +84,25 @@ public final class UpdateLegacyCleanupService {
                         "Review legacy cleanup…", () -> showCleanupDialog(block)));
     }
 
+    /** Run in Terminal: the CLI's interactive update, where it asks about the legacy files itself. */
+    public void handOffToTerminal() {
+        OpenSpecTerminalLauncher.handOff(project, "openspec update",
+                com.johnnyblabs.openspec.util.CliCommands.updateInTerminal(), null, null);
+    }
+
     private void showCleanupDialog(UpdateOutputParser.LegacyCleanup block) {
         List<String> pending = block.files();
         LegacyCleanupDialog dialog = new LegacyCleanupDialog(project, block);
-        LegacyCleanupDialog.Outcome outcome = dialog.showAndGetOutcome();
-        PropertiesComponent state = PropertiesComponent.getInstance(project);
+        onOutcome(dialog.showAndGetOutcome(), pending, dialog::getSelectedFiles);
+    }
+
+    /** Acts on the review's answer: remove the selected files, hand the update to the terminal, or remember Not Now. */
+    void onOutcome(LegacyCleanupDialog.Outcome outcome, List<String> pending,
+                   java.util.function.Supplier<List<String>> selected) {
         switch (outcome) {
-            case REMOVE_SELECTED -> removeAndVerify(pending, dialog.getSelectedFiles());
-            case RUN_IN_TERMINAL -> {
-                OpenSpecTerminalLauncher.launchOrCopy(project, "openspec update", "openspec update");
-            }
-            case NOT_NOW -> state.setValue(DISMISSED_SET_KEY, setKey(pending));
+            case REMOVE_SELECTED -> removeAndVerify(pending, selected.get());
+            case RUN_IN_TERMINAL -> handOffToTerminal();
+            case NOT_NOW -> PropertiesComponent.getInstance(project).setValue(DISMISSED_SET_KEY, setKey(pending));
         }
     }
 

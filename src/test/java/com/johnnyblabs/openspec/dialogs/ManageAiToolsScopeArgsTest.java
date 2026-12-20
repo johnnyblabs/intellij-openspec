@@ -188,7 +188,8 @@ public class ManageAiToolsScopeArgsTest extends HeavyPlatformTestCase {
         assertEquals(1, source.split("runCliAction\\(\\(\\) -> addArgs\\(project, tool\\.cliId\\(\\)\\),", -1).length - 1);
         assertEquals(1, source.split("runCliAction\\(\\(\\) -> configureArgs\\(project, tool\\),", -1).length - 1);
         assertTrue("configureArgs falls back to the decision", source.contains(": addArgs(project, tool.cliId());"));
+        // initInTerminal is the guard's hand-off, which the user's own terminal runs: it isn't a background init.
         assertEquals("init is built only by addArgs (two scopes), configureArgs (plain init) and installArgs", 4,
-                source.split("CliCommands\\.init", -1).length - 1);
+                source.split("CliCommands\\.init(?!InTerminal)", -1).length - 1);
     }
 }

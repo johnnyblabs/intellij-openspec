@@ -679,9 +679,11 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
                            List<String> terminal, List<CliRunner.CliResult> applied) {
         service.setSeamsForTest(cli, decider);
         service.setCliVersionForTest("2.4.1");
-        service.setTerminalForTest((project, command) -> terminal.add(command));
+        List<String> lines = com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.handOffs(getProject(),
+                getTestRootDisposable(), com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED, true);
         int[] finished = {0};
         service.previewAndApply(UpdatePreviewService.Origin.ACTION, null, applied::add, () -> finished[0]++);
+        terminal.addAll(lines);
         return finished;
     }
 
@@ -702,7 +704,8 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         int[] finished = runGuard(guardCli(guardPlan("edited"), null),
                 scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL), terminal, new ArrayList<>());
 
-        assertEquals(List.of("openspec update"), terminal);
+        // The terminal runs the CLI the plugin previewed with, not whatever `openspec` its PATH finds.
+        assertEquals(List.of(com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED_UPDATE), terminal);
         assertEquals(List.of(DRY), callArgs());
         assertEquals(1, finished[0]);
     }
@@ -820,16 +823,31 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
         assertEquals(List.of(OK), applied);
     }
 
+    public void testACopiedCommandDoesNotSayItIsReadyInTheTerminal() {
+        service.setSeamsForTest(guardCli(guardPlan("edited"), null),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL));
+        service.setCliVersionForTest("2.4.1");
+        com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.handOffs(getProject(), getTestRootDisposable(),
+                com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED, false);
+
+        service.previewAndApply(UpdatePreviewService.Origin.MANAGE_TOOLS, null, r -> fail("must not apply"));
+
+        assertEquals("only the copied notice: nothing is ready in a terminal",
+                List.of(com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.fallbackMessage(
+                        com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED_UPDATE)),
+                messages(NotificationType.INFORMATION));
+    }
+
     public void testTheTerminalFromManageAiToolsSaysToCloseTheDialog() {
         service.setSeamsForTest(guardCli(guardPlan("edited"), null),
                 scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL));
         service.setCliVersionForTest("2.4.1");
-        List<String> terminal = new ArrayList<>();
-        service.setTerminalForTest((project, command) -> terminal.add(command));
+        List<String> terminal = com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.handOffs(getProject(),
+                getTestRootDisposable(), com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED, true);
 
         service.previewAndApply(UpdatePreviewService.Origin.MANAGE_TOOLS, null, r -> fail("must not apply"));
 
-        assertEquals(List.of("openspec update"), terminal);
+        assertEquals(List.of(com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED_UPDATE), terminal);
         assertEquals(List.of(UpdatePreviewService.TERMINAL_BEHIND_DIALOG), messages(NotificationType.INFORMATION));
     }
 

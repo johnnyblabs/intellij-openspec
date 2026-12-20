@@ -1540,6 +1540,57 @@ class OpenSpecUiSmokeTest {
         }
     }
 
+    @Remote("com.johnnyblabs.openspec.services.CliDetectionService", plugin = "com.johnnyblabs.openspec")
+    interface CliDetectionServiceRef {
+        fun detect()
+        fun getDetectedPath(): String?
+    }
+
+    @Remote("com.johnnyblabs.openspec.services.UpdateLegacyCleanupService", plugin = "com.johnnyblabs.openspec")
+    interface UpdateLegacyCleanupServiceRef {
+        fun handOffToTerminal()
+    }
+
+    @Remote("com.johnnyblabs.openspec.settings.OpenSpecSettings", plugin = "com.johnnyblabs.openspec")
+    interface CliPathSettingsRef {
+        fun getInstance(project: Project): CliPathSettingsRef
+        fun setCliPath(path: String)
+    }
+
+    /**
+     * Journey 14b — a terminal hand-off runs the CLI set in Settings, not whatever `openspec` the shell's PATH finds.
+     * The configured CLI is a stand-in script in a folder whose name has a space, so no shell finds it on its PATH and
+     * the line must quote it for the IDE's real terminal shell. The script writes its arguments to a marker file; the
+     * journey waits for `update` there. Unix only: the stand-in is a shell script.
+     */
+    @Test
+    fun terminalHandOffRunsTheConfiguredCli() {
+        if (System.getProperty("os.name").lowercase().contains("win")) return
+        val dir = Files.createTempDirectory("openspec-handoff").resolve("open spec smoke")
+        Files.createDirectories(dir)
+        val marker = dir.resolveSibling("marker.txt")
+        val cli = dir.resolve("openspec")
+        Files.writeString(cli, "#!/bin/sh\nif [ \"\$1\" = --version ]; then echo 2.4.1; exit 0; fi\n" +
+            "printf '%s\\n' \"\$*\" > '$marker'\n")
+        check(cli.toFile().setExecutable(true))
+        newContext(freshDemoProject()).runIdeWithDriver().useDriverAndCloseIde {
+            waitForIndicators(5.minutes)
+            val project = singleProject()
+            utility(CliPathSettingsRef::class).getInstance(project).setCliPath(cli.toString())
+            val detection = service(CliDetectionServiceRef::class, project)
+            detection.detect()
+            check(detection.getDetectedPath() == cli.toString()) {
+                "the stand-in CLI wasn't detected from Settings: ${detection.getDetectedPath()}"
+            }
+
+            withContext(OnDispatcher.EDT) { service(UpdateLegacyCleanupServiceRef::class, project).handOffToTerminal() }
+
+            waitUntil("the terminal ran the configured CLI", timeout = 1.minutes) {
+                Files.exists(marker) && Files.readString(marker).trim() == "update"
+            }
+        }
+    }
+
     // ---- Journey 15 — with no active changes, Explore is offered beside Propose -------
 
     /**
