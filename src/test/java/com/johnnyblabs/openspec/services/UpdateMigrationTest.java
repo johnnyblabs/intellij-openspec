@@ -63,7 +63,7 @@ class UpdateMigrationTest {
             "router-dropped-reference-edited-from-2.2.0", "shared-2x-unedited-from-2.1.0");
 
     /** The cases from 2.4.0 on: 2.3.0 projects updated by a 2.4 release. */
-    private static final Set<String> FROM_2_3 = Set.of("router-from-2.3.0", "router-reference-edited-from-2.3.0",
+    private static final Set<String> FROM_2_3 = Set.of("router-from-2.3.0", "router-from-2.3.0-scope-recorded", "router-reference-edited-from-2.3.0",
             "shared-2x-edited-from-2.3.0", "router-skill-edited-from-2.3.0");
 
     /** The cases from 2.4.1 on: 2.4.0 projects updated by a later release. */
@@ -103,7 +103,8 @@ class UpdateMigrationTest {
             "shared-2x-edited", "shared-2x-edited-from-2.0.0", "shared-2x-edited-from-2.1.1", "shared-2x-edited-from-2.2.0",
             "shared-2x-unedited-from-2.0.0-custom", "shared-2x-unedited-from-2.1.0",
             "router-from-2.3.0", "router-reference-edited-from-2.3.0", "shared-2x-edited-from-2.3.0",
-            "router-skill-edited-from-2.3.0", "router-from-2.4.0", "shared-2x-edited-from-2.4.0");
+            "router-skill-edited-from-2.3.0", "router-from-2.4.0", "shared-2x-edited-from-2.4.0",
+            "router-from-2.3.0-scope-recorded");
 
     static Plan plan(Path json, Path exit) throws IOException {
         var run = new CliRunner.CliResult(Integer.parseInt(Files.readString(exit).strip()), Files.readString(json), "");

@@ -1206,7 +1206,7 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 - **Store declarations.** A malformed `store:` now reads "…the store key must be a store id, or a map with id and checkout." From 2.4.0 the plugin says it in that release's words, and follows the map form and dedicated checkouts (`store-dedicated-checkouts`).
 - **Retire markers.** A `retire_capabilities` marker with no `schema:` gives "schema: schema or preset is required", because `schema` became optional beside `preset`. The plugin gives it from 2.4.0 (`change-metadata-preset`).
 - **Machine lists.** `machine-homes/package.json` records skills 1.9.0 on 2.4.0 and 1.9.1 on 2.4.1, with the same agent table and rules hash as 2.1.0–2.3.0. `machine-skills-folders.txt` and `machine-tool-markers.txt` were rewritten from 2.4.1 and changed only in their header line.
-- **`update-migration/`.** It holds 2.3.0's cases except `shared-2x-edited-from-2.2.0`, which only 2.3.0 captures.
+- **`update-migration/`.** It holds 2.3.0's cases except `shared-2x-edited-from-2.2.0`, which only 2.3.0 captures, and adds the `*-from-2.3.0` cases (2.4.0, 2.4.1) and `*-from-2.4.0` cases (2.4.1), each listed in the case table.
 - The version stamps, and the `dist.integrity` in `store-root/world.json`.
 
 ### `<version>/lifecycle-presets/`: lifecycle actions from linked presets (2.4.0, 2.4.1, with 2.3.0 as the baseline)
@@ -1384,6 +1384,13 @@ From `scripts/capture-update-migration-fixtures.py`, on 2.0.0, 2.1.0, 2.1.1, 2.2
 | `shared-2x-edited-from-2.2.0` (2.3.0) | set up by 2.2.0, the shared `openspec-explore/SKILL.md` edited | 2.3.0's texts differ, so every shared skill is planned; the edited one is overwritten |
 | `shared-2x-unedited-from-2.0.0-custom` (2.1.x, 2.2.0, 2.3.0) | set up by 2.0.0 under a custom profile (`propose`, `explore`), untouched | 2.0.0's texts for that profile are planned as `update`s that are not edits |
 | `shared-2x-unedited-from-2.1.0` (2.1.1, 2.2.0, 2.3.0) | set up by 2.1.0 (core), untouched | 2.1.0's `openspec-archive-change` differs from 2.1.1's, so it is planned: an `update` that is not an edit |
+| `router-from-2.3.0` (2.4.0, 2.4.1) | set up by 2.3.0 (`--scope project`, Claude), untouched | every core skill, the router's `SKILL.md` and `references/answers.md` are `update`s that are not edits; 2.4.1 adds `references/project-config.md`; nothing is at risk |
+| `router-from-2.3.0-scope-recorded` (2.4.0, 2.4.1) | the same, with `skillsScope: project` added to `openspec/config.yaml`, as 2.3.0's interactive update saves it | the same project updates, but `asks` is false and 2.4.1 plans no `globalSkills`: the saved choice keeps the skills in the project unasked |
+| `router-reference-edited-from-2.3.0` (2.4.0, 2.4.1) | the same, `references/answers.md` edited | the edited reference is overwritten: at risk, as an `update` |
+| `router-skill-edited-from-2.3.0` (2.4.0, 2.4.1) | the same, the router's `SKILL.md` edited | the edited `SKILL.md` is overwritten: at risk, as an `update` |
+| `shared-2x-edited-from-2.3.0` (2.4.0, 2.4.1) | the same, the shared `openspec-explore/SKILL.md` edited | every shared skill is planned, since 2.4's texts differ; only the edited one is the user's |
+| `router-from-2.4.0` (2.4.1) | set up by 2.4.0 (`--scope project`, Claude), untouched | 2.4.1 rewrites explore, the router's `SKILL.md` and `answers.md`: `update`s that are not edits |
+| `shared-2x-edited-from-2.4.0` (2.4.1) | the same, the shared `openspec-explore/SKILL.md` edited | the edited skill is overwritten: at risk, as an `update` |
 | `profile-shrink` | set up by the release under test, then the profile cut to `propose` and `explore` | shared skills and their links deleted, tagged `openspec` |
 | `profile-empty` | the same with no workflows | the marker `.agents/skills/.openspec-target` deleted too |
 | `command-left-in-place` | as `unedited`, with `.claude/commands/opsx/` made read-only | `Left N command files in place because they could not be read or removed:` |

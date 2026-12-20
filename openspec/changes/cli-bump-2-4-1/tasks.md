@@ -1,7 +1,7 @@
 ## 1. Captures
 
 - [ ] 1.1 Compare 2.4.1 with 2.3.0 by running both from the capture cache, every capture family included; record each difference and where the plugin follows it (design Context)
-- [ ] 1.2 Add `*-from-2.3.0` update cases (unedited, edited shared skill, edited router `SKILL.md` and `answers.md`) on 2.4.0 and 2.4.1, and `*-from-2.4.0` cases (unedited, edited shared skill) on 2.4.1
+- [ ] 1.2 Add `*-from-2.3.0` update cases (unedited, unedited with the scope saved, edited shared skill, edited router `SKILL.md` and `answers.md`) on 2.4.0 and 2.4.1, and `*-from-2.4.0` cases (unedited, edited shared skill) on 2.4.1
 - [ ] 1.3 `released-skill-fingerprints.txt` from 2.4.1, and every capture script that captures each release covers 2.4.1
 
 ## 2. Code and guards
@@ -23,3 +23,8 @@
 - [ ] 4.3 Workflow ↔ UI parity audit over 2.4.1's templates, findings tracked
 - [ ] 4.4 Gates: `change-review plan` and `pr`, mutations, `./gradlew build`, `verifyPlugin`, `openspec validate --all --strict`
 - [ ] 4.5 uiSmoke on 2.4.1 by the maintainer before merge
+
+## Notes
+
+- No edited-router case from 2.4.0: the at-risk check judges a file by its fingerprint whatever the release, and the from-2.3.0 router cases and the 2.4.0 router fingerprints (held by the from-2.4.0 unedited case) cover it.
+- Findings outside this bump are tracked separately: Apply's fallback to the target's task rules, the profile switch and per-tool Update under the machine-wide guard, Ask the Agent's config edits, the full Apply prompt's context, and where a preset's lifecycle error is marked.

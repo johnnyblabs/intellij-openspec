@@ -91,6 +91,7 @@ class UpdateMigrationAtRiskContractTest {
         // From 2.4.0 a 2.3.0 project's texts are rewritten too: every core skill and the router.
         for (String v : FixtureVersions.atLeast(UpdateMigrationTest.RELEASES_2X, "2.4.0")) {
             planned.put(v + "/router-from-2.3.0", coreAndRouter);
+            planned.put(v + "/router-from-2.3.0-scope-recorded", coreAndRouter);
         }
         // From 2.4.1 a 2.4.0 project's explore skill and router are rewritten.
         for (String v : FixtureVersions.atLeast(UpdateMigrationTest.RELEASES_2X, "2.4.1")) {
@@ -196,8 +197,33 @@ class UpdateMigrationAtRiskContractTest {
         assertEquals(UNEDITED_2X_PLANNED.size(), checked, "every listed negative was captured and checked");
         Set<String> captured = cases().stream().map(Case::id).filter(id -> id.endsWith("/shared-2x-unedited-from-2.0.0-custom")
                 || id.endsWith("/shared-2x-unedited-from-2.1.0") || id.endsWith("/router-from-2.2.0")
-                || id.endsWith("/router-from-2.3.0") || id.endsWith("/router-from-2.4.0")).collect(Collectors.toSet());
+                || id.endsWith("/router-from-2.3.0") || id.endsWith("/router-from-2.3.0-scope-recorded")
+                || id.endsWith("/router-from-2.4.0")).collect(Collectors.toSet());
         assertEquals(new TreeSet<>(captured), new TreeSet<>(UNEDITED_2X_PLANNED.keySet()), "add a row for each captured negative");
+    }
+
+    /**
+     * A 2.3.0 project whose interactive update saved {@code skillsScope: project} keeps its skills in the project under 2.4:
+     * a terminal run wouldn't ask, and 2.4.1 plans no machine-wide skills. The same project without the saved choice is
+     * asked, and on 2.4.1 has a machine-wide group. Either way nothing of the project's is at risk.
+     */
+    @Test
+    void aSavedProjectScopeFromAnOlderReleaseIsNotAskedAgain() throws IOException {
+        int checked = 0;
+        for (String v : FixtureVersions.atLeast(UpdateMigrationTest.RELEASES_2X, "2.4.0")) {
+            Case saved = byId(v + "/router-from-2.3.0-scope-recorded");
+            Case asked = byId(v + "/router-from-2.3.0");
+            Plan savedPlan = UpdateMigrationTest.plan(saved.dir().resolve("plan.json"), saved.dir().resolve("plan.exit"));
+            Plan askedPlan = UpdateMigrationTest.plan(asked.dir().resolve("plan.json"), asked.dir().resolve("plan.exit"));
+            assertFalse(savedPlan.asks(), saved.id());
+            assertNull(savedPlan.globalSkills(), saved.id());
+            assertTrue(askedPlan.asks(), asked.id());
+            assertEquals(com.johnnyblabs.openspec.util.CliVersion.atLeast(v, "2.4.1"), askedPlan.globalSkills() != null, asked.id());
+            assertEquals(Set.of(), atRisk(saved), saved.id());
+            checked++;
+        }
+        assertEquals(FixtureVersions.atLeast(UpdateMigrationTest.RELEASES_2X, "2.4.0").size(), checked, "sanity: releases checked");
+        assertTrue(checked >= 2, "2.4.0 and 2.4.1 at least");
     }
 
     /** 2.0.0 keeps edited copies and leaves them out of its plan: nothing to warn about, though the files are edited. */
@@ -254,11 +280,11 @@ class UpdateMigrationAtRiskContractTest {
         // Every release from 2.2.0 (the router's): unedited, added to a 2.1.1 project, (2.3.0 on) a 2.2.0 one, (2.4.0 on) a 2.3.0 one, (2.4.1 on) a 2.4.0 one.
         int checked = 0;
         for (Case c : routerCases(Set.of("router-unedited", "router-from-2.1.1", "router-from-2.2.0", "router-from-2.3.0",
-                "router-from-2.4.0"))) {
+                "router-from-2.3.0-scope-recorded", "router-from-2.4.0"))) {
             assertEquals(Set.of(), atRisk(c), c.id());
             checked++;
         }
-        assertEquals(2 * routerReleases("2.2.0").size() + routerReleases("2.3.0").size() + routerReleases("2.4.0").size()
+        assertEquals(2 * routerReleases("2.2.0").size() + routerReleases("2.3.0").size() + 2 * routerReleases("2.4.0").size()
                 + routerReleases("2.4.1").size(),
                 checked, "sanity: cases checked");
     }

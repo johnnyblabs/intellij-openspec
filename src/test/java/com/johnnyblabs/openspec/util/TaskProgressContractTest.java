@@ -284,7 +284,7 @@ class TaskProgressContractTest {
     /** A tracked file the CLI couldn't read (1.13.2+): its path and reason reach the reader, as Verify reports them. */
     @Test
     void anUnreadableTrackedFileIsReadWithItsReason() throws IOException {
-        for (String v : FixtureVersions.atLeast(FixtureVersions.versionsWith("task-progress/tracks", List.of("1.13.2", "1.14.0", "2.3.0")), "1.13.2")) {
+        for (String v : FixtureVersions.atLeast(FixtureVersions.versionsWith("task-progress/tracks", List.of("1.13.2", "1.14.0", "2.3.0", "2.4.0", "2.4.1")), "1.13.2")) {
             ApplyState state = ApplyState.read(result(dir(v, "tracks").resolve("apply/t-unreadable.json")));
             assertNotNull(state, v);
             assertEquals(1, state.unavailableTrackingFiles().size(), v);

@@ -72,7 +72,7 @@ class ApplyStateContractTest {
     @Test
     void theNoCliFallbackAgreesWithTheCliOnSpecDriven() {
         for (String version : FixtureVersions.versionsWith("lifecycle-apply/ready",
-                List.of("1.3.0", "1.8.0", "1.14.0", "2.1.1", "2.2.0", "2.3.0"))) {
+                List.of("1.3.0", "1.8.0", "1.14.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1"))) {
             for (String name : List.of("ready", "all-done", "requires-missing", "tasks-no-checkbox")) {
                 String dir = version + "/lifecycle-apply/" + name + "/";
                 JsonObject layout = JsonParser.parseString(CliFixtures.text(dir + "layout.json")).getAsJsonObject();

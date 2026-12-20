@@ -331,7 +331,7 @@ class UpdatePlanContractTest {
 
     @TestFactory
     Stream<DynamicTest> machineWideRefreshIsANoteNotAProjectChange() {
-        return FixtureVersions.versionsWith("update-dry-run/global-skills-added.json", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0")).stream()
+        return FixtureVersions.versionsWith("update-dry-run/global-skills-added.json", List.of("2.1.0", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1")).stream()
                 .map(v -> DynamicTest.dynamicTest(v, () -> {
                     Plan added = assertInstanceOf(Plan.class,
                             UpdatePlanParser.parse(captured(v + "/update-dry-run", "global-skills-added")));

@@ -223,6 +223,13 @@ def router_from_230(project, home, v):
     run(cli("2.3.0") + ["init", "--tools", "claude", "--scope", "project", "."], project, home)
 
 
+def router_from_230_scope_recorded(project, home, v):
+    """A 2.3.0 project whose interactive update saved the team's choice: 2.4 keeps its skills in the project, unasked."""
+    router_from_230(project, home, v)
+    config = project / "openspec" / "config.yaml"
+    config.write_text(config.read_text() + "skillsScope: project\n")
+
+
 def router_reference_edited_from_230(project, home, v):
     """2.3.0's answers.md edited, then a 2.4 update rewrites it: the edit is overwritten (at risk, an update)."""
     router_from_230(project, home, v)
@@ -411,6 +418,7 @@ CASES = {
     "router-copy-edited": router_copy_edited,
     "router-from-2.2.0": router_from_220,
     "router-from-2.3.0": router_from_230,
+    "router-from-2.3.0-scope-recorded": router_from_230_scope_recorded,
     "router-reference-edited-from-2.3.0": router_reference_edited_from_230,
     "shared-2x-edited-from-2.3.0": shared_2x_edited_from_230,
     "router-skill-edited-from-2.3.0": router_skill_edited_from_230,

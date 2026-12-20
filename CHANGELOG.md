@@ -13,7 +13,7 @@
 
 ### Changed
 
-- **Supports OpenSpec 2.4.** The plugin works with OpenSpec CLI 1.3.0 through 2.4.x and targets 2.4.1. Without OpenSpec installed, it now follows 2.4.1: the built-in validator and the config editor accept a change that names a preset, task counts follow a change's preset, and a `store:` map with a bound dedicated checkout is followed. The update preview names a shared skill or router file you edited in a project set up by OpenSpec 2.3.0 or 2.4.0, since updating it with 2.4.1 overwrites it.
+- **Supports OpenSpec 2.4.** The plugin works with OpenSpec CLI 1.3.0 through 2.4.x and targets 2.4.1. Without OpenSpec installed, it now follows 2.4.1: the built-in validator and the config editor accept a change that names a preset, and report one whose preset is empty, unreadable or not linked as an error, which Sync Specs refuses; task counts follow a change's preset; and a `store:` map with a bound dedicated checkout is followed. The update preview names a shared skill or router file you edited in a project set up by OpenSpec 2.3.0 or 2.4.0, since updating it with 2.4.1 overwrites it.
 
 ### Fixed
 
