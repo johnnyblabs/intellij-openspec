@@ -291,4 +291,111 @@ class CliArchiveMergeTest {
         CliArchiveMerge.merge(os, "c1", List.of("demo"), "1.7.0", Map.of(), false, archiving(seen, "x"));
         assertTrue(seen.copies().get(0).containsKey("changes/c1/specs/demo/spec.md"), "before 1.8 the CLI follows it");
     }
+
+    static final String LINKED = "schema: spec-driven\npresets:\n  - path: ../../team\n    use: [a]\n";
+
+    /** {@code ../../team} from the project's real config folder, double-quoted: the copy's spelling. */
+    String team() throws IOException {
+        return "\"" + tmp.toRealPath().resolve("team").toString().replace("\\", "\\\\") + "\"";
+    }
+
+    Map<String, String> copied(String release, Map<Path, String> unsaved) throws Exception {
+        Seen seen = new Seen(new ArrayList<>(), new ArrayList<>());
+        CliArchiveMerge.merge(os, "c1", List.of("demo"), release, unsaved, false, archiving(seen, "x"));
+        return seen.copies().get(0);
+    }
+
+    @Test
+    void before24TheConfigIsCopiedByteForByte() throws Exception {
+        layOut();
+        Files.writeString(os.resolve("config.yaml"), LINKED);
+        assertEquals(LINKED, copied("2.3.0", Map.of()).get("config.yaml"));
+    }
+
+    @Test
+    void from24ARelativeLinkNamesTheProjectsFolder() throws Exception {
+        layOut();
+        Files.writeString(os.resolve("config.yaml"), LINKED);
+        assertEquals(LINKED.replace("../../team", team()), copied("2.4.0", Map.of()).get("config.yaml"));
+        assertEquals(LINKED, Files.readString(os.resolve("config.yaml")), "the project's config is untouched");
+    }
+
+    @Test
+    void aConfigYmlIsRewrittenToo() throws Exception {
+        layOut();
+        Files.delete(os.resolve("config.yaml"));
+        Files.writeString(os.resolve("config.yml"), LINKED);
+        assertEquals(LINKED.replace("../../team", team()), copied("2.4.1", Map.of()).get("config.yml"));
+    }
+
+    @Test
+    void unsavedConfigTextIsRewritten() throws Exception {
+        layOut();
+        var out = copied("2.4.1", Map.of(os.resolve("config.yaml").toAbsolutePath().normalize(), LINKED));
+        assertEquals(LINKED.replace("../../team", team()), out.get("config.yaml"));
+    }
+
+    @Test
+    void aConfigThatIsntUtf8IsReadAsTheCliReadsItAndKeptWhenNothingChanges() throws Exception {
+        layOut();
+        byte[] latin1 = (LINKED + "# caf\u00e9\n").getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+        byte[] plain = "schema: spec-driven\n# caf\u00e9\n".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertEquals(LINKED.replace("../../team", team()) + "# caf\uFFFD\n",
+                new String(copiedBytes(latin1), java.nio.charset.StandardCharsets.UTF_8), "a byte that isn't UTF-8 reads as U+FFFD, as Node reads it");
+        assertArrayEquals(plain, copiedBytes(plain), "no link to rewrite: the bytes as they are");
+    }
+
+    byte[] copiedBytes(byte[] config) throws Exception {
+        Files.write(os.resolve("config.yaml"), config);
+        byte[][] seen = new byte[1][];
+        CliArchiveMerge.Launcher bytesSeen = (dir, args) -> {
+            try {
+                seen[0] = Files.readAllBytes(dir.resolve("openspec/config.yaml"));
+            } catch (IOException e) {
+                throw new CliRunner.CliException(e.getMessage(), e);
+            }
+            return new CliRunner.CliResult(1, "{\"archive\":null,\"status\":[{\"severity\":\"error\",\"code\":\"x\","
+                    + "\"message\":\"stop\"}]}", "");
+        };
+        CliArchiveMerge.merge(os, "c1", List.of("demo"), "2.4.1", Map.of(), false, bytesSeen);
+        return seen[0];
+    }
+
+    @Test
+    void aLinkedConfigIsCopiedAsWhatItHolds() throws Exception {
+        layOut();
+        SymlinkProbe.requireLinks(tmp);
+        Path real = tmp.resolve("elsewhere/config.yaml");
+        Files.createDirectories(real.getParent());
+        Files.writeString(real, LINKED);
+        Files.delete(os.resolve("config.yaml"));
+        Files.createSymbolicLink(os.resolve("config.yaml"), real);
+        assertEquals(LINKED.replace("../../team", team()), copied("2.4.1", Map.of()).get("config.yaml"));
+        assertEquals(LINKED, copied("2.3.0", Map.of()).get("config.yaml"));
+    }
+
+    @Test
+    void aConfigFolderIsCopiedAsAFolder() throws Exception {
+        layOut();
+        Files.delete(os.resolve("config.yaml"));
+        Files.createDirectories(os.resolve("config.yaml"));
+        Files.writeString(os.resolve("config.yml"), "schema: spec-driven\n");
+        boolean[] folder = new boolean[1];
+        Seen seen = new Seen(new ArrayList<>(), new ArrayList<>());
+        CliArchiveMerge.merge(os, "c1", List.of("demo"), "2.4.1", Map.of(), false, (dir, args) -> {
+            folder[0] = Files.isDirectory(dir.resolve("openspec/config.yaml"));
+            return archiving(seen, "x").run(dir, args);
+        });
+        assertTrue(folder[0], "the CLI reads config.yaml whenever it exists, so the copy keeps it");
+    }
+
+    @Test
+    void theConfigFolderIsTheProjectsRealPathThenOpenspec() throws Exception {
+        layOut();
+        SymlinkProbe.requireLinks(tmp);
+        Path link = tmp.resolve("alias/deeper/project-link");
+        Files.createDirectories(link.getParent());
+        Files.createSymbolicLink(link, project);
+        assertEquals(project.toRealPath().resolve("openspec"), CliArchiveMerge.configDir(link.resolve("openspec")));
+    }
 }

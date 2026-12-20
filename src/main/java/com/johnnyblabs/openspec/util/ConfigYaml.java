@@ -185,6 +185,54 @@ public final class ConfigYaml {
         return value != null && !(value instanceof List<?> list && list.isEmpty());
     }
 
+    /**
+     * The value of each {@code path} key in the root {@code presets} list's mappings, as the scalar event that spells
+     * it (its marks are where it is in {@code text}), in the order they appear, each once. A value given by alias is the
+     * anchored scalar it names, wherever that is; a value that isn't a scalar is left out. Throws {@link CliYaml.ParseError} for text whose events can't be read.
+     */
+    static List<ScalarEvent> presetPathScalars(String text) {
+        List<Event> events = events(new StringReader(text));
+        List<int[]> pairs = rootPairs(events, PRESETS);
+        List<ScalarEvent> out = new ArrayList<>();
+        if (pairs.size() != 1) return out;
+        int start = pairs.get(0)[0] + 1;
+        int end = pairs.get(0)[1];
+        if (!(events.get(start) instanceof org.snakeyaml.engine.v2.events.SequenceStartEvent)) return out;
+        int i = start + 1;
+        while (i < end) {
+            if (events.get(i) instanceof MappingStartEvent) {
+                int mappingEnd = endOfNode(events, i);
+                int key = i + 1;
+                while (key < mappingEnd) {
+                    int value = endOfNode(events, key) + 1;
+                    if (value >= mappingEnd) break;
+                    if (events.get(key) instanceof ScalarEvent k && "path".equals(k.getValue())) {
+                        ScalarEvent v = events.get(value) instanceof AliasEvent alias ? anchored(events, value, alias)
+                                : events.get(value) instanceof ScalarEvent scalar ? scalar : null;
+                        if (v != null && !out.contains(v)) out.add(v);
+                    }
+                    key = endOfNode(events, value) + 1;
+                }
+                i = mappingEnd + 1;
+            } else {
+                i = endOfNode(events, i) + 1;
+            }
+        }
+        out.sort(java.util.Comparator.comparingInt(e -> e.getStartMark().map(m -> m.getIndex()).orElse(-1)));
+        return out;
+    }
+
+    /** The scalar an alias at {@code at} names: the nearest earlier node with that anchor, or null when it isn't one. */
+    private static ScalarEvent anchored(List<Event> events, int at, AliasEvent alias) {
+        for (int i = at - 1; i >= 0; i--) {
+            if (events.get(i) instanceof org.snakeyaml.engine.v2.events.NodeEvent node && !(node instanceof AliasEvent)
+                    && node.getAnchor().isPresent() && node.getAnchor().equals(alias.getAnchor())) {
+                return node instanceof ScalarEvent scalar ? scalar : null;
+            }
+        }
+        return null;
+    }
+
     /** {@code events} without the root mapping's {@code lifecycle} pairs ({@link #lifecyclePairs}). */
     static List<Event> withoutLifecycle(List<Event> events) {
         List<Event> kept = new ArrayList<>(events.size());

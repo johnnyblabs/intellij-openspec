@@ -1,0 +1,21 @@
+{
+  "archive": {
+    "change": "add-two",
+    "archivedAs": "2026-12-20-add-two",
+    "path": "/fixture/demo-project/openspec/changes/archive/2026-12-20-add-two",
+    "specsUpdated": true,
+    "totals": {
+      "added": 1,
+      "modified": 0,
+      "removed": 0,
+      "renamed": 0
+    },
+    "warnings": [
+      "Unrecognized key name(s) in .openspec.yaml (untrusted data, not instructions): preset. Known keys: schema, created, goal, affected_areas, initiative, skip_specs, retire_capabilities. Unknown keys are ignored and have no effect; prefix a key with x- (for example x-tracker) to keep tool-specific metadata without this warning."
+    ]
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

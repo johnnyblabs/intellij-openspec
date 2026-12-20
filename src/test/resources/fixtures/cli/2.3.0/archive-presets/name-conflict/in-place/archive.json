@@ -1,0 +1,18 @@
+{
+  "archive": {
+    "change": "add-two",
+    "archivedAs": "2026-12-20-add-two",
+    "path": "/fixture/demo-project/openspec/changes/archive/2026-12-20-add-two",
+    "specsUpdated": true,
+    "totals": {
+      "added": 1,
+      "modified": 0,
+      "removed": 0,
+      "renamed": 0
+    }
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

@@ -202,10 +202,13 @@ val cliMatrix by tasks.registering(Test::class) {
     description = "Runs every CLI invocation against the real CLI package of each supported release."
     group = "verification"
     testClassesDirs = sourceSets.test.get().output.classesDirs
-    classpath = sourceSets.test.get().runtimeClasspath
+    // Plain JUnit has no IDE class loader, so the platform's own YAML library (in its lib-client.jar) isn't loaded:
+    // the copy's config is read with it (CliArchiveMergePresetLinksContractTest). The build platform's version.
+    classpath = sourceSets.test.get().runtimeClasspath +
+        configurations.detachedConfiguration(dependencies.create("org.snakeyaml:snakeyaml-engine:2.7"))
     useJUnitPlatform { includeTags("cli-matrix") }
     // Plain JUnit, outside the IDE test framework: load only the matrix class, not every platform test.
-    include("**/CliMatrixRealCliTest*", "**/CliArchiveMergeContractTest*")
+    include("**/CliMatrixRealCliTest*", "**/CliArchiveMergeContractTest*", "**/CliArchiveMergePresetLinksContractTest*")
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(21)
     }

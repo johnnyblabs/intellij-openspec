@@ -1,0 +1,16 @@
+{
+  "archive": null,
+  "root": {
+    "path": "/fixture/copy",
+    "source": "nearest"
+  },
+  "status": [
+    {
+      "severity": "error",
+      "code": "preset_name_conflict",
+      "message": "/fixture/copy/openspec/config.yaml links two presets named 'team': one from ../../team-presets and one from ../../other-presets.",
+      "target": "config.presets",
+      "fix": "Remove 'team' from one of them."
+    }
+  ]
+}

@@ -1468,6 +1468,18 @@ From `scripts/capture-change-discovery.py`, on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.13.
 
 `ChangeDiscoveryContractTest` replays both cases through `ChangeService` and the built-in validator on each release.
 
+## `<v>/archive-presets/` — archive on a copy of a project that links presets by folder
+
+Captured by `scripts/capture-archive-preset-links.py` on 2.3.0, 2.4.0 and 2.4.1. The project is at `root/project/`, its collections beside it at `root/<name>/`, linked as `../../<name>`. Cases: `relative-link` (the change uses the preset), `relative-link-no-preset` (it names only a schema), `relative-link-via-symlink` (the run starts from `root/alias/deeper/project-link`, a link to the project at another depth), `absolute-missing` (`path: /osp-missing-presets`) and `name-conflict` (two links naming `team`).
+
+Each case holds its input (`config.yaml`, `change.txt`, `change-meta.yaml`, `demo/main-before.md`, `demo/delta.md`, `collections/`, `via-link.txt`) and three runs of `archive <change> --yes --json`, each with `archive.json`, `exit.txt` and, when it archived, `main-after.md`:
+
+- `in-place/`: in the project;
+- `on-copy-verbatim/`: on a copy in the system temp folder with `config.yaml` as written. On 2.4.x the relative links resolve from the temp folder and every relative case stops with `preset_collection_missing`;
+- `on-copy-absolute/`: on such a copy with each relative link the absolute folder, double-quoted, as the plugin writes it (relative cases only). It archives as in place, with the same spec bytes.
+
+On 2.3.0 every run archives. Paths are sanitized to `/fixture/demo-project` (the project, also as reached through the link), `/fixture/copy` (a copy), `/fixture/tmp` (the copy's parent) and `/fixture/root`.
+
 ## `<v>/task-progress/` — how each release counts a change's tasks
 
 Captured by `scripts/capture-task-progress.py` on 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.13.0, 1.13.1, 1.13.2, 1.14.0, 2.3.0, 2.4.0 and 2.4.1, each project in a fresh isolated HOME. Projects:

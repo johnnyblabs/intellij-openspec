@@ -1,0 +1,6 @@
+schema: spec-driven
+presets:
+  - path: ../../team-presets
+    use: [team]
+  - path: ../../other-presets
+    use: [team]

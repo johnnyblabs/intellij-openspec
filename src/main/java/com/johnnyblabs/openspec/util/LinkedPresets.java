@@ -103,18 +103,8 @@ public final class LinkedPresets {
         if (!(root instanceof Map<?, ?> map)) return Links.NONE;
         Object raw = map.get("presets");
         if (raw == null) return Links.NONE;
-        if (!(raw instanceof List<?> entries)) return Links.STOPS;
-        // parsePresetLinks: every link is checked, and names are unique across links, before any is used.
-        List<Link> links = new ArrayList<>();
-        Set<String> names = new java.util.HashSet<>();
-        for (Object entry : entries) {
-            Link link = parse(entry);
-            if (link == null) return Links.STOPS;
-            for (String name : link.use) {
-                if (!names.add(name)) return Links.STOPS; // preset_name_conflict
-            }
-            links.add(link);
-        }
+        List<Link> links = parseAll(raw);
+        if (links == null) return Links.STOPS;
         if (links.isEmpty()) return Links.NONE;
         // prepareLinkedPresets: in order, each link's collection is found (a git one downloaded first), then each of
         // its presets read. The first failure stops the command.
@@ -138,6 +128,93 @@ public final class LinkedPresets {
     }
 
     private record Link(@Nullable String repo, @Nullable String sha, @Nullable String path, List<String> use) {
+    }
+
+    /**
+     * {@code parsePresetLinks}: every link of the {@code presets} value, checked, with names unique across links, before
+     * any is used; null when the CLI refuses the list.
+     */
+    private static @Nullable List<Link> parseAll(Object raw) {
+        if (!(raw instanceof List<?> entries)) return null;
+        List<Link> links = new ArrayList<>();
+        Set<String> names = new java.util.HashSet<>();
+        for (Object entry : entries) {
+            Link link = parse(entry);
+            if (link == null) return null;
+            for (String name : link.use) {
+                if (!names.add(name)) return null; // preset_name_conflict
+            }
+            links.add(link);
+        }
+        return links;
+    }
+
+    /**
+     * Config text whose relative {@code path:} links name the folders they name from {@code configDir}, for a copy of
+     * the config that the CLI reads from another folder. Each such value becomes the absolute folder
+     * {@code resolveFolder} gives, as a double-quoted YAML string; every other byte stays as it is. The text is
+     * returned as it is when the CLI would refuse the link list before resolving a folder (it can't be read, a link is
+     * malformed, two links share a name), so its verdict and message don't change. Absolute paths, either platform's,
+     * stay as written. An
+     * anchored value keeps its anchor, so a link that names it by alias gets the same folder.
+     *
+     * @param configDir the folder the CLI reads the config from: the root's real path, then {@code openspec}
+     */
+    public static String withAbsoluteLinkPaths(String text, Path configDir) {
+        List<org.snakeyaml.engine.v2.events.ScalarEvent> scalars;
+        try {
+            if (!(ConfigYaml.load(text, true) instanceof Map<?, ?> map) || !map.containsKey("presets")) return text;
+            List<Link> links = parseAll(map.get("presets"));
+            if (links == null || links.isEmpty()) return text;
+            scalars = ConfigYaml.presetPathScalars(text);
+        } catch (RuntimeException | StackOverflowError e) {
+            return text;
+        }
+        StringBuilder out = new StringBuilder(text);
+        for (int i = scalars.size() - 1; i >= 0; i--) {
+            var scalar = scalars.get(i);
+            if (scalar.getStartMark().isEmpty() || scalar.getEndMark().isEmpty()) continue;
+            String value = scalar.getValue();
+            if (WIN_ABSOLUTE.matcher(value).find() || value.startsWith("/")) continue;
+            Path folder = folder(configDir, value);
+            if (folder == null) continue;
+            int from = charIndex(text, scalar.getStartMark().get().getIndex());
+            int to = charIndex(text, scalar.getEndMark().get().getIndex());
+            String old = text.substring(from, to);
+            // A block scalar's span takes its closing line break: keep the break, so the next key stays on its line.
+            int kept = old.length();
+            while (kept > 0 && (old.charAt(kept - 1) == '\n' || old.charAt(kept - 1) == '\r'
+                    || old.charAt(kept - 1) == ' ' || old.charAt(kept - 1) == '\t')) kept--;
+            String tail = old.substring(kept);
+            int lineBreak = tail.replace('\r', '\n').indexOf('\n');
+            String anchor = scalar.getAnchor().map(a -> "&" + a + " ").orElse("");
+            out.replace(from, to, anchor + doubleQuoted(folder.toString()) + (lineBreak < 0 ? "" : tail.substring(lineBreak)));
+        }
+        return out.toString();
+    }
+
+    /** The char index of the parser's {@code index}, which counts code points (a byte-order mark among them). */
+    private static int charIndex(String text, int index) {
+        return text.offsetByCodePoints(0, index);
+    }
+
+    /** {@code value} as a YAML double-quoted string. */
+    static String doubleQuoted(String value) {
+        StringBuilder b = new StringBuilder("\"");
+        value.codePoints().forEach(c -> {
+            switch (c) {
+                case '\\' -> b.append("\\\\");
+                case '"' -> b.append("\\\"");
+                default -> {
+                    if (c < 0x20 || c == 0x7f || c == 0x85 || c == 0x2028 || c == 0x2029 || c == 0xFEFF) {
+                        b.append(String.format("\\u%04X", c));
+                    } else {
+                        b.appendCodePoint(c);
+                    }
+                }
+            }
+        });
+        return b.append('"').toString();
     }
 
     /** {@code parsePresetLink}: the link, or null when the CLI refuses it ({@code preset_link_invalid}). */

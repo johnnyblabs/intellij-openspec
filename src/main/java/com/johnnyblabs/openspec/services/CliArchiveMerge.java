@@ -3,6 +3,8 @@ package com.johnnyblabs.openspec.services;
 import com.johnnyblabs.openspec.util.CliCommands;
 import com.johnnyblabs.openspec.util.CliRunner;
 import com.johnnyblabs.openspec.util.CliVersion;
+import com.johnnyblabs.openspec.util.LinkedPresets;
+import com.johnnyblabs.openspec.util.OperationLifecycle;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -104,7 +106,7 @@ public final class CliArchiveMerge {
         Path tmp = Files.createTempDirectory("openspec-merge-");
         try {
             Path copy = tmp.resolve("openspec");
-            copyRoot(openspecDir, copy, change, unsaved);
+            copyRoot(openspecDir, copy, change, release, unsaved);
             if (markYaml) {
                 Path yaml = copy.resolve("changes").resolve(change).resolve(".openspec.yaml");
                 String text = Files.isRegularFile(yaml) ? Files.readString(yaml, StandardCharsets.UTF_8) : "";
@@ -245,13 +247,23 @@ public final class CliArchiveMerge {
         return path.replace("\\", "\\\\");
     }
 
-    /** The parts of the root the archive reads, copied byte for byte, links not followed. */
-    static void copyRoot(Path from, Path to, String change, Map<Path, String> unsaved) throws IOException {
+    /**
+     * The parts of the root the archive reads, copied byte for byte, links not followed, except the config: a linked
+     * config file is copied as what it holds, and a {@code config.yaml} folder as a folder, since the CLI reads
+     * {@code config.yaml} whenever it exists ({@code resolveConfigFilePath}). From 2.4.0 the copied config's relative
+     * preset links are made absolute ({@link LinkedPresets#withAbsoluteLinkPaths}), so they name the folders they name
+     * from the project.
+     */
+    static void copyRoot(Path from, Path to, String change, String release, Map<Path, String> unsaved) throws IOException {
         Files.createDirectories(to);
-        Path config = from.resolve("config.yaml");
-        if (Files.isRegularFile(config, LinkOption.NOFOLLOW_LINKS)) copyFile(config, to.resolve("config.yaml"), unsaved);
-        Path configYml = from.resolve("config.yml");
-        if (Files.isRegularFile(configYml, LinkOption.NOFOLLOW_LINKS)) copyFile(configYml, to.resolve("config.yml"), unsaved);
+        for (String name : List.of("config.yaml", "config.yml")) {
+            Path config = from.resolve(name);
+            if (Files.isDirectory(config)) {
+                Files.createDirectories(to.resolve(name));
+            } else if (Files.isRegularFile(config)) {
+                copyConfig(from, config, to.resolve(name), release, unsaved);
+            }
+        }
         copyTree(from.resolve("schemas"), to.resolve("schemas"), unsaved);
         copyTree(from.resolve("specs"), to.resolve("specs"), unsaved);
         copyTree(from.resolve("changes").resolve(change), to.resolve("changes").resolve(change), unsaved);
@@ -281,6 +293,35 @@ public final class CliArchiveMerge {
                 return FileVisitResult.CONTINUE;
             }
         });
+    }
+
+    /** The config's text (unsaved or on disk, a link followed), its relative preset links made absolute from 2.4.0. */
+    private static void copyConfig(Path openspecDir, Path file, Path target, String release, Map<Path, String> unsaved)
+            throws IOException {
+        String text = unsaved.get(file.toAbsolutePath().normalize());
+        byte[] bytes = text != null ? text.getBytes(StandardCharsets.UTF_8) : Files.readAllBytes(file);
+        if (CliVersion.atLeast(release, OperationLifecycle.PRESET_FLOOR)) {
+            // Read as the CLI reads it (readFileSync 'utf-8'): a byte that isn't UTF-8 becomes U+FFFD, and the links
+            // still resolve. The bytes are kept as they are unless a link is rewritten.
+            String read = text != null ? text : new String(bytes, StandardCharsets.UTF_8);
+            String rewritten = LinkedPresets.withAbsoluteLinkPaths(read, configDir(openspecDir));
+            if (!rewritten.equals(read)) bytes = rewritten.getBytes(StandardCharsets.UTF_8);
+        }
+        Files.write(target, bytes);
+    }
+
+    /**
+     * The folder the CLI resolves a relative preset link from: the root it finds is canonical ({@code realpathSync}),
+     * and the config is {@code openspec/} under it, that folder itself not resolved.
+     */
+    static Path configDir(Path openspecDir) {
+        Path project = openspecDir.toAbsolutePath().getParent();
+        if (project == null) return openspecDir.toAbsolutePath();
+        try {
+            return project.toRealPath().resolve(openspecDir.getFileName().toString());
+        } catch (IOException e) {
+            return openspecDir.toAbsolutePath().normalize();
+        }
     }
 
     private static void copyFile(Path file, Path target, Map<Path, String> unsaved) throws IOException {
