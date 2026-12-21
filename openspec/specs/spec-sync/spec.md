@@ -333,6 +333,10 @@ From OpenSpec 2.4.0 a change's metadata may name a linked preset in place of a s
 - **WHEN** the change's preset is linked from a repository, or its collection folder or preset file is missing
 - **THEN** the marker SHALL NOT be honored, and no reason is given, as for a schema the plugin can't check
 
+#### Scenario: A preset linked from a project opened through a symbolic link
+- **WHEN** the project is opened through a symbolic link and the change's preset comes from a relative `path:` link that climbs out of it
+- **THEN** the plugin SHALL look for the preset where the CLI does, from the real path of the OpenSpec root, then `openspec/`
+
 ### Requirement: The CLI's merge copy keeps a project's preset links
 
 From release 2.4.0, the temporary copy the CLI's merge runs on SHALL give each relative `path:` preset link in the copied config the absolute folder the CLI resolves from the project's own config folder. Nothing else in the config SHALL change, and below 2.4.0 the config SHALL be copied byte for byte.

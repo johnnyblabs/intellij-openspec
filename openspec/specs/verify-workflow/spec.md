@@ -173,3 +173,7 @@ From release 2.4.0, the plugin's own reading of a change's tracked task files (w
 #### Scenario: A detected CLI that gives no answer
 - **WHEN** a CLI is detected and its `instructions apply` fails, its answer can't be read, or it answers with an error
 - **THEN** Apply SHALL show no count, as the workflow panel and Verify do, and SHALL NOT count the change's files itself; what it does next is the Apply action's
+
+#### Scenario: A project opened through a symbolic link
+- **WHEN** the project is opened through a symbolic link and a relative `path:` link climbs out of it, such as `../../team-presets`
+- **THEN** the plugin SHALL resolve the link from the real path of the OpenSpec root, then `openspec/`, as the CLI does, and SHALL NOT resolve it from the path as opened
