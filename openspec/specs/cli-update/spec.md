@@ -335,7 +335,7 @@ When the plan deletes or updates a file in an OpenSpec skill folder that OpenSpe
 - **THEN** the preview SHALL name that file in the warning, because the update overwrites it without saying so
 
 #### Scenario: An edited shared skill a 2.x release wrote
-- **WHEN** on CLI 2.0.0 or later the plan updates a shared `SKILL.md` in `.agents/skills/`, the router's `openspec/SKILL.md` included, that CLI 2.0.0, 2.1.0, 2.1.1, 2.2.0 or 2.3.0 wrote and the user then edited, so it is in neither upstream's released set nor the captured 2.x set
+- **WHEN** on CLI 2.0.0 or later the plan updates a shared `SKILL.md` in `.agents/skills/`, the router's `openspec/SKILL.md` included, that CLI 2.0.0, 2.1.0, 2.1.1, 2.2.0, 2.3.0, 2.4.0 or 2.4.1 wrote and the user then edited, so it is in neither upstream's released set nor the captured 2.x set
 - **THEN** the preview SHALL name that file in the warning, because the update overwrites it and keeps no copy
 - **AND** on CLI 2.0.0, whose plan also notes the edited skill, the file SHALL be named in the warning as well as in that note
 
