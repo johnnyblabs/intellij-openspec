@@ -81,6 +81,8 @@ class CliMatrixRealCliTest {
                 if (!b.offeredOn(version)) continue;
                 Set<List<Object>> seen = new HashSet<>();
                 for (Object[] sample : b.samples()) {
+                    // Only what the plugin offers on this release: a linked preset (--preset) from 2.4.0.
+                    if (!CliArgsVersionMatrixTest.offered(sample, version)) continue;
                     CliArgs args = CliArgsVersionMatrixTest.build(b, sample);
                     List<String> argv = args.resolve(version).argv();
                     if (!seen.add(List.of(argv, args.env()))) continue;
