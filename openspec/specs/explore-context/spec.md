@@ -18,6 +18,10 @@ The plugin SHALL assemble a Markdown-formatted project context from the current 
 - **THEN** the Project Config section SHALL include the schema, context description, and rules as a bulleted list
 - **AND** it SHALL NOT include a `version` field, which upstream does not read
 
+#### Scenario: Rules are read as the CLI reads them
+- **WHEN** `config.yaml` maps artifact ids to lists of rules
+- **THEN** the Project Config section SHALL list each artifact's rules under its id, as the CLI reads the config: an artifact whose value isn't a list of strings has none, empty strings are dropped, and an artifact left with none is left out
+
 #### Scenario: Active changes with full artifacts
 - **WHEN** an active change has artifact files and the CLI reports them in its status for the change
 - **THEN** the Active Changes section SHALL include the full content of each reported file under the change heading, in the order the CLI lists the artifacts
