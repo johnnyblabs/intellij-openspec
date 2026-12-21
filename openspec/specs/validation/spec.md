@@ -788,7 +788,7 @@ A main spec with no Purpose, or an empty one, SHALL get OpenSpec's one ERROR. A 
 
 ### Requirement: Lifecycle config issues open the config file
 
-When a whole-project CLI run reports the `config` item with id `lifecycle`, Validate SHALL show its issues at the config file the CLI read for that item, chosen from the root that run reports, with a link to the line of its top-level `lifecycle` key. With no CLI, the built-in validator SHALL NOT check the `lifecycle:` block. The item SHALL add only its issues to the error and warning counts.
+When a whole-project CLI run reports the `config` item with id `lifecycle`, Validate SHALL show its issues at the config file the CLI read for that item, chosen from the root that run reports, and an issue the CLI attributes to a linked preset's file at that file, each with a link to the line of its top-level `lifecycle` key. With no CLI, the built-in validator SHALL NOT check the `lifecycle:` block. The item SHALL add only its issues to the error and warning counts.
 
 #### Scenario: A broken block links to the root's config file
 - **WHEN** a whole-project run on CLI 2.3 or later reports the `lifecycle` config item with errors, and the run's root is not a declared store
@@ -829,6 +829,14 @@ When a whole-project CLI run reports the `config` item with id `lifecycle`, Vali
 #### Scenario: Releases before 2.3
 - **WHEN** a CLI release before 2.3 validates a project whose config holds a `lifecycle:` block
 - **THEN** no `lifecycle` config item SHALL be reported, and Validate's result SHALL be the same as it is today for that release
+
+#### Scenario: A linked preset's problem links to the preset's file
+- **WHEN** a whole-project run on CLI 2.4 or later reports a `lifecycle` issue the CLI prefixes with a linked preset's name and file
+- **THEN** the issue SHALL be listed under that preset file, with a link to its top-level `lifecycle` key's line and the CLI's message unchanged, and SHALL NOT be listed under the project's config; when the CLI names the file by its path in a downloaded collection's repo, or the file can't be found on disk, it SHALL be listed as plain text under `config/lifecycle`
+
+#### Scenario: An action in both a preset and the project
+- **WHEN** the run reports that an action is defined in both a linked preset and the project's config
+- **THEN** the issue SHALL be listed under the project's config file, at its `lifecycle` key's line, because the clash is in that file too
 
 ### Requirement: File headings name the file from its openspec folder
 
