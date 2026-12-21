@@ -1,0 +1,9 @@
+Task status: ✓ Complete
+
+Specs to update:
+  cap-a: update
+Applying changes to openspec/specs/cap-a/spec.md:
+  + 1 added
+Totals: + 1, ~ 0, - 0, → 0
+Specs updated successfully.
+Change 'demo-preset' archived as '2026-12-20-demo-preset'.

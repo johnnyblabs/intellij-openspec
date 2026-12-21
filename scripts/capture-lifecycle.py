@@ -516,6 +516,27 @@ SHARED_ID = ("lifecycle:\n  actions:\n    overlap-check:\n      instructions: Th
              "  triggers:\n    - on: change.archive.before\n      action: overlap-check\n      mode: auto\n")
 
 
+# A collection linked from a git repo, at a commit: captured offline by putting the commit where the CLI keeps a download
+# (`presetCollectionDir`, which the CLI's own package computes), so it reads it as downloaded and never goes online.
+PRESET_REPO = "https://example.com/team/presets.git"
+PRESET_SHA = "a" * 40
+REPO_LINK = f'presets:\n  - repo: {PRESET_REPO}\n    sha: "{PRESET_SHA}"\n    use: [team]\n'
+# A broken trigger mode other than the project's, so each file's issue names its own token.
+PRESET_BAD_MODE = CASES["bad-mode"].replace("mode: always", "mode: never")
+
+
+def downloaded_collection(version, home):
+    """The folder the CLI `version` reads PRESET_REPO at PRESET_SHA from, under `home`'s data directory; a plain folder
+    for a release with no presets (before 2.4.0), which ignores the link: the baseline."""
+    path = Path(cli(version)[1]).parent.parent / "dist" / "core" / "presets" / "download.js"
+    if not path.is_file():
+        return home / "collection"
+    module = path.as_uri()
+    script = (f"import({json.dumps(module)}).then(m => process.stdout.write("
+              f"m.presetCollectionDir({json.dumps(PRESET_REPO)}, {json.dumps(PRESET_SHA)})))")
+    return Path(run(["node", "-e", script], home, home).stdout.strip())
+
+
 def links(*entries):
     """`presets:` linking the collection by its absolute path; each entry is the list of names one link uses."""
     lines = ["presets:"]
@@ -552,6 +573,12 @@ PRESET_CASES = {
     # The preset change uses the second linked preset: its actions are that preset's, not the first's.
     "change-uses-second-preset": (OK, {"team": PRESET_SCHEMA + TEAM_LIFECYCLE, "other": PRESET_SCHEMA + OTHER_LIFECYCLE},
                                   links(["team"], ["other"]), "other"),
+    # The project's block and the preset's are both invalid: the project's issue, then the preset's.
+    "project-and-preset-invalid": (CASES["bad-mode"], {"team": PRESET_SCHEMA + PRESET_BAD_MODE}, links(["team"])),
+    # A downloaded (repo-linked) preset whose lifecycle is invalid: the CLI names it by its path in the repo.
+    "repo-preset-invalid-lifecycle": (OK, {"team": PRESET_SCHEMA + PRESET_BAD_MODE}, REPO_LINK),
+    # An action id in both a downloaded preset and the project.
+    "repo-shared-action-id": (OK, {"team": PRESET_SCHEMA + SHARED_ID}, REPO_LINK),
     # A link to a collection that isn't on this machine.
     "missing-collection": (OK, {}, "presets:\n  - path: /fixture/nowhere\n    use: [team]\n"),
 }
@@ -587,7 +614,7 @@ def capture_presets(version, name, case):
     try:
         project, home = tmp / "demo-project", tmp / "home"
         home.mkdir()
-        collection = home / "collection"
+        collection = downloaded_collection(version, home) if linked == REPO_LINK else home / "collection"
         for preset, text in presets.items():
             write(collection, f"presets/{preset}.yaml", text)
         config = BASE + lifecycle + linked.replace("{collection}", str(collection))

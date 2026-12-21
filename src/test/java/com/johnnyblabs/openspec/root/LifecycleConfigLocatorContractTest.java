@@ -345,4 +345,160 @@ class LifecycleConfigLocatorContractTest {
             assertTrue(checked >= 8, "checked " + checked);
         }
     }
+    // ---- Linked presets (2.4+) ------------------------------------------------------------------------------------
+
+    /** Every release that captured the preset cases; 2.3.0 has no presets and ignores the links: the baseline. */
+    private static final List<String> PRESET_RELEASES =
+            FixtureVersions.versionsWith("lifecycle-presets", List.of("2.3.0", "2.4.0", "2.4.1"));
+    /** The preset cases whose lifecycle config item fails, per release: only the project's own block before 2.4. */
+    private static final Set<String> PRESET_FAILING_230 = Set.of("project-invalid", "project-and-preset-invalid");
+    private static final Set<String> PRESET_FAILING = Set.of("project-invalid", "project-and-preset-invalid",
+            "preset-invalid-lifecycle", "shared-action-id", "repo-preset-invalid-lifecycle", "repo-shared-action-id");
+    /** The capture folders that aren't a `validate --all` case. */
+    private static final Set<String> PRESET_NOT_CASES = Set.of("add-invalid-lifecycle", "new-change");
+    private static final Pattern LAST_QUOTED = Pattern.compile(".*'([^']+)'");
+    private static final Pattern SHARED = Pattern.compile("^The action '[^']+' is in both (.+) and (.+)\\.$");
+
+    /** Rebuilds a preset case's layout under {@code tmp}; JSON text gets the native paths, escaped. */
+    private static Path buildPresets(String version, String name, Path tmp) throws IOException {
+        Path project = tmp.resolve("demo-project"), home = tmp.resolve("home");
+        JsonObject layout = JsonParser.parseString(CliFixtures.text(version + "/lifecycle-presets/" + name + "/layout.json"))
+                .getAsJsonObject();
+        for (JsonElement dir : layout.getAsJsonArray("dirs")) {
+            Files.createDirectories(Path.of(rewrite(dir.getAsString(), project, home)));
+        }
+        for (Map.Entry<String, JsonElement> file : layout.getAsJsonObject("files").entrySet()) {
+            Path target = Path.of(rewrite(file.getKey(), project, home));
+            Files.createDirectories(target.getParent());
+            Files.writeString(target, rewrite(file.getValue().getAsString(), project, home));
+        }
+        return project;
+    }
+
+    /** The capture's {@code validate --all}, with the native paths of {@code tmp} (backslashes on Windows). */
+    private static CliRunner.CliResult presetRun(String version, String name, Path tmp) {
+        String base = version + "/lifecycle-presets/" + name + "/validate-all";
+        String json = CliFixtures.text(base + ".json")
+                .replace("/fixture/demo-project", jsonEscaped(tmp.resolve("demo-project")))
+                .replace("/fixture/home", jsonEscaped(tmp.resolve("home")));
+        return new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(base + ".exit").strip()), json, "");
+    }
+
+    private static String jsonEscaped(Path path) {
+        return path.toString().replace("\\", "\\\\");
+    }
+
+    /** The 1-based line of the text's first top-level {@code lifecycle:} key, counted here, not by the reader. */
+    private static int keyLine(Path file) throws IOException {
+        List<String> lines = Files.readAllLines(file);
+        for (int n = 0; n < lines.size(); n++) {
+            if (lines.get(n).startsWith("lifecycle:")) return n + 1;
+        }
+        return 0;
+    }
+
+    /** The one YAML file of the layout whose trigger mode is the token the message quotes last. */
+    private static Path fileWithMode(String message, Path tmp) throws IOException {
+        Matcher quoted = LAST_QUOTED.matcher(message);
+        assertTrue(quoted.find(), message);
+        String line = "mode: " + quoted.group(1);
+        List<Path> holding;
+        try (Stream<Path> files = Files.walk(tmp)) {
+            holding = files.filter(f -> f.toString().endsWith(".yaml")).filter(f -> {
+                try {
+                    return Files.readString(f).contains(line);
+                } catch (IOException e) {
+                    throw new java.io.UncheckedIOException(e);
+                }
+            }).toList();
+        }
+        assertEquals(1, holding.size(), "one file holds '" + line + "': " + holding);
+        return holding.get(0);
+    }
+
+    @Test
+    void thePresetCasesAreExactlyTheSet() throws IOException {
+        Set<String> expected = new TreeSet<>(PRESET_FAILING);
+        expected.addAll(Set.of("preset-with-actions", "preset-only-actions", "preset-without-lifecycle", "two-presets",
+                "first-preset-without-lifecycle", "preset-apply-completed", "preset-actions-without-triggers",
+                "change-uses-second-preset", "missing-collection"));
+        for (String version : PRESET_RELEASES) {
+            try (Stream<Path> dirs = Files.list(FixtureVersions.CLI.resolve(version).resolve("lifecycle-presets"))) {
+                Set<String> cases = new TreeSet<>(dirs.filter(Files::isDirectory).map(d -> d.getFileName().toString())
+                        .filter(n -> !PRESET_NOT_CASES.contains(n)).toList());
+                assertEquals(expected, cases, version);
+            }
+        }
+    }
+
+    /**
+     * Each preset case's lifecycle issues land where the CLI attributes them: a local preset's problem at that preset's
+     * file, a downloaded one's (named by its path in the repo) unanchored, the shared action id and the project's own
+     * problems at the project's config; each at its {@code lifecycle:} line, in the CLI's order, message unchanged.
+     */
+    @Test
+    void eachPresetCaseIssueLandsAtTheFileTheCliAttributesItTo(@TempDir Path tmp) throws IOException {
+        for (String version : PRESET_RELEASES) {
+            boolean presets = FixtureVersions.compare(version, "2.4.0") >= 0;
+            Set<String> failing = new TreeSet<>();
+            int atPreset = 0, unanchored = 0;
+            try (Stream<Path> dirs = Files.list(FixtureVersions.CLI.resolve(version).resolve("lifecycle-presets"))) {
+                for (Path dir : dirs.filter(Files::isDirectory).sorted().toList()) {
+                    String name = dir.getFileName().toString();
+                    if (PRESET_NOT_CASES.contains(name)) continue;
+                    String label = version + " " + name;
+                    Path caseDir = Files.createDirectories(tmp.resolve(version).resolve(name));
+                    Path project = buildPresets(version, name, caseDir);
+                    CliRunner.CliResult run = presetRun(version, name, caseDir);
+                    if (JsonParser.parseString(run.stdout()).getAsJsonObject().has("status")) continue; // no verdict
+                    ValidationResult parsed = CliOutputParser.parseJsonOutput(run);
+                    List<ValidationIssue> before = parsed.issues();
+                    if (before.stream().noneMatch(i -> i.filePath().equals(LifecycleConfigLocator.PSEUDO_PATH))) continue;
+                    failing.add(name);
+                    CliOutputParser.ValidateRoot root = CliOutputParser.readRoot(run);
+                    assertNotNull(root, label);
+                    List<ValidationIssue> after = LifecycleConfigLocator.locate(parsed, root, project, null).issues();
+                    assertEquals(before.size(), after.size(), label);
+                    Path projectConfig = project.resolve("openspec/config.yaml");
+                    for (int n = 0; n < before.size(); n++) {
+                        ValidationIssue was = before.get(n), is = after.get(n);
+                        if (!was.filePath().equals(LifecycleConfigLocator.PSEUDO_PATH)) {
+                            assertEquals(was, is, label + ": other issues untouched");
+                            continue;
+                        }
+                        assertEquals(was.message(), is.message(), label);
+                        assertEquals(was.severity(), is.severity(), label);
+                        String message = was.message();
+                        Matcher shared = SHARED.matcher(message);
+                        Path expected;
+                        if (message.startsWith("Preset '") && message.contains(".yaml in ")) {
+                            expected = null; // a downloaded collection's file, named by its path in the repo
+                        } else if (message.startsWith("Preset '")) {
+                            expected = fileWithMode(message, caseDir);
+                            assertNotEquals(projectConfig, expected, label + ": capture precondition, the preset's file");
+                            atPreset++;
+                        } else if (shared.matches()) {
+                            expected = Path.of(shared.group(2)); // combineLifecycleConfigs reports the project's file
+                        } else {
+                            expected = fileWithMode(message, caseDir);
+                        }
+                        if (expected == null) {
+                            assertEquals(LifecycleConfigLocator.PSEUDO_PATH, is.filePath(), label + ": " + message);
+                            unanchored++;
+                            continue;
+                        }
+                        assertTrue(Files.isSameFile(expected, Path.of(is.filePath())),
+                                label + ": " + is.filePath() + " vs " + expected);
+                        assertEquals(keyLine(expected), is.line(), label + ": " + message);
+                        assertTrue(is.line() > 0, label);
+                    }
+                }
+            }
+            assertEquals(presets ? PRESET_FAILING : PRESET_FAILING_230, failing, version);
+            if (presets) {
+                assertEquals(2, atPreset, version + ": a local preset's issue, alone and beside the project's");
+                assertEquals(1, unanchored, version + ": a downloaded preset's issue");
+            }
+        }
+    }
 }

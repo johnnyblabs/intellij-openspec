@@ -1,0 +1,49 @@
+{
+  "changeName": "demo-preset",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo-preset",
+  "schemaName": "spec-driven",
+  "preset": "team",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/demo-preset/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/demo-preset/specs/cap-a/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/demo-preset/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 1,
+    "complete": 1,
+    "remaining": 0
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "1.1 Do the second thing",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/demo-preset/tasks.md",
+      "line": 3
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "all_done",
+  "missingPrerequisites": [
+    "design"
+  ],
+  "instruction": "All tracked tasks are complete.\nReview or verify the change as appropriate before archiving.",
+  "context": "Demo project context.",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/home/collection/presets/team.yaml (1 problem). Lifecycle actions were not loaded.",
+    "issues": [
+      "lifecycle.triggers[0].mode 'never' is not supported: use suggest or auto."
+    ],
+    "fix": "Fix lifecycle: in /fixture/home/collection/presets/team.yaml, then check it with openspec lifecycle actions."
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

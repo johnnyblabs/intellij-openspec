@@ -237,4 +237,69 @@ class LifecycleConfigLocatorTest {
         assertTrue(Files.isSameFile(pointer, Path.of(issue.filePath())));
         assertFalse(issue.filePath().startsWith(store.toString()), issue.filePath());
     }
+    // ---- A linked preset's own problem (2.4+) ---------------------------------------------------------------------
+
+    private static final String PRESET_BLOCK = "schema: spec-driven\nlifecycle:\n  actions: {}\n";
+
+    private static List<ValidationIssue> locateAll(Path base, String... messages) {
+        List<ValidationIssue> issues = java.util.Arrays.stream(messages).map(m ->
+                new ValidationIssue(ValidationIssue.Severity.ERROR, LifecycleConfigLocator.PSEUDO_PATH, 0, m, "cli")).toList();
+        return LifecycleConfigLocator.locate(new ValidationResult(false, issues, "cli"),
+                new ValidateRoot(base.toString(), "nearest", null), base, null).issues();
+    }
+
+    @Test
+    void aPresetsProblemAndTheProjectsEachKeepTheirOwnFile(@TempDir Path tmp) throws IOException {
+        Path config = write(tmp.resolve("project/openspec/config.yaml"), "schema: s\n" + BLOCK);
+        Path preset = write(tmp.resolve("collection/presets/team.yaml"), PRESET_BLOCK);
+        List<ValidationIssue> located = locateAll(tmp.resolve("project"), "bad hook",
+                "Preset 'team' (" + preset + "): bad mode");
+        assertAt(config, 2, located.get(0), "the project's own problem");
+        assertAt(preset, 2, located.get(1), "the preset's problem");
+        assertEquals("Preset 'team' (" + preset + "): bad mode", located.get(1).message(), "the CLI's message, unchanged");
+    }
+
+    @Test
+    void aPresetsProblemIsPlacedWhenTheProjectsConfigIsntFound(@TempDir Path tmp) throws IOException {
+        Path preset = write(tmp.resolve("collection/presets/team.yaml"), PRESET_BLOCK);
+        Files.createDirectories(tmp.resolve("project/openspec"));
+        List<ValidationIssue> located = locateAll(tmp.resolve("project"), "bad hook",
+                "Preset 'team' (" + preset + "): bad mode");
+        assertEquals(LifecycleConfigLocator.PSEUDO_PATH, located.get(0).filePath());
+        assertAt(preset, 2, located.get(1));
+    }
+
+    @Test
+    void aProblemHoldingTheSeparatorDoesntCutThePath(@TempDir Path tmp) throws IOException {
+        write(tmp.resolve("project/openspec/config.yaml"), BLOCK);
+        Path preset = write(tmp.resolve("odd) dir/presets/team.yaml"), PRESET_BLOCK);
+        List<ValidationIssue> located = locateAll(tmp.resolve("project"),
+                "Preset 'team' (" + preset + "): Could not parse " + preset + " (line 2): bad indent.");
+        assertAt(preset, 2, located.get(0));
+    }
+
+    /** A folder named with the separator itself; Windows allows no colon in a name, so other systems only. */
+    @Test
+    @org.junit.jupiter.api.condition.DisabledOnOs(org.junit.jupiter.api.condition.OS.WINDOWS)
+    void aFolderHoldingTheSeparatorDoesntCutThePath(@TempDir Path tmp) throws IOException {
+        write(tmp.resolve("project/openspec/config.yaml"), BLOCK);
+        Path preset = write(tmp.resolve("odd): dir/presets/team.yaml"), PRESET_BLOCK);
+        List<ValidationIssue> located = locateAll(tmp.resolve("project"), "Preset 'team' (" + preset + "): bad mode");
+        assertAt(preset, 2, located.get(0));
+    }
+
+    @Test
+    void aPresetFileThatIsntThereStaysUnanchored(@TempDir Path tmp) throws IOException {
+        write(tmp.resolve("project/openspec/config.yaml"), BLOCK);
+        Path gone = tmp.resolve("collection/presets/team.yaml");
+        // There, but not the named preset's file: `team` names presets/team.yaml.
+        write(tmp.resolve("other/presets/else.yaml"), PRESET_BLOCK);
+        List<ValidationIssue> located = locateAll(tmp.resolve("project"), "Preset 'team' (" + gone + "): bad mode",
+                "Preset 'team' (collection/presets/team.yaml): a relative path",
+                "Preset 'team' (" + tmp.resolve("other/presets/else.yaml") + "): not the named preset's file");
+        for (ValidationIssue issue : located) {
+            assertEquals(LifecycleConfigLocator.PSEUDO_PATH, issue.filePath(), "never the project's config: " + issue.message());
+            assertEquals(0, issue.line());
+        }
+    }
 }

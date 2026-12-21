@@ -1234,6 +1234,8 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 - `shared-action-id` and `preset-invalid-lifecycle`: the preset carries an `error` (message, issues, fix) while the project's hooks still list, exit 0. Only the reads that use that preset (`create` without `--schema`, the preset change's `apply` and `archive`) carry `lifecycleError`.
 - `project-invalid`: `lifecycle actions` answers `invalid_lifecycle_config` (exit 1) with no `presets`; every `instructions` read carries `lifecycleError`.
 - `missing-collection`: a link to `/fixture/nowhere`; every command fails with `preset_collection_missing` (exit 1).
+- `project-and-preset-invalid`: the project's block and the preset's are both invalid (trigger modes `always` and `never`, so each issue names its own file's token). `validate --all`'s `lifecycle` item lists the project's issue, then the preset's, prefixed `Preset 'team' (<its file>): `.
+- `repo-preset-invalid-lifecycle` and `repo-shared-action-id`: a `repo:` link (`https://example.com/team/presets.git` at `sha: "aaa…a"`), captured offline: the script asks the release's own `presetCollectionDir` where a download of that commit goes and writes the collection there, so the CLI reads it as downloaded and never goes online. The CLI names the preset by its path in the repo, `presets/team.yaml in <repo>` (`shownPath`), not by the downloaded copy. Before 2.4.0 the case links a plain folder, which 2.3.0 ignores.
 - `add-invalid-lifecycle`: `preset add team <collection>` (text only; it has no `--json`) refuses a preset whose lifecycle block is invalid, exit 1, and `config-after.yaml` shows the config unchanged.
 - On 2.3.0, `presets:` is ignored (`lifecycle actions` has no `presets`), `preset` is an unknown command, the reads list the project's actions only, and `instructions create --schema` is refused (`change_error`, "Missing required option --change"): 2.3.0 reads `create` as the create surface only with neither `--change` nor `--schema` (`dist/cli/index.js:745`), while 2.4.0 needs only no `--change`.
 
@@ -1297,7 +1299,7 @@ The steps run in order, each with `.exit`, any `.stderr`, and for a created chan
 
 **`presets-no-schema/`** is a project whose `config.yaml` links `other` and sets no `schema:`. `new change` records `preset: other` on 2.4.x and `schema: spec-driven` on 2.3.0. `validate --all` (and `--strict`) reports nothing about the config on any release: the CLI has no "no schema" advisory.
 
-Not captured: a `repo:` link whose collection isn't downloaded yet. Capturing it needs network access; `lifecycle-presets/missing-collection` covers the local-path case.
+Not captured: a `repo:` link whose collection isn't downloaded yet. Capturing it needs network access (a downloaded one is seeded: `repo-preset-invalid-lifecycle`); `lifecycle-presets/missing-collection` covers the local-path case.
 
 ### `2.4.0/update-guard/` and `2.4.1/update-guard/` — the global-skill guard, plan beside real run
 

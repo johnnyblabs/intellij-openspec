@@ -52,7 +52,8 @@ class LifecyclePresetsContractTest {
     static final Set<String> CASES = new TreeSet<>(List.of("preset-with-actions", "preset-only-actions",
             "preset-without-lifecycle", "preset-actions-without-triggers", "two-presets", "first-preset-without-lifecycle",
             "preset-apply-completed", "shared-action-id", "preset-invalid-lifecycle", "project-invalid",
-            "missing-collection", "add-invalid-lifecycle", "change-uses-second-preset"));
+            "missing-collection", "add-invalid-lifecycle", "change-uses-second-preset", "project-and-preset-invalid",
+            "repo-preset-invalid-lifecycle", "repo-shared-action-id"));
     /** The cases whose project and presets the CLI can read. */
     static final List<String> READABLE = List.of("preset-with-actions", "preset-only-actions", "preset-without-lifecycle",
             "preset-actions-without-triggers", "two-presets", "first-preset-without-lifecycle", "preset-apply-completed",

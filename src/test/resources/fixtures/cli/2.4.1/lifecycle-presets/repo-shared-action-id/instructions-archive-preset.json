@@ -1,0 +1,16 @@
+{
+  "changeName": "demo-preset",
+  "preset": "team",
+  "context": "Demo project context.",
+  "lifecycleError": {
+    "message": "Invalid lifecycle config in /fixture/demo-project/openspec/config.yaml (1 problem). Lifecycle actions were not loaded.",
+    "issues": [
+      "The action 'overlap-check' is in both presets/team.yaml in https://example.com/team/presets.git and /fixture/demo-project/openspec/config.yaml."
+    ],
+    "fix": "Rename or remove 'overlap-check' in one of these files: presets/team.yaml in https://example.com/team/presets.git, /fixture/demo-project/openspec/config.yaml. If you change the preset and it's already linked, then run: openspec preset update"
+  },
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

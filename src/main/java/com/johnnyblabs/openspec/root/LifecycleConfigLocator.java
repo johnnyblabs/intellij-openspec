@@ -29,12 +29,30 @@ import java.util.List;
  * <p>The walk follows 2.3.0's planning rule whatever release the plugin follows: only 2.3.0 and later emit the item,
  * and they exclude store folders from planning ({@code RootResolver.STORE_FOLDERS_EXCLUDED}).
  *
+ * <p>From 2.4.0 the item also carries each linked preset's own problems, prefixed {@code Preset '<name>' (<file>): }
+ * ({@code checkLifecycleConfigs}, {@code dist/core/lifecycle.js:206}). Those go to the preset file the prefix names, at
+ * its {@code lifecycle} key's line, when that is an absolute path to a file on disk. A downloaded collection's preset is
+ * named by its path in the repo ({@code shownPath}, {@code dist/core/presets/preset.js:20}), which upstream does on
+ * purpose so the downloaded copy isn't edited: such an issue, like one whose file is gone, stays at the pseudo-path. An
+ * action in both a preset and the project ({@code combineLifecycleConfigs}) is reported against the project's config,
+ * so it goes where the project's issues go.
+ *
  * <p>Plain {@code java.nio.file}, no VFS: runs in Validate's background task.
  */
 public final class LifecycleConfigLocator {
 
     /** Where {@link CliOutputParser#parseJsonOutput} puts the item's issues: {@code type/id}. */
     public static final String PSEUDO_PATH = "config/lifecycle";
+
+    /** The CLI's prefix for a linked preset's own problem. A preset's name is a kebab id, so holds no quote. */
+    private static final java.util.regex.Pattern PRESET_PREFIX = java.util.regex.Pattern.compile("^Preset '[^']+' \\(");
+    /**
+     * The same prefix naming a local collection's file, {@code <collection>/presets/<name>.yaml} with either separator
+     * ({@code readPreset}): anchored on that ending, since a folder in the path, or the problem after it, can hold
+     * {@code "): "}.
+     */
+    private static final java.util.regex.Pattern PRESET_FILE =
+            java.util.regex.Pattern.compile("^Preset '([^']+)' \\((.+?[/\\\\]presets[/\\\\]\\1\\.yaml)\\): ");
 
     /** The first release that emits the item, whose root walk the locator follows. */
     static final String ITEM_RELEASE = com.johnnyblabs.openspec.validation.ValidationRelease.LIFECYCLE_BLOCK_APART;
@@ -56,13 +74,29 @@ public final class LifecycleConfigLocator {
             return cli;
         }
         Path file = configFile(root, basePath);
-        if (file == null) return cli;
-        int line = ConfigYaml.lifecycleKeyLine(read(file));
-        String path = pathString(file, openspecPath);
-        List<ValidationIssue> issues = cli.issues().stream()
-                .map(i -> isLifecycle(i) ? new ValidationIssue(i.severity(), path, line, i.message(), i.rule()) : i)
-                .toList();
-        return new ValidationResult(cli.passed(), issues, cli.source());
+        int line = file == null ? 0 : ConfigYaml.lifecycleKeyLine(read(file));
+        String path = file == null ? null : pathString(file, openspecPath);
+        List<ValidationIssue> issues = cli.issues().stream().map(i -> {
+            if (!isLifecycle(i)) return i;
+            if (PRESET_PREFIX.matcher(i.message()).find()) {
+                java.util.regex.Matcher named = PRESET_FILE.matcher(i.message());
+                Path presetFile = named.find() ? presetFile(named.group(2)) : null;
+                return presetFile == null ? i : new ValidationIssue(i.severity(), pathString(presetFile, openspecPath),
+                        ConfigYaml.lifecycleKeyLine(read(presetFile)), i.message(), i.rule());
+            }
+            return path == null ? i : new ValidationIssue(i.severity(), path, line, i.message(), i.rule());
+        }).toList();
+        return issues.equals(cli.issues()) ? cli : new ValidationResult(cli.passed(), issues, cli.source());
+    }
+
+    /** The preset file a prefix names, when it is an absolute path to a file on disk; else {@code null}. */
+    private static @Nullable Path presetFile(String named) {
+        try {
+            Path file = Path.of(named);
+            return file.isAbsolute() && Files.isRegularFile(file) ? file : null;
+        } catch (InvalidPathException | SecurityException e) {
+            return null;
+        }
     }
 
     /** The config file the CLI read the block from, or {@code null} when it can't be found on disk. */
