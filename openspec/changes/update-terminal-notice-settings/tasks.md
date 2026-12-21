@@ -11,7 +11,7 @@
 
 - [x] 3.1 CHANGELOG Fixed entry; feature reference if it describes the notice
 - [x] 3.2 `change-review plan` and `pr`, mutations, `./gradlew build`, `openspec validate --all --strict`
-- [ ] 3.3 uiSmoke by the maintainer before merge
+- [x] 3.3 uiSmoke by the maintainer before merge
 
 ## Notes
 
