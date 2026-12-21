@@ -120,8 +120,10 @@ public final class ExploreContextService {
             }
             if (!config.getRules().isEmpty()) {
                 context.append("\n**Rules:**\n");
-                config.getRules().forEach((name, rule) ->
-                        context.append("- **").append(name).append("**: ").append(rule).append("\n"));
+                config.getRules().forEach((artifact, rules) -> {
+                    context.append("- **").append(artifact).append("**:\n");
+                    for (String rule : rules) context.append("  - ").append(rule.replace("\n", "\n    ")).append("\n");
+                });
             }
             context.append("\n");
         }

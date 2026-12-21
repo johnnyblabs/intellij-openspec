@@ -1,0 +1,6 @@
+schema: spec-driven
+rules:
+  1:
+    - Numbered.
+  proposal:
+    - Keep the Why short.

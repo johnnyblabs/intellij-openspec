@@ -40,7 +40,8 @@ class ConfigYamlReleaseContractTest {
             "bool-words-store", "duplicate-key", "merge-map", "local-tag", "int-tag", "alias-bomb", "yaml-1-1-directive",
             "number-forms", "alias-flat-99", "alias-flat-100", "alias-flat-101", "alias-two-anchors-99-each",
             "alias-collection-60", "alias-nested-8", "alias-nested-9", "meta-plain", "meta-skip-specs-yes",
-            "meta-duplicate-key"));
+            "meta-duplicate-key", "rules-list", "rules-scalar", "rules-mixed-list", "rules-empty-strings",
+            "rules-empty-list", "rules-not-map", "rules-number-key", "rules-odd-keys"));
 
     /**
      * The recorded differences, each in docs/cli-parity.md: a {@code %YAML 1.1} directive switches the CLI's parser to
@@ -92,6 +93,21 @@ class ConfigYamlReleaseContractTest {
                     if (!java.util.Objects.equals(context == null ? null : context.strip(), plugin == null || plugin.isEmpty() ? null : plugin.strip())) {
                         wrong.add(v + "/" + name + ": the CLI read context " + context + ", the plugin " + plugin);
                     }
+                    // The CLI's rules for the artifact it was asked about (null when it keeps none).
+                    List<String> cliRules = json.has("rules") && json.get("rules").isJsonArray()
+                            ? json.getAsJsonArray("rules").asList().stream().map(com.google.gson.JsonElement::getAsString).toList() : null;
+                    List<String> pluginRules = loaded.config().getRules().get("proposal");
+                    if (!java.util.Objects.equals(cliRules, pluginRules)) {
+                        wrong.add(v + "/" + name + ": the CLI read proposal rules " + cliRules + ", the plugin " + pluginRules);
+                    }
+                    // Every other key the CLI kept rules for, in its order: it warns about each one that names no
+                    // artifact. A key that is a list or mapping, which the CLI turns into text, the plugin leaves out.
+                    List<String> cliKeys = new ArrayList<>();
+                    java.util.regex.Matcher unknown = java.util.regex.Pattern.compile("Unknown artifact ID in rules: \"([^\"]*)\"").matcher(stderr(c));
+                    while (unknown.find()) if (!unknown.group(1).matches("[\\[{].*")) cliKeys.add(unknown.group(1));
+                    List<String> pluginKeys = loaded.config().getRules().keySet().stream()
+                            .filter(k -> !Set.of("proposal", "design", "specs", "tasks").contains(k)).toList();
+                    if (!cliKeys.equals(pluginKeys)) wrong.add(v + "/" + name + ": the CLI kept rules for " + cliKeys + ", the plugin " + pluginKeys);
                 }
                 compared++;
             }

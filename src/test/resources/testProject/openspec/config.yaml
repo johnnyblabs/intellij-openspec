@@ -9,4 +9,5 @@ profile:
 context: "Integration test context"
 
 rules:
-  testing: "All tests SHALL pass"
+  testing:
+    - "All tests SHALL pass"

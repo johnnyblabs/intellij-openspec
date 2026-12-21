@@ -38,6 +38,16 @@ CASES = {
     # YAML 1.1 reads on/yes/off/no as booleans; 1.2's core schema keeps them strings.
     "bool-words-context": BASE + "context: on\n",
     "bool-words-rules": BASE + "rules:\n  proposal:\n    - yes\n    - off\n",
+    # The shapes of one artifact's rules, each on `proposal` so `instructions proposal` shows what is kept.
+    "rules-list": BASE + "rules:\n  proposal:\n    - Keep the Why short.\n    - Name the users.\n  tasks:\n    - One test per task.\n",
+    "rules-scalar": BASE + "rules:\n  proposal: Keep the Why short.\n",
+    "rules-mixed-list": BASE + "rules:\n  proposal:\n    - Keep the Why short.\n    - 3\n",
+    "rules-empty-strings": BASE + "rules:\n  proposal:\n    - \"\"\n    - Keep the Why short.\n",
+    "rules-empty-list": BASE + "rules:\n  proposal: []\n",
+    "rules-not-map": BASE + "rules:\n  - Keep the Why short.\n",
+    "rules-number-key": BASE + "rules:\n  1:\n    - Numbered.\n  proposal:\n    - Keep the Why short.\n",
+    # Keys of every kind, after `proposal`: the "Unknown artifact ID" warnings name each key as the CLI reads it, in its order.
+    "rules-odd-keys": BASE + "rules:\n  proposal:\n    - Keep the Why short.\n  zeta:\n    - Z.\n  10:\n    - Ten.\n  2:\n    - Two.\n  true:\n    - T.\n  1.50:\n    - F.\n  ~:\n    - N.\n  ? [x, y]\n  : - C.\n  ? {k: v}\n  : - M.\n  -0:\n    - Z0.\n  007:\n    - Oct.\n",
     "bool-words-store": "store: on\n",
     # Duplicate keys: an error in the CLI's parser; SnakeYAML keeps the last value.
     "duplicate-key": BASE + "context: First context.\ncontext: Second context.\n",

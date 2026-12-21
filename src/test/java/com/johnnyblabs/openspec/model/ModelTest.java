@@ -119,11 +119,55 @@ class ModelTest {
         }
 
         @Test
-        void rulesIsMap_notList() {
+        void rulesMapEachArtifactToItsList() {
             OpenSpecConfig config = new OpenSpecConfig();
-            config.setRules(Map.of("services", "SHALL be registered", "testing", "SHALL pass"));
+            config.setRules(Map.of("services", List.of("SHALL be registered"), "testing", List.of("SHALL pass", "SHALL run")));
             assertEquals(2, config.getRules().size());
-            assertEquals("SHALL be registered", config.getRules().get("services"));
+            assertEquals(List.of("SHALL pass", "SHALL run"), config.getRules().get("testing"));
+        }
+
+        /** Shapes the captures (config-yaml/rules-*) show every release reading the same way. */
+        @Test
+        void rulesAreReadAsTheCliReadsThem() {
+            java.util.Map<Object, Object> raw = new java.util.LinkedHashMap<>();
+            raw.put("proposal", List.of("Keep it short.", "", "Name the users."));
+            raw.put("design", "a scalar");
+            raw.put("specs", List.of("ok", 3));
+            raw.put("tasks", List.of());
+            raw.put(1, List.of("Numbered."));
+            raw.put(List.of("x"), List.of("A key that isn't text."));
+            Map<String, List<String>> rules = OpenSpecConfig.fromMap(Map.of("rules", raw)).getRules();
+            assertEquals(Map.of("proposal", List.of("Keep it short.", "Name the users."), "1", List.of("Numbered.")), rules);
+            assertEquals(List.of("1", "proposal"), List.copyOf(rules.keySet()), "an integer-like key first, as in a JavaScript object");
+            assertTrue(OpenSpecConfig.fromMap(Map.of("rules", List.of("Keep it short."))).getRules().isEmpty());
+        }
+
+        /** JavaScript's {@code String(number)}, which names a numeric key; the captures hold 0, 2, 7, 10 and 1.5. */
+        @Test
+        void numericKeysAreNamedAsJavaScriptNamesThem() {
+            assertEquals("0", OpenSpecConfig.jsKey(-0.0));
+            assertEquals("7", OpenSpecConfig.jsKey(7L));
+            assertEquals("1.5", OpenSpecConfig.jsKey(1.50));
+            assertEquals("1000", OpenSpecConfig.jsKey(1e3));
+            assertEquals("-2.5", OpenSpecConfig.jsKey(-2.5));
+            assertEquals("0.000001", OpenSpecConfig.jsKey(1e-6));
+            assertEquals("1e-7", OpenSpecConfig.jsKey(1e-7));
+            assertEquals("1.5e+21", OpenSpecConfig.jsKey(1.5e21));
+            assertEquals("100000000000000000000", OpenSpecConfig.jsKey(1e20));
+            assertEquals("Infinity", OpenSpecConfig.jsKey(Double.POSITIVE_INFINITY));
+            assertEquals("NaN", OpenSpecConfig.jsKey(Double.NaN));
+            assertEquals("true", OpenSpecConfig.jsKey(Boolean.TRUE));
+            assertEquals("", OpenSpecConfig.jsKey(null));
+            assertNull(OpenSpecConfig.jsKey(List.of("x")));
+        }
+
+        /** Only a canonical array index moves first: "07", "-1" and 4294967295 keep their place. */
+        @Test
+        void onlyArrayIndexKeysMoveFirst() {
+            java.util.Map<Object, Object> raw = new java.util.LinkedHashMap<>();
+            for (Object k : List.of("07", "-1", 4294967295L, "b", 4294967294L, "3")) raw.put(k, List.of("r"));
+            assertEquals(List.of("3", "4294967294", "07", "-1", "4294967295", "b"),
+                    List.copyOf(OpenSpecConfig.fromMap(Map.of("rules", raw)).getRules().keySet()));
         }
     }
 

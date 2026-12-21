@@ -1,5 +1,6 @@
 package com.johnnyblabs.openspec.integration;
 
+import java.util.List;
 import com.johnnyblabs.openspec.model.OpenSpecConfig;
 import com.johnnyblabs.openspec.services.ConfigService;
 
@@ -100,7 +101,7 @@ public class ConfigServiceIntegrationTest extends OpenSpecIntegrationTestBase {
 
         assertNotNull(config.getRules());
         assertEquals(1, config.getRules().size());
-        assertEquals("All tests SHALL pass", config.getRules().get("testing"));
+        assertEquals(List.of("All tests SHALL pass"), config.getRules().get("testing"));
     }
 
     public void testConfigServiceReloadsAfterChange() {

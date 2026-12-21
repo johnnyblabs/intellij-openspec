@@ -1,0 +1,24 @@
+schema: spec-driven
+rules:
+  proposal:
+    - Keep the Why short.
+  zeta:
+    - Z.
+  10:
+    - Ten.
+  2:
+    - Two.
+  true:
+    - T.
+  1.50:
+    - F.
+  ~:
+    - N.
+  ? [x, y]
+  : - C.
+  ? {k: v}
+  : - M.
+  -0:
+    - Z0.
+  007:
+    - Oct.

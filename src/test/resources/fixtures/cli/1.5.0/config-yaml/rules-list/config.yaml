@@ -1,0 +1,7 @@
+schema: spec-driven
+rules:
+  proposal:
+    - Keep the Why short.
+    - Name the users.
+  tasks:
+    - One test per task.

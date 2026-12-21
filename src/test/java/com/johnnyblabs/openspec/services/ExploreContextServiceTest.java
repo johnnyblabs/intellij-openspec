@@ -78,7 +78,7 @@ class ExploreContextServiceTest {
             config.setVersion("1.2.0");
             config.setSchema("spec-driven");
             config.setContext("An IntelliJ plugin for spec-driven development.");
-            config.setRules(Map.of("services", "All services SHALL be project services"));
+            config.setRules(Map.of("services", List.of("All services SHALL be project services", "Each one\nhas a test")));
             when(configService.getConfig()).thenReturn(config);
 
             String context = service.assembleContext();
@@ -88,7 +88,7 @@ class ExploreContextServiceTest {
             assertTrue(context.contains("Schema: spec-driven"));
             assertTrue(context.contains("> An IntelliJ plugin for spec-driven development."));
             assertTrue(context.contains("**Rules:**"));
-            assertTrue(context.contains("**services**: All services SHALL be project services"));
+            assertTrue(context.contains("- **services**:\n  - All services SHALL be project services\n  - Each one\n    has a test\n"), context);
         }
 
         @Test

@@ -1,0 +1,16 @@
+(node:74685) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ x, y ]". Set mapAsMap: true to use object keys.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74685) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ x, y ]". Set mapAsMap: true to use object keys.
+(node:74685) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ x, y ]". Set mapAsMap: true to use object keys.
+(node:74685) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ x, y ]". Set mapAsMap: true to use object keys.
+Unknown artifact ID in rules: "0". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+Unknown artifact ID in rules: "2". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+Unknown artifact ID in rules: "7". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+Unknown artifact ID in rules: "10". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+Unknown artifact ID in rules: "zeta". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+Unknown artifact ID in rules: "true". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+Unknown artifact ID in rules: "1.5". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+Unknown artifact ID in rules: "". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+Unknown artifact ID in rules: "[ x, y ]". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+Unknown artifact ID in rules: "{ k: v }". It matches no artifact in any available schema. Known artifact IDs: design, proposal, specs, tasks
+(node:74685) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ x, y ]". Set mapAsMap: true to use object keys.

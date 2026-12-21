@@ -1,0 +1,13 @@
+- Generating instructions...
+Unknown artifact ID in rules: "0". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+Unknown artifact ID in rules: "2". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+Unknown artifact ID in rules: "7". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+Unknown artifact ID in rules: "10". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+Unknown artifact ID in rules: "zeta". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+Unknown artifact ID in rules: "true". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+Unknown artifact ID in rules: "1.5". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+Unknown artifact ID in rules: "". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+Unknown artifact ID in rules: "[ x, y ]". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+Unknown artifact ID in rules: "{ k: v }". Valid IDs for schema "spec-driven": design, proposal, specs, tasks
+(node:74651) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ x, y ]". Set mapAsMap: true to use object keys.
+(Use `node --trace-warnings ...` to show where the warning was created)
