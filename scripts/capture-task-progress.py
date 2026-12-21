@@ -192,8 +192,19 @@ TEAM_COLLECTION = {"collection/presets/team.yaml": "schema: team-flow\n",
                    **{f"collection/{k}": v for k, v in collection_schema("team-flow", "todo", "todo.md").items()}}
 
 
+# The project run through a symbolic link at another depth: its link `../../team-presets` names the collection beside
+# the real project (BESIDE/) when resolved from the root's real path, as the CLI does, and a decoy beside the link
+# (VIA/), whose preset names a built-in schema, when resolved from the path as opened.
+SYMLINKED = "preset-symlinked-project"
+
 # project -> (config.yaml, {path under the project: text} for the collections, {change: (.openspec.yaml, files)})
 PRESET_PROJECTS = {
+    SYMLINKED: (
+        "schema: spec-driven\npresets:\n" + link("../../team-presets", "team"),
+        {"BESIDE/presets/team.yaml": "schema: team-flow\n",
+         **{f"BESIDE/{k}": v for k, v in collection_schema("team-flow", "todo", "todo.md").items()},
+         "VIA/presets/team.yaml": "schema: spec-driven\n"},
+        {"p-collection-schema": (meta("spec-driven", "team"), TODO_AND_TASKS), "p-plain-schema": (meta("todo-local"), TODO)}),
     "presets": (
         "schema: spec-driven\npresets:\n" + link("../collection", "team", "plain") + link("../collection-own", "own-builtin"),
         {"collection/presets/team.yaml": "schema: team-flow\n",        # a schema only the collection has
@@ -381,7 +392,7 @@ def build(name, project):
         for rel, text in {**{f"schema.yaml": schema("todo-local", "todo", "todo.md")}, **TEMPLATES}.items():
             write(project, f"openspec/schemas/todo-local/{rel}", text)
         for rel, text in collections.items():
-            if not rel.startswith(("DATA/", "DECOY/")):     # placed under the data folder by capture()
+            if not rel.startswith(("DATA/", "DECOY/", "BESIDE/", "VIA/")):  # placed by capture()
                 write(project, rel, text)
         for change, (meta_text, files) in changes.items():
             write(project, f"openspec/changes/{change}/.openspec.yaml", meta_text)
@@ -460,6 +471,19 @@ def capture(version, name, tmp):
     decoys = {rel[6:]: text for rel, text in PRESET_PROJECTS.get(name, ("", {}, {}))[1].items() if rel.startswith("DECOY/")}
     for rel, text in decoys.items():
         write(data, rel, text)
+    cwd = project
+    if name == SYMLINKED:
+        files = PRESET_PROJECTS[name][1]
+        for rel, text in files.items():
+            if rel.startswith("BESIDE/"):
+                write(project.parent / "team-presets", rel[7:], text)
+        via = project.parent / "via" / "nested"
+        via.mkdir(parents=True)
+        (via / "demo-project").symlink_to(project, target_is_directory=True)
+        for rel, text in files.items():
+            if rel.startswith("VIA/"):
+                write(via / "team-presets", rel[4:], text)
+        cwd = via / "demo-project"
     out = FIXTURES / version / "task-progress" / name
     if out.exists():
         shutil.rmtree(out)
@@ -468,6 +492,13 @@ def capture(version, name, tmp):
     for collection in ("collection", "collection-own"):
         if (project / collection).exists():
             shutil.copytree(project / collection, out / collection)
+    if name == SYMLINKED:
+        # The collection beside the real project, and the decoy beside the link the CLI ran from (symlink.txt says how).
+        shutil.copytree(project.parent / "team-presets", out / "team-presets")
+        shutil.copytree(cwd.parent / "team-presets", out / "via-team-presets")
+        write_fixture(out / "symlink.txt",
+                      "Run from via/nested/demo-project, a symbolic link to the project, which sits beside team-presets/.\n"
+                      "The link's own folder has via-team-presets/ as via/nested/team-presets.\n")
     if placed is not None:
         # The commit folder as the CLI found it, under the data folder (`data/`), and its path there.
         shutil.copytree(placed, out / "data" / placed.relative_to(data))
@@ -481,10 +512,10 @@ def capture(version, name, tmp):
     if locked.exists():
         locked.chmod(0)
     try:
-        save(out, "list", run(cli(version) + ["list", "--json"], project, home, check=False), project, home)
+        save(out, "list", run(cli(version) + ["list", "--json"], cwd, home, check=False), project, home)
         for change in changes:
             save(out / "apply", change, run(cli(version) + ["instructions", "apply", "--change", change, "--json"],
-                                             project, home, check=False), project, home)
+                                             cwd, home, check=False), project, home)
     finally:
         if locked.exists():
             locked.chmod(0o644)

@@ -304,24 +304,10 @@ public final class CliArchiveMerge {
             // Read as the CLI reads it (readFileSync 'utf-8'): a byte that isn't UTF-8 becomes U+FFFD, and the links
             // still resolve. The bytes are kept as they are unless a link is rewritten.
             String read = text != null ? text : new String(bytes, StandardCharsets.UTF_8);
-            String rewritten = LinkedPresets.withAbsoluteLinkPaths(read, configDir(openspecDir));
+            String rewritten = LinkedPresets.withAbsoluteLinkPaths(read, LinkedPresets.configDir(openspecDir));
             if (!rewritten.equals(read)) bytes = rewritten.getBytes(StandardCharsets.UTF_8);
         }
         Files.write(target, bytes);
-    }
-
-    /**
-     * The folder the CLI resolves a relative preset link from: the root it finds is canonical ({@code realpathSync}),
-     * and the config is {@code openspec/} under it, that folder itself not resolved.
-     */
-    static Path configDir(Path openspecDir) {
-        Path project = openspecDir.toAbsolutePath().getParent();
-        if (project == null) return openspecDir.toAbsolutePath();
-        try {
-            return project.toRealPath().resolve(openspecDir.getFileName().toString());
-        } catch (IOException e) {
-            return openspecDir.toAbsolutePath().normalize();
-        }
     }
 
     private static void copyFile(Path file, Path target, Map<Path, String> unsaved) throws IOException {

@@ -466,8 +466,9 @@ public final class SpecSyncService {
 
     /**
      * {@link #presetVerdict(String, Path)} from the config's text, read by the caller (null: no config, so nothing is
-     * linked). {@code configDir} is the folder a relative {@code path:} link resolves from, or null when the files
-     * can't be read from disk; a {@code path:} link then can't be checked.
+     * linked). {@code configDir} is the folder the config is in, as opened, or null when the files can't be read from
+     * disk; a {@code path:} link then can't be checked. A relative link resolves as the CLI resolves it, from the
+     * project's real path, then that folder ({@link com.johnnyblabs.openspec.util.LinkedPresets#configDir}).
      */
     public static RetirementMarkers.PresetVerdict presetVerdict(String name, @org.jetbrains.annotations.Nullable String text,
                                                                 @org.jetbrains.annotations.Nullable Path configDir) {
@@ -498,7 +499,8 @@ public final class SpecSyncService {
         if (!(owner.get("path") instanceof String folder) || configDir == null) return RetirementMarkers.PresetVerdict.UNCHECKED;
         Path collection;
         try {
-            collection = configDir.resolve(Path.of(folder.replace('\\', '/'))).normalize();
+            collection = com.johnnyblabs.openspec.util.LinkedPresets.configDir(configDir)
+                    .resolve(Path.of(folder.replace('\\', '/'))).normalize();
         } catch (java.nio.file.InvalidPathException e) {
             return RetirementMarkers.PresetVerdict.UNCHECKED;
         }

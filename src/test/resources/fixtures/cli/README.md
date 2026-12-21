@@ -1571,6 +1571,7 @@ On 2.3.0, 2.4.0 and 2.4.1 forty-one more projects hold preset changes. Each also
   - `preset-root-backslash-path`: a `path:` of `\collection`, absolute on Windows only.
   - `preset-url-credentials`, `preset-url-upper-scheme`, `preset-url-space`, `preset-url-ssh-password`, `preset-url-file`: refused repo addresses.
 - **Projects that count:** `preset-config-yml` (the config is `config.yml`), `preset-backslash-path` (`..\collection`), and the accepted addresses `preset-url-ssh`, `preset-url-short-ssh` and `preset-url-no-suffix`. `preset-empty-list` (`presets: []`) links nothing: its preset change is `preset_not_linked`.
+- **`preset-symlinked-project`:** run from `via/nested/demo-project`, a symbolic link to the project at another depth (`symlink.txt`). The config links `../../team-presets`: beside the real project that is `team-presets/` (schema `team-flow`, tracking `todo.md`); beside the link it would be `via-team-presets/` (stored under that name; its preset names `spec-driven`). 2.4 counts the preset change's `todo.md` (1/3): it resolves the link from the root's real path, then `openspec/`. 2.3.0 ignores presets (1/2).
 - **Decoys.** `preset-bad-repo-url`, `preset-bad-repo-link` and every `preset-url-*` project also have a commit planted where the plugin would look for the link's download (`decoy.txt` names each file under `data/`), so a refused link stops the CLI only because of the rule it breaks.
 
 Each broken project also has a plain change. What the captures show:

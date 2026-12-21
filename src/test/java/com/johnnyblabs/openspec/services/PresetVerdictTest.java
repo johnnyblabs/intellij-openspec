@@ -177,4 +177,42 @@ class PresetVerdictTest {
         assertEquals("a".repeat(100) + "…", RetirementMarkers.inline("a".repeat(150)));
         assertEquals("a b", RetirementMarkers.inline("\u00a0a\u0007\u0008b\ufeff"));
     }
+
+    /**
+     * A project opened through a symbolic link at another depth: a link climbing out of it resolves from the project's
+     * real folder, as the CLI does (task-progress/preset-symlinked-project), not from the path as opened, where nothing
+     * is. Both callers (the sync and the built-in validator) pass the folder as opened.
+     */
+    @Test
+    void aProjectOpenedThroughALinkResolvesFromTheRealProject() throws Exception {
+        com.johnnyblabs.openspec.util.SymlinkProbe.requireLinks(root);
+        Path project = root.resolve("real/demo-project");
+        Files.createDirectories(project.resolve("openspec"));
+        String config = "presets:\n  - path: ../../team-presets\n    use: [team]\n";
+        Files.writeString(project.resolve("openspec/config.yaml"), config);
+        preset("real/team-presets", "team", "schema: spec-driven\n");
+        Path via = Files.createDirectories(root.resolve("via/nested")).resolve("demo-project");
+        Files.createSymbolicLink(via, project);
+        assertEquals(RetirementMarkers.PresetKind.LOADS,
+                SpecSyncService.presetVerdict("team", via.resolve("openspec")).kind(), "the sync's reading");
+        assertEquals(RetirementMarkers.PresetKind.LOADS,
+                SpecSyncService.presetVerdict("team", config, via.resolve("openspec")).kind(), "the validator's reading");
+    }
+
+    /**
+     * {@code openspec/} itself a symbolic link to a folder elsewhere: the CLI joins the config path without resolving that
+     * folder ({@code resolveConfigFilePath}), so {@code ../collection} names the folder beside it in the project.
+     */
+    @Test
+    void anOpenspecFolderThatIsALinkIsNotResolved() throws Exception {
+        com.johnnyblabs.openspec.util.SymlinkProbe.requireLinks(root);
+        Path project = Files.createDirectories(root.resolve("project"));
+        Path elsewhere = Files.createDirectories(root.resolve("elsewhere/kept/openspec"));
+        String config = "presets:\n  - path: ../collection\n    use: [team]\n";
+        Files.writeString(elsewhere.resolve("config.yaml"), config);
+        Files.createSymbolicLink(project.resolve("openspec"), elsewhere);
+        preset("project/collection", "team", "schema: spec-driven\n");
+        assertEquals(RetirementMarkers.PresetKind.LOADS,
+                SpecSyncService.presetVerdict("team", project.resolve("openspec")).kind());
+    }
 }

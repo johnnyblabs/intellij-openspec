@@ -396,6 +396,6 @@ class CliArchiveMergeTest {
         Path link = tmp.resolve("alias/deeper/project-link");
         Files.createDirectories(link.getParent());
         Files.createSymbolicLink(link, project);
-        assertEquals(project.toRealPath().resolve("openspec"), CliArchiveMerge.configDir(link.resolve("openspec")));
+        assertEquals(project.toRealPath().resolve("openspec"), com.johnnyblabs.openspec.util.LinkedPresets.configDir(link.resolve("openspec")));
     }
 }

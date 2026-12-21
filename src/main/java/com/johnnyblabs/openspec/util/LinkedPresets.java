@@ -89,7 +89,23 @@ public final class LinkedPresets {
         } catch (IOException | RuntimeException e) {
             return Links.NONE; // readProjectConfig warns about a file it can't read; readPresetLinks links nothing
         }
-        return read(text, openspecDir, dataDir);
+        return read(text, configDir(openspecDir), dataDir);
+    }
+
+    /**
+     * The folder the CLI resolves a relative preset link from: the root it finds is canonical (the search starts at
+     * the real working directory, {@code planning-home.js}, and the root is {@code realpathSync}ed), and the config is
+     * {@code openspec/} under it, that folder itself not resolved ({@code resolveConfigFilePath}). So for a project
+     * opened through a symbolic link, a {@code ..} link climbs from the real project, not from the path as opened.
+     */
+    public static Path configDir(Path openspecDir) {
+        Path project = openspecDir.toAbsolutePath().getParent();
+        if (project == null) return openspecDir.toAbsolutePath();
+        try {
+            return project.toRealPath().resolve(openspecDir.getFileName().toString());
+        } catch (IOException | SecurityException e) {
+            return openspecDir.toAbsolutePath().normalize();
+        }
     }
 
     /** {@link #read(Path, Path)} from the config's text; {@code configDir} is the folder a relative path resolves from. */

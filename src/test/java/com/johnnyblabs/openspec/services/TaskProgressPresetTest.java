@@ -161,6 +161,39 @@ class TaskProgressPresetTest {
         return d;
     }
 
+    /**
+     * A project opened through a symbolic link at another depth, as captured ({@code preset-symlinked-project}): its
+     * {@code ../../team-presets} link names the collection beside the real project, as the CLI resolves it from the
+     * root's real path, not the decoy beside the link. On every captured release, including 2.3.0 (presets ignored).
+     */
+    @Test
+    void aProjectOpenedThroughALinkResolvesItsPresetsFromTheRealProject() throws IOException {
+        for (String v : FixtureVersions.versionsWith("task-progress/preset-symlinked-project", RELEASES)) {
+            Path captured = captured(v, "preset-symlinked-project");
+            Path real = tmp.resolve(v).resolve("real").resolve("demo-project");
+            copyTree(captured.resolve("openspec"), real.resolve("openspec"));
+            copyTree(captured.resolve("team-presets"), real.getParent().resolve("team-presets"));
+            Path via = Files.createDirectories(tmp.resolve(v).resolve("via").resolve("nested"));
+            copyTree(captured.resolve("via-team-presets"), via.resolve("team-presets"));
+            com.johnnyblabs.openspec.util.SymlinkProbe.requireLinks(tmp);
+            Files.createSymbolicLink(via.resolve("demo-project"), real);
+            Path openspec = via.resolve("demo-project").resolve("openspec");
+            List<Change> changes = new ArrayList<>();
+            try (Stream<Path> dirs = Files.list(openspec.resolve("changes"))) {
+                dirs.filter(Files::isDirectory).sorted().forEach(d -> changes.add(new Change(d.getFileName().toString(), d.toString())));
+            }
+            TaskFiles.Reading reading = new TaskFiles.Reading(v, Files.createDirectories(tmp.resolve(v).resolve("data")));
+            assertCounts(listed(v, "preset-symlinked-project"), TaskProgress.diskListCounts(openspec, changes, reading), v);
+            for (Change change : changes) {
+                JsonObject p = applied(v, "preset-symlinked-project", change.getName()).getAsJsonObject("progress");
+                TaskProgress.ApplyCounts counts = TaskProgress.diskApplyCounts(Path.of(change.getPath()), openspec, reading);
+                assertNotNull(counts, v + " " + change.getName());
+                assertEquals(p.get("total").getAsInt(), counts.total(), v + " " + change.getName());
+                assertEquals(p.get("complete").getAsInt(), counts.complete(), v + " " + change.getName());
+            }
+        }
+    }
+
     private static void copyTree(Path from, Path to) throws IOException {
         try (Stream<Path> files = Files.walk(from)) {
             for (Path p : files.toList()) {

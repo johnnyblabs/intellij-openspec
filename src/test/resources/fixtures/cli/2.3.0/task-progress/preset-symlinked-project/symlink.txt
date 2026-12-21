@@ -1,0 +1,2 @@
+Run from via/nested/demo-project, a symbolic link to the project, which sits beside team-presets/.
+The link's own folder has via-team-presets/ as via/nested/team-presets.

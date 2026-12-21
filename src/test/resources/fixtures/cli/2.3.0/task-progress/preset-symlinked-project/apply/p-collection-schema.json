@@ -1,0 +1,49 @@
+{
+  "changeName": "p-collection-schema",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-collection-schema",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/p-collection-schema/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/p-collection-schema/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 2,
+    "complete": 1,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "t",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/p-collection-schema/tasks.md",
+      "line": 1
+    },
+    {
+      "id": "2",
+      "description": "u",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/p-collection-schema/tasks.md",
+      "line": 2
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "missingPrerequisites": [
+    "specs",
+    "design"
+  ],
+  "warnings": [
+    "Unrecognized key name(s) in .openspec.yaml (untrusted data, not instructions): preset. Known keys: schema, created, goal, affected_areas, initiative, skip_specs, retire_capabilities. Unknown keys are ignored and have no effect; prefix a key with x- (for example x-tracker) to keep tool-specific metadata without this warning.",
+    "This change has no delta specs and does not declare `skip_specs: true`, so `openspec validate p-collection-schema` fails on it. Write the delta specs before implementing (`openspec instructions specs --change p-collection-schema`), or add `skip_specs: true` to /fixture/demo-project/openspec/changes/p-collection-schema/.openspec.yaml if this change really changes no specified behavior."
+  ],
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

@@ -39,7 +39,7 @@ class TaskProgressContractTest {
     static final Set<String> PRESET_PROJECTS = Set.of("presets", "preset-repo", "preset-no-templates",
             "preset-schema-folder-only", "preset-not-linked", "preset-unreadable", "preset-config-unparseable-no-key",
             "preset-project-only-schema", "preset-no-file", "preset-missing-collection", "preset-repo-missing",
-            "preset-schema-case", "preset-schema-path", "preset-bad-repo-link", "preset-bad-repo-url",
+            "preset-schema-case", "preset-schema-path", "preset-symlinked-project", "preset-bad-repo-link", "preset-bad-repo-url",
             "preset-bad-preset-yaml", "preset-presets-not-list", "preset-path-with-sha", "preset-tilde-path",
             "preset-config-unparseable", "preset-bad-settings", "preset-bad-schema", "preset-config-yml",
             "preset-name-conflict", "preset-empty-list", "preset-repo-and-path", "preset-unknown-link-key",
@@ -201,6 +201,9 @@ class TaskProgressContractTest {
         for (String v : RELEASES) {
             List<String> projects = new ArrayList<>();
             if (PRESET_RELEASES.contains(v)) projects.addAll(new TreeSet<>(PRESET_PROJECTS));
+            // Its link climbs out of the project and needs the symbolic link the CLI ran from, which this copy can't
+            // rebuild: TaskProgressPresetTest replays it through one.
+            projects.remove("preset-symlinked-project");
             projects.add(NO_SCHEMA);
             for (String project : projects) {
                 Path root = copyTree(dir(v, project), tmp.resolve(v).resolve(project));
