@@ -1163,6 +1163,14 @@ Real CLI **2.3.0** captures (released 2026-12-02, `dist.integrity` `sha512-WhV/S
 - `ok` and `unconfigured` also hold plain artifact reads, `instructions proposal|tasks --change demo --json`. They carry no `lifecycle` or `lifecycleError` key with or without a block: upstream adds those only to `instructions create|apply|archive`.
 - On 2.2.0 every command runs on the same files: `lifecycle` and `instructions create` are unknown there, and the block is an unknown top-level key `validate` ignores.
 
+### `<version>/apply-inputs/`: the prompt inputs `instructions apply` gives (1.3.0, 1.6.0, 1.7.0, 1.14.0, 2.1.1, 2.3.0, 2.4.0, 2.4.1)
+
+From `scripts/capture-lifecycle.py --apply-inputs-only`. Each case is a project whose `config.yaml` is the case's text (kept beside the capture, except the over-limit context's), with one ready spec-driven change `demo`: `instructions-apply.json`, with `.exit` and any `.stderr` (the CLI's warnings).
+
+- **Project cases:** `context-and-guidance` (`operations.apply.guidance` with an empty and a whitespace-only entry: the CLI drops the empty one only), `guidance-only`, `archive-guidance-only` (apply leaves it out), `blank-context`, `large-context` (over 50KB: dropped with a warning), `guidance-string` (not a list: dropped with a warning), `unknown-operation` (warned and dropped; apply's own guidance kept).
+- Before 1.7.0 no answer carries `context` or `operationGuidance`; from 1.7.0 each carries what `loadOperationInputs` keeps.
+- **Preset cases (from 2.3.0):** `preset-and-project`, `preset-guidance-only`, `preset-without-inputs`, each with a second change `demo-preset` (`preset: team`, no schema) and `instructions-apply-preset.json`. From 2.4.0 its inputs are the preset's merged first (`combineSettings`: contexts trimmed and joined by a blank line, guidance concatenated with no dedupe). 2.3.0 refuses that change (exit 1, a `change_error`: a change needs `schema` there), the baseline for an answer with no inputs to read.
+
 ### `<version>/lifecycle-apply/`: the state `instructions apply` reports (1.3.0, 1.8.0, 1.14.0, 2.1.1, 2.2.0, 2.3.0, 2.4.0, 2.4.1)
 
 Also from `scripts/capture-lifecycle.py`: eleven cases, each a project with `ok`'s lifecycle block and one change `demo`, run on the built-in spec-driven schema or a hand-written one-artifact custom schema, so only the apply section differs. Each folder holds `instructions apply --change demo --json` and `status --change demo --json`, each with `.exit`, and `layout.json` to rebuild the tree. The state follows `apply.requires` and `apply.tracks` (`dist/commands/workflow/instructions.js`).

@@ -1,0 +1,10 @@
+schema: spec-driven
+context: |
+  Demo project context.
+operations:
+  apply:
+    guidance:
+      - Run the linter before each commit.
+      - ""
+      - "  "
+      - Keep commits small.

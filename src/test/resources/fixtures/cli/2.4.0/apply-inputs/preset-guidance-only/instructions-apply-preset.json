@@ -1,0 +1,52 @@
+{
+  "changeName": "demo-preset",
+  "changeDir": "/fixture/demo-project/openspec/changes/demo-preset",
+  "schemaName": "spec-driven",
+  "preset": "team",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/demo-preset/proposal.md"
+    ],
+    "specs": [
+      "/fixture/demo-project/openspec/changes/demo-preset/specs/cap-a/spec.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/demo-preset/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 2,
+    "complete": 1,
+    "remaining": 1
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "1.1 One",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/demo-preset/tasks.md",
+      "line": 3
+    },
+    {
+      "id": "2",
+      "description": "1.2 Two",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/demo-preset/tasks.md",
+      "line": 4
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "missingPrerequisites": [
+    "design"
+  ],
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "context": "Project context.",
+  "operationGuidance": [
+    "Follow the team style guide."
+  ],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

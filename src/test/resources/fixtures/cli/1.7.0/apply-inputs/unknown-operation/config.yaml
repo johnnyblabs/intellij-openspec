@@ -1,0 +1,10 @@
+schema: spec-driven
+context: |
+  Demo project context.
+operations:
+  deploy:
+    guidance:
+      - Ship it.
+  apply:
+    guidance:
+      - Keep commits small.

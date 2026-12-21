@@ -46,6 +46,11 @@ public final class TaskProgress {
         cliAvailableForTest = available;
     }
 
+    /** Whether a CLI counts as detected, as {@link #applyCounts} decides it. */
+    public static boolean cliDetected(Project project) {
+        return cliAvailable(project);
+    }
+
     private static boolean cliAvailable(Project project) {
         if (cliAvailableForTest != null) return cliAvailableForTest;
         CliDetectionService detection = project.getService(CliDetectionService.class);
@@ -82,11 +87,14 @@ public final class TaskProgress {
         return counts;
     }
 
-    /** What {@code instructions apply} counts for a change. */
+    /**
+     * What {@code instructions apply} counts for a change, and the prompt inputs of the same answer: null with no CLI,
+     * as the plugin's own reading gives none.
+     */
     public record ApplyCounts(int complete, int total, boolean trackingConfigured, List<String> unreadable,
-                              @Nullable String instruction) {
+                              @Nullable String instruction, com.johnnyblabs.openspec.util.@Nullable ApplyInputs inputs) {
         public ApplyCounts(int complete, int total, boolean trackingConfigured, List<String> unreadable) {
-            this(complete, total, trackingConfigured, unreadable, null);
+            this(complete, total, trackingConfigured, unreadable, null, null);
         }
     }
 
@@ -97,10 +105,12 @@ public final class TaskProgress {
     public static @Nullable ApplyCounts applyCounts(Project project, String changeName, String changeDir) {
         if (cliAvailable(project)) {
             try {
-                ApplyState state = ApplyState.read(cli.run(project, CliCommands.instructions("apply", changeName)));
+                CliRunner.CliResult run = cli.run(project, CliCommands.instructions("apply", changeName));
+                ApplyState state = ApplyState.read(run);
                 if (state == null) return null;
                 return new ApplyCounts(state.complete(), state.total(), !Boolean.FALSE.equals(state.taskTrackingConfigured()),
-                        state.unavailableTrackingFiles(), state.instruction());
+                        state.unavailableTrackingFiles(), state.instruction(),
+                        com.johnnyblabs.openspec.util.ApplyInputs.read(run));
             } catch (CliRunner.CliException e) {
                 return null;
             }

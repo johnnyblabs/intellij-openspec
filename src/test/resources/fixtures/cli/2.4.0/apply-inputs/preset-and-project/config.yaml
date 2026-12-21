@@ -1,0 +1,13 @@
+schema: spec-driven
+context: |
+  Project context.
+operations:
+  apply:
+    guidance:
+      - Run the linter before each commit.
+      - ""
+      - "  "
+      - Keep commits small.
+presets:
+  - path: /fixture/home/collection
+    use: [team]

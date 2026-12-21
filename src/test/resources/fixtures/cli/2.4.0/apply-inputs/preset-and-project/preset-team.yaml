@@ -1,0 +1,8 @@
+schema: spec-driven
+context: |
+  Team context.
+operations:
+  apply:
+    guidance:
+      - Follow the team style guide.
+      - Keep commits small.

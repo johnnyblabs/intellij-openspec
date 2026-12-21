@@ -1,0 +1,5 @@
+schema: spec-driven
+operations:
+  apply:
+    guidance:
+      - Follow the team style guide.

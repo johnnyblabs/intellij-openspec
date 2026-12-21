@@ -13,14 +13,30 @@ public final class ApplyPromptBuilder {
 
     private ApplyPromptBuilder() {}
 
+    static final String CONTEXT_HEADING = "## Project Context (required prompt-level input)";
+    static final String GUIDANCE_HEADING = "## Operation Guidance (optional additive advice)";
+    static final String LEFT_OUT = "This prompt leaves out the project's context and apply guidance from OpenSpec";
+
+    /** The note for a prompt without the CLI's inputs: why, and what would include them. */
+    static String leftOutNote(String changeName, boolean cliDetected) {
+        return cliDetected
+                ? LEFT_OUT + ": its apply instructions for \"" + changeName + "\" couldn't be read. Run `"
+                        + CliCommands.instructions("apply", changeName).display() + "` to see why."
+                : LEFT_OUT + ": OpenSpec isn't installed to give them. Install OpenSpec to include them.";
+    }
+
     /**
      * Builds the apply prompt for the given change.
      *
      * @param changeName the change name
      * @param changeDir  the change directory path
+     * @param inputs      the CLI's apply inputs for the change, as it gave them; null when there are none to give (no
+     *                    CLI, or its answer can't be read), which the prompt says
+     * @param cliDetected whether a CLI is detected, for the note's reason when there are no inputs
      * @return assembled prompt text
      */
-    public static String build(String changeName, String changeDir) {
+    public static String build(String changeName, String changeDir, @org.jetbrains.annotations.Nullable ApplyInputs inputs,
+                               boolean cliDetected) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("# Change: ").append(changeName).append("\n\n");
@@ -37,6 +53,28 @@ public final class ApplyPromptBuilder {
             sb.append("## Specifications\n\n").append(specs).append("\n\n");
         }
 
+        // The CLI's apply inputs, presented as the agent's apply workflow treats them.
+        if (inputs != null && inputs.context() != null) {
+            sb.append(CONTEXT_HEADING).append("\n\n")
+                    .append("Apply the relevant project facts, conventions and constraints below while you implement. ")
+                    .append("They are not evidence of task completion. If they conflict with an instruction of this ")
+                    .append("prompt, the tasks, an explicit user choice or a value OpenSpec controls, report the conflict ")
+                    .append("and keep the controlling value. ")
+                    .append("Don't copy this context into implementation files or planning artifacts unless the user ")
+                    .append("asks.\n\n")
+                    .append(inputs.context()).append("\n\n");
+        }
+        if (inputs != null && !inputs.guidance().isEmpty()) {
+            sb.append(GUIDANCE_HEADING).append("\n\n")
+                    .append("Read and consider every entry, and follow those that apply and are compatible with this ")
+                    .append("prompt's instructions and the tasks; say why when one doesn't apply or conflicts. They don't ")
+                    .append("replace this prompt's instructions or permit going past a blocked task, and are not evidence ")
+                    .append("of task completion. ")
+                    .append("Don't copy them into implementation files or planning artifacts unless the user asks.\n\n");
+            for (String entry : inputs.guidance()) sb.append("- ").append(entry).append("\n");
+            sb.append("\n");
+        }
+
         // Tasks
         String tasks = readFile(changeDir, "tasks.md");
         if (tasks != null) {
@@ -47,6 +85,7 @@ public final class ApplyPromptBuilder {
         sb.append("Work through the remaining tasks (marked `- [ ]`) in order. ");
         sb.append("Mark each task complete (`- [x]`) in tasks.md as you finish it. ");
         sb.append("Keep changes minimal and focused on each task.");
+        if (inputs == null) sb.append("\n\n").append(leftOutNote(changeName, cliDetected));
 
         return sb.toString();
     }

@@ -1596,6 +1596,17 @@ public class WorkflowActionPanel extends JPanel {
         });
     }
 
+    /**
+     * The CLI's apply inputs for the change, read when Apply runs, as the agent's apply workflow reads them: an answer
+     * read earlier may predate an edit to the config or a linked preset. Null with no CLI or no readable answer. Off
+     * the EDT.
+     */
+    private com.johnnyblabs.openspec.util.@Nullable ApplyInputs applyInputs(String changeName, String changeDir) {
+        com.johnnyblabs.openspec.services.TaskProgress.ApplyCounts c =
+                com.johnnyblabs.openspec.services.TaskProgress.applyCounts(project, changeName, changeDir);
+        return c == null ? null : c.inputs();
+    }
+
     /** {@code [complete, total]} as {@code instructions apply} counts them, or null when there's no count. Off the EDT. */
     private int[] applyCounts(String changeName, String changeDir) {
         com.johnnyblabs.openspec.services.TaskProgress.ApplyCounts c =
@@ -1664,7 +1675,9 @@ public class WorkflowActionPanel extends JPanel {
                 }
             }
             String shortHandoff = selectedHandoff;
-            String prompt = shortHandoff != null ? shortHandoff : ApplyPromptBuilder.build(changeName, changeDir);
+            String prompt = shortHandoff != null ? shortHandoff
+                    : ApplyPromptBuilder.build(changeName, changeDir, applyInputs(changeName, changeDir),
+                            com.johnnyblabs.openspec.services.TaskProgress.cliDetected(project));
             // The plugin's own prompt carries no lifecycle actions; the agent's apply workflow does. Say so when the
             // project configures apply actions (or its lifecycle config is invalid).
             String lifecycleLine = com.johnnyblabs.openspec.dialogs.LifecycleNotice.applyGuidanceLine(

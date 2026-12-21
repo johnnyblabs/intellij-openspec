@@ -830,6 +830,88 @@ def capture_all_presets(v):
     print(f"{v}: {len(PRESET_CASES) + 1} preset cases -> {(FIXTURES / v / 'lifecycle-presets').relative_to(REPO)}")
 
 
+# Apply's prompt inputs (`openspec instructions apply --json` `context` and `operationGuidance`, from 1.7.0:
+# dist/core/project-config.js loadOperationInputs; from 2.4.0 merged with the change's preset by combineSettings,
+# dist/core/presets/settings.js). Each case is a project whose config.yaml is exactly the case's text, with one
+# spec-driven change `demo` that is ready. Written to <version>/apply-inputs/<case>/.
+APPLY_INPUTS_GUIDANCE = ("operations:\n  apply:\n    guidance:\n      - Run the linter before each commit.\n"
+                         "      - \"\"\n      - \"  \"\n      - Keep commits small.\n")
+APPLY_INPUTS_CASES = {
+    # The project's context and apply guidance; an empty entry and a whitespace-only one.
+    "context-and-guidance": BASE + APPLY_INPUTS_GUIDANCE,
+    # Guidance with no context.
+    "guidance-only": "schema: spec-driven\n" + APPLY_INPUTS_GUIDANCE,
+    # Context with no guidance; archive guidance only, which apply leaves out.
+    "archive-guidance-only": BASE + "operations:\n  archive:\n    guidance:\n      - Tag the release.\n",
+    # A context of whitespace only.
+    "blank-context": "schema: spec-driven\ncontext: \"   \"\n",
+    # A context over the 50KB limit (dropped with a warning).
+    "large-context": "schema: spec-driven\ncontext: |\n" + "".join(f"  Line {i} of a long project context.\n"
+                                                              for i in range(1700)),
+    # Guidance as a string, not a list (dropped with a warning).
+    "guidance-string": BASE + "operations:\n  apply:\n    guidance: Run the linter.\n",
+    # An operation id other than apply and archive (dropped with a warning), beside apply's guidance.
+    "unknown-operation": BASE + "operations:\n  deploy:\n    guidance:\n      - Ship it.\n"
+                         "  apply:\n    guidance:\n      - Keep commits small.\n",
+}
+
+# Preset cases (from the 2.3.0 baseline): the change `demo-preset` uses the linked preset `team`; `demo` uses the
+# schema. name -> (the project's config text after BASE's schema line, the preset file)
+APPLY_INPUTS_PRESET_CASES = {
+    # Both sides: the preset's context and guidance first, then the project's.
+    "preset-and-project": ("context: |\n  Project context.\n" + APPLY_INPUTS_GUIDANCE,
+                           PRESET_SCHEMA + "context: |\n  Team context.\noperations:\n  apply:\n    guidance:\n"
+                           "      - Follow the team style guide.\n      - Keep commits small.\n"),
+    # The preset has guidance and no context; the project has context only.
+    "preset-guidance-only": ("context: |\n  Project context.\n",
+                             PRESET_SCHEMA + "operations:\n  apply:\n    guidance:\n      - Follow the team style guide.\n"),
+    # The preset has neither: the project's context alone (trimmed from 2.4.0).
+    "preset-without-inputs": ("context: |\n  Project context.\n", PRESET_SCHEMA),
+}
+
+
+def capture_apply_inputs(version, name, config, preset=None):
+    argv = cli(version)
+    out_dir = FIXTURES / version / "apply-inputs" / name
+    tmp = Path(tempfile.mkdtemp(prefix="osp-apply-inputs-"))
+    try:
+        project, home = tmp / "demo-project", tmp / "home"
+        home.mkdir()
+        roots = [project]
+        if preset is not None:
+            collection = home / "collection"
+            write(collection, "presets/team.yaml", preset)
+            config = "schema: spec-driven\n" + config + links(["team"]).replace("{collection}", str(collection))
+            roots.append(collection)
+        write(project, "openspec/config.yaml", config)
+        shown = sanitize(config, project, home)
+        if len(shown) > 4096:  # the over-limit context: its size, not 60KB of filler in every release
+            shown = f"# {len(config.encode())} bytes: a context over the 50KB limit (see APPLY_INPUTS_CASES)\n"
+        write_fixture(out_dir / "config.yaml", shown)
+        if preset is not None:
+            write_fixture(out_dir / "preset-team.yaml", preset)
+        write(project, "openspec/specs/cap-a/spec.md", SPEC)
+        changes = {"demo": "schema: spec-driven\ncreated: 2026-12-02\n"}
+        if preset is not None:
+            changes["demo-preset"] = "preset: team\ncreated: 2026-12-02\n"
+        for change, metadata in changes.items():
+            write(project, f"openspec/changes/{change}/.openspec.yaml", metadata)
+            write(project, f"openspec/changes/{change}/proposal.md", PROPOSAL)
+            write(project, f"openspec/changes/{change}/specs/cap-a/spec.md", DELTA)
+            write(project, f"openspec/changes/{change}/tasks.md", "## 1. Work\n\n- [x] 1.1 One\n- [ ] 1.2 Two\n")
+        for change in changes:
+            fname = "instructions-apply.json" if change == "demo" else "instructions-apply-preset.json"
+            r = run(argv + ["instructions", "apply", "--change", change, "--json"], project, home, check=False)
+            stem = fname.rsplit(".", 1)[0]
+            write_fixture(out_dir / fname, sanitize(r.stdout, project, home))
+            write_fixture(out_dir / f"{stem}.exit", f"{r.returncode}\n")
+            stderr = sanitize(r.stderr, project, home).strip()
+            if stderr:
+                write_fixture(out_dir / f"{stem}.stderr", stderr + "\n")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     versions = sys.argv[1:]
     if versions[:1] == ["--new-change-only"]:
@@ -843,6 +925,19 @@ def main():
             if key(v) < key(PRESET_FIRST):
                 sys.exit(f"{v}: the preset captures start at the {PRESET_FIRST} baseline")
             capture_all_presets(v)
+        return
+    if versions[:1] == ["--apply-inputs-only"]:
+        for v in versions[1:]:
+            shutil.rmtree(FIXTURES / v / "apply-inputs", ignore_errors=True)
+            for name, config in APPLY_INPUTS_CASES.items():
+                capture_apply_inputs(v, name, config)
+            count = len(APPLY_INPUTS_CASES)
+            if key(v) >= key(PRESET_FIRST):
+                for name, (config, preset) in APPLY_INPUTS_PRESET_CASES.items():
+                    capture_apply_inputs(v, name, config, preset)
+                count += len(APPLY_INPUTS_PRESET_CASES)
+            write_fixture(FIXTURES / v / "apply-inputs" / "version.txt", v + "\n")
+            print(f"{v}: {count} apply-input cases -> {(FIXTURES / v / 'apply-inputs').relative_to(REPO)}")
         return
     if versions[:1] == ["--apply-only"]:
         # The apply state on releases before the lifecycle baseline: the plugin's Apply action reads it on every
