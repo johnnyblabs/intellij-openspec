@@ -22,9 +22,10 @@
 - [x] 4.2 Full CLI parity sweep for 2.4.1 (every row's *Swept* release, closed rows removed, each finding tracked)
 - [x] 4.3 Workflow ↔ UI parity audit over 2.4.1's templates, findings tracked
 - [x] 4.4 Gates: `change-review plan` and `pr`, mutations, `./gradlew build`, `verifyPlugin`, `openspec validate --all --strict`
-- [ ] 4.5 uiSmoke on 2.4.1 by the maintainer before merge
+- [x] 4.5 uiSmoke on 2.4.1 by the maintainer before merge
 
 ## Notes
 
 - No edited-router case from 2.4.0: the at-risk check judges a file by its fingerprint whatever the release, and the from-2.3.0 router cases and the 2.4.0 router fingerprints (held by the from-2.4.0 unedited case) cover it.
 - Findings outside this bump are tracked separately: Apply's fallback to the target's task rules, the profile switch and per-tool Update under the machine-wide guard, Ask the Agent's config edits, the full Apply prompt's context, and where a preset's lifecycle error is marked.
+- `cliMatrix` passed on every swept release before merge. The uiSmoke runs on CLI 2.0.0 and 1.17.0 that the tracker entry asks for move to the release's preparation, by the maintainer's decision.
