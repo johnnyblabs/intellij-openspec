@@ -67,6 +67,9 @@ public final class UpdatePreviewService {
     /** Said when the terminal opens behind Manage AI Tools, which is modal. */
     static final String TERMINAL_BEHIND_DIALOG = "openspec update is ready in the terminal. Close Manage AI Tools to "
             + "answer its questions, then reopen it to see the result.";
+    /** Said when Update in Terminal comes from a profile switch while Settings, the only dialog one starts from, shows. */
+    static final String TERMINAL_BEHIND_SETTINGS = "openspec update is ready in the terminal. Close Settings to answer "
+            + "its questions.";
 
     /** The terminal tab for the hand-off, which runs the CLI's own interactive update. */
     static final String TERMINAL_TAB = "openspec update";
@@ -168,6 +171,16 @@ public final class UpdatePreviewService {
         return base != null ? java.nio.file.Path.of(base) : null;
     }
 
+    /**
+     * The notice for a terminal opened behind a dialog, or null: Manage AI Tools always holds its own preview's terminal;
+     * a profile switch starts in Settings or the status bar, so a dialog showing then is Settings.
+     */
+    static @Nullable String terminalNotice(Origin origin, boolean dialogShowing) {
+        if (origin == Origin.MANAGE_TOOLS) return TERMINAL_BEHIND_DIALOG;
+        if (origin == Origin.PROFILE_SWITCH && dialogShowing) return TERMINAL_BEHIND_SETTINGS;
+        return null;
+    }
+
     private void decide(Origin origin, UpdatePlanParser.Result result, List<UpdateMigration.AtRisk> atRisk, @Nullable String focusTool,
                         Consumer<CliRunner.CliResult> onApplied, Runnable onFinished, ModalityState modality) {
         if (result instanceof UpdatePlanParser.Failed failed) {
@@ -203,8 +216,10 @@ public final class UpdatePreviewService {
             case TERMINAL -> {
                 LOG.info("Update preview: handed to the terminal");
                 // Said once the terminal has the command; when it was only copied, the copied notice says so instead.
-                Runnable behindDialog = origin == Origin.MANAGE_TOOLS
-                        ? () -> OpenSpecNotifier.info(project, "OpenSpec update", TERMINAL_BEHIND_DIALOG) : null;
+                // Judged now, with the preview closed: whatever dialog still shows hides the terminal.
+                String notice = terminalNotice(origin, ModalityState.current() != ModalityState.nonModal());
+                Runnable behindDialog = notice != null
+                        ? () -> OpenSpecNotifier.info(project, "OpenSpec update", notice) : null;
                 com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.handOff(project, TERMINAL_TAB,
                         com.johnnyblabs.openspec.util.CliCommands.updateInTerminal(), behindDialog, null);
                 onFinished.run();

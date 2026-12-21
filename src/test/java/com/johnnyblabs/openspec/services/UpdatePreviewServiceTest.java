@@ -856,4 +856,98 @@ public class UpdatePreviewServiceTest extends BasePlatformTestCase {
                 new ArrayList<>(), new ArrayList<>());
         assertTrue(messages(NotificationType.INFORMATION).isEmpty());
     }
+
+    // ---- Update in Terminal behind Settings (a profile switch) ------------------------------------------------------
+
+    /** Runs {@code body} with a modal dialog showing, standing in for Settings. */
+    private static void underADialog(Runnable body) {
+        Object settings = new Object();
+        com.intellij.openapi.application.impl.LaterInvocator.enterModal(settings);
+        try {
+            assertNotSame("a dialog is showing", com.intellij.openapi.application.ModalityState.nonModal(),
+                    com.intellij.openapi.application.ModalityState.current());
+            body.run();
+        } finally {
+            com.intellij.openapi.application.impl.LaterInvocator.leaveModal(settings);
+        }
+    }
+
+    private List<String> terminalFor(boolean opens) {
+        service.setCliVersionForTest("2.4.1");
+        return com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.handOffs(getProject(), getTestRootDisposable(),
+                com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED, opens);
+    }
+
+    public void testTheTerminalFromAProfileSwitchInSettingsSaysToCloseSettings() {
+        service.setSeamsForTest(guardCli(guardPlan("edited"), null),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL));
+        List<String> terminal = terminalFor(true);
+
+        underADialog(() -> service.previewAndApply(UpdatePreviewService.Origin.PROFILE_SWITCH, null,
+                r -> fail("must not apply")));
+
+        assertEquals(List.of(com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED_UPDATE), terminal);
+        assertEquals(List.of(UpdatePreviewService.TERMINAL_BEHIND_SETTINGS), messages(NotificationType.INFORMATION));
+    }
+
+    /** The status bar, or Settings closed before the switch finished: no dialog hides the terminal. */
+    public void testAProfileSwitchWithNoDialogNeedsNoNotice() {
+        service.setSeamsForTest(guardCli(guardPlan("edited"), null),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL));
+        List<String> terminal = terminalFor(true);
+
+        service.previewAndApply(UpdatePreviewService.Origin.PROFILE_SWITCH, null, r -> fail("must not apply"));
+
+        assertEquals("the terminal still opened", 1, terminal.size());
+        assertEquals(List.of(), messages(NotificationType.INFORMATION));
+    }
+
+    /** Settings closed while the preview showed: judged when the user chose, so no stale notice. */
+    public void testSettingsClosedBeforeTheChoiceGivesNoNotice() {
+        Object settings = new Object();
+        com.intellij.openapi.application.impl.LaterInvocator.enterModal(settings);
+        boolean[] closed = {false};
+        UpdatePreviewService.Decider closesSettings = model -> {
+            com.intellij.openapi.application.impl.LaterInvocator.leaveModal(settings);
+            closed[0] = true;
+            return UpdatePreviewService.Choice.TERMINAL;
+        };
+        try {
+            service.setSeamsForTest(guardCli(guardPlan("edited"), null), closesSettings);
+            List<String> terminal = terminalFor(true);
+
+            service.previewAndApply(UpdatePreviewService.Origin.PROFILE_SWITCH, null, r -> fail("must not apply"));
+
+            assertEquals("the terminal opened", 1, terminal.size());
+            assertEquals(List.of(), messages(NotificationType.INFORMATION));
+        } finally {
+            if (!closed[0]) com.intellij.openapi.application.impl.LaterInvocator.leaveModal(settings);
+        }
+    }
+
+    /** Only a profile switch names Settings: the Update action under some dialog says nothing of it. */
+    public void testTheUpdateActionUnderADialogNeedsNoNotice() {
+        service.setSeamsForTest(guardCli(guardPlan("edited"), null),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL));
+        List<String> terminal = terminalFor(true);
+
+        underADialog(() -> service.previewAndApply(UpdatePreviewService.Origin.ACTION, null,
+                r -> fail("must not apply")));
+
+        assertEquals("the terminal opened", 1, terminal.size());
+        assertEquals(List.of(), messages(NotificationType.INFORMATION));
+    }
+
+    public void testACopiedCommandFromSettingsSaysOnlyThatItWasCopied() {
+        service.setSeamsForTest(guardCli(guardPlan("edited"), null),
+                scripted(new ArrayList<>(), UpdatePreviewService.Choice.TERMINAL));
+        terminalFor(false);
+
+        underADialog(() -> service.previewAndApply(UpdatePreviewService.Origin.PROFILE_SWITCH, null,
+                r -> fail("must not apply")));
+
+        assertEquals(List.of(com.johnnyblabs.openspec.util.OpenSpecTerminalLauncher.fallbackMessage(
+                        com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED_UPDATE)),
+                messages(NotificationType.INFORMATION));
+    }
 }
