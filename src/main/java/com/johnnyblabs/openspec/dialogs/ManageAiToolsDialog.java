@@ -558,7 +558,10 @@ public class ManageAiToolsDialog extends DialogWrapper {
     static final String INIT_IN_TERMINAL = "Run openspec init in Terminal";
     /** What to do after the terminal run, which reviews the machine-wide skills but may not set this tool up. */
     static final String GUARD_RETRY = "Once you've reviewed the machine-wide skills there, set this tool up again here.";
-    /** The terminal tab for the CLI's own advice on the guard: run init again without --tools, where it can ask. */
+    /**
+     * The terminal tab for the CLI's own advice on the guard: run init again without --tools, where it can ask. The
+     * command is {@code init --scope global} ({@code CliCommands.initInTerminal}), the failed run's scope.
+     */
     static final String INIT_TAB = "openspec init";
 
     /** Whether a failed run's stderr is the global-skill guard. Package-private for tests. */
@@ -568,8 +571,8 @@ public class ManageAiToolsDialog extends DialogWrapper {
 
     /**
      * Warns that {@code title} failed with the CLI's message. When the CLI stopped at the global-skill guard, the warning
-     * also offers to open the terminal with {@code openspec init}, where the CLI can ask; the plugin never passes
-     * {@code --force} to {@code init}.
+     * also offers to open the terminal with {@code openspec init --scope global}, where the CLI can ask about the edited
+     * skills; the plugin never passes {@code --force} to {@code init}.
      */
     static void warnFailed(Project project, String title, String stderr) {
         String content = title + " failed: " + stderr.trim();

@@ -1306,7 +1306,9 @@ Not captured: a `repo:` link whose collection isn't downloaded yet. Capturing it
 From `scripts/capture-update-guard.py 2.4.0 2.4.1`, captured 2026-12-14. Each case runs in a fresh project and isolated HOME, since the real runs write. It records the dry run's plan, then runs the real command non-interactively in the same project and HOME:
 - `<case>.plan.json`: the plan (`update --dry-run --json`, or `--dry-run --force` for `edited-force`);
 - `<case>.stdout`, `<case>.stderr` and `<case>.exit`: what the real run printed, and its exit code;
-- `<case>.global`: `changed` or `unchanged`, whether `~/.agents/skills` and `~/.claude/skills` differ afterwards.
+- `<case>.global`: `changed` or `unchanged`, whether `~/.agents/skills` and `~/.claude/skills` differ afterwards;
+- `<case>.args`: the real run's arguments, one per line;
+- `<case>.tty` (the `init-terminal-*` cases): the same command in a fresh setup under a pseudo-terminal, as a user's terminal runs it, up to its first question, which is never answered. On 2.4.1, `init --scope global` lists the edited skill and asks "Discard these changes and update the global skills? (y/N)". A bare `init` with Eve detected opens the tool picker instead. 2.4.0's screens are its welcome screen, or a finished run.
 
 | Case | Setup | Real command | 2.4.1 |
 |---|---|---|---|
@@ -1319,10 +1321,14 @@ From `scripts/capture-update-guard.py 2.4.0 2.4.1`, captured 2026-12-14. Each ca
 | `switch-edited` | as `edited`, installed from a second folder; the project set up by 2.0.0 keeps its own skills | `update` | `edited`, no note (a switch preview); exit 0, unchanged |
 | `init-machine` | as `edited` | `init --tools claude` | **exit 1**, "Global skills were left unchanged." |
 | `init-project` | as `edited` | `init --tools claude --scope project` | exit 0, unchanged |
+| `init-machine-eve` | as `edited`, and Eve detected (`agent/skills/`: a tool with no machine-wide skills) | `init --tools claude` | **exit 1**, "Global skills were left unchanged." |
+| `init-terminal-eve` | as `init-machine-eve` | `init` (no tools named, as a terminal run types it) | exit 0, unchanged: the detected Eve moves the setup into the project (Claude Code and Eve) |
+| `init-terminal-global` | as `edited` | `init --scope global` (the guard's terminal hand-off) | **exit 1**, the guard; in a terminal, it asks to discard the edits |
+| `init-terminal-global-eve` | as `init-machine-eve` | `init --scope global` | **exit 1**, the guard; in a terminal, it asks to discard the edits |
 
-On 2.4.0 no plan has `globalSkills`, every run exits 0, and the machine-scope runs overwrite the edit.
+On 2.4.0 no plan has `globalSkills`, every run exits 0, and the machine-scope runs overwrite the edit (`init-terminal-eve` leaves it). The `init-*-eve` and `init-terminal-*` cases were captured 2026-12-21.
 
-`UpdateGuardContractTest` holds the preview's guard to these outcomes: Apply is refused exactly where the real update exited 1 and left the machine's skills unchanged. `InitGuardContractTest` checks that Manage AI Tools recognizes the guard in exactly those failed runs.
+`UpdateGuardContractTest` holds the preview's guard to these outcomes: Apply is refused exactly where the real update exited 1 and left the machine's skills unchanged. `InitGuardContractTest` checks that Manage AI Tools recognizes the guard in exactly those failed runs, and that its terminal hand-off (`init --scope global`) ends as the plugin's run does in the same project.
 
 Not captured: a guarded direct refresh that also has project changes, since no setup produced one without turning the plan into a switch preview.
 

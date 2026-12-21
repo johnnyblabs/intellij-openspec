@@ -93,7 +93,7 @@ public class TerminalHandOffTest extends BasePlatformTestCase {
 
         OpenSpecTerminalLauncher.handOff(getProject(), "openspec init", CliCommands.initInTerminal(), null, null);
 
-        assertEquals(List.of("& '/opt/openspec 2.4/bin/openspec' init"), lines);
+        assertEquals(List.of("& '/opt/openspec 2.4/bin/openspec' init --scope global"), lines);
     }
 
     public void testTheTerminalsOwnShellSettingIsRead() {

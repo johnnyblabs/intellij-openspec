@@ -16,7 +16,8 @@ public final class UpdateGuardCases {
 
     /** Every captured case, as the script names them. */
     public static final List<String> NAMES = List.of("definite-clean", "possible-clean", "edited", "unverified",
-            "edited-force", "added-file", "switch-edited", "init-machine", "init-project");
+            "edited-force", "added-file", "switch-edited", "init-machine", "init-project", "init-machine-eve", "init-terminal-eve",
+            "init-terminal-global", "init-terminal-global-eve");
 
     private UpdateGuardCases() {
     }
@@ -36,6 +37,16 @@ public final class UpdateGuardCases {
         String exit = required(version, name + ".exit").strip();
         return new CliRunner.CliResult(Integer.parseInt(exit), required(version, name + ".stdout"),
                 optional(version, name + ".stderr"));
+    }
+
+    /** The real run's arguments, as the capture ran them ({@code <case>.args}, one per line). */
+    public static List<String> args(String version, String name) {
+        return required(version, name + ".args").lines().toList();
+    }
+
+    /** The first screen of the same command under a pseudo-terminal ({@code <case>.tty}, init-terminal-* cases only). */
+    public static String terminalScreen(String version, String name) {
+        return required(version, name + ".tty");
     }
 
     /** Whether the real run changed the machine's skill folders. */

@@ -207,7 +207,9 @@ class UpdatePlanContractTest {
                 "2.4.1/update-dry-run/legacy-unedited", "2.4.1/update-dry-run/read-only-failure",
                 "2.4.1/update-dry-run/stale-skills", "2.4.1/update-guard/added-file",
                 "2.4.1/update-guard/definite-clean", "2.4.1/update-guard/edited", "2.4.1/update-guard/edited-force",
-                "2.4.1/update-guard/init-machine", "2.4.1/update-guard/init-project",
+                "2.4.1/update-guard/init-machine", "2.4.1/update-guard/init-machine-eve",
+                "2.4.1/update-guard/init-project", "2.4.1/update-guard/init-terminal-eve",
+                "2.4.1/update-guard/init-terminal-global", "2.4.1/update-guard/init-terminal-global-eve",
                 "2.4.1/update-guard/possible-clean", "2.4.1/update-guard/switch-edited",
                 "2.4.1/update-guard/unverified")), withGlobal, "the captured plans that list globalSkills");
         return tests.stream();

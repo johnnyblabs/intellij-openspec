@@ -1,0 +1,6 @@
+init
+--tools
+claude
+--scope
+project
+.

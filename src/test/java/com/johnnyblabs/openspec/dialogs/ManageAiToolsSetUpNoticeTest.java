@@ -175,11 +175,12 @@ public class ManageAiToolsSetUpNoticeTest extends BasePlatformTestCase {
         assertEquals(List.of(ManageAiToolsDialog.INIT_IN_TERMINAL), actionTexts(n));
         assertTrue(n.getContent().endsWith(" " + ManageAiToolsDialog.GUARD_RETRY));
 
-        // The action opens the terminal with the plugin's CLI and `init` alone: never --force, never --tools.
+        // The action opens the terminal with the plugin's CLI and `init --scope global`, the failed run's scope: never
+        // --force, never --tools (update-guard/init-terminal-global*).
         List<String> launched = com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.handOffs(getProject(),
                 getTestRootDisposable(), com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.CONFIGURED, true);
         Notification.fire(n, n.getActions().get(0), null);
-        assertEquals(List.of("'/opt/openspec 2.4/bin/openspec' init"), launched);
+        assertEquals(List.of("'/opt/openspec 2.4/bin/openspec' init --scope global"), launched);
         assertEquals(List.of(ManageAiToolsDialog.INIT_TAB), com.johnnyblabs.openspec.util.TerminalHandOffTestSupport.tabs());
         assertTrue("the notice expires once used", n.isExpired());
     }

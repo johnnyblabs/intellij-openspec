@@ -352,9 +352,15 @@ public final class CliCommands {
         return new String[]{"update"};
     }
 
-    /** The interactive {@code init} a terminal hand-off types after the global-skill guard: no {@code --tools}, no {@code --force}. */
+    /**
+     * The interactive {@code init} a terminal hand-off types after the global-skill guard: {@code init --scope global},
+     * with no {@code --tools}, so the CLI can ask about the edited skills as its guard message advises, and no
+     * {@code --force}. The guard stops only a run that resolved the machine-wide skills; without {@code --scope}, a
+     * terminal run with no tools named lets the detected tools choose, and one with no machine-wide skills (Eve) moves
+     * it to the project, past the guard (2.4.1 {@code resolveSkillScope}; {@code update-guard/init-terminal-*}).
+     */
     public static String[] initInTerminal() {
-        return new String[]{"init"};
+        return new String[]{"init", "--scope", "global"};
     }
 
     /** The interactive workflow picker a terminal hand-off types: {@code config profile} with no preset. */
