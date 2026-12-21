@@ -493,7 +493,11 @@ When a plan with the `global-skills` note has a global change whose `edit` isn't
 
 #### Scenario: Machine-wide setup hits the guard
 - **WHEN** a machine-scope `openspec init` started from Manage AI Tools fails because a global skill is edited
-- **THEN** the warning SHALL keep the CLI's message and offer to open the terminal with `openspec init`, and the plugin SHALL NOT pass `--force` to `init`
+- **THEN** the warning SHALL keep the CLI's message and offer to open the terminal with `openspec init --scope global`, with no `--tools`, and the plugin SHALL NOT pass `--force` to `init`
+
+#### Scenario: The terminal init aims at the same skills
+- **WHEN** the project has a detected tool with no machine-wide skills, such as Eve, and the user opens the terminal from that warning
+- **THEN** the terminal's `init` SHALL aim at the machine-wide skills, as the failed run did, so the CLI asks about the edited ones, and SHALL NOT let the detected tools move the setup into the project
 
 ### Requirement: Update in Terminal says when a dialog hides the terminal
 
