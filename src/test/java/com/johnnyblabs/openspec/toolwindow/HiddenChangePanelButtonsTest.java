@@ -7,7 +7,9 @@ import com.intellij.testFramework.PlatformTestUtil;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.johnnyblabs.openspec.integration.OpenSpecIntegrationTestBase;
 import com.johnnyblabs.openspec.model.Change;
+import com.johnnyblabs.openspec.services.ArtifactOrchestrationService;
 import com.johnnyblabs.openspec.services.ChangeService;
+import com.johnnyblabs.openspec.util.CliRunner;
 import com.johnnyblabs.openspec.services.CliDetectionService;
 import com.johnnyblabs.openspec.services.CliDetectionTestSupport;
 import org.jetbrains.annotations.NotNull;
@@ -39,6 +41,17 @@ public class HiddenChangePanelButtonsTest extends OpenSpecIntegrationTestBase {
         when(changes.getActiveChanges()).thenReturn(List.of(new Change(HIDDEN, "/tmp/" + HIDDEN),
                 new Change("add-visible", "/tmp/add-visible")));
         ServiceContainerUtil.replaceService(getProject(), ChangeService.class, changes, getTestRootDisposable());
+        // The panel asks status about .draft and gets the CLI's captured refusal, as a real project would.
+        com.google.gson.JsonObject refusal = com.google.gson.JsonParser.parseString(
+                PanelStatusTestSupport.fixture("2.4.1/change-discovery/cases.json")).getAsJsonObject()
+                .getAsJsonObject("cases").getAsJsonObject("mixed").getAsJsonObject("runs").getAsJsonObject("statusDraft");
+        ArtifactOrchestrationService orchestration = getProject().getService(ArtifactOrchestrationService.class);
+        orchestration.setStatusCliForTest((p, cliArgs) -> new CliRunner.CliResult(refusal.get("exit").getAsInt(),
+                refusal.get("stdout").getAsString(), refusal.get("stderr").getAsString()));
+        Disposer.register(getTestRootDisposable(), () -> {
+            orchestration.setStatusCliForTest(null);
+            orchestration.invalidateAllCaches();
+        });
         DefaultTreeModel model = new DefaultTreeModel(new DefaultMutableTreeNode("OpenSpec"));
         OpenSpecToolWindowPanel panel = new OpenSpecToolWindowPanel(getProject(), () -> model);
         Disposer.register(getTestRootDisposable(), panel);
@@ -49,12 +62,10 @@ public class HiddenChangePanelButtonsTest extends OpenSpecIntegrationTestBase {
         }
         workflowPanel = panel.workflowPanelForTest();
         workflowPanel.setActiveChange(HIDDEN);
-        end = System.currentTimeMillis() + 10_000;
-        do {
-            PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
-            Thread.sleep(20);
-        } while (!workflowPanel.idleForTest() && System.currentTimeMillis() < end);
+        PanelStatusTestSupport.awaitIdle(workflowPanel);
         assertTrue("sanity: the panel settled", workflowPanel.idleForTest());
+        assertEquals("sanity: the CLI's refusal keeps .draft selected", HIDDEN, workflowPanel.activeChangeForTest());
+        assertNotNull(orchestration.statusError(HIDDEN));
         raised.clear();
         getProject().getMessageBus().connect(getTestRootDisposable()).subscribe(Notifications.TOPIC, new Notifications() {
             @Override
