@@ -122,7 +122,9 @@ public class InstallToolListDialogTest extends BasePlatformTestCase {
 
     /** Cancel returns before the command is built; the install runs only after the list is confirmed. */
     public void testCancelRunsNothing() throws Exception {
-        String source = Files.readString(Path.of("src/main/java/com/johnnyblabs/openspec/dialogs/ManageAiToolsDialog.java"));
+        // A Windows checkout has CRLF line ends; the expected text below spans lines with \n.
+        String source = Files.readString(Path.of("src/main/java/com/johnnyblabs/openspec/dialogs/ManageAiToolsDialog.java"))
+                .replace("\r\n", "\n");
         int start = source.indexOf("private void installIntoProject()");
         String body = source.substring(start, source.indexOf("static com.johnnyblabs.openspec.util.CliArgs installArgs(", start));
         int cancel = body.indexOf("if (!list.showAndGet()) return;");

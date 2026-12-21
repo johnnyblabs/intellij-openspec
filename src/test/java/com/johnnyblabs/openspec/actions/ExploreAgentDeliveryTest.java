@@ -43,6 +43,9 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
     private String savedProvider;
     private Path emptyHome;
 
+    /** Starts Explore's tasks off the modal progress loop; see {@link ExploreTaskRunnerTestSupport}. */
+    private ExploreTaskRunnerTestSupport tasks;
+
     @Override
     protected void setUp() throws Exception {
         super.setUp();
@@ -70,11 +73,20 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
         CopyPasteManager.getInstance().setContents(new StringSelection("clipboard-sentinel"));
         // The previous implementation left this behind; a stale copy must not make the no-write check pass or fail.
         Files.deleteIfExists(OLD_TEMP_FILE);
+        tasks = ExploreTaskRunnerTestSupport.install();
     }
 
     @Override
     protected void tearDown() throws Exception {
         try {
+            // A test that failed before awaitAll() must not leave its task to finish in the next test.
+            if (tasks != null) {
+                try {
+                    tasks.awaitAll();
+                } catch (Throwable e) {
+                    addSuppressedException(e);
+                }
+            }
             getProject().getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class).setCliVersionForTest(null);
             ExploreContextAction.setTaskRunnerForTest(null);
             FileEditorManagerEx.getInstanceEx(getProject()).closeAllFiles();
@@ -159,7 +171,7 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
         OpenSpecSettings.getInstance(getProject()).setPreferredDeliveryMethod("CLIPBOARD");
 
         ExploreContextAction.runExplore(getProject(), TOPIC);
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+        tasks.awaitAll();
 
         assertEquals(agentPrompt(), clipboard());
         assertFalse(clipboard().contains(ExplorePromptService.DIRECT_API_PREAMBLE));
@@ -179,7 +191,7 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
         Files.copy(Path.of("src/test/resources/fixtures/cli/1.15.0/explore/claude-skill-both.md"), claude);
 
         ExploreContextAction.runExplore(getProject(), TOPIC);
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+        tasks.awaitAll();
 
         assertEquals("what the user types in Cursor, not the expanded prompt", "/opsx-explore " + TOPIC, clipboard());
         String balloon = raised.get(0).getContent();
@@ -196,7 +208,7 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
         Files.copy(Path.of("src/test/resources/fixtures/cli/1.15.0/explore/claude-command.md"), command);
 
         ExploreContextAction.runExplore(getProject(), TOPIC);
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+        tasks.awaitAll();
 
         VirtualFile[] open = FileEditorManager.getInstance(getProject()).getOpenFiles();
         assertEquals(1, open.length);
@@ -207,6 +219,7 @@ public class ExploreAgentDeliveryTest extends BasePlatformTestCase {
         OpenSpecSettings.getInstance(getProject()).setPreferredDeliveryMethod("EDITOR_TAB");
 
         ExploreContextAction.runExplore(getProject(), TOPIC);
+        tasks.awaitAll();
         PlatformTestUtil.waitWithEventsDispatching("the prompt was not opened",
                 () -> FileEditorManager.getInstance(getProject()).getOpenFiles().length > 0, 10);
 

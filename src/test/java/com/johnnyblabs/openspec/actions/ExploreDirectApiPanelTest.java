@@ -58,6 +58,9 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
     private String savedPreferredTool;
     private WorkflowProfileService profile;
 
+    /** Starts Explore's tasks off the modal progress loop; see {@link ExploreTaskRunnerTestSupport}. */
+    private ExploreTaskRunnerTestSupport tasks;
+
     @Override
     protected void setUp() throws Exception {
         super.setUp();
@@ -87,11 +90,20 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
         panelService = getProject().getService(ExplorePanelService.class);
         panel = new ExplorePanel(getProject());
         panelService.register(panel);
+        tasks = ExploreTaskRunnerTestSupport.install();
     }
 
     @Override
     protected void tearDown() throws Exception {
         try {
+            // A test that failed before awaitAll() must not leave its task to finish in the next test.
+            if (tasks != null) {
+                try {
+                    tasks.awaitAll();
+                } catch (Throwable e) {
+                    addSuppressedException(e);
+                }
+            }
             getProject().getService(com.johnnyblabs.openspec.services.AiToolDetectionService.class).setCliVersionForTest(null);
             ExploreContextAction.setRawRequestForTest(null);
             ExploreContextAction.setTaskRunnerForTest(null);
@@ -153,7 +165,7 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
         panelService.register(null);
 
         ExploreContextAction.runExploreDirect(getProject(), TOPIC);
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+        tasks.awaitAll();
 
         assertEquals(contents().toString(), 1, raised.size());
         assertTrue(raised.get(0).getContent(), raised.get(0).getContent().contains("No Direct API provider is configured"));
@@ -491,7 +503,7 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
     private void send() {
         panel.setInputTextForTest(TOPIC);
         panel.sendButtonForTest().doClick();
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+        tasks.awaitAll();
     }
 
     private String expectedPrompt() {
@@ -524,5 +536,17 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
                 return send.send(prompt);
             }
         };
+    }
+
+    /**
+     * Every test here replaces how Explore starts its tasks (see {@link ExploreTaskRunnerTestSupport}), so the real
+     * starter is pinned by its source: it hands the task to the platform, which runs it in the background.
+     */
+    public void testExploreStartsItsTasksThroughTheProgressManager() throws Exception {
+        String source = Files.readString(com.johnnyblabs.openspec.ModalityCallScanner.mainSource(
+                "actions/ExploreContextAction.java")).replace("\r\n", "\n");
+        assertTrue(source.contains("private static void runInBackground(Task.Backgroundable task) {\n"
+                + "        ProgressManager.getInstance().run(task);\n    }"));
+        assertTrue(source.contains("taskRunner = ExploreContextAction::runInBackground;"));
     }
 }

@@ -98,7 +98,9 @@ public class ManageAiToolsSetUpNoticeTest extends BasePlatformTestCase {
 
     /** Only the install reads the report: a tool's set-up notice keeps its own wording. */
     public void testTheRunReadsTheReportForTheInstallOnly() throws Exception {
-        String source = java.nio.file.Files.readString(ModalityCallScanner.mainSource("dialogs/ManageAiToolsDialog.java"));
+        // A Windows checkout has CRLF line ends; the expected text below spans lines with \n.
+        String source = java.nio.file.Files.readString(ModalityCallScanner.mainSource("dialogs/ManageAiToolsDialog.java"))
+                .replace("\r\n", "\n");
         assertTrue(source.contains("report = setUpTool == null\n                                ? com.johnnyblabs.openspec.services.InitScopeReport.from(result.stdout()) : null;"));
         assertTrue(source.contains("notifySucceeded(project, title, setUpTool, directApiConfigured(), twoX, note, report);"));
     }
