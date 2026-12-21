@@ -84,18 +84,28 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
                         "Not all artifacts are complete for \"" + changeName + "\". Generate artifacts first.");
                 return;
             }
-            ApplyState state = applyState(project, changeName, changeDir);
+            Answer answer = answer(project, changeName, changeDir);
+            // The CLI stopped with its own error (JSON from 1.5.0, its "✖ Error:" line before): a definite answer,
+            // shown in its words. Its apply workflow runs the same command and waits on that error, so nothing goes on.
+            if (answer.refusal() != null) {
+                OpenSpecNotifier.warn(project, "Apply", ApplyGate.refusedMessage(changeName, answer.refusal()));
+                return;
+            }
+            ApplyState state = answer.state();
             boolean tasksMd = Files.exists(Path.of(changeDir, "tasks.md"));
+            // With no answer the agent's apply workflow asks the CLI itself, so it's looked up then too.
             com.johnnyblabs.openspec.services.WorkflowInvocation.Found found =
-                    state != null && state.state() != ApplyState.State.BLOCKED ? applyWorkflow.find(project) : null;
+                    state == null || state.state() != ApplyState.State.BLOCKED ? applyWorkflow.find(project) : null;
             // At all-done the agent's apply workflow runs change.apply.completed actions as it reports completion;
             // with an invalid lifecycle config (the CLI's lifecycleError) it reports that and stops, so no handoff.
             boolean configError = state != null && state.lifecycleError() != null;
             // The completed actions come from the same read: the change's own, its preset's included from 2.4.0.
             boolean completedActions = state != null && state.state() == ApplyState.State.ALL_DONE && found != null
                     && !configError && state.lifecycle() != null && !state.lifecycle().completed().isEmpty();
-            switch (ApplyGate.decide(state, found != null, tasksMd, completedActions)) {
+            switch (ApplyGate.decide(state, found != null, tasksMd, completedActions, answer.cliDetected())) {
                 case BLOCKED -> OpenSpecNotifier.warn(project, "Apply", ApplyGate.blockedMessage(changeName, state));
+                case NO_ANSWER -> OpenSpecNotifier.warn(project, "Apply",
+                        ApplyGate.noAnswerMessage(changeName, answer.error(), answer.cliDetected()));
                 case ALL_DONE_NOTICE -> {
                     if (configError) OpenSpecNotifier.warn(project, "Apply", ApplyGate.allDoneMessage(changeName, state));
                     else OpenSpecNotifier.info(project, "Apply", ApplyGate.allDoneMessage(changeName, state));
@@ -115,25 +125,80 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
 
 
     /**
-     * The apply state: the CLI's own ({@code instructions apply --change X --json}) when one is available, which follows
-     * the schema's {@code apply.requires} and {@code apply.tracks}; else the plugin's target release's reading of the
-     * files the schema tracks ({@link com.johnnyblabs.openspec.util.TaskFiles#applySide}).
-     * Null when the CLI ran but its answer can't be read. Off the EDT.
+     * The apply state: the CLI's own ({@code instructions apply --change X --json}) when one is detected, which follows
+     * the schema's {@code apply.requires} and {@code apply.tracks}; null when its run fails or its answer can't be read,
+     * as the workflow panel and Verify have no count then either. Only with no CLI, the target release's reading of the
+     * files the schema tracks ({@link com.johnnyblabs.openspec.util.TaskFiles#applySide}). Off the EDT.
      */
     static @org.jetbrains.annotations.Nullable ApplyState applyState(Project project, String changeName, String changeDir) {
+        return answer(project, changeName, changeDir).state();
+    }
+
+    /**
+     * The apply state, or why there is none. {@code refusal}: the CLI stopped with its own error (its JSON's message and fix
+     * from 1.5.0, its {@code ✖ Error:} line before). {@code error}: with no usable answer, the CLI's error line on stderr, or why the run failed.
+     * @param cliDetected whether the state, or its absence, is the CLI's rather than the plugin's own reading
+     */
+    record Answer(@org.jetbrains.annotations.Nullable ApplyState state, @org.jetbrains.annotations.Nullable String refusal,
+                  @org.jetbrains.annotations.Nullable String error, boolean cliDetected) {}
+
+    static Answer answer(Project project, String changeName, String changeDir) {
         CliDetectionService detection = project.getService(CliDetectionService.class);
         if (detection != null && detection.isAvailable()) {
             try {
-                ApplyState state = ApplyState.read(applyCli.run(project, CliCommands.instructions("apply", changeName)));
-                if (state != null) return state;
+                CliRunner.CliResult run = applyCli.run(project, CliCommands.instructions("apply", changeName));
+                ApplyState state = ApplyState.read(run);
+                if (state != null) return new Answer(state, null, null, true);
+                if (com.johnnyblabs.openspec.util.CliJson.read(run) instanceof com.johnnyblabs.openspec.util.CliJson.Failed f
+                        && f.kind() == com.johnnyblabs.openspec.util.CliJson.Kind.ENVELOPE) {
+                    return new Answer(null, f.describe(), null, true);
+                }
+                // Before 1.5.0 the CLI's own errors are text on stderr, "✖ Error: <message>" (ora's fail), with a
+                // non-zero exit: as definite as the envelope. A crash prints its own name ("TypeError: …") instead.
+                String own = run.exitCode() != 0 ? ownError(run.stderr()) : null;
+                if (own != null) return new Answer(null, own, null, true);
+                return new Answer(null, null, errorLine(run.stderr()), true);
             } catch (CliRunner.CliException e) {
-                // fall through to the disk, as with no CLI
+                return new Answer(null, null, e.getMessage() == null ? null : e.getMessage().lines()
+                        .map(String::strip).filter(l -> !l.isEmpty()).findFirst().orElse(null), true);
             }
         }
-        // The plugin's target release's reading: the files its schema's apply.tracks matches.
         String openspec = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project);
-        if (openspec == null) return ApplyState.fromTasks(null);
-        return diskState(Path.of(changeDir), Path.of(openspec), com.johnnyblabs.openspec.util.TaskFiles.Reading.target());
+        if (openspec == null) return new Answer(ApplyState.fromTasks(null), null, null, false);
+        return new Answer(diskState(Path.of(changeDir), Path.of(openspec),
+                com.johnnyblabs.openspec.util.TaskFiles.Reading.target()), null, null, false);
+    }
+
+    /**
+     * The CLI's own error before 1.5.0: its message from the {@code ✖ Error:} line on (ora's symbol; {@code × Error:}
+     * where the terminal has no Unicode, as on Windows), every line after it included, without colour codes. Null
+     * when stderr has no such line.
+     */
+    static @org.jetbrains.annotations.Nullable String ownError(@org.jetbrains.annotations.Nullable String stderr) {
+        if (stderr == null) return null;
+        java.util.List<String> lines = com.johnnyblabs.openspec.util.CliText.stripAnsi(stderr).lines().toList();
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i).strip();
+            for (String symbol : java.util.List.of("✖ Error:", "× Error:")) {
+                if (!line.startsWith(symbol)) continue;
+                java.util.List<String> message = new java.util.ArrayList<>(lines.subList(i, lines.size()));
+                message.set(0, line.substring(symbol.length()).strip());
+                String text = String.join("\n", message).strip();
+                return text.isEmpty() ? null : text;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * An error line on stderr when the run gave no answer (a crash): the first line that carries {@code Error:},
+     * without colour codes. Null when no line does (an update notice isn't one).
+     */
+    static @org.jetbrains.annotations.Nullable String errorLine(@org.jetbrains.annotations.Nullable String stderr) {
+        if (stderr == null) return null;
+        return com.johnnyblabs.openspec.util.CliText.stripAnsi(stderr).lines().map(String::strip)
+                .filter(l -> l.contains("Error:"))
+                .findFirst().orElse(null);
     }
 
     /**

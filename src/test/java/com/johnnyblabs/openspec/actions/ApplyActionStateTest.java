@@ -94,8 +94,15 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
     }
 
     private void apply(java.util.function.Supplier<CliRunner.CliResult> cli, boolean workflowThere) throws Exception {
+        apply(cli, workflowThere, null);
+    }
+
+    /** As {@link #apply(java.util.function.Supplier, boolean)}; {@code thrown}, when given, is the run's failure. */
+    private void apply(java.util.function.Supplier<CliRunner.CliResult> cli, boolean workflowThere,
+                       CliRunner.CliException thrown) throws Exception {
         OpenSpecApplyAction.setForTest((p, args) -> {
                     runs.add(args.requested());
+                    if (thrown != null) throw thrown;
                     return cli.get();
                 },
                 p -> workflowThere ? new WorkflowInvocation.Found(AiToolRegistry.byName("Claude Code"),
@@ -245,11 +252,122 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
         assertTrue(delivered.isEmpty() && handedOff.isEmpty());
     }
 
-    public void testAnUnreadableAnswerFallsBackToTasksMd() throws Exception {
+    /**
+     * The detected CLI's answer can't be read: no count, as the workflow panel and Verify have none, and no all-done
+     * notice from the plugin's own reading of tasks.md (all done here). The agent's apply workflow asks the CLI itself,
+     * so it goes first; without one, tasks.md goes on to the workflow panel's Apply.
+     */
+    public void testAnUnreadableAnswerHasNoCount() throws Exception {
         tasksMd("- [x] 1.1 Done\n");
         apply(() -> new CliRunner.CliResult(1, "", "boom"), true);
-        assertEquals(List.of("\"demo\": All tasks complete. Review or verify it before archiving."), notices);
-        assertEquals(List.of(com.intellij.notification.NotificationType.INFORMATION), types);
+        assertEquals(List.of("demo /openspec-apply-change"), handedOff);
+        assertTrue("no notice from the plugin's own count: " + notices, notices.isEmpty() && delivered.isEmpty());
+        handedOff.clear();
+        apply(() -> new CliRunner.CliResult(1, "", "boom"), false);
+        assertEquals(List.of("demo"), delivered);
+        assertTrue(notices.toString(), notices.isEmpty() && handedOff.isEmpty());
+    }
+
+    /** A run that fails gives no count either; without tasks.md or a workflow, Apply says OpenSpec gave no state. */
+    public void testAFailedRunSaysOpenSpecGaveNoState() throws Exception {
+        apply(() -> null, false, new CliRunner.CliException("openspec timed out\nmore"));
+        assertTrue(delivered.isEmpty() && handedOff.isEmpty());
+        // Not "No tasks found", and not the disk's reading ("Finish tasks for ... first.").
+        assertEquals(List.of("OpenSpec gave no apply state for \"demo\": openspec timed out"
+                + " Run openspec instructions apply --change demo --json to see why."), notices);
+        assertEquals(List.of(com.intellij.notification.NotificationType.WARNING), types);
+        notices.clear();
+        types.clear();
+        apply(() -> new CliRunner.CliResult(1, "", "\n  Error: preset not found\n"), false);
+        assertEquals(List.of("OpenSpec gave no apply state for \"demo\": Error: preset not found"
+                + " Run openspec instructions apply --change demo --json to see why."), notices);
+        notices.clear();
+        apply(() -> null, true, new CliRunner.CliException("the run failed"));
+        assertEquals("a workflow asks the CLI itself", List.of("demo /openspec-apply-change"), handedOff);
+        assertTrue(notices.toString(), notices.isEmpty());
+    }
+
+    /**
+     * With no CLI, a change file OpenSpec refuses (a {@code created} that isn't a date) gives no state: no task count,
+     * no handoff to a workflow that would need the CLI, no delivery despite tasks.md, and a notice that doesn't send
+     * the user to a CLI they don't have.
+     */
+    public void testWithNoCliARefusedChangeSaysOpenSpecWouldGiveNoState() throws Exception {
+        CliDetectionTestSupport.fakeUnavailable(getProject().getService(CliDetectionService.class));
+        Files.writeString(changeDir.resolve(".openspec.yaml"), "schema: spec-driven\ncreated: yesterday\n");
+        tasksMd("- [ ] 1.1 Open\n");
+        apply(() -> {
+            throw new AssertionError("no CLI is run");
+        }, true);
+        assertEquals(List.of("OpenSpec would give no apply state for \"demo\": it refuses the change file or stops on a "
+                + "linked preset. Install OpenSpec to see why."), notices);
+        assertTrue(delivered.isEmpty() && handedOff.isEmpty());
+    }
+
+    /**
+     * The CLI refuses the change in its JSON (captured: a {@code created} that isn't a date, on every release that
+     * answers {@code --json} errors in JSON): its own message, and nothing goes on, even with a workflow and tasks.md.
+     */
+    public void testACliRefusalIsShownInItsWordsAndStops() throws Exception {
+        tasksMd("- [ ] 1.1 Open\n");
+        for (String version : com.johnnyblabs.openspec.util.FixtureVersions.versionsWith(
+                "task-progress/no-schema/apply", List.of("1.8.0", "1.14.0", "2.3.0", "2.4.1"))) {
+            // Before 1.5.0 a --json failure is text on stderr, not JSON (see the 1.3.0 test below).
+            if (!com.johnnyblabs.openspec.util.CliVersion.atLeast(version, "1.5.0")) continue;
+            notices.clear();
+            replay(version + "/task-progress/no-schema/apply/n-bad-created", true);
+            assertEquals(version, 1, notices.size());
+            assertTrue(version + ": " + notices, notices.getFirst().startsWith("OpenSpec stopped on \"demo\": Invalid metadata:"));
+            assertTrue(version + ": " + notices, notices.getFirst().endsWith(
+                    " Run openspec instructions apply --change demo --json to see the rest."));
+            assertTrue(version, delivered.isEmpty() && handedOff.isEmpty());
+        }
+    }
+
+    /**
+     * Before 1.5.0 the CLI's own error is text on stderr, after its spinner line: "✖ Error: <message>" with a non-zero
+     * exit. Apply stops on it in its words, as on a JSON error (captured 1.3.0 unreadable tracked file, 1.4.0 invalid
+     * metadata), even with a workflow and tasks.md.
+     */
+    public void testABefore1_5ErrorStopsInItsWords() throws Exception {
+        tasksMd("- [ ] 1.1 Open\n");
+        stderrReplay("1.3.0/task-progress/tracks/apply/t-unreadable", true);
+        assertEquals(List.of("OpenSpec stopped on \"demo\": EACCES: permission denied, open "
+                + "&#39;/fixture/demo-project/openspec/changes/t-unreadable/todo.md&#39;"), notices);
+        notices.clear();
+        stderrReplay("1.4.0/task-progress/no-schema/apply/n-bad-created", true);
+        assertEquals(List.of("OpenSpec stopped on \"demo\": Invalid metadata: ["
+                + " Run openspec instructions apply --change demo --json to see the rest."), notices);
+        assertTrue(delivered.isEmpty() && handedOff.isEmpty());
+    }
+
+    /** A "✖ Error:" line with exit 0 isn't the CLI stopping: no answer, so the workflow takes the change. */
+    public void testAnErrorLineWithExitZeroDoesNotStop() throws Exception {
+        apply(() -> new CliRunner.CliResult(0, "", "✖ Error: a warning it printed\n"), true);
+        assertEquals(List.of("demo /openspec-apply-change"), handedOff);
+        assertTrue(notices.toString(), notices.isEmpty());
+    }
+
+    /** Where the terminal has no Unicode (Windows), the CLI's symbol is {@code ×}: the same stop. */
+    public void testABefore1_5ErrorWithTheAsciiSymbolStopsToo() throws Exception {
+        tasksMd("- [ ] 1.1 Open\n");
+        apply(() -> new CliRunner.CliResult(1, "", "- Generating apply instructions...\r\n\u001b[31m×\u001b[39m Error: "
+                + "Change 'demo' not found\r\n"), true);
+        assertEquals(List.of("OpenSpec stopped on \"demo\": Change &#39;demo&#39; not found"), notices);
+        assertTrue(delivered.isEmpty() && handedOff.isEmpty());
+    }
+
+    /** A crash (no "✖ Error:" line) gives no answer: the error line it printed is the no-state notice's detail. */
+    public void testACrashNamesItsErrorLine() throws Exception {
+        apply(() -> new CliRunner.CliResult(1, "", "\u001b[33mA new version of OpenSpec is available\u001b[0m\n"
+                + "\u001b[31mTypeError: Cannot read properties of undefined\u001b[0m\n    at x (y.js:1)\n"), false);
+        assertEquals(List.of("OpenSpec gave no apply state for \"demo\": TypeError: Cannot read properties of undefined"
+                + " Run openspec instructions apply --change demo --json to see why."), notices);
+    }
+
+    private void stderrReplay(String base, boolean workflowThere) throws Exception {
+        apply(() -> new CliRunner.CliResult(Integer.parseInt(CliFixtures.text(base + ".exit").strip()),
+                CliFixtures.text(base + ".json"), CliFixtures.text(base + ".stderr")), workflowThere);
     }
 
     public void testWithNoCliTasksMdDecides() throws Exception {

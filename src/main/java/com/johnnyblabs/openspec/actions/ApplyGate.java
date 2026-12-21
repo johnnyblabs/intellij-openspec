@@ -21,11 +21,17 @@ public final class ApplyGate {
     private ApplyGate() {
     }
 
-    public enum Decision { BLOCKED, DELIVER, HANDOFF, ALL_DONE_NOTICE, NEEDS_WORKFLOW }
+    public enum Decision { BLOCKED, DELIVER, HANDOFF, ALL_DONE_NOTICE, NEEDS_WORKFLOW, NO_ANSWER }
 
+    /**
+     * @param cliDetected whether the state is the CLI's. With none from a detected CLI, the agent's apply workflow
+     *                    (which asks the CLI itself) goes first, then tasks.md. With no CLI, a missing state is the
+     *                    plugin's own reading of a change OpenSpec would refuse: nothing goes on.
+     */
     public static Decision decide(@Nullable ApplyState state, boolean applyWorkflowFound, boolean tasksMdPresent,
-                                  boolean completedActions) {
-        if (state == null) return tasksMdPresent ? Decision.DELIVER : Decision.BLOCKED;
+                                  boolean completedActions, boolean cliDetected) {
+        if (state == null && !cliDetected) return Decision.NO_ANSWER;
+        if (state == null) return applyWorkflowFound ? Decision.HANDOFF : tasksMdPresent ? Decision.DELIVER : Decision.NO_ANSWER;
         return switch (state.state()) {
             case BLOCKED -> Decision.BLOCKED;
             case ALL_DONE -> applyWorkflowFound && completedActions ? Decision.HANDOFF : Decision.ALL_DONE_NOTICE;
@@ -62,6 +68,39 @@ public final class ApplyGate {
 
     private static String escape(String text) {
         return com.intellij.openapi.util.text.StringUtil.escapeXmlEntities(text);
+    }
+
+    /**
+     * The notice when there is no apply state and no tool has the apply workflow. With a detected CLI: that OpenSpec
+     * gave none, with its own first line when it gave one (escaped), and where to see why. With no CLI, the plugin's
+     * own reading found a change OpenSpec would refuse or stop on (its change file or a linked preset).
+     */
+    public static String noAnswerMessage(String changeName, @Nullable String error, boolean cliDetected) {
+        String name = escape(changeName);
+        if (!cliDetected) {
+            return "OpenSpec would give no apply state for \"" + name + "\": it refuses the change file or stops on a "
+                    + "linked preset. Install OpenSpec to see why.";
+        }
+        return "OpenSpec gave no apply state for \"" + name + "\""
+                + (error == null || error.isBlank() ? "." : ": " + escape(error.strip()))
+                + " Run " + applyCommand(changeName) + " to see why.";
+    }
+
+    /**
+     * The notice when the CLI answered with an error in its JSON (from 1.5.0): it stopped on the change, or on the
+     * project (no root, a preset it can't load). Its own message and fix, escaped: the first line, and where to see
+     * the rest when there is more (a list of metadata problems, for example).
+     */
+    public static String refusedMessage(String changeName, String refusal) {
+        java.util.List<String> lines = refusal.strip().lines().map(String::strip).filter(l -> !l.isEmpty()).toList();
+        String name = escape(changeName);
+        String text = "OpenSpec stopped on \"" + name + "\": " + escape(lines.isEmpty() ? "" : lines.getFirst());
+        return lines.size() > 1 ? text + " Run " + applyCommand(changeName) + " to see the rest." : text;
+    }
+
+    /** The CLI's apply command for the change as a user would type it, escaped. */
+    private static String applyCommand(String changeName) {
+        return escape(com.johnnyblabs.openspec.util.CliCommands.instructions("apply", changeName).display());
     }
 
     /** The blocked notice: the missing artifacts the CLI names, else its own instruction's first line. */

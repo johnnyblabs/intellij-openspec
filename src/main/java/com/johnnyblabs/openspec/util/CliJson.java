@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
  * Reads OpenSpec CLI {@code --json} output.
  *
  * <p>{@link #read} is the one way a caller turns a {@link CliRunner.CliResult} into either the command's answer or a
- * failure. A CLI 1.9+ failure prints one JSON document on stdout carrying {@code status: [{severity, code, message,
+ * failure. A CLI 1.5.0+ failure prints one JSON document on stdout carrying {@code status: [{severity, code, message,
  * target?, fix?}]}; any error-severity entry there makes the run a failure whatever its code, because the codes are
  * not a closed set (the no-root code alone is {@code no_openspec_root} or {@code no_root_with_registered_stores},
  * depending on whether any store is registered).
