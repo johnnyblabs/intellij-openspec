@@ -46,14 +46,20 @@ public class OpenSpecContinueAction extends OpenSpecBaseAction {
         if (project == null) return;
 
         ChangeService changeService = project.getService(ChangeService.class);
-        List<Change> activeChanges = changeService.getActiveChanges();
+        List<Change> activeChanges = changeService.getWorkflowChanges();
         if (activeChanges.isEmpty()) {
-            OpenSpecNotifier.warn(project, "No active changes", noChangeHint(project));
+            OpenSpecNotifier.warn(project, "No active changes",
+                    ChangeService.noWorkflowChange(changeService.getActiveChanges(), noChangeHint(project)));
             return;
         }
 
+        String launched = e.getData(OpenSpecDataKeys.CHANGE_NAME);
+        if (launched != null && ChangeService.isHidden(launched)) {
+            OpenSpecNotifier.warn(project, TITLE, ChangeService.hiddenChangeRefused(launched));
+            return;
+        }
         List<String> names = activeChanges.stream().map(Change::getName).toList();
-        String named = launchedFor(e.getData(OpenSpecDataKeys.CHANGE_NAME), names);
+        String named = launchedFor(launched, names);
         if (named != null) {
             continueChange(project, named);
             return;

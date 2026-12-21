@@ -10,7 +10,7 @@ Upstream has two rules for a folder whose name starts with `.`:
 Each case's project is built in a fresh isolated HOME (scripts/lib/openspec_capture.py), and the cases are written
 to src/test/resources/fixtures/cli/<v>/change-discovery/cases.json:
 
-    {cliVersion, cases: {<case>: {files: {path: text}, runs: {list, listArchived, validateAll[, validateDraft]: {exit, stdout, stderr}}}}}
+    {cliVersion, cases: {<case>: {files: {path: text}[, links: {path: target}], runs: {<run>: {exit, stdout, stderr}}}}}
 
 The tree is stored as a files map, not as folders, because git keeps neither `.DS_Store` (gitignored) nor an empty
 folder. `listArchived` runs on every release, so the releases before 1.14.0 record their refusal of the option.
@@ -19,8 +19,12 @@ Cases:
     mixed                  an active change, a hidden active change (`.draft`), an active change with only tasks.md
                            (`no-proposal`), an archived change, a hidden archived folder (`.trash`), a hidden file in
                            the archive (`.DS_Store`) and a file directly in changes/ (`README.md`)
-                           (and `validate .draft --type change --json`, which validates it on every release)
+                           (and `validate .draft --type change --json`, which validates it on every release, plus
+                           `status --change .draft --json` and `instructions apply --change .draft --json`, which the
+                           Apply, Continue and Verify workflows run, and last `archive .draft --yes`)
     archive-hidden-only    no active change, and an archive holding only hidden entries
+    symlinked-change       an active change (`add-visible`) and `linked`, a symbolic link to a change folder kept
+                           outside changes/ (`links` in the case: path -> target), with the same status and apply runs
 
 Paths are sanitized to /fixture/demo-project and /fixture/home. Packages come from the shared scratch cache, never npx.
 
@@ -70,11 +74,25 @@ CASES = {
               **change("archive/2026-01-01-archived"), **change("archive/.trash"),
               "openspec/changes/archive/.DS_Store": "", "openspec/changes/README.md": "Notes.\n"},
     "archive-hidden-only": {**BASE, **change("archive/.trash"), "openspec/changes/archive/.DS_Store": ""},
+    "symlinked-change": {**BASE, **change("add-visible"),
+                         **{f"elsewhere/linked/{rel}": text for rel, text in CHANGE_FILES.items()}},
 }
+# Symbolic links, relative to the project: path -> target (relative to the link's folder).
+LINKS = {"symlinked-change": {"openspec/changes/linked": "../../elsewhere/linked"}}
 RUNS = {"list": ["list", "--json"], "listArchived": ["list", "--archived", "--json"],
         "validateAll": ["validate", "--all", "--json"]}
 # A hidden change named outright: `--type` skips the discovery, so the CLI validates it.
-NAMED = {"mixed": {"validateDraft": ["validate", ".draft", "--type", "change", "--json"]}}
+NAMED = {"mixed": {"validateDraft": ["validate", ".draft", "--type", "change", "--json"],
+                   "statusDraft": ["status", "--change", ".draft", "--json"],
+                   "applyDraft": ["instructions", "apply", "--change", ".draft", "--json"],
+                   "statusVisible": ["status", "--change", "add-visible", "--json"],
+                   "applyVisible": ["instructions", "apply", "--change", "add-visible", "--json"],
+                   "statusNoProposal": ["status", "--change", "no-proposal", "--json"],
+                   "applyNoProposal": ["instructions", "apply", "--change", "no-proposal", "--json"],
+                   # Last, since it moves the change: whether archive takes a hidden change by name.
+                   "archiveDraft": ["archive", ".draft", "--yes"]},
+         "symlinked-change": {"statusLinked": ["status", "--change", "linked", "--json"],
+                              "applyLinked": ["instructions", "apply", "--change", "linked", "--json"]}}
 
 
 def outcome(result, project, home):
@@ -91,9 +109,13 @@ def capture(version, tmp):
             p = project / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text)
+        for rel, target in LINKS.get(name, {}).items():
+            (project / rel).symlink_to(target, target_is_directory=True)
         runs = {run_name: outcome(run(cli(version) + argv, project, home, check=False), project, home)
                 for run_name, argv in {**RUNS, **NAMED.get(name, {})}.items()}
         cases[name] = {"files": dict(sorted(files.items())), "runs": runs}
+        if name in LINKS:
+            cases[name]["links"] = LINKS[name]
     write_fixture(FIXTURES / version / "change-discovery" / "cases.json",
                   json.dumps({"cliVersion": version, "cases": cases}, indent=1, ensure_ascii=False) + "\n")
     print(version)

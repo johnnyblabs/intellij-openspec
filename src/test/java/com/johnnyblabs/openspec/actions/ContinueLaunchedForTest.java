@@ -22,7 +22,7 @@ class ContinueLaunchedForTest {
     void theActionUsesTheLaunchedForChangeBeforeAsking() throws java.io.IOException {
         String code = java.nio.file.Files.readString(
                 com.johnnyblabs.openspec.ModalityCallScanner.mainSource("actions/OpenSpecContinueAction.java"));
-        int named = code.indexOf("launchedFor(e.getData(OpenSpecDataKeys.CHANGE_NAME), names)");
+        int named = code.indexOf("launchedFor(launched, names)");
         int ask = code.indexOf("ChangePicker.pick(names");
         org.junit.jupiter.api.Assertions.assertTrue(named > 0 && ask > named,
                 "actionPerformed must use the context's change before asking which one");

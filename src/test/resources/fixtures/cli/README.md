@@ -1511,12 +1511,15 @@ Replayed by `ConfigYamlReleaseContractTest` (`cliFixtureTest`) and `CliYamlTest`
 
 ## `<version>/change-discovery/`: which change folders each release finds
 
-From `scripts/capture-change-discovery.py`, on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.13.2, 1.14.0 and 2.3.0 (2026-12-10). `cases.json` holds each case's tree as a files map (`files`: git keeps neither `.DS_Store` nor an empty folder), and its runs (`runs`, each with `exit`, `stdout`, `stderr`): `list --json`, `list --archived --json`, `validate --all --json`, and for `mixed` also `validate .draft --type change --json`.
+From `scripts/capture-change-discovery.py`, on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.13.2, 1.14.0, 2.3.0, 2.4.0 and 2.4.1 (2026-12-10; recaptured 2026-12-21 with the named runs and the symbolic-link case). `cases.json` holds each case's tree as a files map (`files`: git keeps neither `.DS_Store` nor an empty folder), and its runs (`runs`, each with `exit`, `stdout`, `stderr`): `list --json`, `list --archived --json`, `validate --all --json`, and for `mixed` also `validate .draft --type change --json`, `status --change .draft --json` (`statusDraft`) and `instructions apply --change .draft --json` (`applyDraft`), and last `archive .draft --yes` (`archiveDraft`), which archives it on every release. A case with symbolic links lists them in `links` (path to target).
 
 - **`mixed`**: an active change, a hidden one (`.draft`), one with only `tasks.md` (`no-proposal`), an archived change, a hidden archived folder (`.trash`), `.DS_Store` in the archive and `README.md` in `changes/`. `list` keeps `.draft` on every release. `list --archived` is refused before 1.14.0, and from it drops `.trash`. `validate --all` skips `.draft` on every release, and skips `no-proposal` before 1.6.0. Named outright, `.draft` is validated on every release.
 - **`archive-hidden-only`**: no active change, and only hidden entries in the archive. Every run finds no change.
+- **`symlinked-change`**: `add-visible` and `linked`, a symbolic link to a change folder in `elsewhere/linked`. `list` and `validate --all` skip `linked` on every release; `status --change linked` (`statusLinked`) and `instructions apply --change linked` (`applyLinked`) accept it, with the link's target as the change folder.
 
-`ChangeDiscoveryContractTest` replays both cases through `ChangeService` and the built-in validator on each release.
+`statusDraft` and `applyDraft` refuse `.draft` on every release: before 1.7.0 "Change name can only contain lowercase letters, numbers, and hyphens", from 1.7.0 "Change name cannot start with a dot".
+
+`ChangeDiscoveryContractTest` replays `mixed` and `archive-hidden-only` through `ChangeService` and the built-in validator on each release, and checks that Apply, Continue, Verify and Revise offer exactly the changes `statusDraft` and `applyDraft` accept. Its in-memory project can't hold a symbolic link, so it checks `symlinked-change`'s runs without replaying it.
 
 ## `<v>/archive-presets/` — archive on a copy of a project that links presets by folder
 

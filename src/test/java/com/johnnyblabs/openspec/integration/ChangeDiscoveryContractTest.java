@@ -39,7 +39,13 @@ public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
 
     static final List<String> RELEASES = FixtureVersions.versionsWith("change-discovery",
             List.of("1.3.0", "1.5.0", "1.6.0", "1.7.0", "1.13.2", "1.14.0", "2.3.0", "2.4.0", "2.4.1"));
-    static final Set<String> CASES = Set.of("mixed", "archive-hidden-only");
+    static final Set<String> CASES = Set.of("mixed", "archive-hidden-only", "symlinked-change");
+    /**
+     * Cases replayed through the plugin. {@code symlinked-change} needs a symbolic link, which this test's in-memory
+     * project can't hold: the plugin keeps a linked change folder, which {@code list} and {@code validate --all} skip
+     * (recorded in docs/cli-parity.md, and checked in {@link #testTheCapturesHoldEachRule}).
+     */
+    static final Set<String> REPLAYED = Set.of("mixed", "archive-hidden-only");
     static final String ARCHIVED_FLAG_SINCE = "1.14.0";
 
     private static JsonObject cases(String release) throws IOException {
@@ -109,7 +115,7 @@ public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
         ChangeService service = getProject().getService(ChangeService.class);
         List<String> wrong = new ArrayList<>();
         int compared = 0;
-        for (String name : CASES) {
+        for (String name : REPLAYED) {
             materialize(files.get(name));
             Set<String> active = namesOf(service.getActiveChanges());
             Set<String> archived = namesOf(service.getArchivedChanges());
@@ -139,7 +145,7 @@ public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
             }
         }
         assertEquals(String.join("\n", wrong), List.of(), wrong);
-        assertEquals(RELEASES.size() * CASES.size(), compared);
+        assertEquals(RELEASES.size() * REPLAYED.size(), compared);
     }
 
     /** The cases hold what they are meant to, so a re-capture that loses one can't pass on nothing. */
@@ -152,7 +158,69 @@ public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
         for (String release : RELEASES) {
             JsonObject draft = run(cases(release).getAsJsonObject("mixed"), "validateDraft");
             assertEquals(release + ": a named hidden change is validated", Set.of(".draft"), validatedChanges(draft));
+            JsonObject archived = run(cases(release).getAsJsonObject("mixed"), "archiveDraft");
+            assertEquals(release + ": archive takes a hidden change by name", 0, archived.get("exit").getAsInt());
+            assertTrue(release, archived.get("stdout").getAsString().contains("Change '.draft' archived as '"));
+            JsonObject linked = cases(release).getAsJsonObject("symlinked-change");
+            assertEquals(release + ": list skips a linked change folder", Set.of("add-visible"), names(run(linked, "list"), false));
+            assertEquals(release, Set.of("add-visible"), validatedChanges(run(linked, "validateAll")));
+            for (String named : List.of("statusLinked", "applyLinked")) {
+                assertEquals(release + ": " + named + " accepts the linked change by name", 0, run(linked, named).get("exit").getAsInt());
+            }
         }
+    }
+
+    /**
+     * Apply, Continue, Verify and Revise offer exactly the active changes whose {@code status --change} and
+     * {@code instructions apply --change} the CLI accepts (captured for each): every one but the hidden {@code .draft}, which both refuse on
+     * every release, before 1.7.0 by the kebab-case rule and from it as starting with a dot.
+     */
+    public void testTheWorkflowsOfferOnlyTheChangesTheCliAcceptsByName() throws IOException {
+        materialize(cases(RELEASES.getLast()).getAsJsonObject("mixed").getAsJsonObject("files"));
+        ChangeService service = getProject().getService(ChangeService.class);
+        Set<String> offered = namesOf(service.getWorkflowChanges());
+        Set<String> hidden = new TreeSet<>(namesOf(service.getActiveChanges()));
+        hidden.removeAll(offered);
+        assertEquals(Set.of(".draft"), hidden);
+        Map<String, List<String>> namedRuns = Map.of(
+                "add-visible", List.of("statusVisible", "applyVisible"),
+                "no-proposal", List.of("statusNoProposal", "applyNoProposal"));
+        for (String release : RELEASES) {
+            JsonObject c = cases(release).getAsJsonObject("mixed");
+            Set<String> accepted = new TreeSet<>();
+            namedRuns.forEach((change, runs) -> {
+                if (runs.stream().allMatch(r -> run(c, r).get("exit").getAsInt() == 0)) accepted.add(change);
+            });
+            assertEquals(release + ": the workflows offer what status and instructions accept", accepted, offered);
+            for (String named : List.of("statusDraft", "applyDraft")) {
+                JsonObject r = run(c, named);
+                String out = r.get("stdout").getAsString() + r.get("stderr").getAsString();
+                assertTrue(release + " " + named + " refuses .draft: " + out, r.get("exit").getAsInt() != 0
+                        && out.contains(".draft")
+                        && (out.contains("cannot start with a dot") || out.contains("Invalid change name")));
+                assertEquals(release + " " + named + " refusal wording",
+                        com.johnnyblabs.openspec.util.CliVersion.atLeast(release, "1.7.0"), out.contains("cannot start with a dot"));
+            }
+        }
+    }
+
+    /** With only a hidden change, the workflows say why it isn't offered. */
+    public void testOnlyAHiddenChangeIsExplained() throws IOException {
+        JsonObject only = new JsonObject();
+        only.addProperty("openspec/config.yaml", "schema: spec-driven\n");
+        only.addProperty("openspec/changes/.draft/proposal.md", "## Why\n\nDraft.\n");
+        materialize(only);
+        ChangeService service = getProject().getService(ChangeService.class);
+        assertEmpty(service.getWorkflowChanges());
+        assertEquals("No active changes to apply. .draft is hidden: OpenSpec's status and instructions commands, which "
+                + "this workflow runs, refuse a name that starts with a dot. Rename the folder to work on it.",
+                ChangeService.noWorkflowChange(service.getActiveChanges(), "No active changes to apply"));
+        assertEquals("Create a change first to verify. " + ChangeService.hiddenChangeRefused(".draft"),
+                ChangeService.noWorkflowChange(service.getActiveChanges(), "Create a change first to verify."));
+        assertEquals("None", ChangeService.noWorkflowChange(List.of(), "None"));
+        assertEquals("None. .draft, .old are hidden: OpenSpec's status and instructions commands, which this workflow runs, "
+                + "refuse a name that starts with a dot. Rename a folder to work on it.",
+                ChangeService.noWorkflowChange(List.of(new Change(".draft", "/x/.draft"), new Change(".old", "/x/.old")), "None."));
     }
 
     public void testTheListActionShowsHiddenActiveChangesButNotHiddenArchivedFolders() throws IOException {

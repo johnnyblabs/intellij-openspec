@@ -28,7 +28,7 @@
    "runs": {
     "list": {
      "exit": 0,
-     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \".draft\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-11T04:14:49.041Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-11T04:14:49.041Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"no-proposal\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-11T04:14:49.041Z\",\n      \"status\": \"in-progress\"\n    }\n  ]\n}\n",
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \".draft\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-21T20:41:44.317Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"no-proposal\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-21T20:41:44.317Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-21T20:41:44.316Z\",\n      \"status\": \"in-progress\"\n    }\n  ]\n}\n",
      "stderr": ""
     },
     "listArchived": {
@@ -38,12 +38,47 @@
     },
     "validateAll": {
      "exit": 0,
-     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 2\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 2\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 2,\n      \"passed\": 2,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\"\n}\n",
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 2\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 1\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 2,\n      \"passed\": 2,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\"\n}\n",
      "stderr": ""
     },
     "validateDraft": {
      "exit": 0,
      "stdout": "{\n  \"items\": [\n    {\n      \"id\": \".draft\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 1\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\"\n}\n",
+     "stderr": ""
+    },
+    "statusDraft": {
+     "exit": 1,
+     "stdout": "\n",
+     "stderr": "- Loading change status...\n✖ Error: Invalid change name '.draft': Change name can only contain lowercase letters, numbers, and hyphens\n"
+    },
+    "applyDraft": {
+     "exit": 1,
+     "stdout": "\n",
+     "stderr": "- Generating apply instructions...\n✖ Error: Invalid change name '.draft': Change name can only contain lowercase letters, numbers, and hyphens\n"
+    },
+    "statusVisible": {
+     "exit": 0,
+     "stdout": "{\n  \"changeName\": \"add-visible\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"done\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"done\"\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"done\"\n    }\n  ]\n}\n",
+     "stderr": "- Loading change status...\n"
+    },
+    "applyVisible": {
+     "exit": 0,
+     "stdout": "{\n  \"changeName\": \"add-visible\",\n  \"changeDir\": \"/fixture/demo-project/openspec/changes/add-visible\",\n  \"schemaName\": \"spec-driven\",\n  \"contextFiles\": {\n    \"proposal\": \"/fixture/demo-project/openspec/changes/add-visible/proposal.md\",\n    \"specs\": \"/fixture/demo-project/openspec/changes/add-visible/specs/**/*.md\",\n    \"tasks\": \"/fixture/demo-project/openspec/changes/add-visible/tasks.md\"\n  },\n  \"progress\": {\n    \"total\": 2,\n    \"complete\": 1,\n    \"remaining\": 1\n  },\n  \"tasks\": [\n    {\n      \"id\": \"1\",\n      \"description\": \"one\",\n      \"done\": true\n    },\n    {\n      \"id\": \"2\",\n      \"description\": \"two\",\n      \"done\": false\n    }\n  ],\n  \"state\": \"ready\",\n  \"instruction\": \"Read context files, work through pending tasks, mark complete as you go.\\nPause if you hit blockers or need clarification.\"\n}\n",
+     "stderr": "- Generating apply instructions...\n"
+    },
+    "statusNoProposal": {
+     "exit": 0,
+     "stdout": "{\n  \"changeName\": \"no-proposal\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"blocked\",\n      \"missingDeps\": [\n        \"proposal\"\n      ]\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"done\"\n    }\n  ]\n}\n",
+     "stderr": "- Loading change status...\n"
+    },
+    "applyNoProposal": {
+     "exit": 0,
+     "stdout": "{\n  \"changeName\": \"no-proposal\",\n  \"changeDir\": \"/fixture/demo-project/openspec/changes/no-proposal\",\n  \"schemaName\": \"spec-driven\",\n  \"contextFiles\": {\n    \"tasks\": \"/fixture/demo-project/openspec/changes/no-proposal/tasks.md\"\n  },\n  \"progress\": {\n    \"total\": 2,\n    \"complete\": 1,\n    \"remaining\": 1\n  },\n  \"tasks\": [\n    {\n      \"id\": \"1\",\n      \"description\": \"one\",\n      \"done\": true\n    },\n    {\n      \"id\": \"2\",\n      \"description\": \"two\",\n      \"done\": false\n    }\n  ],\n  \"state\": \"ready\",\n  \"instruction\": \"Read context files, work through pending tasks, mark complete as you go.\\nPause if you hit blockers or need clarification.\"\n}\n",
+     "stderr": "- Generating apply instructions...\n"
+    },
+    "archiveDraft": {
+     "exit": 0,
+     "stdout": "Task status: 1/2 tasks\nWarning: 1 incomplete task(s) found. Continuing due to --yes flag.\n\nSpecs to update:\n  demo: update\nApplying changes to openspec/specs/demo/spec.md:\n  + 1 added\nTotals: + 1, ~ 0, - 0, → 0\nSpecs updated successfully.\nChange '.draft' archived as '2026-12-21-.draft'.\n",
      "stderr": ""
     }
    }
@@ -71,9 +106,53 @@
     },
     "validateAll": {
      "exit": 0,
-     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 1\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 0,\n        \"passed\": 0,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\"\n}\n",
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 2\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 0,\n        \"passed\": 0,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\"\n}\n",
      "stderr": ""
     }
+   }
+  },
+  "symlinked-change": {
+   "files": {
+    "elsewhere/linked/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "elsewhere/linked/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "elsewhere/linked/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "elsewhere/linked/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/changes/add-visible/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "openspec/changes/add-visible/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "openspec/changes/add-visible/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "openspec/changes/add-visible/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n"
+   },
+   "runs": {
+    "list": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-21T20:41:46.774Z\",\n      \"status\": \"in-progress\"\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    "listArchived": {
+     "exit": 1,
+     "stdout": "",
+     "stderr": "error: unknown option '--archived'\n"
+    },
+    "validateAll": {
+     "exit": 0,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 2\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 2,\n      \"passed\": 2,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\"\n}\n",
+     "stderr": ""
+    },
+    "statusLinked": {
+     "exit": 0,
+     "stdout": "{\n  \"changeName\": \"linked\",\n  \"schemaName\": \"spec-driven\",\n  \"isComplete\": false,\n  \"applyRequires\": [\n    \"tasks\"\n  ],\n  \"artifacts\": [\n    {\n      \"id\": \"proposal\",\n      \"outputPath\": \"proposal.md\",\n      \"status\": \"done\"\n    },\n    {\n      \"id\": \"design\",\n      \"outputPath\": \"design.md\",\n      \"status\": \"ready\"\n    },\n    {\n      \"id\": \"specs\",\n      \"outputPath\": \"specs/**/*.md\",\n      \"status\": \"done\"\n    },\n    {\n      \"id\": \"tasks\",\n      \"outputPath\": \"tasks.md\",\n      \"status\": \"done\"\n    }\n  ]\n}\n",
+     "stderr": "- Loading change status...\n"
+    },
+    "applyLinked": {
+     "exit": 0,
+     "stdout": "{\n  \"changeName\": \"linked\",\n  \"changeDir\": \"/fixture/demo-project/openspec/changes/linked\",\n  \"schemaName\": \"spec-driven\",\n  \"contextFiles\": {\n    \"proposal\": \"/fixture/demo-project/openspec/changes/linked/proposal.md\",\n    \"specs\": \"/fixture/demo-project/openspec/changes/linked/specs/**/*.md\",\n    \"tasks\": \"/fixture/demo-project/openspec/changes/linked/tasks.md\"\n  },\n  \"progress\": {\n    \"total\": 2,\n    \"complete\": 1,\n    \"remaining\": 1\n  },\n  \"tasks\": [\n    {\n      \"id\": \"1\",\n      \"description\": \"one\",\n      \"done\": true\n    },\n    {\n      \"id\": \"2\",\n      \"description\": \"two\",\n      \"done\": false\n    }\n  ],\n  \"state\": \"ready\",\n  \"instruction\": \"Read context files, work through pending tasks, mark complete as you go.\\nPause if you hit blockers or need clarification.\"\n}\n",
+     "stderr": "- Generating apply instructions...\n"
+    }
+   },
+   "links": {
+    "openspec/changes/linked": "../../elsewhere/linked"
    }
   }
  }

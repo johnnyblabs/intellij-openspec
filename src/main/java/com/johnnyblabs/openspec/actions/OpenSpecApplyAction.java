@@ -3,7 +3,6 @@ package com.johnnyblabs.openspec.actions;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.ui.popup.JBPopupFactory;
 import com.intellij.openapi.wm.ToolWindow;
 import com.intellij.openapi.wm.ToolWindowManager;
 import com.intellij.ui.content.Content;
@@ -41,33 +40,24 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
         Project project = e.getProject();
         if (project == null) return;
 
+        String launched = e.getData(OpenSpecDataKeys.CHANGE_NAME);
+        if (launched != null && ChangeService.isHidden(launched)) {
+            OpenSpecNotifier.warn(project, "Apply", ChangeService.hiddenChangeRefused(launched));
+            return;
+        }
         ChangeService changeService = project.getService(ChangeService.class);
-        List<Change> active = changeService.getActiveChanges();
+        List<Change> active = changeService.getWorkflowChanges();
 
         if (active.isEmpty()) {
-            OpenSpecNotifier.warn(project, "Apply", "No active changes to apply");
+            OpenSpecNotifier.warn(project, "Apply",
+                    ChangeService.noWorkflowChange(changeService.getActiveChanges(), "No active changes to apply"));
             return;
         }
 
-        // If multiple changes, let user pick via popup
-        if (active.size() == 1) {
-            applyChange(project, active.getFirst());
-        } else {
-            List<String> names = active.stream().map(Change::getName).toList();
-            JBPopupFactory.getInstance()
-                    .createPopupChooserBuilder(names)
-                    .setTitle("Apply Change")
-                    .setItemChosenCallback(name -> {
-                        Change selected = active.stream()
-                                .filter(c -> c.getName().equals(name))
-                                .findFirst().orElse(null);
-                        if (selected != null) {
-                            applyChange(project, selected);
-                        }
-                    })
-                    .createPopup()
-                    .showInFocusCenter();
-        }
+        // The only change, or the one the user picks.
+        ChangePicker.pick(active.stream().map(Change::getName).toList(), e.getDataContext(), "Apply Change",
+                name -> active.stream().filter(c -> c.getName().equals(name)).findFirst()
+                        .ifPresent(selected -> applyChange(project, selected)));
     }
 
     private void applyChange(Project project, Change target) {

@@ -182,6 +182,7 @@ public class ReviseChangeActionTest extends BasePlatformTestCase {
         claudeCommand();
         ChangeService changes = mock(ChangeService.class);
         when(changes.getActiveChanges()).thenReturn(List.of(new Change("only-change", "/tmp/only-change")));
+        when(changes.getWorkflowChanges()).thenCallRealMethod();
         ServiceContainerUtil.replaceService(getProject(), ChangeService.class, changes, getTestRootDisposable());
         List<String> titles = noteDialog("");
 
@@ -218,6 +219,40 @@ public class ReviseChangeActionTest extends BasePlatformTestCase {
         assertTrue(titles.isEmpty());
         assertEquals("clipboard-sentinel", clipboard());
         assertEquals("No active changes to revise.", lastContent());
+    }
+
+    /** A hidden change isn't offered: OpenSpec's status and instructions refuse its name (change-discovery captures). */
+    public void testFromTheMenuAHiddenChangeIsNotOffered() throws Exception {
+        claudeCommand();
+        activeChanges(".draft", "first-change", "second-change");
+        List<List<String>> offered = new ArrayList<>();
+        ReviseChangeAction.setChooserForTest((changes, where, onChosen) -> offered.add(changes));
+
+        action().actionPerformed(event(null));
+
+        assertEquals(List.of(List.of("first-change", "second-change")), offered);
+    }
+
+    public void testFromTheMenuWithOnlyAHiddenChangeItSaysWhy() throws Exception {
+        claudeCommand();
+        activeChanges(".draft");
+        List<String> titles = noteDialog(NOTE);
+
+        action().actionPerformed(event(null));
+
+        assertTrue(titles.isEmpty());
+        assertEquals("No active changes to revise. " + ChangeService.hiddenChangeRefused(".draft"), lastContent());
+    }
+
+    public void testAHiddenChangeNodeIsRefusedWithTheReason() throws Exception {
+        claudeCommand();
+        List<String> titles = noteDialog(NOTE);
+
+        action().actionPerformed(event(".draft"));
+
+        assertTrue(titles.isEmpty());
+        assertEquals("clipboard-sentinel", clipboard());
+        assertEquals(ChangeService.hiddenChangeRefused(".draft"), lastContent());
     }
 
     public void testThePreferredToolWinsWhenSeveralHaveTheWorkflow() throws Exception {
@@ -337,6 +372,7 @@ public class ReviseChangeActionTest extends BasePlatformTestCase {
     private void activeChanges(String... names) {
         ChangeService changes = mock(ChangeService.class);
         when(changes.getActiveChanges()).thenReturn(java.util.Arrays.stream(names).map(n -> new Change(n, "/tmp/" + n)).toList());
+        when(changes.getWorkflowChanges()).thenCallRealMethod();
         ServiceContainerUtil.replaceService(getProject(), ChangeService.class, changes, getTestRootDisposable());
     }
 

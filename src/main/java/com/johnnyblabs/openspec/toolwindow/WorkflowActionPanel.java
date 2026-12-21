@@ -469,6 +469,16 @@ public class WorkflowActionPanel extends JPanel {
         }
     }
 
+    /**
+     * Whether the panel's change is hidden, said with the reason: OpenSpec's {@code status} and {@code instructions},
+     * which the Apply and Verify workflows run, refuse its name. Continue and Revise get the same check from their actions.
+     */
+    private boolean refusedAsHidden(String title) {
+        if (!ChangeService.isHidden(activeChangeName)) return false;
+        OpenSpecNotifier.warn(project, title, ChangeService.hiddenChangeRefused(activeChangeName));
+        return true;
+    }
+
     /** Runs Continue for the panel's change through the action, launched from the button whose context names it. */
     private void onContinue() {
         AnAction action = ActionManager.getInstance().getAction("OpenSpec.Continue");
@@ -496,6 +506,12 @@ public class WorkflowActionPanel extends JPanel {
     @org.jetbrains.annotations.TestOnly
     void applyForTest() {
         onApplyTasks();
+    }
+
+    /** Clicks Verify, for tests. */
+    @org.jetbrains.annotations.TestOnly
+    void verifyForTest() {
+        onVerify();
     }
 
     /** Whether no background work this panel started is still running; for tests. */
@@ -1646,7 +1662,7 @@ public class WorkflowActionPanel extends JPanel {
     }
 
     private void onApplyTasks() {
-        if (activeChangeName == null) return;
+        if (activeChangeName == null || refusedAsHidden("Apply")) return;
         String changeName = activeChangeName;
         String changeDir = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project) + "/changes/" + changeName;
 
@@ -2425,7 +2441,7 @@ public class WorkflowActionPanel extends JPanel {
     // --- Verify ---
 
     private void onVerify() {
-        if (activeChangeName == null) return;
+        if (activeChangeName == null || refusedAsHidden("Verify")) return;
         String changeName = activeChangeName;
         verifyStatusLabel.setText("Verifying…");
         verifyStatusLabel.setForeground(JBColor.GRAY);

@@ -37,11 +37,16 @@ public class OpenSpecVerifyAction extends OpenSpecBaseAction {
         Project project = e.getProject();
         if (project == null) return;
 
+        String launched = e.getData(OpenSpecDataKeys.CHANGE_NAME);
+        if (launched != null && ChangeService.isHidden(launched)) {
+            OpenSpecNotifier.warn(project, "Verify", ChangeService.hiddenChangeRefused(launched));
+            return;
+        }
         ChangeService changeService = project.getService(ChangeService.class);
-        List<Change> activeChanges = changeService.getActiveChanges();
+        List<Change> activeChanges = changeService.getWorkflowChanges();
         if (activeChanges.isEmpty()) {
             OpenSpecNotifier.warn(project, "No active changes",
-                    "Create a change first to verify.");
+                    ChangeService.noWorkflowChange(changeService.getActiveChanges(), "Create a change first to verify."));
             return;
         }
 

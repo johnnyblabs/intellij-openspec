@@ -44,6 +44,34 @@ public final class ChangeService {
     }
 
     /**
+     * The active changes Apply, Continue, Verify and Revise offer: {@link #getActiveChanges} without hidden ones.
+     * {@code status --change} and {@code instructions --change}, which Apply, Continue, Verify and Revise run, refuse a
+     * name that starts with a dot on every release: before 1.7.0 by the kebab-case rule, from 1.7.0 with "cannot start
+     * with a dot" ({@code change-discovery/cases.json}, {@code statusDraft} and {@code applyDraft}).
+     */
+    public List<Change> getWorkflowChanges() {
+        return getActiveChanges().stream().filter(c -> !isHidden(c.getName())).toList();
+    }
+
+    /**
+     * What to say when there's no change a workflow can run on: {@code none} as given, or, when the only active changes
+     * are hidden, why they aren't offered.
+     */
+    public static String noWorkflowChange(List<Change> active, String none) {
+        List<String> hidden = active.stream().map(Change::getName).filter(ChangeService::isHidden).toList();
+        if (hidden.isEmpty()) return none;
+        none = none.endsWith(".") ? none.substring(0, none.length() - 1) : none;
+        return hidden.size() == 1 ? none + ". " + hiddenChangeRefused(hidden.getFirst())
+                : none + ". " + String.join(", ", hidden) + " are hidden: OpenSpec's status and instructions commands, which "
+                + "this workflow runs, refuse a name that starts with a dot. Rename a folder to work on it.";
+    }
+
+    /** Why a workflow can't run on the hidden change {@code name}. */
+    public static String hiddenChangeRefused(String name) {
+        return name + " is hidden: OpenSpec's status and instructions commands, which this workflow runs, refuse a name that starts with a dot. Rename the folder to work on it.";
+    }
+
+    /**
      * Whether any active change exists: a subfolder of the changes folder other than the reserved ones, by the rule
      * {@link #getChangesFromDir} uses. Reads no metadata, so it is cheap enough for an action's update.
      */

@@ -51,14 +51,19 @@ public class ReviseChangeAction extends OpenSpecBaseAction implements DumbAware 
         Project project = e.getProject();
         if (project == null) return;
         String changeName = e.getData(OpenSpecDataKeys.CHANGE_NAME);
+        if (changeName != null && ChangeService.isHidden(changeName)) {
+            OpenSpecNotifier.warn(project, TITLE, ChangeService.hiddenChangeRefused(changeName));
+            return;
+        }
         if (changeName != null) {
             revise(project, changeName);
             return;
         }
         ChangeService changes = project.getService(ChangeService.class);
-        List<String> active = changes == null ? List.of() : changes.getActiveChanges().stream().map(Change::getName).toList();
+        List<String> active = changes == null ? List.of() : changes.getWorkflowChanges().stream().map(Change::getName).toList();
         if (active.isEmpty()) {
-            OpenSpecNotifier.warn(project, TITLE, "No active changes to revise.");
+            OpenSpecNotifier.warn(project, TITLE, changes == null ? "No active changes to revise."
+                    : ChangeService.noWorkflowChange(changes.getActiveChanges(), "No active changes to revise."));
         } else if (active.size() == 1) {
             revise(project, active.getFirst());
         } else {
