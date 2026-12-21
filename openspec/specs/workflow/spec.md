@@ -102,12 +102,16 @@ The plugin SHALL deliver the change to the selected tool's apply workflow. A too
 - **THEN** the plugin SHALL hand the change to a tool's apply workflow, or, when no tool has one, say the change needs it, and SHALL NOT deliver the full prompt, which is built on `tasks.md`
 
 #### Scenario: The CLI's answer can't be read
-- **WHEN** a CLI is available but its apply state can't be read
-- **THEN** the plugin SHALL read `tasks.md` as it does with no CLI
+- **WHEN** a CLI is detected but its apply run fails, its answer can't be read, or it answers with an error
+- **THEN** the plugin SHALL NOT count the change's files itself. Where the CLI answers with its own error (in its JSON from 1.5.0, its `✖ Error:` line before), the plugin SHALL show the CLI's message and deliver nothing. Otherwise it SHALL hand the change to a tool's apply workflow, which asks the CLI itself, else deliver it when it has `tasks.md`, else say that OpenSpec gave no apply state, with the CLI's error line when it gave one, and SHALL NOT say the change has no tasks
 
 #### Scenario: The full prompt leaves out apply actions
 - **WHEN** the plugin delivers its own full prompt and the CLI (2.3.0+) lists actions on `change.apply.before` or `change.apply.completed`, or reports an invalid lifecycle config
 - **THEN** the plugin SHALL say that the prompt doesn't carry those actions and that the agent's apply workflow does, naming each action by title, or say that the agent's apply workflow stops until the config is fixed
+
+#### Scenario: With no CLI, a change OpenSpec would refuse
+- **WHEN** no CLI is detected and the plugin's own reading finds a change OpenSpec would refuse or stop on
+- **THEN** the plugin SHALL deliver nothing and hand nothing off, and say that OpenSpec would give no apply state, without naming a command to run
 
 ### Requirement: Archive action
 

@@ -132,7 +132,7 @@ The plugin SHALL expose one pre-archive Verify check: a single tool-window butto
 
 ### Requirement: Without a CLI, a preset change's tasks are counted with its preset's schema
 
-From release 2.4.0, the plugin's own reading of a change's tracked task files (with no CLI, at the target release; for the workflow panel's tracked-file link, at the detected release) SHALL use the schema the change's linked preset names, from the preset's collection or built in. Where the CLI would stop or refuse the change, it SHALL show no count. Below 2.4.0 it SHALL ignore `preset:`.
+From release 2.4.0, the plugin's own reading of a change's tracked task files (with no CLI, at the target release; for the workflow panel's tracked-file link, at the detected release) SHALL use the schema the change's linked preset names, from the preset's collection or built in. Where the CLI would stop or refuse the change, it SHALL show no count. Below 2.4.0 it SHALL ignore `preset:`. With a detected CLI that gives no answer, there SHALL be no count, and no reading of the files.
 
 #### Scenario: A preset's schema wins over the change's own
 - **WHEN** a change has `schema: spec-driven` and `preset: team`, whose linked collection's `schemas/team-flow/` tracks `todo.md`
@@ -169,3 +169,7 @@ From release 2.4.0, the plugin's own reading of a change's tracked task files (w
 #### Scenario: The workflow panel's tracked file with a CLI
 - **WHEN** a 2.4 CLI is detected and a change's preset tracks `todo.md`
 - **THEN** the workflow panel's link to the change's task file SHALL open `todo.md`, whatever the target release
+
+#### Scenario: A detected CLI that gives no answer
+- **WHEN** a CLI is detected and its `instructions apply` fails, its answer can't be read, or it answers with an error
+- **THEN** Apply SHALL show no count, as the workflow panel and Verify do, and SHALL NOT count the change's files itself; what it does next is the Apply action's
