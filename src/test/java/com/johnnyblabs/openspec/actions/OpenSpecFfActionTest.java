@@ -60,7 +60,28 @@ class OpenSpecFfActionTest {
 
                 assertTrue(presentation.isVisible());
                 assertFalse(presentation.isEnabled());
-                assertEquals("Requires AI provider. Configure in Settings \u2192 Tools \u2192 OpenSpec.",
+                assertEquals("Needs a Direct API provider and API key: set them in OpenSpec \u2192 Settings\u2026",
+                        presentation.getDescription());
+            }
+        }
+
+        @Test
+        void theReasonClearsOnceAProviderIsSet() {
+            try (MockedStatic<OpenSpecFileUtil> fileUtil = mockStatic(OpenSpecFileUtil.class)) {
+                fileUtil.when(() -> OpenSpecFileUtil.isOpenSpecProject(project)).thenReturn(true);
+                when(project.getService(WorkflowProfileService.class)).thenReturn(profileService);
+                when(profileService.isWorkflowEnabled("ff")).thenReturn(true);
+                when(project.getService(DirectApiService.class)).thenReturn(apiService);
+                when(apiService.isConfigured()).thenReturn(false);
+                action.update(event);
+                assertFalse(presentation.isEnabled());
+
+                when(apiService.isConfigured()).thenReturn(true);
+                action.update(event); // the same presentation, as the toolbar keeps it
+
+                assertTrue(presentation.isEnabled());
+                assertEquals(action.getTemplatePresentation().getDescription(), presentation.getDescription());
+                assertNotEquals("Needs a Direct API provider and API key: set them in OpenSpec \u2192 Settings\u2026",
                         presentation.getDescription());
             }
         }

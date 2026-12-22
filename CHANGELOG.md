@@ -13,6 +13,7 @@
 
 ### Changed
 
+- **Fast-Forward says how to set up Direct API.** When Direct API has no provider or API key, Fast-Forward's tooltip and its form in the workflow panel now say "Needs a Direct API provider and API key: set them in OpenSpec → Settings…", naming the action that opens them, as the other disabled actions do.
 - **Supports OpenSpec 2.4.** The plugin works with OpenSpec CLI 1.3.0 through 2.4.x and targets 2.4.1. Without OpenSpec installed, it now follows 2.4.1: the built-in validator and the config editor accept a change that names a preset, and report one whose preset is empty, unreadable or not linked as an error, which Sync Specs refuses; task counts follow a change's preset; and a `store:` map with a bound dedicated checkout is followed. The update preview names a shared skill or router file you edited in a project set up by OpenSpec 2.3.0 or 2.4.0, since updating it with 2.4.1 overwrites it.
 
 - **Ask the Agent says when a project rule is saved without asking.** From OpenSpec 2.4.1, asking the router for a lasting project rule saves it to `openspec/config.yaml` without asking again. The Ask the Agent dialog now says so when the router installed in your project works that way, or, with none found, when your OpenSpec version does. A store still asks first unless you said the rule is for the whole store. Its hint also no longer says the router asks "when it isn't sure"; it asks when your request is unclear.

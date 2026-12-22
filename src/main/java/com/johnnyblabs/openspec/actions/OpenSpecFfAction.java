@@ -26,6 +26,13 @@ public class OpenSpecFfAction extends OpenSpecBaseAction {
             "Fast-Forward hands your description to your AI tool's fast-forward workflow, which this project doesn't "
                     + "have yet. Run Update OpenSpec… to install it, or use Direct API.");
 
+    /**
+     * Why Fast-Forward with Direct API is off, and the action that fixes it: a provider and its key are set where the
+     * Settings… action opens (the Provider and API key fields).
+     */
+    public static final String NEEDS_PROVIDER = "Needs a Direct API provider and API key: set them in OpenSpec \u2192 "
+            + OpenSpecBaseAction.SETTINGS_ACTION_TEXT;
+
     /** The delivery mode Fast-Forward uses, resolved as Propose resolves it. */
     private static com.johnnyblabs.openspec.ai.DeliveryMode mode(Project project) {
         com.johnnyblabs.openspec.services.DeliveryMethodResolver resolver =
@@ -46,8 +53,7 @@ public class OpenSpecFfAction extends OpenSpecBaseAction {
         DirectApiService apiService = project.getService(DirectApiService.class);
         if (apiService == null || !apiService.isConfigured()) {
             e.getPresentation().setEnabled(false);
-            e.getPresentation().setDescription(
-                    "Requires AI provider. Configure in Settings \u2192 Tools \u2192 OpenSpec.");
+            e.getPresentation().setDescription(NEEDS_PROVIDER);
         }
     }
 

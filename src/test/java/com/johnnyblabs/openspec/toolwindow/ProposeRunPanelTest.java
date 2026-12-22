@@ -404,6 +404,27 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
         assertNull(OpenSpecFileUtil.getChangesDir(getProject()).findChild("by-preset"));
     }
 
+    /** Without a provider and key, the FF form says so and names the Settings… action, as the action's tooltip does. */
+    public void testFastForwardWithoutAProviderNamesTheSettingsAction() {
+        DirectApiService unconfigured = mock(DirectApiService.class);
+        when(unconfigured.isConfigured()).thenReturn(false);
+        ServiceContainerUtil.replaceService(getProject(), DirectApiService.class, unconfigured, getTestRootDisposable());
+        workflowPanel.activateFfInput();
+        dispatch();
+        List<String> texts = com.intellij.util.ui.UIUtil.findComponentsOfType(workflowPanel, javax.swing.JLabel.class).stream()
+                .map(javax.swing.JLabel::getText).toList();
+        assertTrue(texts.toString(), texts.contains(
+                "Needs a Direct API provider and API key: set them in OpenSpec \u2192 Settings\u2026"));
+
+        // Once a provider is set, opening the form again drops the reason.
+        when(unconfigured.isConfigured()).thenReturn(true);
+        workflowPanel.activateFfInput();
+        dispatch();
+        assertFalse(com.intellij.util.ui.UIUtil.findComponentsOfType(workflowPanel, javax.swing.JLabel.class).stream()
+                .map(javax.swing.JLabel::getText).toList().contains(
+                        "Needs a Direct API provider and API key: set them in OpenSpec \u2192 Settings\u2026"));
+    }
+
     /** On a release below 2.4 the FF form, once open, shows the won't-apply notice, though it has one schema. */
     public void testFastForwardShowsTheNoticeWhenPresetsWontApply() throws Exception {
         String older = com.johnnyblabs.openspec.util.FixtureVersions.below(

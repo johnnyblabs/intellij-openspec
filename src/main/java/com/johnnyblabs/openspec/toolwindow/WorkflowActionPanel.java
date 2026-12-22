@@ -2205,7 +2205,7 @@ public class WorkflowActionPanel extends JPanel {
     public void activateFfInput() {
         DirectApiService apiService = project.getService(DirectApiService.class);
         if (apiService == null || !apiService.isConfigured()) {
-            ffStatusLabel.setText("Requires AI provider. Configure in Settings \u2192 Tools \u2192 OpenSpec.");
+            ffStatusLabel.setText(com.johnnyblabs.openspec.actions.OpenSpecFfAction.NEEDS_PROVIDER);
             ffStatusLabel.setForeground(COLOR_ERROR);
             contentCardLayout.show(contentCards, CARD_FF_INPUT);
             ffGoButton.setEnabled(false);
