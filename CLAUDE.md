@@ -30,6 +30,8 @@ Without the middle step the card jumps Todo→Done and never appears in the "In 
 
 Inside each change directory (`openspec/changes/<name>/`, and the archived form), tracker IDs live in a `.tracking.yaml` file. The file is gitignored so it never enters version control. `mirror-change-trackers` writes it; `close-change-trackers` reads it.
 
+**A change that closes several issues lists them all.** The sidecar names one issue and one card; list the others under `also:` in the same block. Closing the change closes every one of them, and its commit or PR names each issue it closes.
+
 **Do not put tracker IDs in `proposal.md`, `design.md`, or `tasks.md`** — those files are published when the change archives.
 **Do not put them in `.openspec.yaml`** — it is committed with the change and published when the change archives, so anything written there reaches the public mirror. Its upstream schema also recognizes only a fixed change-metadata field set (`schema:`, `created:`, the optional `goal:`/`affected_areas:`/`initiative:` from CLI 1.6, and `skip_specs:`/`retire_capabilities:`) and ignores every other key. Before CLI 1.14 unknown keys were silently stripped; since 1.14.0 `validate`, `status` and `instructions` **warn** about them (a failure under `--strict`), and from 1.14.2 lowercase `x-*` keys are exempt. Neither the exemption nor the warning changes the rule: publication is the load-bearing reason, so tracker IDs stay in the gitignored sidecar regardless of which fields upstream accepts.
 **Do not put them in commit messages** — `git log` is public on GitHub.
@@ -81,6 +83,16 @@ We wrap upstream OpenSpec, so both its contract and the plugin's own are load-be
   Keep the three `PATTERN`s, and the `ALLOW` lists in `pre-commit` and `pre-push`, in sync. Never weaken them back to `\b`: git grep ignores it.
 - **Waiting on CI:** use one self-terminating wait command (a clone-local helper, when present) run in the background, not a hand-written polling loop. Treat "no run yet" as pending. Stop any wait when its PR merges, and check for leftovers with `ps` at session end.
 
+## Design rules for ports
+
+A port is plugin code that re-implements upstream behavior. These rules come from findings the review gates kept making:
+
+- **Find a release boundary in upstream's code, not in the captures.** Text that first appears in a release's capture shows when the wording changed, not when the behavior did. Read the upstream source on both sides of the release before writing the boundary into a proposal. A router that "can edit the config from 2.4.1" could edit it from 2.2.0; 2.4.1 only stopped asking first.
+- **What runs decides; the CLI version is the fallback.** Decide from the installed file the agent will read, or the CLI's own answer, before the detected version. A version that is missing or can't be read never makes the plugin stricter than the CLI it runs.
+- **Refuse before any write.** A check that can refuse runs before the first file or folder is created, including parent folders. Its test starts without them and asserts nothing was created.
+- **A surface gated on the detected CLI redraws when detection completes.** Subscribe to `CliDetectionService.TOPIC`; a panel drawn before detection finishes otherwise keeps a stale gate.
+- **No new disk reads on the UI thread from a click.** Read off it, behind a short cancellable progress (`ProgressManager.runProcessWithProgressSynchronously`), as `LifecycleGate` does.
+
 ## Testing — required, and tests must verify *real* behavior
 
 OpenSpec's `tasks` rules already mandate tests for every change and that *"each test SHALL fail if the code it covers is broken."* Enforcement layers on top of that:
@@ -95,6 +107,7 @@ OpenSpec's `tasks` rules already mandate tests for every change and that *"each 
 
 - Capture once from the real tool (for CLI state that needs setup, use an isolated `XDG_DATA_HOME` so the real global dir is untouched), **sanitize machine-specific paths**, and commit under `src/test/resources/fixtures/cli/`.
 - Add a contract test that parses the fixture (see `CliContractTest` and `CoordinationContractTest`). When the tool's output format changes, re-capture the fixture and fix the failures.
+- **A test hook must not skip the code it proves.** A hook that replaces a dialog leaves untested whatever the action passes into it. Put the construction in a small method the test calls, and replace only what the test can't drive.
 - Incident that motivated this: the Phase 3 coordination parsers were unit-tested against inferred JSON and shipped three shape bugs (wrong artifact nesting, wrong doctor key, wrong fallback dir) that all passed CI. Contract-testing against the real CLI caught them immediately.
 
 ## Agent routing — consult the project subagents at their trigger points
