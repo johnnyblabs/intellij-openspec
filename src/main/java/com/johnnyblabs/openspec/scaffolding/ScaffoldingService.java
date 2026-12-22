@@ -67,16 +67,21 @@ public final class ScaffoldingService {
      * com.johnnyblabs.openspec.util.ConfigYaml#newChangeSchema}), else {@code spec-driven}, never the Settings default.
      * With no schema list it can't refuse an unknown name as the CLI does, but one that can't be written as {@code
      * schema: <name>} and read back the same ({@link com.johnnyblabs.openspec.util.ConfigYaml#writableSchema}: blank,
-     * space-padded, {@code yes}, {@code a: b}), which names no listed schema, is refused. Unlike the CLI, it doesn't write {@code openspec/config.yaml} when the project has none.
+     * space-padded, {@code yes}, {@code a: b}), which names no listed schema, is refused. A name the CLI's check refuses
+     * ({@link com.johnnyblabs.openspec.util.ChangeNames}, for the followed release) is refused in its words, never
+     * rewritten. Unlike the CLI, it doesn't write {@code openspec/config.yaml} when the project has none.
      */
     public VirtualFile createEmptyChange(String changeName, @Nullable String schema) throws IOException {
+        // The name as given, refused as the CLI refuses it, before anything is written: never rewritten.
+        String problem = com.johnnyblabs.openspec.util.ChangeNames.problem(changeName,
+                com.johnnyblabs.openspec.validation.ValidationRelease.followed(project));
+        if (problem != null) throw new IOException(problem);
         VirtualFile changesDir = OpenSpecFileUtil.getChangesDir(project);
         if (changesDir == null) {
             VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
             if (root == null) throw new IOException("OpenSpec root not found");
             changesDir = WriteAction.compute(() -> root.createChildDirectory(this, "changes"));
         }
-        String safeName = changeName.toLowerCase().replaceAll("[^a-z0-9-]", "-");
         String effective = schema != null && !schema.isBlank() ? schema : configSchema();
         if (!com.johnnyblabs.openspec.util.ConfigYaml.writableSchema(effective)) {
             throw new IOException("The schema '" + effective + "' the config names can't be a schema here: it is blank,"
@@ -85,9 +90,9 @@ public final class ScaffoldingService {
         VirtualFile finalChangesDir = changesDir;
         // A user action creates it, so it's one undoable command with a name.
         return com.intellij.openapi.command.WriteCommandAction.writeCommandAction(project)
-                .withName("Create Change " + safeName)
+                .withName("Create Change " + changeName)
                 .compute(() -> {
-                    VirtualFile changeDir = finalChangesDir.createChildDirectory(this, safeName);
+                    VirtualFile changeDir = finalChangesDir.createChildDirectory(this, changeName);
                     writeFile(changeDir, ".openspec.yaml", TemplateProvider.openspecYamlTemplate(effective));
                     return changeDir;
                 });

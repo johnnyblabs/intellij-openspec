@@ -98,6 +98,12 @@ public class ProposeChangeDialog extends DialogWrapper {
         if (directApi && descriptionField.getText().isBlank()) {
             return new ValidationInfo("Describe what you want to build", descriptionField);
         }
+        if (directApi) {
+            // The plugin creates the change: a name OpenSpec's new change refuses, typed or derived, is refused here.
+            String problem = com.johnnyblabs.openspec.util.ChangeNames.problem(getChangeName(),
+                    nameField.getText().isBlank(), com.johnnyblabs.openspec.validation.ValidationRelease.followed(project));
+            if (problem != null) return new ValidationInfo(problem, nameField);
+        }
         return null;
     }
 

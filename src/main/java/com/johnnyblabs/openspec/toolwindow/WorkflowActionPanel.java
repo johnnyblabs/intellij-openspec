@@ -2265,9 +2265,22 @@ public class WorkflowActionPanel extends JPanel {
     /** Fills the Fast-Forward form's description and presses Go, as a user would. */
     @org.jetbrains.annotations.TestOnly
     void ffGoForTest(String description) {
+        ffGoForTest(description, "");
+    }
+
+    /** {@link #ffGoForTest(String)} with {@code name} typed in the form's name field. */
+    @org.jetbrains.annotations.TestOnly
+    void ffGoForTest(String description, String name) {
         ffInputActive = true; // as opening the form does
         ffDescriptionField.setText(description);
+        ffNameOverrideField.setText(name);
         onFfGo();
+    }
+
+    /** The Fast-Forward form's status line. */
+    @org.jetbrains.annotations.TestOnly
+    String ffStatusTextForTest() {
+        return ffStatusLabel.getText();
     }
 
     /** Whether the Fast-Forward form still takes input (Cancel leaves it so). */
@@ -2281,6 +2294,15 @@ public class WorkflowActionPanel extends JPanel {
         String changeName = ffNameOverrideField.getText().isBlank()
                 ? deriveKebabName(description)
                 : ffNameOverrideField.getText().trim();
+        // A name OpenSpec's new change refuses is said in the form, which stays open, before anything is asked or made.
+        String nameProblem = com.johnnyblabs.openspec.util.ChangeNames.problem(changeName,
+                ffNameOverrideField.getText().isBlank(), com.johnnyblabs.openspec.validation.ValidationRelease.followed(project));
+        if (nameProblem != null) {
+            ffStatusLabel.setText(nameProblem);
+            ffStatusLabel.setForeground(COLOR_ERROR);
+            ffNameOverrideField.requestFocusInWindow();
+            return;
+        }
         // The form creates the change itself (Direct API), which runs OpenSpec directly and so no lifecycle actions:
         // with create actions configured the notice asks first. Cancel leaves the form as it is; a handoff to the
         // fast-forward workflow closes it without creating anything.
@@ -2339,6 +2361,13 @@ public class WorkflowActionPanel extends JPanel {
                                    com.johnnyblabs.openspec.util.ChangeCreation creation, boolean withoutCli,
                                    java.util.function.Consumer<String> onError,
                                    Runnable onCreated, @Nullable Runnable afterGenerated) {
+        // Propose and Fast-Forward: OpenSpec's new change refuses the name before it writes anything, and so does this.
+        String nameProblem = com.johnnyblabs.openspec.util.ChangeNames.problem(changeName,
+                com.johnnyblabs.openspec.validation.ValidationRelease.followed(project));
+        if (nameProblem != null) {
+            onError.accept(nameProblem);
+            return;
+        }
         Runnable created = () -> {
             if (released) return; // the tool window went away while the change was created
             activeChangeName = changeName;
@@ -2425,12 +2454,19 @@ public class WorkflowActionPanel extends JPanel {
         com.intellij.openapi.vfs.LocalFileSystem.getInstance().refreshAndFindFileByNioFile(dir);
     }
 
+    /**
+     * A change name from a description, as Propose and Fast-Forward offer when no name is typed: lowercase letters, digits
+     * and single hyphens, at most five words. The five-word cap and the {@code unnamed-change} fallback are the plugin's
+     * (upstream's workflows have the agent pick a name); the result still goes through {@link
+     * com.johnnyblabs.openspec.util.ChangeNames}, which can refuse it, for example a leading digit before 1.7.0.
+     */
     public static String deriveKebabName(String description) {
         if (description == null || description.isBlank()) return "unnamed-change";
-        String kebab = description.toLowerCase()
+        String kebab = description.toLowerCase(java.util.Locale.ROOT)
                 .replaceAll("[^a-z0-9\\s-]", "")
                 .trim()
-                .replaceAll("\\s+", "-");
+                .replaceAll("[\\s-]+", "-")
+                .replaceAll("^-+|-+$", "");
         String[] parts = kebab.split("-");
         if (parts.length > 5) {
             kebab = String.join("-", java.util.Arrays.copyOf(parts, 5));

@@ -331,6 +331,61 @@ public class ProposeRunPanelTest extends OpenSpecIntegrationTestBase {
         assertEquals("the run started with the request", REQUEST, requests.get(0));
     }
 
+    /**
+     * A name OpenSpec's new change refuses (captured in {@code new-change-names}) is refused in its words before
+     * anything is made, with or without the CLI: no folder, no {@code new change} run, no rewritten name.
+     */
+    public void testProposeRefusesANameTheCliRefusesAndCreatesNothing() throws Exception {
+        List<String> runs = new java.util.concurrent.CopyOnWriteArrayList<>();
+        WorkflowActionPanel.setNewChangeCliForTest((p, args) -> {
+            runs.add("new change");
+            return new CliRunner.CliResult(0, "", "");
+        });
+        for (boolean cli : List.of(false, true)) {
+            if (cli) CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), NEWEST);
+            List<String> errors = new java.util.concurrent.CopyOnWriteArrayList<>();
+            AtomicInteger created = new AtomicInteger();
+            workflowPanel.proposeAndGenerate("Add Auth", REQUEST, com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT,
+                    true, errors::add, created::incrementAndGet, null);
+            dispatch();
+            assertEquals("cli " + cli, List.of("Change name must be lowercase (use kebab-case)"), errors);
+            assertEquals(0, created.get());
+        }
+        assertEquals(List.of(), runs);
+        VirtualFile changes = OpenSpecFileUtil.getChangesDir(getProject());
+        assertTrue(changes == null || (changes.findChild("Add Auth") == null && changes.findChild("add-auth") == null));
+    }
+
+    /** The Fast-Forward form says a refused name in its status line and stays open, before the gate asks anything. */
+    public void testFastForwardRefusesANameInTheFormBeforeAsking() throws Exception {
+        List<String> events = gateOn("create-only", com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE);
+        WorkflowActionPanel.setNewChangeCliForTest((p, args) -> {
+            events.add("new change");
+            return new CliRunner.CliResult(1, "", "stop here");
+        });
+        workflowPanel.ffGoForTest(REQUEST, "add--auth");
+        dispatch();
+        assertEquals(List.of(), events);
+        assertEquals("Change name cannot contain consecutive hyphens", workflowPanel.ffStatusTextForTest());
+        assertTrue("the form still takes input", workflowPanel.ffFormEnabledForTest());
+        assertTrue("and is still open", workflowPanel.ffInputActiveForTest());
+    }
+
+    /** With no name typed, a derived name the release refuses is quoted, with a prompt to type one. */
+    public void testFastForwardQuotesARefusedDerivedName() throws Exception {
+        List<String> events = gateOn("create-only", com.johnnyblabs.openspec.services.LifecycleGate.Choice.CONTINUE);
+        CliDetectionTestSupport.fakeAvailable(getProject().getService(CliDetectionService.class), "1.6.0");
+        WorkflowActionPanel.setNewChangeCliForTest((p, args) -> {
+            events.add("new change");
+            return new CliRunner.CliResult(1, "", "stop here");
+        });
+        workflowPanel.ffGoForTest("2FA for admins", "");
+        dispatch();
+        assertEquals(List.of(), events);
+        assertEquals("The name derived from your description, \"2fa-for-admins\", isn't valid: Change name must start "
+                + "with a letter. Type a name.", workflowPanel.ffStatusTextForTest());
+    }
+
     /** Without the CLI, Propose's scaffold writes the chosen schema, and refuses a chosen preset it can't apply. */
     public void testWithoutTheCliTheScaffoldWritesTheChosenSchemaAndRefusesAPreset() throws Exception {
         List<String> errors = new java.util.concurrent.CopyOnWriteArrayList<>();

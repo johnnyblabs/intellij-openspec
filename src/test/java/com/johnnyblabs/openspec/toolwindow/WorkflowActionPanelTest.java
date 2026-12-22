@@ -164,26 +164,6 @@ class WorkflowActionPanelTest {
     // --- FF input → Go → change created → pipeline visible ---
 
     @Test
-    void ffGoFlow_nameDerivation_usesOverrideWhenProvided() {
-        String description = "add user auth";
-        String nameOverride = "custom-name";
-        String changeName = nameOverride.isBlank()
-                ? WorkflowActionPanel.deriveKebabName(description)
-                : nameOverride.trim();
-        assertEquals("custom-name", changeName);
-    }
-
-    @Test
-    void ffGoFlow_nameDerivation_derivesFromDescriptionWhenNoOverride() {
-        String description = "add user auth";
-        String nameOverride = "";
-        String changeName = nameOverride.isBlank()
-                ? WorkflowActionPanel.deriveKebabName(description)
-                : nameOverride.trim();
-        assertEquals("add-user-auth", changeName);
-    }
-
-    @Test
     void ffGoFlow_formDisabledDuringCreation() {
         JButton goButton = new JButton("Go");
         JButton cancelButton = new JButton("Cancel");

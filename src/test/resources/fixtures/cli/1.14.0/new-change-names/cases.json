@@ -1,0 +1,341 @@
+{
+ "cliVersion": "1.14.0",
+ "names": [
+  {
+   "name": "add-auth",
+   "args": [
+    "add-auth"
+   ],
+   "exit": 0,
+   "stdout": "Created change 'add-auth' at openspec/changes/add-auth/\nSchema: spec-driven\nNext: openspec status --change add-auth\n",
+   "stderr": "- Creating change 'add-auth' with schema 'spec-driven'...\n",
+   "created": [
+    "add-auth"
+   ]
+  },
+  {
+   "name": "a",
+   "args": [
+    "a"
+   ],
+   "exit": 0,
+   "stdout": "Created change 'a' at openspec/changes/a/\nSchema: spec-driven\nNext: openspec status --change a\n",
+   "stderr": "- Creating change 'a' with schema 'spec-driven'...\n",
+   "created": [
+    "a"
+   ]
+  },
+  {
+   "name": "add-auth-2",
+   "args": [
+    "add-auth-2"
+   ],
+   "exit": 0,
+   "stdout": "Created change 'add-auth-2' at openspec/changes/add-auth-2/\nSchema: spec-driven\nNext: openspec status --change add-auth-2\n",
+   "stderr": "- Creating change 'add-auth-2' with schema 'spec-driven'...\n",
+   "created": [
+    "add-auth-2"
+   ]
+  },
+  {
+   "name": "v2",
+   "args": [
+    "v2"
+   ],
+   "exit": 0,
+   "stdout": "Created change 'v2' at openspec/changes/v2/\nSchema: spec-driven\nNext: openspec status --change v2\n",
+   "stderr": "- Creating change 'v2' with schema 'spec-driven'...\n",
+   "created": [
+    "v2"
+   ]
+  },
+  {
+   "name": "2fa-login",
+   "args": [
+    "2fa-login"
+   ],
+   "exit": 0,
+   "stdout": "Created change '2fa-login' at openspec/changes/2fa-login/\nSchema: spec-driven\nNext: openspec status --change 2fa-login\n",
+   "stderr": "- Creating change '2fa-login' with schema 'spec-driven'...\n",
+   "created": [
+    "2fa-login"
+   ]
+  },
+  {
+   "name": "123",
+   "args": [
+    "123"
+   ],
+   "exit": 0,
+   "stdout": "Created change '123' at openspec/changes/123/\nSchema: spec-driven\nNext: openspec status --change 123\n",
+   "stderr": "- Creating change '123' with schema 'spec-driven'...\n",
+   "created": [
+    "123"
+   ]
+  },
+  {
+   "name": "Add Auth",
+   "args": [
+    "Add Auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name must be lowercase (use kebab-case)\n",
+   "created": []
+  },
+  {
+   "name": "add auth",
+   "args": [
+    "add auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot contain spaces (use hyphens instead)\n",
+   "created": []
+  },
+  {
+   "name": "add\tauth",
+   "args": [
+    "add\tauth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot contain spaces (use hyphens instead)\n",
+   "created": []
+  },
+  {
+   "name": "ADD",
+   "args": [
+    "ADD"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name must be lowercase (use kebab-case)\n",
+   "created": []
+  },
+  {
+   "name": "add_auth",
+   "args": [
+    "add_auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot contain underscores (use hyphens instead)\n",
+   "created": []
+  },
+  {
+   "name": "-add",
+   "args": [
+    "-add"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: unknown option '-add'\n",
+   "created": []
+  },
+  {
+   "name": "add-",
+   "args": [
+    "add-"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot end with a hyphen\n",
+   "created": []
+  },
+  {
+   "name": "add--auth",
+   "args": [
+    "add--auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot contain consecutive hyphens\n",
+   "created": []
+  },
+  {
+   "name": "add.auth",
+   "args": [
+    "add.auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name can only contain lowercase letters, numbers, and hyphens\n",
+   "created": []
+  },
+  {
+   "name": "add/auth",
+   "args": [
+    "add/auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name can only contain lowercase letters, numbers, and hyphens\n",
+   "created": []
+  },
+  {
+   "name": "café",
+   "args": [
+    "café"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name can only contain lowercase letters, numbers, and hyphens\n",
+   "created": []
+  },
+  {
+   "name": "add-auth!",
+   "args": [
+    "add-auth!"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name can only contain lowercase letters, numbers, and hyphens\n",
+   "created": []
+  },
+  {
+   "name": "Add_Auth",
+   "args": [
+    "Add_Auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name must be lowercase (use kebab-case)\n",
+   "created": []
+  },
+  {
+   "name": "-Add",
+   "args": [
+    "-Add"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "error: unknown option '-Add'\n",
+   "created": []
+  },
+  {
+   "name": "add -auth",
+   "args": [
+    "add -auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot contain spaces (use hyphens instead)\n",
+   "created": []
+  },
+  {
+   "name": "add-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "args": [
+    "add-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "exit": 0,
+   "stdout": "Created change 'add-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' at openspec/changes/add-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/\nSchema: spec-driven\nNext: openspec status --change add-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+   "stderr": "- Creating change 'add-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' with schema 'spec-driven'...\n",
+   "created": [
+    "add-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ]
+  },
+  {
+   "name": "add-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "args": [
+    "add-abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name is too long (200 characters max)\n",
+   "created": []
+  },
+  {
+   "name": "add auth",
+   "args": [
+    "add auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot contain spaces (use hyphens instead)\n",
+   "created": []
+  },
+  {
+   "name": "add auth",
+   "args": [
+    "add auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot contain spaces (use hyphens instead)\n",
+   "created": []
+  },
+  {
+   "name": "add﻿auth",
+   "args": [
+    "add﻿auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot contain spaces (use hyphens instead)\n",
+   "created": []
+  },
+  {
+   "name": "add　auth",
+   "args": [
+    "add　auth"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot contain spaces (use hyphens instead)\n",
+   "created": []
+  },
+  {
+   "name": "Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "args": [
+    "Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name is too long (200 characters max)\n",
+   "created": []
+  },
+  {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀",
+   "args": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name can only contain lowercase letters, numbers, and hyphens\n",
+   "created": []
+  },
+  {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀",
+   "args": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name is too long (200 characters max)\n",
+   "created": []
+  },
+  {
+   "name": "-add",
+   "args": [
+    "--",
+    "-add"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name cannot start with a hyphen\n",
+   "created": []
+  },
+  {
+   "name": "-Add",
+   "args": [
+    "--",
+    "-Add"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "✖ Error: Change name must be lowercase (use kebab-case)\n",
+   "created": []
+  }
+ ]
+}

@@ -1263,6 +1263,17 @@ From 1.5.0 two more point to a store `demo` whose config says `schema: store-flo
 - **1.9.0.** Beside a followed store, `schemas --json` lists the store's schemas (`spec-driven, store-flow`); before, the project's. The change takes the store's schema on every release from 1.5.0.
 - **Tests:** `NewChangeSchemaContractTest` (the reader and the selector, notice included, on every layout and release), `EmptyChangeMatchesNewChangeTest` (the no-CLI scaffold, 2.4.1), `StoreRootPlatformTest` and `ProposeRunPanelTest`.
 
+### `<version>/new-change-names/`: which names `new change` accepts (1.3.0 to 2.4.1)
+
+`scripts/capture-new-change-names.py` on 1.3.0, 1.5.0, 1.6.0, 1.7.0, 1.13.2, 1.14.0, 2.3.0, 2.4.0 and 2.4.1 (2026-12-21), one `cases.json` each: `{cliVersion, names: [{name, args, exit, stdout, stderr, created}]}`. Each name runs `new change <name>` in its own fresh project; `created` lists the folders under `changes/` afterwards.
+
+- 30 names: kebab-case ones, a leading digit (`2fa-login`, `123`), capitals, spaces (including NBSP, U+2028, U+FEFF and U+3000), an underscore, leading, trailing and doubled hyphens, other characters, and lengths of 200 and 201 UTF-16 units (one ending in an emoji, one starting with a capital).
+- `-add` and `-Add` run twice: as typed, which the argument parser refuses as an unknown option on every release, and after `--` (`args`), where they reach the name check.
+- Before 1.7.0 a leading digit is refused ("Change name must start with a letter"). From 1.7.0 it is accepted, and more than 200 units is refused first ("Change name is too long (200 characters max)").
+- Every refusal creates nothing; every accepted name is created as typed.
+
+`ChangeNamesContractTest` judges every row on every release; `EmptyChangeMatchesNewChangeTest` replays the target release's refusals through the no-CLI scaffold.
+
 ### `<version>/new-change-presets/`: creating a change in a project that links presets (2.4.0, 2.4.1, with 2.3.0 as the baseline)
 
 `scripts/capture-lifecycle.py --new-change-only 2.3.0 2.4.0 2.4.1` (also part of `--presets-only` and a full run from 2.3.0). One project, captured as `config.yaml`. It has `ok`'s main spec, a project schema `local-flow` (a copy of spec-driven), and a collection at `/fixture/home/collection` linked as two entries:

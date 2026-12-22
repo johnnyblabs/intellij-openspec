@@ -54,7 +54,10 @@ public class NewChangeDialog extends DialogWrapper {
     @Override
     protected @Nullable ValidationInfo doValidate() {
         if (nameField.getText().isBlank()) return new ValidationInfo("Change name is required", nameField);
-        return null;
+        // OpenSpec's new change refuses the name in these words before creating anything; so does the plugin.
+        String problem = com.johnnyblabs.openspec.util.ChangeNames.problem(getChangeName(),
+                com.johnnyblabs.openspec.validation.ValidationRelease.followed(project));
+        return problem == null ? null : new ValidationInfo(problem, nameField);
     }
 
     /**
@@ -79,6 +82,11 @@ public class NewChangeDialog extends DialogWrapper {
     /** Presses OK as a user would, for tests that can't show the dialog. */
     public void clickOkForTest() {
         doOKAction();
+    }
+
+    /** {@link #doValidate()}, for tests. */
+    public @Nullable ValidationInfo validateForTest() {
+        return doValidate();
     }
 
     public String getChangeName() {

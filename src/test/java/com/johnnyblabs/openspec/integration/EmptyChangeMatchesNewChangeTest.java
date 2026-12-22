@@ -45,6 +45,51 @@ public class EmptyChangeMatchesNewChangeTest extends OpenSpecIntegrationTestBase
         assertTrue(yaml, yaml.contains("schema: spec-driven"));
     }
 
+    /**
+     * Without a CLI the scaffold follows the target release's check: every name that release's {@code new change}
+     * refused ({@code new-change-names}, after {@code --} for a leading hyphen) is refused in its words, and nothing is
+     * written under that name or a rewritten one. A name it accepted is created as is.
+     */
+    public void testItRefusesTheNamesNewChangeRefusesAndWritesNothing() throws Exception {
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class));
+        String release = com.johnnyblabs.openspec.validation.ValidationRelease.followed(getProject());
+        assertTrue("the target release is captured", FixtureVersions.versionsWith("new-change-names").contains(release));
+        com.google.gson.JsonArray rows = com.google.gson.JsonParser.parseString(Files.readString(
+                Path.of("src/test/resources/fixtures/cli", release, "new-change-names", "cases.json")))
+                .getAsJsonObject().getAsJsonArray("names");
+        ScaffoldingService scaffolding = getProject().getService(ScaffoldingService.class);
+        // No changes/ folder, so a write before the check (creating it) would show.
+        VirtualFile existing = com.johnnyblabs.openspec.util.OpenSpecFileUtil.getChangesDir(getProject());
+        if (existing != null) com.intellij.openapi.application.WriteAction.runAndWait(() -> existing.delete(this));
+        assertNull(com.johnnyblabs.openspec.util.OpenSpecFileUtil.getChangesDir(getProject()));
+        int refused = 0;
+        for (com.google.gson.JsonElement e : rows) {
+            com.google.gson.JsonObject row = e.getAsJsonObject();
+            String name = row.get("name").getAsString();
+            String stderr = row.get("stderr").getAsString();
+            if (row.get("exit").getAsInt() == 0 || !stderr.contains("✖ Error: ")) continue;
+            String message = stderr.substring(stderr.indexOf("✖ Error: ") + "✖ Error: ".length()).lines().findFirst().orElseThrow();
+            VirtualFile changes = com.johnnyblabs.openspec.util.OpenSpecFileUtil.getChangesDir(getProject());
+            Set<String> before = changes == null ? Set.of() : Arrays.stream(changes.getChildren()).map(VirtualFile::getName)
+                    .collect(Collectors.toCollection(TreeSet::new));
+            try {
+                scaffolding.createEmptyChange(name, null);
+                fail(name + ": created");
+            } catch (java.io.IOException ex) {
+                assertEquals(name, message, ex.getMessage());
+            }
+            changes = com.johnnyblabs.openspec.util.OpenSpecFileUtil.getChangesDir(getProject());
+            assertNull(name + ": not even changes/ is created", changes);
+            Set<String> after = changes == null ? Set.of() : Arrays.stream(changes.getChildren()).map(VirtualFile::getName)
+                    .collect(Collectors.toCollection(TreeSet::new));
+            assertEquals(name + ": nothing written", before, after);
+            refused++;
+        }
+        assertTrue("refused " + refused, refused >= 20);
+        assertEquals("2fa-login", scaffolding.createEmptyChange("2fa-login", null).getName());
+    }
+
     public void testItUsesTheChosenSchema() throws Exception {
         ScaffoldingService scaffolding = getProject().getService(ScaffoldingService.class);
         VirtualFile change = scaffolding.createEmptyChange("beta", "research-first");
