@@ -1,6 +1,5 @@
 package com.johnnyblabs.openspec.services;
 
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
@@ -100,7 +99,7 @@ public class SpecMergeReleaseTest extends BasePlatformTestCase {
                             com.johnnyblabs.openspec.validation.ValidationRelease.NEW_SPEC_LAYOUT));
             assertEquals(captured("2.1.1", "new-cap-purpose", "newcap/main-after.md"), projected(sync));
         } finally {
-            FileUtil.delete(base.resolve("openspec").toFile());
+            com.johnnyblabs.openspec.LightProjectDisk.delete(getProject(), "openspec");
         }
     }
 

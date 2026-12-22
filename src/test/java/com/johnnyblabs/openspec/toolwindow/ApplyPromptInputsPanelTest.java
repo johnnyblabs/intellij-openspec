@@ -47,7 +47,7 @@ public class ApplyPromptInputsPanelTest extends ContinueIconButtonTestBase {
             TaskProgress.setForTest(null, null);
             GlobalSkillsCacheTestSupport.setHome(GlobalSkillsCache.getInstance(getProject()), null);
             clearToolFolders();
-            FileUtil.delete(base.resolve("openspec/config.yaml").toFile());
+            com.johnnyblabs.openspec.LightProjectDisk.delete(getProject(), "openspec");
             FileUtil.delete(home.toFile());
         } finally {
             super.tearDown();

@@ -42,8 +42,8 @@ public class CliRunnerPresetWaitPlatformTest extends BasePlatformTestCase {
     protected void tearDown() throws Exception {
         try {
             com.intellij.openapi.util.io.FileUtil.delete(tmp);
-            // The light project is shared by later tests: leave no openspec/ on disk at its base path.
-            com.intellij.openapi.util.io.FileUtil.delete(Path.of(getProject().getBasePath()).resolve("openspec"));
+            // The light project is shared by later tests: leave no openspec/ at its base path, on disk or in the VFS.
+            com.johnnyblabs.openspec.LightProjectDisk.delete(getProject(), "openspec");
         } finally {
             super.tearDown();
         }

@@ -18,7 +18,13 @@ public abstract class OpenSpecIntegrationTestBase extends BasePlatformTestCase {
     @Override
     protected void setUp() throws Exception {
         super.setUp();
+        clearOpenSpecAtBasePath();
         copyOpenSpecFixtures();
+    }
+
+    /** An openspec/ another light test left at the shared base path would be found before the fixture's. */
+    protected void clearOpenSpecAtBasePath() throws java.io.IOException {
+        com.johnnyblabs.openspec.LightProjectDisk.delete(getProject(), "openspec");
     }
 
     /**

@@ -488,16 +488,7 @@ public class ExploreDirectApiPanelTest extends BasePlatformTestCase {
 
     /** The light project is shared between tests, so a tool directory one test creates would change the next. */
     private void deleteUnderBase(String relative) throws Exception {
-        Path root = Path.of(getProject().getBasePath(), relative);
-        if (!Files.exists(root)) return;
-        try (var paths = Files.walk(root)) {
-            for (Path p : paths.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(p);
-        }
-        // Services that read through the VFS (ChangeService, ConfigService) cached what was there; a later test in
-        // the same light project must not see the deleted files.
-        com.intellij.openapi.vfs.VirtualFile base = com.intellij.openapi.vfs.LocalFileSystem.getInstance()
-                .refreshAndFindFileByPath(getProject().getBasePath());
-        if (base != null) com.intellij.openapi.vfs.VfsUtil.markDirtyAndRefresh(false, true, true, base);
+        com.johnnyblabs.openspec.LightProjectDisk.delete(getProject(), relative);
     }
 
     private void send() {
