@@ -44,7 +44,8 @@ import java.awt.*;
  *
  * @see OpenSpecCliAction for actions that delegate to CLI for read operations
  */
-public abstract class OpenSpecBaseAction extends AnAction {
+public abstract class OpenSpecBaseAction extends AnAction
+        implements com.intellij.openapi.actionSystem.ex.TooltipDescriptionProvider {
 
     @Override
     public @NotNull ActionUpdateThread getActionUpdateThread() {
@@ -79,6 +80,8 @@ public abstract class OpenSpecBaseAction extends AnAction {
         }
 
         e.getPresentation().setVisible(true);
+        // The description is the toolbar tooltip too: a reason set while gated mustn't outlive the gate.
+        e.getPresentation().setDescription(getTemplatePresentation().getDescription());
 
         String workflowId = getWorkflowId();
         if (workflowId != null) {
@@ -95,7 +98,7 @@ public abstract class OpenSpecBaseAction extends AnAction {
                 // On the custom profile the workflow is simply not in the list, so the "(custom)" suffix would wrongly
                 // say a custom profile is what's missing.
                 e.getPresentation().setText(applyCustomProfileSuffix(e.getPresentation().getText(), !onCustomProfile));
-                e.getPresentation().setDescription(disabledDescription(onCustomProfile));
+                e.getPresentation().setDescription(profileDisabledDescription(onCustomProfile));
                 return;
             }
         }
@@ -105,13 +108,23 @@ public abstract class OpenSpecBaseAction extends AnAction {
     }
 
     /**
-     * The tooltip for a gated action that is disabled. Its reason depends on the active profile: on the core profile a
-     * custom profile would enable it, while on the custom profile the workflow just isn't in the custom list.
+     * The tooltip for a gated action that is disabled. Either way the route is Customize workflows… in Settings, which runs
+     * OpenSpec's workflow picker: Settings offers no custom profile to choose, since a profile whose workflows differ from
+     * core's is what OpenSpec calls custom. On the core profile, adding a workflow therefore makes the profile custom.
      */
     static String disabledDescription(boolean onCustomProfile) {
         return onCustomProfile
-                ? "Not in your custom profile. Add it under Settings \u2192 Tools \u2192 OpenSpec \u2192 Customize workflows\u2026"
-                : "Requires custom profile. Change in Settings \u2192 Tools \u2192 OpenSpec.";
+                ? "Not in your custom profile: add it with Customize workflows\u2026 in OpenSpec \u2192 " + SETTINGS_ACTION_TEXT
+                : "Not in your OpenSpec profile: add it with Customize workflows\u2026 in OpenSpec \u2192 "
+                        + SETTINGS_ACTION_TEXT + " (your profile becomes custom)";
+    }
+
+    /** The text of the Settings action ({@code OpenSpec.Settings} in plugin.xml) the disabled reason points to. */
+    static final String SETTINGS_ACTION_TEXT = "Settings\u2026";
+
+    /** The description of this action when its workflow isn't in the profile; an action may add to the reason. */
+    protected String profileDisabledDescription(boolean onCustomProfile) {
+        return disabledDescription(onCustomProfile);
     }
 
     /**

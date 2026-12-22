@@ -32,6 +32,14 @@ public class OpenSpecVerifyAction extends OpenSpecBaseAction {
     @Override
     protected String getWorkflowId() { return "verify"; }
 
+    /** What the panel's Verify still does without the workflow: the plugin's own readiness check. */
+    static final String PANEL_STILL_RUNS = "The workflow panel's Verify still runs the plugin's readiness check.";
+
+    @Override
+    protected String profileDisabledDescription(boolean onCustomProfile) {
+        return super.profileDisabledDescription(onCustomProfile) + " " + PANEL_STILL_RUNS;
+    }
+
     @Override
     public void actionPerformed(@NotNull AnActionEvent e) {
         Project project = e.getProject();

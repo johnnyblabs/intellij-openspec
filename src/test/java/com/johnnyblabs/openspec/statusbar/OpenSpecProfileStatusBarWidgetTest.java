@@ -130,6 +130,29 @@ class OpenSpecProfileStatusBarWidgetTest {
         }
     }
 
+    /** "Edit in Settings…" opens the page through the Settings action's opener, the one every route shares. */
+    @Nested
+    class EditInSettings {
+
+        @Mock Project project;
+
+        @org.junit.jupiter.api.AfterEach
+        void restoreOpener() {
+            com.johnnyblabs.openspec.actions.OpenSpecOpenSettingsAction.setOpenerForTest(null);
+        }
+
+        @Test
+        void itUsesTheSettingsActionsOpener() {
+            java.util.List<Project> opened = new java.util.ArrayList<>();
+            com.johnnyblabs.openspec.actions.OpenSpecOpenSettingsAction.setOpenerForTest(opened::add);
+
+            new OpenSpecProfileStatusBarWidget(project).buildPopupStep()
+                    .onChosen(OpenSpecProfileStatusBarWidget.EDIT_IN_SETTINGS, true);
+
+            assertEquals(java.util.List.of(project), opened);
+        }
+    }
+
     /** Choosing a profile in the popup (on the EDT) never runs the CLI there: it goes through the background switch. */
     @Nested
     class SwitchFromPopup {

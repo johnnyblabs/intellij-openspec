@@ -525,6 +525,11 @@ public class WorkflowActionPanel extends JPanel {
         return continueIconButton;
     }
 
+    /** The Verify icon button; package-private for tests. */
+    JButton verifyIconButtonForTest() {
+        return verifyIconButton;
+    }
+
     /** The Revise header button; package-private for tests. */
     JButton reviseIconButtonForTest() {
         return reviseIconButton;
@@ -1087,9 +1092,7 @@ public class WorkflowActionPanel extends JPanel {
             applyIconButton.setToolTipText(applyReady
                     ? "Apply: " + activeChangeName
                     : "Apply (finish the artifacts it needs first)");
-            verifyIconButton.setToolTipText(allArtifactsComplete
-                    ? "Verify: " + activeChangeName
-                    : "Verify (complete all artifacts first)");
+            verifyIconButton.setToolTipText(verifyTooltip(activeChangeName, allArtifactsComplete));
             syncSpecsIconButton.setToolTipText(hasDeltaSpecs
                     ? "Sync Specs: " + activeChangeName
                     : "Sync Specs (no delta specs)");
@@ -1987,6 +1990,16 @@ public class WorkflowActionPanel extends JPanel {
     /** Continue is enabled for an active change with a ready artifact. */
     static boolean continueEnabled(@Nullable String changeName, @Nullable String nextArtifactId) {
         return changeName != null && nextArtifactId != null;
+    }
+
+    /**
+     * The panel's Verify is the plugin's own readiness check, so unlike the menu Verify it isn't gated on the profile's
+     * {@code verify} workflow; only its report's agent handoff needs that skill.
+     */
+    static String verifyTooltip(String changeName, boolean allArtifactsComplete) {
+        return allArtifactsComplete
+                ? "Verify " + changeName + ": the plugin's readiness check (completeness, validation, spec sync), on every profile"
+                : "Verify (complete all artifacts first)";
     }
 
     /** Continue's tooltip: what it continues, or why it can't. */

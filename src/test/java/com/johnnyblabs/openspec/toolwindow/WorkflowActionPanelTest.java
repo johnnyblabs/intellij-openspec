@@ -413,19 +413,14 @@ class WorkflowActionPanelTest {
     // --- Contextual tooltips ---
 
     @Test
-    void tooltip_verifyEnabled_showsChangeName() {
-        boolean allComplete = true;
-        String changeName = "my-feature";
-        String tooltip = allComplete ? "Verify: " + changeName : "Verify (complete all artifacts first)";
-        assertEquals("Verify: my-feature", tooltip);
+    void tooltip_verifyEnabled_saysItIsThePluginsReadinessCheckOnEveryProfile() {
+        assertEquals("Verify my-feature: the plugin's readiness check (completeness, validation, spec sync), on every profile",
+                WorkflowActionPanel.verifyTooltip("my-feature", true));
     }
 
     @Test
     void tooltip_verifyDisabled_showsReason() {
-        boolean allComplete = false;
-        String changeName = "my-feature";
-        String tooltip = allComplete ? "Verify: " + changeName : "Verify (complete all artifacts first)";
-        assertEquals("Verify (complete all artifacts first)", tooltip);
+        assertEquals("Verify (complete all artifacts first)", WorkflowActionPanel.verifyTooltip("my-feature", false));
     }
 
     @Test

@@ -26,7 +26,7 @@ public class OpenSpecOpenSettingsAction extends AnAction implements DumbAware {
     private static volatile Consumer<Project> opener = SHOW_SETTINGS;
 
     @TestOnly
-    static void setOpenerForTest(@Nullable Consumer<Project> testOpener) {
+    public static void setOpenerForTest(@Nullable Consumer<Project> testOpener) {
         opener = testOpener == null ? SHOW_SETTINGS : testOpener;
     }
 

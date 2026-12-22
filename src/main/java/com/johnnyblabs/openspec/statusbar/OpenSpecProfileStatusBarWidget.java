@@ -2,7 +2,6 @@ package com.johnnyblabs.openspec.statusbar;
 
 import com.intellij.ide.BrowserUtil;
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.options.ShowSettingsUtil;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.popup.JBPopupFactory;
 import com.intellij.openapi.ui.popup.ListPopup;
@@ -42,7 +41,7 @@ public final class OpenSpecProfileStatusBarWidget implements StatusBarWidget, St
 
     public static final String DOCS_URL =
             "https://github.com/johnnyblabs/intellij-openspec/blob/main/scripts/docs/wiki/Workflow-Profiles.md";
-    private static final String EDIT_IN_SETTINGS = "Edit in Settings…";
+    static final String EDIT_IN_SETTINGS = "Edit in Settings…";
     private static final String ABOUT_PROFILES = "About profiles…";
 
     /**
@@ -161,7 +160,7 @@ public final class OpenSpecProfileStatusBarWidget implements StatusBarWidget, St
         });
     }
 
-    private @NotNull PopupItemStep buildPopupStep() {
+    @NotNull BaseListPopupStep<String> buildPopupStep() {
         WorkflowProfileService service = project.getService(WorkflowProfileService.class);
         String activeProfile = service != null ? service.getActiveProfileName() : "core";
         Set<String> activeWorkflows = service != null ? service.getActiveWorkflows() : Set.of();
@@ -235,7 +234,7 @@ public final class OpenSpecProfileStatusBarWidget implements StatusBarWidget, St
         @Override
         public @Nullable PopupStep<?> onChosen(String selectedValue, boolean finalChoice) {
             if (EDIT_IN_SETTINGS.equals(selectedValue)) {
-                ShowSettingsUtil.getInstance().showSettingsDialog(project, "OpenSpec");
+                com.johnnyblabs.openspec.actions.OpenSpecOpenSettingsAction.open(project);
             } else if (ABOUT_PROFILES.equals(selectedValue)) {
                 BrowserUtil.browse(DOCS_URL);
             } else if (selectedValue.startsWith("○ ")) {

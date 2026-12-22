@@ -73,17 +73,16 @@ class OpenSpecBaseActionTest {
     class DisabledDescription {
 
         @Test
-        void onTheCoreProfileACustomProfileIsWhatWouldEnableIt() {
-            assertEquals("Requires custom profile. Change in Settings \u2192 Tools \u2192 OpenSpec.",
+        void onTheCoreProfileItNamesCustomizeWorkflowsInTheSettingsAction() {
+            assertEquals("Not in your OpenSpec profile: add it with Customize workflows\u2026 in OpenSpec \u2192 Settings\u2026"
+                            + " (your profile becomes custom)",
                     OpenSpecBaseAction.disabledDescription(false));
         }
 
         @Test
-        void onTheCustomProfileTheWorkflowIsNotInTheListAndPointsToCustomizeWorkflows() {
-            String text = OpenSpecBaseAction.disabledDescription(true);
-            assertFalse(text.contains("Requires custom profile"), text);
-            assertTrue(text.startsWith("Not in your custom profile."), text);
-            assertTrue(text.contains("Customize workflows"), text);
+        void onTheCustomProfileItNamesCustomizeWorkflowsInTheSettingsAction() {
+            assertEquals("Not in your custom profile: add it with Customize workflows\u2026 in OpenSpec \u2192 Settings\u2026",
+                    OpenSpecBaseAction.disabledDescription(true));
         }
 
         @Test
