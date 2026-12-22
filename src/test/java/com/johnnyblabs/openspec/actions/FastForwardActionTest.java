@@ -65,8 +65,8 @@ public class FastForwardActionTest extends BasePlatformTestCase {
         settings.setPreferredTool("");
         settings.setPreferredDeliveryMethod("CLIPBOARD");
         CopyPasteManager.getInstance().setContents(new StringSelection("clipboard-sentinel"));
-        OpenSpecProposeAction.setDialogFactoryForTest((project, directApi, title, modeLine) ->
-                new ProposeChangeDialog(project, directApi, title, modeLine) {
+        OpenSpecProposeAction.setDialogFactoryForTest((project, directApi, title, modeLine, schemas) ->
+                new ProposeChangeDialog(project, directApi, title, modeLine, schemas) {
                     @Override
                     public boolean showAndGet() {
                         shown.add(this);

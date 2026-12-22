@@ -46,6 +46,7 @@ public class NewChangeActionTest extends OpenSpecIntegrationTestBase {
     protected void tearDown() throws Exception {
         try {
             OpenSpecNewChangeAction.setDialogFactoryForTest(null);
+            com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(null);
         } finally {
             super.tearDown();
         }
@@ -85,9 +86,102 @@ public class NewChangeActionTest extends OpenSpecIntegrationTestBase {
         assertEquals("New Change...", e.getPresentation().getText());
     }
 
+    /** Inputs no real gather gives: a dialog that gathers again shows its own items instead. */
+    static com.johnnyblabs.openspec.util.CreationOptions.Built sentinel() {
+        return new com.johnnyblabs.openspec.util.CreationOptions.Built(List.of(new com.johnnyblabs.openspec.util.CreationOptions.Item(
+                "sentinel-schema", new com.johnnyblabs.openspec.util.ChangeCreation.Schema("sentinel-schema"))),
+                0, true, false, null);
+    }
+
+    public void testTheSchemaInputsAreGatheredOffTheUiThreadAndGivenToTheDialog() {
+        when(profile.isWorkflowEnabled(anyString())).thenReturn(true);
+        com.johnnyblabs.openspec.util.CreationOptions.Built built = sentinel();
+        java.util.List<Boolean> gatheredOnEdt = new java.util.concurrent.CopyOnWriteArrayList<>();
+        com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(project -> {
+            gatheredOnEdt.add(com.intellij.openapi.application.ApplicationManager.getApplication().isDispatchThread());
+            return built;
+        });
+        java.util.List<NewChangeDialog> shown = new java.util.ArrayList<>();
+        OpenSpecNewChangeAction.setDialogFactoryForTest((project, schemas) -> new NewChangeDialog(project, schemas) {
+            @Override
+            public boolean showAndGet() {
+                shown.add(this);
+                return false;
+            }
+        });
+        action().actionPerformed(event());
+
+        assertEquals("gathered once, off the UI thread", List.of(false), gatheredOnEdt);
+        assertEquals(1, shown.size());
+        assertEquals("the dialog shows what was gathered, not a gather of its own", List.of("sentinel-schema"),
+                shown.get(0).schemaItemsForTest());
+    }
+
+    public void testTheRealGatherRunsOffTheUiThread() {
+        when(profile.isWorkflowEnabled(anyString())).thenReturn(true);
+        getProject().getService(com.johnnyblabs.openspec.services.SchemaService.class).clearCache();
+        java.util.List<Boolean> onEdt = new java.util.concurrent.CopyOnWriteArrayList<>();
+        com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(project -> {
+            onEdt.add(com.intellij.openapi.application.ApplicationManager.getApplication().isDispatchThread());
+            return com.johnnyblabs.openspec.dialogs.SchemaChoice.gather(project);
+        });
+        java.util.List<NewChangeDialog> shown = new java.util.ArrayList<>();
+        OpenSpecNewChangeAction.setDialogFactoryForTest((project, schemas) -> new NewChangeDialog(project, schemas) {
+            @Override
+            public boolean showAndGet() {
+                shown.add(this);
+                return false;
+            }
+        });
+        action().actionPerformed(event());
+
+        assertEquals(List.of(false), onEdt);
+        assertEquals("the real gather completes off the UI thread and the dialog opens", 1, shown.size());
+    }
+
+    public void testACancelPressedAfterTheCliReturnedStillOpensNoDialog() {
+        when(profile.isWorkflowEnabled(anyString())).thenReturn(true);
+        com.johnnyblabs.openspec.util.CreationOptions.Built built = sentinel();
+        com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(project -> {
+            // The user cancels once the CLI is done, during the config reads: the gather itself returns normally.
+            com.intellij.openapi.progress.ProgressManager.getInstance().getProgressIndicator().cancel();
+            return built;
+        });
+        java.util.List<Object> opened = new java.util.ArrayList<>();
+        OpenSpecNewChangeAction.setDialogFactoryForTest((project, schemas) -> {
+            opened.add(schemas);
+            return new NewChangeDialog(project, schemas);
+        });
+        action().actionPerformed(event());
+        assertTrue(opened.isEmpty());
+    }
+
+    public void testOffTheUiThreadItGathersDirectly() throws Exception {
+        com.johnnyblabs.openspec.util.CreationOptions.Built built = sentinel();
+        com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(project -> built);
+        Object result = com.intellij.openapi.application.ApplicationManager.getApplication().executeOnPooledThread(
+                () -> com.johnnyblabs.openspec.dialogs.SchemaChoice.gatherWithProgress(getProject())).get(10,
+                java.util.concurrent.TimeUnit.SECONDS);
+        assertSame(built, result);
+    }
+
+    public void testCancellingTheSchemaReadOpensNoDialog() {
+        when(profile.isWorkflowEnabled(anyString())).thenReturn(true);
+        com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(project -> {
+            throw new com.intellij.openapi.progress.ProcessCanceledException();
+        });
+        java.util.List<Object> opened = new java.util.ArrayList<>();
+        OpenSpecNewChangeAction.setDialogFactoryForTest((project, schemas) -> {
+            opened.add(schemas);
+            return new NewChangeDialog(project, schemas);
+        });
+        action().actionPerformed(event());
+        assertTrue(opened.isEmpty());
+    }
+
     public void testItCreatesTheChangeWithoutAnyArtifact() {
         when(profile.isWorkflowEnabled(anyString())).thenReturn(true);
-        OpenSpecNewChangeAction.setDialogFactoryForTest(project -> new NewChangeDialog(project) {
+        OpenSpecNewChangeAction.setDialogFactoryForTest((project, schemas) -> new NewChangeDialog(project, schemas) {
             @Override
             public boolean showAndGet() {
                 fillForTest("add-export");
@@ -158,7 +252,7 @@ public class NewChangeActionTest extends OpenSpecIntegrationTestBase {
         VirtualFile changes = OpenSpecFileUtil.getChangesDir(getProject());
         List<String> before = changes == null ? List.of()
                 : Arrays.stream(changes.getChildren()).map(VirtualFile::getName).toList();
-        OpenSpecNewChangeAction.setDialogFactoryForTest(project -> new NewChangeDialog(project) {
+        OpenSpecNewChangeAction.setDialogFactoryForTest((project, schemas) -> new NewChangeDialog(project, schemas) {
             @Override
             public boolean showAndGet() {
                 fillForTest("never-made");

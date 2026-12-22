@@ -38,12 +38,22 @@ public class ProposeChangeDialog extends DialogWrapper {
     private final JBTextField nameField;
     private final SchemaChoice schema;
 
+    /** Gathers the schema inputs here for Direct API, which may run the CLI: tests only; the action gathers off the EDT. */
+    @org.jetbrains.annotations.TestOnly
+    public ProposeChangeDialog(@NotNull Project project, boolean directApi, @NotNull String title, @NotNull String modeLine) {
+        this(project, directApi, title, modeLine, directApi ? SchemaChoice.gather(project) : null);
+    }
+
     /**
+     * With the schema inputs {@link SchemaChoice#gatherWithProgress} gathered: no CLI run on the EDT.
+     *
      * @param directApi whether the plugin creates and generates the change (Direct API) rather than handing off
      * @param title     the dialog title, naming the mode
      * @param modeLine  what will happen, shown under the description
+     * @param schemas   the gathered schema inputs for Direct API; {@code null} when handing off, which asks for none
      */
-    public ProposeChangeDialog(@NotNull Project project, boolean directApi, @NotNull String title, @NotNull String modeLine) {
+    public ProposeChangeDialog(@NotNull Project project, boolean directApi, @NotNull String title, @NotNull String modeLine,
+                               com.johnnyblabs.openspec.util.CreationOptions.@Nullable Built schemas) {
         super(project, false);
         this.project = project;
         this.directApi = directApi;
@@ -60,7 +70,7 @@ public class ProposeChangeDialog extends DialogWrapper {
         nameField.getEmptyText().setText("Derived from the description when left blank");
         nameField.getAccessibleContext().setAccessibleName("Change name");
 
-        schema = directApi ? SchemaChoice.forProject(project) : SchemaChoice.NONE;
+        schema = directApi && schemas != null ? SchemaChoice.of(schemas) : SchemaChoice.NONE;
         init();
     }
 

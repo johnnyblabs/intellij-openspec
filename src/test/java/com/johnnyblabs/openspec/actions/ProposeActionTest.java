@@ -74,6 +74,7 @@ public class ProposeActionTest extends BasePlatformTestCase {
         try {
             OpenSpecProposeAction.setDialogFactoryForTest(null);
             OpenSpecProposeAction.setDirectApiTargetForTest(null);
+            com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(null);
             FileEditorManagerEx.getInstanceEx(getProject()).closeAllFiles();
             OpenSpecSettings settings = OpenSpecSettings.getInstance(getProject());
             settings.setPreferredDeliveryMethod(savedDelivery);
@@ -95,8 +96,8 @@ public class ProposeActionTest extends BasePlatformTestCase {
 
     /** Replaces the dialog with one that records itself and returns as if the user typed and confirmed. */
     private void dialog(String description, String name, boolean ok) {
-        OpenSpecProposeAction.setDialogFactoryForTest((project, directApi, title, modeLine) ->
-                new ProposeChangeDialog(project, directApi, title, modeLine) {
+        OpenSpecProposeAction.setDialogFactoryForTest((project, directApi, title, modeLine, schemas) ->
+                new ProposeChangeDialog(project, directApi, title, modeLine, schemas) {
                     @Override
                     public boolean showAndGet() {
                         shown.add(this);
@@ -192,6 +193,47 @@ public class ProposeActionTest extends BasePlatformTestCase {
         assertEquals(List.of(java.util.Arrays.asList("reset-password", DESCRIPTION,
                 com.johnnyblabs.openspec.util.ChangeCreation.DEFAULT)), proposed);
         assertEquals("clipboard-sentinel", clipboardOrSentinel());
+    }
+
+    public void testDirectApiGathersTheSchemaInputsOffTheUiThread() {
+        directApi();
+        com.johnnyblabs.openspec.util.CreationOptions.Built built = NewChangeActionTest.sentinel();
+        List<Boolean> gatheredOnEdt = new java.util.concurrent.CopyOnWriteArrayList<>();
+        com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(project -> {
+            gatheredOnEdt.add(com.intellij.openapi.application.ApplicationManager.getApplication().isDispatchThread());
+            return built;
+        });
+        dialog(DESCRIPTION, "reset-password", false);
+        OpenSpecProposeAction.propose(getProject());
+        assertEquals(List.of(false), gatheredOnEdt);
+        assertEquals(1, shown.size());
+        shown.get(0).selectForTest("sentinel-schema"); // fails unless the dialog shows what was gathered
+        assertEquals(new com.johnnyblabs.openspec.util.ChangeCreation.Schema("sentinel-schema"), shown.get(0).getCreation());
+    }
+
+    public void testAHandoffReadsNoSchemas() throws Exception {
+        claudeSkill();
+        OpenSpecSettings.getInstance(getProject()).setPreferredDeliveryMethod("CLIPBOARD");
+        List<Boolean> gathered = new java.util.concurrent.CopyOnWriteArrayList<>();
+        com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(project -> {
+            gathered.add(true);
+            return NewChangeActionTest.sentinel();
+        });
+        dialog(DESCRIPTION, "", false);
+        OpenSpecProposeAction.propose(getProject());
+        assertEquals("the handoff dialog opened", 1, shown.size());
+        assertTrue("the workflow picks the schema itself", gathered.isEmpty());
+    }
+
+    public void testDirectApiCancellingTheSchemaReadOpensNoDialog() {
+        directApi();
+        com.johnnyblabs.openspec.dialogs.SchemaChoice.setGathererForTest(project -> {
+            throw new com.intellij.openapi.progress.ProcessCanceledException();
+        });
+        dialog(DESCRIPTION, "reset-password", true);
+        OpenSpecProposeAction.propose(getProject());
+        assertTrue(shown.isEmpty());
+        assertTrue(proposed.isEmpty());
     }
 
     public void testDirectApiDerivesTheNameWhenLeftBlank() {

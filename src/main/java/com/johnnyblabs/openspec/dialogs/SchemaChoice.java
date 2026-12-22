@@ -30,8 +30,39 @@ public record SchemaChoice(JComboBox<CreationOptions.Item> combo, boolean visibl
 
     public static final SchemaChoice NONE = new SchemaChoice(new JComboBox<>(), false, CreationOptions.SCHEMA_LABEL, null);
 
-    public static SchemaChoice forProject(Project project) {
-        return of(gather(project));
+    /** Gathers a project's inputs; tests replace it to see which thread gathers and what the dialog gets. */
+    public interface Gatherer {
+        CreationOptions.Built gather(Project project);
+    }
+
+    private static final Gatherer REAL_GATHERER = SchemaChoice::gather;
+    private static volatile Gatherer gatherer = REAL_GATHERER;
+
+    @org.jetbrains.annotations.TestOnly
+    public static void setGathererForTest(@Nullable Gatherer testGatherer) {
+        gatherer = testGatherer == null ? REAL_GATHERER : testGatherer;
+    }
+
+    /**
+     * {@link #gather} for a dialog about to open: from the EDT under a short cancellable progress, since it may run
+     * {@code openspec schemas} (its list is cached only once a run succeeds), directly elsewhere. {@code null} when
+     * the user cancels, so the dialog doesn't open.
+     */
+    public static CreationOptions.@Nullable Built gatherWithProgress(Project project) {
+        com.intellij.openapi.application.Application app = com.intellij.openapi.application.ApplicationManager.getApplication();
+        if (!app.isDispatchThread()) return gatherer.gather(project);
+        try {
+            return com.intellij.openapi.progress.ProgressManager.getInstance().runProcessWithProgressSynchronously(
+                    (com.intellij.openapi.util.ThrowableComputable<CreationOptions.Built, RuntimeException>)
+                            () -> {
+                                CreationOptions.Built built = gatherer.gather(project);
+                                // A Cancel pressed after the CLI returned, during the config reads, still stops.
+                                com.intellij.openapi.progress.ProgressManager.checkCanceled();
+                                return built;
+                            }, "Reading schemas", true, project);
+        } catch (com.intellij.openapi.progress.ProcessCanceledException e) {
+            return null;
+        }
     }
 
     /**

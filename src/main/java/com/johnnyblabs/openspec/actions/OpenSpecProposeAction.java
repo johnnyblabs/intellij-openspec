@@ -44,7 +44,8 @@ public class OpenSpecProposeAction extends OpenSpecBaseAction implements com.int
 
     /** The dialog; tests replace it, since they can't show a modal dialog. */
     interface DialogFactory {
-        ProposeChangeDialog create(Project project, boolean directApi, String title, String modeLine);
+        ProposeChangeDialog create(Project project, boolean directApi, String title, String modeLine,
+                                   com.johnnyblabs.openspec.util.CreationOptions.@Nullable Built schemas);
     }
 
     private static final DialogFactory REAL_DIALOG = ProposeChangeDialog::new;
@@ -90,8 +91,12 @@ public class OpenSpecProposeAction extends OpenSpecBaseAction implements com.int
 
     private static void proposeWithDirectApi(Project project) {
         String provider = AiProvider.fromString(OpenSpecSettings.getInstance(project).getAiProvider()).getDisplayName();
+        // Off the EDT: the schema list may run `openspec schemas`. Cancelling the progress doesn't open the dialog.
+        com.johnnyblabs.openspec.util.CreationOptions.Built schemas =
+                com.johnnyblabs.openspec.dialogs.SchemaChoice.gatherWithProgress(project);
+        if (schemas == null) return;
         ProposeChangeDialog dialog = dialogFactory.create(project, true, "Propose a Change with " + provider,
-                directApiModeLine(provider));
+                directApiModeLine(provider), schemas);
         if (!dialog.showAndGet()) return;
         directApiTarget.propose(project, dialog.getChangeName(), dialog.getDescription(), dialog.getCreation(),
                 () -> whatsNextOnce(project));
@@ -127,7 +132,7 @@ public class OpenSpecProposeAction extends OpenSpecBaseAction implements com.int
             return;
         }
         ProposeChangeDialog dialog = dialogFactory.create(project, false,
-                handoff.verb() + " with " + found.tool().name(), handoffModeLine(found, mode));
+                handoff.verb() + " with " + found.tool().name(), handoffModeLine(found, mode), null);
         if (!dialog.showAndGet()) return;
         String text = WorkflowInvocation.handoff(found.invocation(), handoff.skill(), dialog.getDescription());
         WorkflowHandoffDelivery.deliver(project, handoff.title(), handoff.editorTabFileName(), "", found, text, mode);

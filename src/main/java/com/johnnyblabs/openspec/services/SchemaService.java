@@ -36,7 +36,8 @@ public final class SchemaService {
     private static final String MIN_CLI_VERSION = "1.3.0";
 
     private final Project project;
-    private List<SchemaInfo> cachedSchemas;
+    // Written by whichever thread lists first: the pooled gather behind a dialog, or the tool window's refresh.
+    private volatile List<SchemaInfo> cachedSchemas;
     private Map<String, SchemaResolution> cachedResolutions;
 
     public SchemaService(Project project) {

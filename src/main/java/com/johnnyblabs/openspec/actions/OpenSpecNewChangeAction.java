@@ -8,6 +8,7 @@ import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
 import com.johnnyblabs.openspec.dialogs.NewChangeDialog;
+import com.johnnyblabs.openspec.util.CreationOptions;
 import com.johnnyblabs.openspec.scaffolding.ScaffoldingService;
 import com.johnnyblabs.openspec.services.CliDetectionService;
 import com.johnnyblabs.openspec.toolwindow.OpenSpecToolWindowPanel;
@@ -19,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.TestOnly;
 
-import java.util.function.Function;
 
 /**
  * Does what OpenSpec's {@code new} workflow does: creates a change without any artifact. The user then creates the
@@ -33,11 +33,13 @@ public class OpenSpecNewChangeAction extends OpenSpecBaseAction implements DumbA
     @Override
     protected String getWorkflowId() { return "new"; }
 
-    private static final Function<Project, NewChangeDialog> REAL_DIALOG = NewChangeDialog::new;
-    private static volatile Function<Project, NewChangeDialog> dialogFactory = REAL_DIALOG;
+    private static final java.util.function.BiFunction<Project, CreationOptions.Built, NewChangeDialog> REAL_DIALOG =
+            NewChangeDialog::new;
+    private static volatile java.util.function.BiFunction<Project, CreationOptions.Built, NewChangeDialog> dialogFactory =
+            REAL_DIALOG;
 
     @TestOnly
-    static void setDialogFactoryForTest(@Nullable Function<Project, NewChangeDialog> factory) {
+    static void setDialogFactoryForTest(@Nullable java.util.function.BiFunction<Project, CreationOptions.Built, NewChangeDialog> factory) {
         dialogFactory = factory == null ? REAL_DIALOG : factory;
     }
 
@@ -58,7 +60,10 @@ public class OpenSpecNewChangeAction extends OpenSpecBaseAction implements DumbA
     public void actionPerformed(@NotNull AnActionEvent e) {
         Project project = e.getProject();
         if (project == null) return;
-        NewChangeDialog dialog = dialogFactory.apply(project);
+        // Off the EDT: the schema list may run `openspec schemas`. Cancelling the progress doesn't open the dialog.
+        CreationOptions.Built schemas = com.johnnyblabs.openspec.dialogs.SchemaChoice.gatherWithProgress(project);
+        if (schemas == null) return;
+        NewChangeDialog dialog = dialogFactory.apply(project, schemas);
         if (!dialog.showAndGet()) return;
         create(project, dialog.getChangeName(), dialog.getCreation());
     }

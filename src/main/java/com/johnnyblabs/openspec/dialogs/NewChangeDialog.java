@@ -28,14 +28,21 @@ public class NewChangeDialog extends DialogWrapper {
     private final SchemaChoice schema;
     private @Nullable JBLabel noticeRow;
 
+    /** Gathers the schema inputs here, which may run the CLI: tests only; the action gathers off the EDT. */
+    @org.jetbrains.annotations.TestOnly
     public NewChangeDialog(@NotNull Project project) {
+        this(project, SchemaChoice.gather(project));
+    }
+
+    /** With the schema inputs {@link SchemaChoice#gatherWithProgress} gathered: no CLI run on the EDT. */
+    public NewChangeDialog(@NotNull Project project, @NotNull com.johnnyblabs.openspec.util.CreationOptions.Built schemas) {
         super(project, false);
         this.project = project;
         setTitle("New Change");
         nameField = new JBTextField();
         nameField.getEmptyText().setText("e.g., add-user-auth");
         nameField.getAccessibleContext().setAccessibleName("Change name");
-        schema = SchemaChoice.forProject(project);
+        schema = SchemaChoice.of(schemas);
         init();
     }
 
