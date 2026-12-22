@@ -137,6 +137,29 @@ public final class HungTestWatchdog implements TestExecutionListener {
         return t;
     }
 
+    /**
+     * Stops the timer thread and waits for it to end. The registered watchdog lives as long as the test JVM; a test
+     * that builds its own must close it, or the platform's thread-leak check (which also runs after plain JUnit 5
+     * tests) waits on the leftover thread and initializes {@code UIUtil} outside a platform test, which breaks it for
+     * every later platform test in that JVM.
+     */
+    /** Whether this watchdog's timer thread is still running. */
+    boolean timerRunning() {
+        ScheduledExecutorService t = timer;
+        return t != null && !t.isTerminated();
+    }
+
+    void close() throws InterruptedException {
+        ScheduledExecutorService t;
+        synchronized (this) {
+            t = timer;
+            timer = null;
+        }
+        if (t == null) return;
+        t.shutdownNow();
+        if (!t.awaitTermination(10, TimeUnit.SECONDS)) throw new IllegalStateException("the watchdog's timer didn't stop");
+    }
+
     /** Every thread's full stack with the locks it holds and waits on (ThreadInfo.toString stops at eight frames). */
     static String threadDump() {
         StringBuilder out = new StringBuilder();

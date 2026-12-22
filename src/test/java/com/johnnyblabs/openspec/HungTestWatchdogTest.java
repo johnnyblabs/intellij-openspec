@@ -25,13 +25,38 @@ class HungTestWatchdogTest {
     private final List<String> reports = new CopyOnWriteArrayList<>();
     private final AtomicInteger halts = new AtomicInteger();
     private final CountDownLatch halted = new CountDownLatch(1);
+    private final List<HungTestWatchdog> dogs = new CopyOnWriteArrayList<>();
+    private final List<Thread> started = new CopyOnWriteArrayList<>();
 
     private HungTestWatchdog watchdog(Duration timeout) {
-        return new HungTestWatchdog(timeout, reports::add, () -> {
+        HungTestWatchdog dog = new HungTestWatchdog(timeout, reports::add, () -> {
             halts.incrementAndGet();
             halted.countDown();
         });
+        dogs.add(dog);
+        return dog;
     }
+
+    /**
+     * No thread a test started outlives it. The platform's thread-leak check also runs after plain JUnit 5 tests, and
+     * on finding one it waits through {@code UIUtil}, initializing it outside a platform test: every later platform
+     * test in the JVM then fails with "Could not initialize class UIUtil" (seen on the Windows CI leg, where the
+     * threads were slow to end). This runs first, so a leftover thread fails here, with its name.
+     */
+    @org.junit.jupiter.api.AfterEach
+    void leavesNoThreadBehind() throws InterruptedException {
+        // close() waits for each timer thread to end, and fails if one doesn't.
+        for (HungTestWatchdog dog : dogs) dog.close();
+        for (Thread thread : started) {
+            thread.interrupt();
+            thread.join(10_000);
+        }
+        List<String> alive = new java.util.ArrayList<>();
+        for (Thread thread : started) if (thread.isAlive()) alive.add(thread.getName());
+        for (HungTestWatchdog dog : dogs) if (dog.timerRunning()) alive.add("hung-test-watchdog");
+        assertEquals(List.of(), alive, "threads this test left running");
+    }
+
 
     @Test
     void aTestStillRunningAfterTheTimeoutIsReportedWithEveryThreadAndStopsTheJvm() throws Exception {
@@ -53,6 +78,8 @@ class HungTestWatchdogTest {
         }, "waits-for-the-lock");
         holder.setDaemon(true);
         waiter.setDaemon(true);
+        started.add(holder);
+        started.add(waiter);
         holder.start();
         assertTrue(holding.await(10, TimeUnit.SECONDS));
         waiter.start();
