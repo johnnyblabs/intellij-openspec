@@ -104,11 +104,16 @@ public final class LifecycleGate {
      * {@code cancelled} when the user cancelled the read itself, which stops the flow.
      */
     public record Prepared(Flow flow, LifecycleBypass.Notice notice, WorkflowInvocation.@Nullable Found found,
-                           DeliveryMode mode, boolean cancelled) {
+                           DeliveryMode mode, boolean cancelled, boolean foundPredatesLifecycle) {
+
+        public Prepared(Flow flow, LifecycleBypass.Notice notice, WorkflowInvocation.@Nullable Found found,
+                        DeliveryMode mode, boolean cancelled) {
+            this(flow, notice, found, mode, cancelled, false);
+        }
 
         public Prepared(Flow flow, LifecycleBypass.Notice notice, WorkflowInvocation.@Nullable Found found,
                         DeliveryMode mode) {
-            this(flow, notice, found, mode, false);
+            this(flow, notice, found, mode, false, false);
         }
 
         /** Whether the flow asks the user at all. */
@@ -116,9 +121,17 @@ public final class LifecycleGate {
             return !cancelled && !(notice instanceof LifecycleBypass.None);
         }
 
-        /** A handoff is offered for configured actions when a tool has the workflow; an invalid config stops it too. */
+        /**
+         * A handoff is offered for configured actions when a tool has a workflow that runs them; an invalid config stops
+         * it too. A workflow that predates lifecycle actions would skip them as the flow here does.
+         */
         public boolean offersHandoff() {
-            return found != null && notice instanceof LifecycleBypass.Skipped;
+            return found != null && !foundPredatesLifecycle && notice instanceof LifecycleBypass.Skipped;
+        }
+
+        /** A tool has the workflow, but it predates lifecycle actions. */
+        public boolean foundPredates() {
+            return found != null && foundPredatesLifecycle;
         }
     }
 
@@ -204,7 +217,33 @@ public final class LifecycleGate {
         if (notice instanceof LifecycleBypass.None) return new Prepared(flow, notice, null, DeliveryMode.CLIPBOARD);
         DeliveryMethodResolver resolver = project.getService(DeliveryMethodResolver.class);
         DeliveryMode mode = resolver != null ? resolver.resolve().mode() : DeliveryMode.CLIPBOARD;
-        return new Prepared(flow, notice, finder.find(project, flow), mode);
+        WorkflowInvocation.Found found = finder.find(project, flow);
+        return new Prepared(flow, notice, found, mode, false, predatesLifecycle(found));
+    }
+
+    /** What every workflow template from OpenSpec 2.3 reads and no earlier one mentions: the lifecycle block. */
+    static final String LIFECYCLE_TEXT = "lifecycle";
+
+    /** Whether a workflow's text predates lifecycle actions: it never mentions the lifecycle block. */
+    static boolean predatesLifecycle(String workflowText) {
+        return !workflowText.contains(LIFECYCLE_TEXT);
+    }
+
+    /**
+     * Whether the workflow the handoff would run predates lifecycle actions. OpenSpec records no release in the files
+     * it writes (2.1 dropped {@code generatedBy:}) and the CLI doesn't warn, so the file decides: a skill that never
+     * mentions {@code lifecycle}, as none before 2.3 does, or a command file, which only 1.x writes. A skill it can't
+     * find or read doesn't count, so the plugin is never stricter than what it can see. Reads the disk: off the EDT.
+     */
+    static boolean predatesLifecycle(WorkflowInvocation.@Nullable Found found) {
+        if (found == null) return false;
+        if (found.command()) return true;
+        if (found.file() == null) return false;
+        try {
+            return predatesLifecycle(java.nio.file.Files.readString(found.file()));
+        } catch (java.io.IOException e) {
+            return false;
+        }
     }
 
     /**

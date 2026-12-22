@@ -43,7 +43,7 @@ public final class LifecycleNotice {
 
     /** The plugin's own run first (the default), then the handoff when a tool has the workflow, then Cancel. */
     @VisibleForTesting
-    static List<String> options(LifecycleGate.Prepared prepared) {
+    public static List<String> options(LifecycleGate.Prepared prepared) {
         List<String> options = new ArrayList<>();
         options.add(prepared.flow().hereLabel());
         if (prepared.offersHandoff()) options.add(prepared.flow().handoffLabel(prepared.found().tool().name()));
@@ -80,6 +80,11 @@ public final class LifecycleNotice {
                     .append(prepared.mode() == DeliveryMode.DIRECT_API
                             ? " copies that workflow's command for you to paste." : " hands this to that workflow.")
                     .append(flow.takesInput() ? "" : " It asks you which changes to archive.");
+        } else if (prepared.foundPredates()) {
+            // The skill on disk is older than lifecycle actions: handing off would skip them too, without saying so.
+            text.append("\n\n").append(prepared.found().tool().name()).append("'s ").append(flow.workflowName())
+                    .append(" workflow predates lifecycle actions, so it would skip them too. Update OpenSpec\u2026")
+                    .append(" rewrites your agent's OpenSpec skills, including any you've edited; then use it instead.");
         } else {
             text.append("\n\nTo run them, add the ").append(flow.workflowName())
                     .append(" workflow with Update OpenSpec\u2026 and use it instead.");

@@ -51,6 +51,34 @@ class LifecycleNoticeTest {
         assertEquals(LifecycleGate.Choice.CANCEL, LifecycleNotice.choice(prepared, 1));
     }
 
+    /** A tool has the workflow, but its skill predates lifecycle actions. */
+    private static LifecycleGate.Prepared predating(LifecycleGate.Flow flow) {
+        return new LifecycleGate.Prepared(flow, skipped("A"), new WorkflowInvocation.Found(
+                AiToolRegistry.byName("Claude Code"), "/" + flow.skill()), DeliveryMode.CLIPBOARD, false, true);
+    }
+
+    @Test
+    void aWorkflowThatPredatesLifecycleActionsIsNotOffered() {
+        LifecycleGate.Prepared prepared = predating(LifecycleGate.Flow.ARCHIVE);
+        assertEquals(List.of("Archive Here", "Cancel"), LifecycleNotice.options(prepared));
+        assertEquals(LifecycleGate.Choice.CONTINUE, LifecycleNotice.choice(prepared, 0));
+        assertEquals(LifecycleGate.Choice.CANCEL, LifecycleNotice.choice(prepared, 1));
+        String text = LifecycleNotice.message(prepared);
+        assertTrue(text.endsWith("\n\nClaude Code's Archive workflow predates lifecycle actions, so it would skip them too."
+                + " Update OpenSpec\u2026 rewrites your agent's OpenSpec skills, including any you've edited;"
+                + " then use it instead."), text);
+        assertFalse(text.contains("Archive with"), text);
+    }
+
+    @Test
+    void everyCreateAndArchiveFlowDropsAPredatingWorkflow() {
+        for (LifecycleGate.Flow flow : LifecycleGate.Flow.values()) {
+            LifecycleGate.Prepared prepared = predating(flow);
+            assertEquals(List.of(flow.hereLabel(), "Cancel"), LifecycleNotice.options(prepared), flow.name());
+            assertTrue(LifecycleNotice.message(prepared).contains(flow.workflowName() + " workflow predates"), flow.name());
+        }
+    }
+
     @Test
     void theButtonsAreContinueTheHandoffAndCancel() {
         LifecycleGate.Prepared prepared = prepared(skipped("A"), true);

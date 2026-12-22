@@ -90,8 +90,28 @@ public final class WorkflowInvocation {
         return new ArrayList<>(tools);
     }
 
-    /** A tool that has the workflow installed in the project, and what to type to run it there. */
-    public record Found(AiTool tool, String invocation) {
+    /**
+     * A tool that has the workflow installed in the project, what to type to run it there, and the file that invocation
+     * runs: its {@code SKILL.md}, or its command file when {@code command} ({@code null} when not known).
+     */
+    public record Found(AiTool tool, String invocation, @Nullable Path file, boolean command) {
+
+        public Found(AiTool tool, String invocation) {
+            this(tool, invocation, null, false);
+        }
+    }
+
+    /**
+     * Whether {@link #of} runs the command file rather than the skill: from 2.0.0 a skill wins over a command file;
+     * before, Devin with both runs the skill (only Devin Desktop reads its workflows, the skill works on both).
+     */
+    static boolean commandWins(String toolId, @Nullable String commandPath, boolean hasCommand, boolean hasSkill,
+                               @Nullable String release) {
+        if (commandPath == null || !hasCommand) return false;
+        if ("codex".equals(toolId) && hasSkill) return false;
+        boolean skillsOnly = release == null || release.isBlank()
+                || com.johnnyblabs.openspec.util.CliVersion.atLeast(release, SKILLS_ONLY_FROM);
+        return !(hasSkill && (skillsOnly || "devin".equals(toolId)));
     }
 
     /**
@@ -160,16 +180,20 @@ public final class WorkflowInvocation {
             if (!AiToolRegistry.acceptedBy(tool, cliVersion)) continue;
             String commandPath = AiToolRegistry.commandPath(tool, workflowId, cliVersion);
             boolean hasCommand = commandPath != null && Files.isRegularFile(base.resolve(commandPath));
-            boolean hasSkill = lookup.findInProject(tool, skillName) != null;
-            String invocation = of(tool.id(), workflowId, skillName, commandPath, hasCommand, hasSkill, rules);
-            if (invocation != null) return new Found(tool, invocation);
+            Path skill = lookup.findInProject(tool, skillName);
+            String invocation = of(tool.id(), workflowId, skillName, commandPath, hasCommand, skill != null, rules);
+            if (invocation != null) {
+                boolean command = commandWins(tool.id(), commandPath, hasCommand, skill != null, rules);
+                return new Found(tool, invocation, command ? base.resolve(commandPath) : skill, command);
+            }
         }
         // A project with no skill of its own uses the machine's (SkillLocator.Lookup#machine), in candidate order.
         for (AiTool tool : candidates) {
             if (!AiToolRegistry.acceptedBy(tool, cliVersion)) continue;
-            if (lookup.machine(tool, skillName, tool.equals(preferred)) == null) continue;
+            Path skill = lookup.machine(tool, skillName, tool.equals(preferred));
+            if (skill == null) continue;
             String invocation = of(tool.id(), workflowId, skillName, null, false, true, rules);
-            if (invocation != null) return new Found(tool, invocation);
+            if (invocation != null) return new Found(tool, invocation, skill, false);
         }
         return null;
     }
@@ -206,11 +230,7 @@ public final class WorkflowInvocation {
         if (!hasCommand && !hasSkill) return null;
         // Codex invokes skills directly (skills-invocable), in every delivery.
         if ("codex".equals(toolId) && hasSkill) return "$" + skillName;
-        boolean skillsOnly = release == null || release.isBlank()
-                || com.johnnyblabs.openspec.util.CliVersion.atLeast(release, SKILLS_ONLY_FROM);
-        // On 2.x the skill wins; before, Devin with both: only Devin Desktop reads its workflows, the skill works on both.
-        boolean commandWins = hasCommand && !(hasSkill && (skillsOnly || "devin".equals(toolId)));
-        if (commandWins && commandPath != null) {
+        if (commandWins(toolId, commandPath, hasCommand, hasSkill, release)) {
             String prefix = "amazon-q".equals(toolId) ? "@" : "/";
             String name = commandPath.substring(commandPath.lastIndexOf('/') + 1);
             return prefix + "opsx" + (name.startsWith("opsx-") ? "-" : ":") + workflowId;

@@ -122,6 +122,84 @@ public class LifecycleGatePlatformTest extends OpenSpecIntegrationTestBase {
         assertEquals(3, asked.size());
     }
 
+    /** The archive skill {@code version}'s init writes, installed for Claude Code in the project. */
+    private void installArchiveSkill(String version) throws Exception {
+        String text = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
+                        com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve(version).resolve("skill-2x/init-texts.json")))
+                .getAsJsonObject().getAsJsonObject("cases").getAsJsonObject("all")
+                .getAsJsonObject(WorkflowInvocation.ARCHIVE_SKILL).get("text").getAsString();
+        writeArchiveSkill(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    private void writeArchiveSkill(byte[] content) throws Exception {
+        java.nio.file.Path skill = java.nio.file.Path.of(getProject().getBasePath(), ".claude/skills",
+                WorkflowInvocation.ARCHIVE_SKILL, "SKILL.md");
+        java.nio.file.Files.createDirectories(skill.getParent());
+        java.nio.file.Files.write(skill, content);
+        com.intellij.openapi.vfs.LocalFileSystem.getInstance().refreshAndFindFileByNioFile(skill);
+    }
+
+    /** The newest release whose skills predate lifecycle actions, from the captured init texts. */
+    private static String newestBeforeLifecycle() {
+        return com.johnnyblabs.openspec.util.FixtureVersions.below(com.johnnyblabs.openspec.util.FixtureVersions.versionsWith(
+                "skill-2x/init-texts.json", List.of("2.2.0", "2.3.0")), com.johnnyblabs.openspec.util.LifecycleActions.CLI_FLOOR)
+                .getLast();
+    }
+
+    public void testAnArchiveSkillThatPredatesLifecycleActionsIsNotOffered() throws Exception {
+        try {
+            readsCapture(NEWEST, "archive-only");
+            installArchiveSkill(newestBeforeLifecycle());
+            LifecycleGate.Prepared prepared = prepare(LifecycleGate.Flow.ARCHIVE);
+
+            assertNotNull("Claude Code has the archive workflow", prepared.found());
+            assertTrue(prepared.foundPredates());
+            assertFalse(prepared.offersHandoff());
+            assertEquals(List.of("Archive Here", "Cancel"), com.johnnyblabs.openspec.dialogs.LifecycleNotice.options(prepared));
+            answers(LifecycleGate.Choice.HANDOFF);
+            assertFalse(LifecycleGate.proceed(getProject(), prepared, "demo", null));
+            assertTrue("a handoff that isn't offered is never delivered", handedOff.isEmpty());
+        } finally {
+            com.johnnyblabs.openspec.LightProjectDisk.delete(getProject(), ".claude");
+        }
+    }
+
+    public void testAnArchiveSkillThatRunsThemIsOffered() throws Exception {
+        try {
+            readsCapture(NEWEST, "archive-only");
+            installArchiveSkill(NEWEST);
+            LifecycleGate.Prepared prepared = prepare(LifecycleGate.Flow.ARCHIVE);
+
+            assertFalse(prepared.foundPredates());
+            assertTrue(prepared.offersHandoff());
+            assertEquals(List.of("Archive Here", "Archive with Claude Code\u2026", "Cancel"),
+                    com.johnnyblabs.openspec.dialogs.LifecycleNotice.options(prepared));
+        } finally {
+            com.johnnyblabs.openspec.LightProjectDisk.delete(getProject(), ".claude");
+        }
+    }
+
+    public void testASkillItCantReadKeepsTheOffer() throws Exception {
+        try {
+            readsCapture(NEWEST, "archive-only");
+            writeArchiveSkill(new byte[] {(byte) 0xC3, (byte) 0x28, 'x'}); // not UTF-8
+            LifecycleGate.Prepared prepared = prepare(LifecycleGate.Flow.ARCHIVE);
+
+            assertNotNull(prepared.found());
+            assertTrue(prepared.offersHandoff());
+        } finally {
+            com.johnnyblabs.openspec.LightProjectDisk.delete(getProject(), ".claude");
+        }
+    }
+
+    public void testACommandFileHandoffPredatesLifecycleActions() {
+        WorkflowInvocation.Found command = new WorkflowInvocation.Found(AiToolRegistry.byName("Claude Code"),
+                "/opsx:archive", java.nio.file.Path.of(getProject().getBasePath(), ".claude/commands/opsx/archive.md"), true);
+        assertTrue("only 1.x writes command files", LifecycleGate.predatesLifecycle(command));
+        assertFalse("an unknown file keeps the offer", LifecycleGate.predatesLifecycle(
+                new WorkflowInvocation.Found(AiToolRegistry.byName("Claude Code"), "/openspec-archive-change")));
+    }
+
     public void testWithNoToolForTheWorkflowThereIsNoHandoff() {
         readsCapture(NEWEST, "archive-only");
         LifecycleGate.Prepared read = prepare(LifecycleGate.Flow.ARCHIVE);
