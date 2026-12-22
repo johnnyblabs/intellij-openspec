@@ -10,6 +10,7 @@ naming (the status is the three-digit token in the name):
     <endpoint>-404-model-not-found-unknown.{json,headers}   a model id that never existed
     generatecontent-404-model-not-found-new-users.{...}     Gemini only: a deprecated model that still serves the
                                                             keys that used it before, refused to a key that didn't
+    generatecontent-404-model-not-found-new-users-flash.{...}   the same for gemini-2.5-flash
 
 <endpoint> is messages (Claude), chat-completions (OpenAI) or generatecontent (Gemini). Only the content-type and
 request-id headers are kept. A response that isn't a 404 is not saved, because the name would misstate it.
@@ -47,7 +48,7 @@ PROVIDERS = {
 # keeps serving it to keys that used it before and answers 404 "no longer available to new users" to the rest. Run
 # with a key that never used it, or the request succeeds and nothing is saved.
 EXTRA_CASES = {
-    "gemini": (("new-users", "gemini-2.5-pro"),),
+    "gemini": (("new-users", "gemini-2.5-pro"), ("new-users-flash", "gemini-2.5-flash")),
 }
 KEPT_HEADERS = ("content-type", "request-id", "x-request-id")
 

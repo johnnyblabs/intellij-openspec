@@ -71,6 +71,7 @@ public class DirectApiErrorsContractTest {
         EXPECTED.put("gemini/errors/generatecontent-404-model-not-found-retired", ErrorKind.MODEL_NOT_FOUND);
         EXPECTED.put("gemini/errors/generatecontent-404-model-not-found-unknown", ErrorKind.MODEL_NOT_FOUND);
         EXPECTED.put("gemini/errors/generatecontent-404-model-not-found-new-users", ErrorKind.MODEL_NOT_FOUND);
+        EXPECTED.put("gemini/errors/generatecontent-404-model-not-found-new-users-flash", ErrorKind.MODEL_NOT_FOUND);
     }
 
     // ---- fixture loading ----
@@ -375,7 +376,8 @@ public class DirectApiErrorsContractTest {
                 "openai/errors/chat-completions-404-model-not-found-unknown",
                 "gemini/errors/generatecontent-404-model-not-found-retired",
                 "gemini/errors/generatecontent-404-model-not-found-unknown",
-                "gemini/errors/generatecontent-404-model-not-found-new-users");
+                "gemini/errors/generatecontent-404-model-not-found-new-users",
+                "gemini/errors/generatecontent-404-model-not-found-new-users-flash");
 
         private static AiApiException build(String provider, int status, String body) {
             return DirectApiService.buildApiError(provider, status, body, ProviderRequestSettings.NONE, null);
@@ -424,7 +426,8 @@ public class DirectApiErrorsContractTest {
         /**
          * A deprecated Gemini model that still serves keys which used it before is refused to a new key with a 404
          * that names a replacement. The plugin shows Google's message as sent and adds only its own model hint: it
-         * names no replacement itself, because Google's message and its deprecations page disagree on which one.
+         * names no replacement itself: Google's message names one, and has changed it (gemini-3.1-pro-preview before
+         * 2026-12-01, gemini-3.8-flash after, which its deprecations page now also names).
          */
         @Test
         void aGeminiModelClosedToNewUsersGetsTheModelHintAndKeepsGooglesMessage() {
@@ -436,6 +439,12 @@ public class DirectApiErrorsContractTest {
                     ex.getMessage());
             assertFalse(DirectApiErrors.MODEL_NOT_FOUND_SUGGESTION.contains("gemini"),
                     "the plugin's own hint must not name a replacement model");
+
+            AiApiException flash = DirectApiErrorsContractTest.build(
+                    "gemini/errors/generatecontent-404-model-not-found-new-users-flash");
+            assertEquals(ErrorKind.MODEL_NOT_FOUND, flash.getKind());
+            assertTrue(flash.getMessage().contains("models/gemini-2.5-flash is no longer available to new users"),
+                    flash.getMessage());
         }
 
         @Test
