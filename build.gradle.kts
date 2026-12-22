@@ -581,7 +581,9 @@ intellijPlatform {
         // floor advances:
         //   - TerminalToolWindowManager.createShellWidget (OpenSpecTerminalLauncher; deprecated 2026.1+): its
         //     replacement, TerminalToolWindowTabsManager (Reworked Terminal tabs), first exists in 2025.3 and is
-        //     still @ApiStatus.Experimental through 2026.2, so no floor clears it yet.
+        //     still @ApiStatus.Experimental through 2026.3; from 2026.1 it lives in the frontend-only content module
+        //     intellij.terminal.frontend, and its TerminalToolWindowTabBuilder is @ApiStatus.Internal (which
+        //     INTERNAL_API_USAGES below rejects), so no floor clears it yet.
         //   - SearchEverywhereContributor.getDataForItem (SpecSearchEverywhereContributor; deprecated 2026.2+):
         //     abstract on 2024.2 only (a null-returning default from 2024.3), so it must be overridden at the 242
         //     floor. Its replacement, getDataProviders(), is stable from 2026.2; at a 243+ floor just delete the
@@ -592,9 +594,11 @@ intellijPlatform {
         //     and ships in a content module, and the platform still wraps legacy contributors into SE 2.0, so there is
         //     no stable target on any floor yet.
         //   Kept deliberately (decision 2026-10-25; the Search Everywhere entry added 2026-11-22 on the first 2026.3
-        //   verifier run). Revisit when any of these happens:
+        //   verifier run; all three re-verified 2026-12-22 against the 2024.2 to 2026.3.2 jars, none forRemoval).
+        //   Revisit when any of these happens:
         //     (1) any of these gains forRemoval, which the canary below fails on;
-        //     (2) TerminalToolWindowTabsManager drops @Experimental, then migrate behind a 253+ floor;
+        //     (2) TerminalToolWindowTabsManager drops @Experimental and its tab builder drops @Internal, then migrate
+        //         behind a 253+ floor;
         //     (3) the floor is raised to 243+ for any reason, then delete the getDataForItem override in that change;
         //     (4) SeItemsProvider drops @Experimental, then plan the Search Everywhere migration.
         // (Migrated already, so not exceptions: ActionUtil.invokeAction → ActionLauncher, ReadAction.compute →
