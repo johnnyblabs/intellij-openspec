@@ -846,7 +846,7 @@ class DirectApiServiceTest {
             String body = loadFixture(fixture);
             AiApiException withNone = DirectApiService.buildApiError("OpenAI", 401, body, ProviderRequestSettings.NONE);
             AiApiException legacy = DirectApiService.buildApiError("OpenAI", 401, body);
-            assertEquals("Check your API key in Settings \u2192 Tools \u2192 OpenSpec", withNone.getSuggestion());
+            assertEquals("Check your API key (OpenSpec \u2192 Settings\u2026)", withNone.getSuggestion());
             assertEquals(legacy.getSuggestion(), withNone.getSuggestion());
             assertEquals(legacy.getMessage(), withNone.getMessage());
         }
@@ -856,7 +856,7 @@ class DirectApiServiceTest {
             String body = loadFixture("openai/models-401-invalid-key.json");
             AiApiException forbidden = DirectApiService.buildApiError("OpenAI", 403, body,
                     ProviderRequestSettings.openAi("org-abc", "proj_xyz"));
-            assertEquals("Check your API key in Settings \u2192 Tools \u2192 OpenSpec", forbidden.getSuggestion());
+            assertEquals("Check your API key (OpenSpec \u2192 Settings\u2026)", forbidden.getSuggestion());
         }
 
         @Test
@@ -864,7 +864,7 @@ class DirectApiServiceTest {
             String body = loadFixture("claude/models-400-unscoped-key.json");
             AiApiException claude = DirectApiService.buildApiError("Claude", 401, body,
                     new ProviderRequestSettings("", "org-abc", "proj_xyz"));
-            assertEquals("Check your API key in Settings \u2192 Tools \u2192 OpenSpec", claude.getSuggestion());
+            assertEquals("Check your API key (OpenSpec \u2192 Settings\u2026)", claude.getSuggestion());
         }
     }
 

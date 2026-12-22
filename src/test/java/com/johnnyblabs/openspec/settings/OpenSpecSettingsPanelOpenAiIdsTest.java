@@ -188,6 +188,6 @@ public class OpenSpecSettingsPanelOpenAiIdsTest extends BasePlatformTestCase {
         assertEquals(OpenSpecSettingsPanel.OPENAI_SCOPE_TEST_FAILURE, OpenSpecSettingsPanel.testFailureMessage(
                 new AiApiException("x", 401, "OpenAI", DirectApiService.OPENAI_SCOPE_SUGGESTION)));
         assertEquals("without IDs a 401 is unchanged", "Check your API key", OpenSpecSettingsPanel.testFailureMessage(
-                new AiApiException("x", 401, "OpenAI", "Check your API key in Settings → Tools → OpenSpec")));
+                new AiApiException("x", 401, "OpenAI", "Check your API key (OpenSpec \u2192 Settings\u2026)")));
     }
 }

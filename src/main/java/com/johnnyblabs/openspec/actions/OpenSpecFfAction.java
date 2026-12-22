@@ -30,8 +30,8 @@ public class OpenSpecFfAction extends OpenSpecBaseAction {
      * Why Fast-Forward with Direct API is off, and the action that fixes it: a provider and its key are set where the
      * Settings… action opens (the Provider and API key fields).
      */
-    public static final String NEEDS_PROVIDER = "Needs a Direct API provider and API key: set them in OpenSpec \u2192 "
-            + OpenSpecBaseAction.SETTINGS_ACTION_TEXT;
+    public static final String NEEDS_PROVIDER = "Needs a Direct API provider and API key: set them in "
+            + com.johnnyblabs.openspec.settings.OpenSpecConfigurable.MENU_ROUTE;
 
     /** The delivery mode Fast-Forward uses, resolved as Propose resolves it. */
     private static com.johnnyblabs.openspec.ai.DeliveryMode mode(Project project) {

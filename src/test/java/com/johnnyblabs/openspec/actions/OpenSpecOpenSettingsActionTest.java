@@ -58,6 +58,11 @@ public class OpenSpecOpenSettingsActionTest extends BasePlatformTestCase {
         assertEquals("Settings…", action().getTemplatePresentation().getText());
     }
 
+    public void testTheRouteHintsGiveIsThisActionInTheOpenSpecMenu() {
+        assertEquals("OpenSpec \u2192 " + action().getTemplatePresentation().getText(),
+                com.johnnyblabs.openspec.settings.OpenSpecConfigurable.MENU_ROUTE);
+    }
+
     public void testEnabledWithAProjectAndWhileIndexing() {
         AnActionEvent e = TestActionEvent.createTestEvent(action(),
                 SimpleDataContext.getSimpleContext(CommonDataKeys.PROJECT, getProject()));

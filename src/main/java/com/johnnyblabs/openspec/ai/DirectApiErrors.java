@@ -22,7 +22,8 @@ final class DirectApiErrors {
     // Claude documents both spend-limit variants by this prefix ("…API usage limits" and "…workspace API usage limits").
     private static final String CLAUDE_USAGE_LIMIT_PREFIX = "You have reached your specified";
 
-    static final String KEY_SUGGESTION = "Check your API key in Settings → Tools → OpenSpec";
+    static final String KEY_SUGGESTION = "Check your API key ("
+            + com.johnnyblabs.openspec.settings.OpenSpecConfigurable.MENU_ROUTE + ")";
     static final String RATE_LIMIT_SUGGESTION = "Rate limited — wait a moment and retry";
     static final String OVERLOADED_SUGGESTION = "The provider is overloaded or having issues — try again shortly";
     static final String SERVICE_TIER_SUGGESTION = "This OpenAI project doesn't allow the service tier the request "

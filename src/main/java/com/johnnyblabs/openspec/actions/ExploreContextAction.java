@@ -48,8 +48,8 @@ public class ExploreContextAction extends OpenSpecBaseAction implements com.inte
     private static final Logger LOG = Logger.getInstance(ExploreContextAction.class);
 
     static final String NO_PROVIDER_NOTICE = "No Direct API provider is configured, so the prompt was copied to the "
-            + "clipboard. Paste it into your AI tool, or configure a provider in Settings \u2192 Tools \u2192 OpenSpec "
-            + "\u2192 Direct API.";
+            + "clipboard. Paste it into your AI tool, or set a provider and API key in "
+            + com.johnnyblabs.openspec.settings.OpenSpecConfigurable.MENU_ROUTE + " to send it from the IDE.";
     static final String CANCELLED_NOTICE = "Cancelled.";
     static final String EDITOR_TAB_FILE_NAME = "openspec-explore-prompt.md";
 

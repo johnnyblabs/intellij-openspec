@@ -18,6 +18,12 @@ public class OpenSpecConfigurable implements Configurable {
 
     private static final Logger LOG = Logger.getInstance(OpenSpecConfigurable.class);
 
+    /**
+     * Where a hint sends the user to set something on this page: the OpenSpec menu's Settings… action, which opens it
+     * in one click. Hints that name a field on the page itself may still give the full Settings path.
+     */
+    public static final String MENU_ROUTE = "OpenSpec \u2192 Settings\u2026";
+
     private final Project project;
     private OpenSpecSettingsPanel panel;
 

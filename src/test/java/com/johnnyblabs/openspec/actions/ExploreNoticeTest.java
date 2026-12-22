@@ -29,4 +29,11 @@ class ExploreNoticeTest {
         assertTrue(ExploreContextAction.noProviderNote(prompt, false).contains("Copied: “/opsx:explore a <b>”"),
                 "the panel escapes its own text; escaping here would show &lt; to the user");
     }
+
+    @Test
+    void theNoProviderNoticeNamesTheSettingsAction() {
+        assertEquals("No Direct API provider is configured, so the prompt was copied to the clipboard. Paste it into "
+                + "your AI tool, or set a provider and API key in OpenSpec \u2192 Settings\u2026 to send it from the IDE.",
+                ExploreContextAction.NO_PROVIDER_NOTICE);
+    }
 }

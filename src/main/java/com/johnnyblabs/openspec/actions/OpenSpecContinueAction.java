@@ -117,7 +117,7 @@ public class OpenSpecContinueAction extends OpenSpecBaseAction {
         return WorkflowInvocation.handoff(found.invocation(), WorkflowInvocation.CONTINUE_SKILL, changeName);
     }
 
-    private static void generateNextArtifact(@NotNull Project project, @NotNull String changeName) {
+    static void generateNextArtifact(@NotNull Project project, @NotNull String changeName) {
         ProgressManager.getInstance().run(new Task.Backgroundable(project, "Continue: " + changeName, false) {
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
@@ -142,10 +142,11 @@ public class OpenSpecContinueAction extends OpenSpecBaseAction {
 
                 indicator.setText("Generating " + nextArtifact.id() + "...");
                 DirectApiService apiService = project.getService(DirectApiService.class);
-                if (apiService == null) {
+                if (!canGenerate(apiService)) {
                     ApplicationManager.getApplication().invokeLater(() ->
-                            OpenSpecNotifier.error(project, "API not configured",
-                                    "Configure an AI provider in Settings to use Continue."));
+                            OpenSpecNotifier.notify(project, OpenSpecNotifier.GROUP_GENERATION, TITLE,
+                                    OpenSpecFfAction.NEEDS_PROVIDER, NotificationType.WARNING,
+                                    OpenSpecNotifier.openSettingsAction()));
                     return;
                 }
 
@@ -162,10 +163,23 @@ public class OpenSpecContinueAction extends OpenSpecBaseAction {
                     });
                 } catch (Exception ex) {
                     ApplicationManager.getApplication().invokeLater(() ->
-                            OpenSpecNotifier.error(project, "Generation failed",
-                                    "Failed to generate " + nextArtifact.id() + ": " + ex.getMessage()));
+                            OpenSpecNotifier.error(project, "Generation failed", failureMessage(nextArtifact.id(), ex)));
                 }
             }
         });
+    }
+
+    /**
+     * Direct API mode is the saved delivery choice even after the provider or key is removed, so check for both
+     * before generating rather than letting the request fail.
+     */
+    static boolean canGenerate(@org.jetbrains.annotations.Nullable DirectApiService apiService) {
+        return apiService != null && apiService.isConfigured();
+    }
+
+    /** A failed generation, with the provider error's suggestion (such as where to check the key) when it has one. */
+    static String failureMessage(String artifactId, Exception ex) {
+        String detail = ex instanceof com.johnnyblabs.openspec.ai.AiApiException api ? api.describe() : ex.getMessage();
+        return "Failed to generate " + artifactId + ": " + detail;
     }
 }
