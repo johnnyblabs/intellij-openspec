@@ -163,7 +163,7 @@ These back `DirectApiErrorsContractTest`, which classifies each body and reads e
 | `claude/errors/messages-429-rate-limit` | DERIVED, message *placeholder* | plain `rate_limit_error` with `retry-after` |
 | `openai/errors/models-401-invalid-key` | LIVE (`GET /v1/models`) | `x-request-id` header; no ID in the body |
 | `openai/errors/chat-completions-401-invalid-key` | LIVE (`POST /v1/chat/completions`) | JSON body sent as `content-type: text/plain` |
-| `openai/errors/429-credit-balance-exhausted` | DERIVED (error-codes table) | `code: credit_balance_exhausted`, `type: insufficient_quota` (the docs say the type "can still be" that) |
+| `openai/errors/429-credit-balance-exhausted` | LIVE (`POST /v1/chat/completions` for `gpt-6-luna`, 2026-12-22, `scripts/capture-model-not-found.py`'s request, on an account with no credits) | `code: credit_balance_exhausted`, `type: insufficient_quota`, as the error-codes table derived it; the real message names the billing page |
 | `openai/errors/429-organization-spend-limit-exceeded` | DERIVED (error-codes, spend-limits) | `code: organization_spend_limit_exceeded` |
 | `openai/errors/429-project-spend-limit-exceeded` | DERIVED (error-codes table) | `code: project_spend_limit_exceeded` |
 | `openai/errors/429-organization-usage-limit-exceeded` | DERIVED (error-codes table) | `code: organization_usage_limit_exceeded` |
