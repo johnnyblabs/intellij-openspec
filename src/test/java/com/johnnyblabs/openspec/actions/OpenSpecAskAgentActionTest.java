@@ -143,6 +143,94 @@ public class OpenSpecAskAgentActionTest extends BasePlatformTestCase {
         assertTrue(OpenSpecAskAgentAction.NOT_INSTALLED_NOTICE.contains("openspec update"));
     }
 
+    /**
+     * The dialog's config line follows the detected CLI, or the router the project has installed: a 2.4.1 router
+     * (with its project-config reference) on a 2.4.0 CLI still saves a rule without asking again.
+     */
+    public void testTheConfigLineFollowsTheCliOrTheInstalledRouter() throws Exception {
+        com.johnnyblabs.openspec.services.CliDetectionService cli =
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class);
+        try {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(cli, "2.4.0");
+            installRouter(".claude");
+            assertFalse("a 2.4.0 router on 2.4.0", OpenSpecAskAgentAction.savesRulesUnasked(getProject()));
+
+            Path reference = Path.of(getProject().getBasePath(), ".claude", "skills", "openspec", "references",
+                    "project-config.md");
+            Files.createDirectories(reference.getParent());
+            Files.writeString(reference, "Save guidance only when the user explicitly asks for a lasting project rule.\n");
+            LocalFileSystem.getInstance().refreshAndFindFileByNioFile(reference);
+            assertTrue("a 2.4.1 router on 2.4.0", OpenSpecAskAgentAction.savesRulesUnasked(getProject()));
+
+            com.intellij.openapi.util.io.FileUtil.delete(reference.toFile());
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(cli, "2.4.1");
+            assertFalse("a 2.4.0 router asks first, even on a 2.4.1 CLI", OpenSpecAskAgentAction.savesRulesUnasked(getProject()));
+
+            deleteUnderBase(".claude");
+            assertTrue("no router found, a 2.4.1 CLI", OpenSpecAskAgentAction.savesRulesUnasked(getProject()));
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(cli);
+            assertTrue("no router found, no CLI", OpenSpecAskAgentAction.savesRulesUnasked(getProject()));
+        } finally {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(cli);
+        }
+    }
+
+    /** The dialog the action shows carries the verdict: none for a 2.4.0 router, the line for a 2.4.1 one. */
+    public void testTheActionsDialogShowsTheLineItsRouterEarns() throws Exception {
+        com.johnnyblabs.openspec.services.CliDetectionService cli =
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class);
+        try {
+            installRouter(".claude");
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(cli, "2.4.0");
+            assertFalse(shownBy(OpenSpecAskAgentAction.dialog(getProject())).contains("openspec/config.yaml"));
+            Path reference = Path.of(getProject().getBasePath(), ".claude", "skills", "openspec", "references",
+                    "project-config.md");
+            Files.createDirectories(reference.getParent());
+            Files.writeString(reference, "Save guidance only when the user explicitly asks for a lasting project rule.\n");
+            LocalFileSystem.getInstance().refreshAndFindFileByNioFile(reference);
+            assertTrue(shownBy(OpenSpecAskAgentAction.dialog(getProject())).contains(
+                    "it saves it as project guidance in openspec/config.yaml without asking again"));
+        } finally {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(cli);
+        }
+    }
+
+    private String shownBy(com.johnnyblabs.openspec.dialogs.AskAgentDialog dialog) {
+        try {
+            return dialog.shownTextForTest();
+        } finally {
+            com.intellij.openapi.util.Disposer.dispose(dialog.getDisposable());
+        }
+    }
+
+    /** A 2.4.1 router installed for the whole machine, none in the project, on a 2.4.0 CLI: it still saves unasked. */
+    public void testAMachineWideRouterCounts() throws Exception {
+        com.johnnyblabs.openspec.services.CliDetectionService cli =
+                getProject().getService(com.johnnyblabs.openspec.services.CliDetectionService.class);
+        com.johnnyblabs.openspec.services.GlobalSkillsCache cache =
+                com.johnnyblabs.openspec.services.GlobalSkillsCache.getInstance(getProject());
+        Path home = Files.createTempDirectory("router-home");
+        try {
+            Path skill = home.resolve(".agents/skills/openspec/SKILL.md");
+            Files.createDirectories(skill.getParent().resolve("references"));
+            Files.writeString(skill, "Run /openspec.\n");
+            com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.setHome(cache, () -> home);
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(cli, "2.4.0");
+            OpenSpecSettings.getInstance(getProject()).setPreferredTool("Claude Code");
+            assertFalse("a 2.4.0 machine router", com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.offEdt(
+                    () -> OpenSpecAskAgentAction.savesRulesUnasked(getProject())));
+
+            Files.writeString(skill.getParent().resolve("references/project-config.md"), "Save guidance only when asked.\n");
+            cache.invalidate();
+            assertTrue("a 2.4.1 machine router", com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.offEdt(
+                    () -> OpenSpecAskAgentAction.savesRulesUnasked(getProject())));
+        } finally {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(cli);
+            com.johnnyblabs.openspec.services.GlobalSkillsCacheTestSupport.setHome(cache, null);
+            com.intellij.openapi.util.io.FileUtil.delete(home.toFile());
+        }
+    }
+
     public void testOfferedFromCli22OrWithNoCli() {
         assertFalse(OpenSpecAskAgentAction.shown("2.1.1"));
         assertFalse(OpenSpecAskAgentAction.shown("1.17.0"));

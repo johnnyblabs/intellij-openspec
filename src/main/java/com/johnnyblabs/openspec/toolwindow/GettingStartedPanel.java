@@ -59,6 +59,12 @@ public class GettingStartedPanel extends JPanel implements Disposable {
                     refreshAlarm.cancelAllRequests();
                     refreshAlarm.addRequest(this::onFileSystemChanged, 0);
                 });
+        // The Ask the Agent link follows the detected CLI: a detection that ends after the panel is drawn redraws it.
+        project.getMessageBus().connect(this).subscribe(com.johnnyblabs.openspec.services.CliDetectionService.TOPIC,
+                (com.johnnyblabs.openspec.services.CliDetectionService.Listener) (available, version) ->
+                        com.intellij.openapi.application.ApplicationManager.getApplication().invokeLater(() -> {
+                            if (lastState == State.NO_CHANGES) rebuild();
+                        }, project.getDisposed()));
         this.lastState = detectState();
         registerFileListener();
         resolveRealAgents();
@@ -179,6 +185,11 @@ public class GettingStartedPanel extends JPanel implements Disposable {
                 ), gbc);
                 gbc.gridy++;
                 add(createExploreLink(), gbc);
+                // Gated as the action is, so the two can't drift: OpenSpec's router exists from CLI 2.2.0.
+                if (com.johnnyblabs.openspec.actions.OpenSpecAskAgentAction.offered(project)) {
+                    gbc.gridy++;
+                    add(createAskAgentLink(), gbc);
+                }
             }
             case READY -> {
                 // Should not be shown — caller should display normal tool window
@@ -304,6 +315,20 @@ public class GettingStartedPanel extends JPanel implements Disposable {
         });
         return link;
     }
+
+    /** "Not sure what comes next?": OpenSpec's router, for a user who doesn't know even Explore is the first step. */
+    HyperlinkLabel createAskAgentLink() {
+        HyperlinkLabel link = new HyperlinkLabel(ASK_AGENT_LINK);
+        link.addHyperlinkListener(e -> {
+            AnAction action = ActionManager.getInstance().getAction("OpenSpec.AskAgent");
+            if (action != null) {
+                com.johnnyblabs.openspec.actions.ActionLauncher.launch(action, link, "GettingStartedPanel");
+            }
+        });
+        return link;
+    }
+
+    static final String ASK_AGENT_LINK = "Not sure what comes next? Ask the Agent";
 
     private HyperlinkLabel createWizardLink() {
         HyperlinkLabel link = new HyperlinkLabel("Run Setup Wizard");

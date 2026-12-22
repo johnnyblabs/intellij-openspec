@@ -109,6 +109,34 @@ public final class WorkflowInvocation {
     }
 
 
+    /**
+     * The {@code SKILL.md} of {@code skillName} that {@link #find} would hand off to: the first candidate tool's skill in
+     * the project, else the machine's, or {@code null}. Reads the disk: call it off the EDT.
+     */
+    public static @Nullable Path installedSkill(Project project, String skillName) {
+        String base = project.getBasePath();
+        if (base == null) return null;
+        GlobalSkillsCache cache = GlobalSkillsCache.getInstance(project);
+        HomeSkills home = cache != null ? cache.snapshot() : HomeSkills.NONE;
+        AiToolDetectionService tools = project.getService(AiToolDetectionService.class);
+        String cliVersion = tools == null ? null : tools.detectedCliVersion();
+        SkillLocator.Lookup lookup = new SkillLocator.Lookup(Path.of(base), home, cliVersion,
+                () -> tools != null && tools.projectHasOwnSkills());
+        List<AiTool> candidates = candidateTools(project);
+        for (AiTool tool : candidates) {
+            if (!AiToolRegistry.acceptedBy(tool, cliVersion)) continue;
+            Path file = lookup.findInProject(tool, skillName);
+            if (file != null) return file;
+        }
+        AiTool preferred = preferredTool(project);
+        for (AiTool tool : candidates) {
+            if (!AiToolRegistry.acceptedBy(tool, cliVersion)) continue;
+            Path file = lookup.machine(tool, skillName, tool.equals(preferred));
+            if (file != null) return file;
+        }
+        return null;
+    }
+
     /** {@link #find(Path, String, List, String, String, HomeSkills, AiTool, java.util.function.BooleanSupplier)} for the project's files alone. */
     public static @Nullable Found find(Path base, @Nullable String cliVersion, List<AiTool> candidates, String workflowId,
                                        String skillName) {
