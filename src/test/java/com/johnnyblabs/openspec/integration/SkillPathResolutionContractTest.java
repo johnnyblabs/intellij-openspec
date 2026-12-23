@@ -64,21 +64,9 @@ public class SkillPathResolutionContractTest extends HeavyPlatformTestCase {
         return found == null ? null : found.tool().id() + " " + found.invocation();
     }
 
-    /**
-     * False on a developer's Windows machine that can't make links (the case returns early, with the reason printed;
-     * JUnit 3 has no skip). On CI and every other host a failed probe fails the test, so no link case passes unrun there.
-     */
+    /** False on a developer's Windows machine that can't make links; see {@link SymlinkProbe#linksOrReturn}. */
     private boolean canLink() throws Exception {
-        Path dir = Files.createTempDirectory("probe");
-        String why = SymlinkProbe.probe(dir);
-        com.intellij.openapi.util.io.FileUtil.delete(dir.toFile());
-        if (why == null) return true;
-        if (SymlinkProbe.maySkip()) {
-            System.out.println("SKIPPED " + getName() + ": this Windows host can't create symbolic links: " + why);
-            return false;
-        }
-        fail("this host should create symbolic links but can't: " + why);
-        return false;
+        return SymlinkProbe.linksOrReturn(getName());
     }
 
     public void testASkillsOnlyCursorProjectResolvesToCursor() throws Exception {

@@ -38,17 +38,17 @@ import java.util.TreeSet;
 public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
 
     static final List<String> RELEASES = FixtureVersions.versionsWith("change-discovery",
-            List.of("1.3.0", "1.5.0", "1.6.0", "1.7.0", "1.13.2", "1.14.0", "2.3.0", "2.4.0", "2.4.1"));
-    static final Set<String> CASES = Set.of("mixed", "archive-hidden-only", "symlinked-change");
+            List.of("1.3.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.13.2", "1.14.0", "2.3.0", "2.4.0", "2.4.1"));
+    static final Set<String> CASES = Set.of("mixed", "archive-hidden-only", "symlinked-change", "archived-link",
+            "changes-dir-linked", "target-link-live", "target-link-broken");
     /**
-     * Cases replayed through the plugin. {@code symlinked-change} needs a symbolic link, which this test's in-memory
-     * project can't hold: the plugin keeps a linked change folder, which {@code list} and {@code validate --all} skip
-     * (recorded in docs/cli-parity.md, and checked in {@link #testTheCapturesHoldEachRule}).
+     * Cases replayed through the plugin here. The others hold symbolic links, which this test's in-memory project
+     * can't hold: {@link ChangeDiscoveryOnDiskContractTest} replays them on a real disk.
      */
     static final Set<String> REPLAYED = Set.of("mixed", "archive-hidden-only");
     static final String ARCHIVED_FLAG_SINCE = "1.14.0";
 
-    private static JsonObject cases(String release) throws IOException {
+    static JsonObject cases(String release) throws IOException {
         JsonObject capture = JsonParser.parseString(Files.readString(
                 Path.of("src/test/resources/fixtures/cli", release, "change-discovery", "cases.json"))).getAsJsonObject();
         assertEquals(release, capture.get("cliVersion").getAsString());
@@ -69,11 +69,11 @@ public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
         VfsUtil.markDirtyAndRefresh(false, true, true, myFixture.findFileInTempDir("openspec"));
     }
 
-    private static JsonObject run(JsonObject c, String name) {
+    static JsonObject run(JsonObject c, String name) {
         return c.getAsJsonObject("runs").getAsJsonObject(name);
     }
 
-    private static Set<String> names(JsonObject run, boolean archived) {
+    static Set<String> names(JsonObject run, boolean archived) {
         Set<String> out = new TreeSet<>();
         for (JsonElement e : JsonParser.parseString(run.get("stdout").getAsString()).getAsJsonObject()
                 .getAsJsonArray("changes")) {
@@ -84,7 +84,7 @@ public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
         return out;
     }
 
-    private static Set<String> validatedChanges(JsonObject run) {
+    static Set<String> validatedChanges(JsonObject run) {
         Set<String> out = new TreeSet<>();
         for (JsonElement e : JsonParser.parseString(run.get("stdout").getAsString()).getAsJsonObject()
                 .getAsJsonArray("items")) {
@@ -164,8 +164,37 @@ public class ChangeDiscoveryContractTest extends OpenSpecIntegrationTestBase {
             JsonObject linked = cases(release).getAsJsonObject("symlinked-change");
             assertEquals(release + ": list skips a linked change folder", Set.of("add-visible"), names(run(linked, "list"), false));
             assertEquals(release, Set.of("add-visible"), validatedChanges(run(linked, "validateAll")));
-            for (String named : List.of("statusLinked", "applyLinked")) {
+            for (String named : List.of("statusLinked", "applyLinked", "validateLinkedType", "showLinkedType")) {
                 assertEquals(release + ": " + named + " accepts the linked change by name", 0, run(linked, named).get("exit").getAsInt());
+            }
+            for (String named : List.of("validateLinked", "showLinked")) {
+                JsonObject r = run(linked, named);
+                assertEquals(release + ": " + named + " doesn't find it without --type", 1, r.get("exit").getAsInt());
+                assertTrue(release, (r.get("stdout").getAsString() + r.get("stderr").getAsString()).contains("Unknown item 'linked'"));
+            }
+            assertEquals(release, Set.of("add-visible"), validatedChanges(run(linked, "validateChanges")));
+            // archive takes the linked change through 1.7 (syncing, then moving the link, which then resolves to
+            // nothing) and refuses it, writing nothing, from 1.8.
+            JsonObject archivedLink = run(linked, "archiveLinked");
+            JsonObject after = linked.getAsJsonObject("after");
+            boolean refuses = com.johnnyblabs.openspec.util.CliVersion.atLeast(release, "1.8.0");
+            assertEquals(release, refuses ? 1 : 0, archivedLink.get("exit").getAsInt());
+            assertEquals(release, refuses, archivedLink.get("stderr").getAsString().contains("is a symbolic link"));
+            assertEquals(release + ": the specs written", !refuses, after.get("mainSpec").getAsString().contains("Requirement: More"));
+            assertEquals(release + ": the link moved", !refuses, !after.getAsJsonObject("archive").isEmpty());
+            assertEquals(release, Set.of("add-visible"), names(run(cases(release).getAsJsonObject("changes-dir-linked"), "list"), false));
+            for (String target : List.of("target-link-live", "target-link-broken")) {
+                JsonObject t = cases(release).getAsJsonObject(target);
+                JsonObject r = run(t, "archiveVisible");
+                String out = r.get("stdout").getAsString() + r.get("stderr").getAsString();
+                assertEquals(release + " " + target, 1, r.get("exit").getAsInt());
+                assertEquals(release + " " + target + ": specs written first only before 1.8",
+                        !refuses, t.getAsJsonObject("after").get("mainSpec").getAsString().contains("Requirement: More"));
+                assertEquals(release + " " + target, "folder",
+                        t.getAsJsonObject("after").getAsJsonObject("changes").get("add-visible").getAsString());
+                assertTrue(release + " " + target + ": " + out, target.endsWith("live") || refuses
+                        ? out.contains("already exists") : out.contains("ENOTDIR"));
+                assertTrue(release, t.getAsJsonObject("links").has("openspec/changes/archive/" + t.get("archiveName").getAsString()));
             }
         }
     }

@@ -95,10 +95,10 @@ public class GettingStartedPanel extends JPanel implements Disposable {
         // used, skip onboarding even if AI isn't configured yet
         var changesDir = OpenSpecFileUtil.getChangesDir(project);
         if (changesDir != null) {
-            for (var child : changesDir.getChildren()) {
-                if (child.isDirectory() && !"archive".equals(child.getName())) {
-                    return State.READY;
-                }
+            // An active change by the change list's own rule: a folder that is a symbolic link isn't one, as
+            // `openspec list` skips it.
+            if (project.getService(com.johnnyblabs.openspec.services.ChangeService.class).hasActiveChanges()) {
+                return State.READY;
             }
             // An archived change, not any entry: a .DS_Store or .gitkeep in the archive isn't a used project.
             if (com.johnnyblabs.openspec.services.ChangeService.hasArchivedChange(OpenSpecFileUtil.getArchiveDir(project))) {

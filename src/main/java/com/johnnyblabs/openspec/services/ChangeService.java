@@ -84,9 +84,16 @@ public final class ChangeService {
         return false;
     }
 
-    /** A change folder: a subfolder of the changes (or archive) folder other than the reserved ones. */
+    /**
+     * A change folder: a subfolder of the changes (or archive) folder other than the reserved ones, and not a symbolic
+     * link. Every release's {@code list}, {@code list --archived}, {@code validate --all} and {@code archive}'s chooser
+     * keep only entries whose {@code Dirent.isDirectory()} is true, which a link's isn't (2.4.1 {@code dist/core/list.js:114},
+     * {@code commands/workflow/shared.js:84}; 1.3.0 {@code list.js:77}). A changes folder that is itself a link is
+     * still read: only its entries are tested.
+     */
     private static boolean isChangeDir(VirtualFile child) {
-        return child.isDirectory() && !RESERVED_DIRS.contains(child.getName());
+        return child.isDirectory() && !child.is(com.intellij.openapi.vfs.VFileProperty.SYMLINK)
+                && !RESERVED_DIRS.contains(child.getName());
     }
 
     /**
@@ -187,10 +194,13 @@ public final class ChangeService {
         if (changesDir == null) return null;
         String target = rules.targetName(changeName, clock);
         VirtualFile archive = changesDir.findChild("archive");
-        // The disk too, not only the VFS cache: a folder the CLI or git just created may not be refreshed yet.
+        // The disk too, not only the VFS cache: a folder the CLI or git just created may not be refreshed yet. A link
+        // there counts whether or not it resolves: from 1.8.0 `archive` refuses any (`lstat`, 1.8.0 dist/core/archive.js
+        // :436), and before it the rename onto one fails, so the change is never moved onto a link.
         java.nio.file.Path onDisk = changesDir.getFileSystem().getNioPath(changesDir); // null for in-memory files
         boolean exists = archive != null && archive.findChild(target) != null
-                || onDisk != null && java.nio.file.Files.exists(onDisk.resolve("archive").resolve(target));
+                || onDisk != null && java.nio.file.Files.exists(onDisk.resolve("archive").resolve(target),
+                java.nio.file.LinkOption.NOFOLLOW_LINKS);
         return exists ? target : null;
     }
 

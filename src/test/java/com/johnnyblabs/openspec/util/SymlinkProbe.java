@@ -56,6 +56,23 @@ public final class SymlinkProbe {
         return isWindows() && (ci == null || ci.isBlank() || ci.equalsIgnoreCase("false"));
     }
 
+    /**
+     * For a JUnit 3 platform test, which can't skip: false on a developer's Windows machine that can't make links (the
+     * test returns early, with the reason printed); true where links work; fails the test anywhere else.
+     */
+    public static boolean linksOrReturn(String testName) throws IOException {
+        Path dir = Files.createTempDirectory("probe");
+        String why = probe(dir);
+        Files.deleteIfExists(dir);
+        if (why == null) return true;
+        if (maySkip()) {
+            System.out.println("SKIPPED " + testName + ": this Windows host can't create symbolic links: " + why);
+            return false;
+        }
+        fail("this host should create symbolic links but can't: " + why);
+        return false;
+    }
+
     /** Skips the calling test on a developer's Windows machine without link support; fails it anywhere else. */
     public static void requireLinks(Path dir) {
         String why = probe(dir);

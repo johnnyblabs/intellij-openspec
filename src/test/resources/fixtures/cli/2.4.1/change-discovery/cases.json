@@ -28,17 +28,17 @@
    "runs": {
     "list": {
      "exit": 0,
-     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \".draft\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-21T20:42:09.913Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"no-proposal\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-21T20:42:09.913Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-21T20:42:09.912Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \".draft\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:05.391Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"no-proposal\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:05.391Z\",\n      \"status\": \"in-progress\"\n    },\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:05.390Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
      "stderr": ""
     },
     "listArchived": {
      "exit": 0,
-     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"2026-01-01-archived\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-21T20:42:09.913Z\",\n      \"status\": \"in-progress\",\n      \"archived\": true\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"2026-01-01-archived\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:05.392Z\",\n      \"status\": \"in-progress\",\n      \"archived\": true\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
      "stderr": ""
     },
     "validateAll": {
      "exit": 1,
-     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    },\n    {\n      \"id\": \"no-proposal\",\n      \"type\": \"change\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"file\",\n          \"message\": \"Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \\\"#### Scenario:\\\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \\\"skip_specs: true\\\" in the change's .openspec.yaml instead. Tip: run \\\"openspec change show <change-id> --json --deltas-only\\\" to inspect parsed deltas.\"\n        }\n      ],\n      \"durationMs\": 12\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 3,\n      \"passed\": 2,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 2,\n        \"passed\": 1,\n        \"failed\": 1\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    },\n    {\n      \"id\": \"no-proposal\",\n      \"type\": \"change\",\n      \"valid\": false,\n      \"issues\": [\n        {\n          \"level\": \"ERROR\",\n          \"path\": \"file\",\n          \"message\": \"Change must have at least one delta. No deltas found. Ensure your change has a specs/ directory with capability folders (e.g. specs/http-server/spec.md) containing .md files that use delta headers (## ADDED/MODIFIED/REMOVED/RENAMED Requirements) and that each requirement includes at least one \\\"#### Scenario:\\\" block. If this change intentionally modifies no specs (pure refactor, tooling, docs), set \\\"skip_specs: true\\\" in the change's .openspec.yaml instead. Tip: run \\\"openspec change show <change-id> --json --deltas-only\\\" to inspect parsed deltas.\"\n        }\n      ],\n      \"durationMs\": 11\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 3,\n      \"passed\": 2,\n      \"failed\": 1\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 2,\n        \"passed\": 1,\n        \"failed\": 1\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
      "stderr": ""
     },
     "validateDraft": {
@@ -78,7 +78,7 @@
     },
     "archiveDraft": {
      "exit": 0,
-     "stdout": "Task status: 1/2 tasks\nWarning: 1 incomplete task(s) found. Continuing due to --yes flag.\n\nSpecs to update:\n  demo: update\nApplying changes to openspec/specs/demo/spec.md:\n  + 1 added\nTotals: + 1, ~ 0, - 0, → 0\nSpecs updated successfully.\nChange '.draft' archived as '2026-12-21-.draft'.\n",
+     "stdout": "Task status: 1/2 tasks\nWarning: 1 incomplete task(s) found. Continuing due to --yes flag.\n\nSpecs to update:\n  demo: update\nApplying changes to openspec/specs/demo/spec.md:\n  + 1 added\nTotals: + 1, ~ 0, - 0, → 0\nSpecs updated successfully.\nChange '.draft' archived as '2026-12-23-.draft'.\n",
      "stderr": ""
     }
    }
@@ -127,7 +127,7 @@
    "runs": {
     "list": {
      "exit": 0,
-     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-21T20:42:11.923Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:07.444Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
      "stderr": ""
     },
     "listArchived": {
@@ -137,7 +137,7 @@
     },
     "validateAll": {
      "exit": 0,
-     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 13\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 2,\n      \"passed\": 2,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 15\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 2,\n      \"passed\": 2,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
      "stderr": ""
     },
     "statusLinked": {
@@ -149,10 +149,216 @@
      "exit": 0,
      "stdout": "{\n  \"changeName\": \"linked\",\n  \"changeDir\": \"/fixture/demo-project/elsewhere/linked\",\n  \"schemaName\": \"spec-driven\",\n  \"contextFiles\": {\n    \"proposal\": [\n      \"/fixture/demo-project/elsewhere/linked/proposal.md\"\n    ],\n    \"specs\": [\n      \"/fixture/demo-project/elsewhere/linked/specs/demo/spec.md\"\n    ],\n    \"tasks\": [\n      \"/fixture/demo-project/elsewhere/linked/tasks.md\"\n    ]\n  },\n  \"progress\": {\n    \"total\": 2,\n    \"complete\": 1,\n    \"remaining\": 1\n  },\n  \"tasks\": [\n    {\n      \"id\": \"1\",\n      \"description\": \"one\",\n      \"done\": true,\n      \"sourcePath\": \"/fixture/demo-project/elsewhere/linked/tasks.md\",\n      \"line\": 1\n    },\n    {\n      \"id\": \"2\",\n      \"description\": \"two\",\n      \"done\": false,\n      \"sourcePath\": \"/fixture/demo-project/elsewhere/linked/tasks.md\",\n      \"line\": 2\n    }\n  ],\n  \"taskTrackingConfigured\": true,\n  \"state\": \"ready\",\n  \"missingPrerequisites\": [\n    \"design\"\n  ],\n  \"instruction\": \"Read context files, work through pending tasks, mark complete as you go.\\nPause if you hit blockers or need clarification.\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
      "stderr": ""
+    },
+    "validateLinked": {
+     "exit": 1,
+     "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"unknown_item\",\n      \"message\": \"Unknown item 'linked'. Did you mean: demo, add-visible?\"\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    "validateLinkedType": {
+     "exit": 0,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"linked\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 13\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "showLinked": {
+     "exit": 1,
+     "stdout": "{\n  \"status\": [\n    {\n      \"severity\": \"error\",\n      \"code\": \"unknown_item\",\n      \"message\": \"Unknown item 'linked'. Did you mean: demo, add-visible?\"\n    }\n  ]\n}\n",
+     "stderr": ""
+    },
+    "showLinkedType": {
+     "exit": 0,
+     "stdout": "{\n  \"id\": \"linked\",\n  \"title\": \"linked\",\n  \"deltaCount\": 1,\n  \"deltas\": [\n    {\n      \"spec\": \"demo\",\n      \"operation\": \"ADDED\",\n      \"description\": \"Add requirement: The system SHALL do more.\",\n      \"requirement\": {\n        \"name\": \"More\",\n        \"text\": \"The system SHALL do more.\",\n        \"scenarios\": [\n          {\n            \"name\": \"More\",\n            \"rawText\": \"- **WHEN** used\\n- **THEN** it does more\"\n          }\n        ]\n      },\n      \"requirements\": [\n        {\n          \"name\": \"More\",\n          \"text\": \"The system SHALL do more.\",\n          \"scenarios\": [\n            {\n              \"name\": \"More\",\n              \"rawText\": \"- **WHEN** used\\n- **THEN** it does more\"\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "validateChanges": {
+     "exit": 0,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 14\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 1,\n      \"passed\": 1,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "archiveLinked": {
+     "exit": 1,
+     "stdout": "",
+     "stderr": "✖ Error: Change 'linked' is a symbolic link. Replace it with a real directory before archiving.\n"
     }
    },
    "links": {
     "openspec/changes/linked": "../../elsewhere/linked"
+   },
+   "after": {
+    "mainSpec": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n",
+    "changes": {
+     "add-visible": "folder",
+     "linked": {
+      "link": "../../elsewhere/linked",
+      "resolves": true
+     }
+    },
+    "archive": {}
+   }
+  },
+  "archived-link": {
+   "files": {
+    "elsewhere/archived/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "elsewhere/archived/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "elsewhere/archived/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "elsewhere/archived/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/changes/add-visible/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "openspec/changes/add-visible/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "openspec/changes/add-visible/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "openspec/changes/add-visible/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n"
+   },
+   "runs": {
+    "list": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:09.028Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "listArchived": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "validateAll": {
+     "exit": 0,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 14\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 2,\n      \"passed\": 2,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    }
+   },
+   "links": {
+    "openspec/changes/archive/2026-01-01-linked": "../../../elsewhere/archived"
+   }
+  },
+  "changes-dir-linked": {
+   "files": {
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n",
+    "store/changes/add-visible/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "store/changes/add-visible/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "store/changes/add-visible/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "store/changes/add-visible/tasks.md": "- [x] one\n- [ ] two\n",
+    "store/changes/archive/2026-01-01-archived/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "store/changes/archive/2026-01-01-archived/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "store/changes/archive/2026-01-01-archived/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "store/changes/archive/2026-01-01-archived/tasks.md": "- [x] one\n- [ ] two\n"
+   },
+   "runs": {
+    "list": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:09.468Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "listArchived": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"2026-01-01-archived\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:09.469Z\",\n      \"status\": \"in-progress\",\n      \"archived\": true\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "validateAll": {
+     "exit": 0,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 17\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 4\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 2,\n      \"passed\": 2,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    }
+   },
+   "links": {
+    "openspec/changes": "../store/changes"
+   }
+  },
+  "target-link-live": {
+   "files": {
+    "elsewhere/old/notes.md": "Old.\n",
+    "openspec/changes/add-visible/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "openspec/changes/add-visible/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "openspec/changes/add-visible/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "openspec/changes/add-visible/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n"
+   },
+   "runs": {
+    "list": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:09.905Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "listArchived": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "validateAll": {
+     "exit": 0,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 15\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 2,\n      \"passed\": 2,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "archiveVisible": {
+     "exit": 1,
+     "stdout": "Task status: 1/2 tasks\nWarning: 1 incomplete task(s) found. Continuing due to --yes flag.\n",
+     "stderr": "✖ Error: Archive '2026-12-23-add-visible' already exists.\n"
+    }
+   },
+   "links": {
+    "openspec/changes/archive/2026-12-23-add-visible": "../../../elsewhere/old"
+   },
+   "archiveName": "2026-12-23-add-visible",
+   "after": {
+    "mainSpec": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n",
+    "changes": {
+     "add-visible": "folder"
+    },
+    "archive": {
+     "2026-12-23-add-visible": {
+      "link": "../../../elsewhere/old",
+      "resolves": true
+     }
+    }
+   }
+  },
+  "target-link-broken": {
+   "files": {
+    "openspec/changes/add-visible/.openspec.yaml": "schema: spec-driven\ncreated: 2026-12-10\n",
+    "openspec/changes/add-visible/proposal.md": "## Why\n\nA capture of which change folders the release finds.\n\n## What Changes\n\n- Add a requirement.\n",
+    "openspec/changes/add-visible/specs/demo/spec.md": "## ADDED Requirements\n\n### Requirement: More\nThe system SHALL do more.\n\n#### Scenario: More\n- **WHEN** used\n- **THEN** it does more\n",
+    "openspec/changes/add-visible/tasks.md": "- [x] one\n- [ ] two\n",
+    "openspec/config.yaml": "schema: spec-driven\n",
+    "openspec/specs/demo/spec.md": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n"
+   },
+   "runs": {
+    "list": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [\n    {\n      \"name\": \"add-visible\",\n      \"completedTasks\": 1,\n      \"totalTasks\": 2,\n      \"lastModified\": \"2026-12-23T17:32:10.495Z\",\n      \"status\": \"in-progress\"\n    }\n  ],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "listArchived": {
+     "exit": 0,
+     "stdout": "{\n  \"changes\": [],\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "validateAll": {
+     "exit": 0,
+     "stdout": "{\n  \"items\": [\n    {\n      \"id\": \"add-visible\",\n      \"type\": \"change\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 15\n    },\n    {\n      \"id\": \"demo\",\n      \"type\": \"spec\",\n      \"valid\": true,\n      \"issues\": [],\n      \"durationMs\": 3\n    }\n  ],\n  \"summary\": {\n    \"totals\": {\n      \"items\": 2,\n      \"passed\": 2,\n      \"failed\": 0\n    },\n    \"byType\": {\n      \"change\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      },\n      \"spec\": {\n        \"items\": 1,\n        \"passed\": 1,\n        \"failed\": 0\n      }\n    }\n  },\n  \"version\": \"1.0\",\n  \"root\": {\n    \"path\": \"/fixture/demo-project\",\n    \"source\": \"nearest\"\n  }\n}\n",
+     "stderr": ""
+    },
+    "archiveVisible": {
+     "exit": 1,
+     "stdout": "Task status: 1/2 tasks\nWarning: 1 incomplete task(s) found. Continuing due to --yes flag.\n",
+     "stderr": "✖ Error: Archive '2026-12-23-add-visible' already exists.\n"
+    }
+   },
+   "links": {
+    "openspec/changes/archive/2026-12-23-add-visible": "../../../elsewhere/missing"
+   },
+   "archiveName": "2026-12-23-add-visible",
+   "after": {
+    "mainSpec": "# demo Specification\n\n## Purpose\nDemo capability used to capture which change folders each release finds.\n\n## Requirements\n\n### Requirement: Works\nThe system SHALL work.\n\n#### Scenario: It works\n- **WHEN** used\n- **THEN** it works\n",
+    "changes": {
+     "add-visible": "folder"
+    },
+    "archive": {
+     "2026-12-23-add-visible": {
+      "link": "../../../elsewhere/missing",
+      "resolves": false
+     }
+    }
    }
   }
  }
