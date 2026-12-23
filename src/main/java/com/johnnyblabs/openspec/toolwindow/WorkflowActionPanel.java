@@ -1714,8 +1714,9 @@ public class WorkflowActionPanel extends JPanel {
                         clipboardPrompt = ApplyPromptBuilder.appendSavePathHint(prompt, changeDir, trackedNames);
                     }
                     lastPrompt = clipboardPrompt;
-                    Toolkit.getDefaultToolkit().getSystemClipboard()
-                            .setContents(new StringSelection(clipboardPrompt), null);
+                    // The platform's clipboard: works without a display, where the AWT one throws.
+                    com.intellij.openapi.ide.CopyPasteManager.getInstance()
+                            .setContents(new StringSelection(clipboardPrompt));
                     ApplicationManager.getApplication().invokeLater(() -> {
                         String toolLabel = toolName.isBlank() ? null : toolName;
                         AiToolDetectionService.ToolGuidance guidance =
@@ -1727,8 +1728,8 @@ public class WorkflowActionPanel extends JPanel {
                         showGuidancePopover(archiveIconButton,
                                 "\u2713 Implementation prompt copied", detail,
                                 () -> {
-                                    Toolkit.getDefaultToolkit().getSystemClipboard()
-                                            .setContents(new StringSelection(lastPrompt), null);
+                                    com.intellij.openapi.ide.CopyPasteManager.getInstance()
+                                            .setContents(new StringSelection(lastPrompt));
                                     OpenSpecNotifier.info(project, "Generate", "Prompt re-copied to clipboard");
                                 });
                         if (!untracked) startTaskWatcher(changeName, changeDir); // nothing to watch when nothing is tracked
