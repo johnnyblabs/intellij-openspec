@@ -122,18 +122,31 @@ public class ApplyPromptContextFilesPanelTest extends ContinueIconButtonTestBase
     public void testTheMessageNamesTheTrackedFileAndNothingWhenNothingIsTracked() throws Exception {
         replay("2.4.1", "custom-tracks-decoy-tasks");
         apply(DeliveryMode.CLIPBOARD);
-        String copied = workflowPanel.lastGuidanceDetailForTest();
+        String copied = detailOnceShown(d -> !d.isEmpty());
         assertTrue(copied, copied.contains("todo.md"));
         assertFalse(copied, copied.contains("tasks.md"));
         apply(DeliveryMode.EDITOR_TAB);
-        assertTrue(workflowPanel.lastGuidanceDetailForTest(),
-                workflowPanel.lastGuidanceDetailForTest().contains("then save todo.md when done"));
+        String opened = detailOnceShown(d -> d.startsWith("Copy the prompt"));
+        assertTrue(opened, opened.contains("then save todo.md when done"));
 
         replay("2.4.1", "no-tracks");
         String prompt = apply(DeliveryMode.CLIPBOARD);
         assertTrue(prompt, prompt.contains("This change tracks no tasks"));
         assertFalse("no save-path hint when nothing is tracked:\n" + prompt, prompt.contains("Save task progress to"));
-        String none = workflowPanel.lastGuidanceDetailForTest();
+        String none = detailOnceShown(d -> !d.startsWith("Copy the prompt")); // the editor tab's popover came before
         assertFalse(none, none.contains("tasks.md") || none.contains("watching"));
+    }
+
+    /** The popover's text: the prompt is delivered off the EDT and the popover follows in a later EDT event. */
+    private String detailOnceShown(java.util.function.Predicate<String> shown) throws InterruptedException {
+        long end = System.currentTimeMillis() + 10_000;
+        String detail = workflowPanel.lastGuidanceDetailForTest();
+        while ((detail == null || !shown.test(detail)) && System.currentTimeMillis() < end) {
+            PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+            Thread.sleep(20);
+            detail = workflowPanel.lastGuidanceDetailForTest();
+        }
+        assertNotNull("a popover was shown", detail);
+        return detail;
     }
 }
