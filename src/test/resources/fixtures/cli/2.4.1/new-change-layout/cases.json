@@ -1,0 +1,237 @@
+{
+ "cliVersion": "2.4.1",
+ "cases": {
+  "no-config": {
+   "files": {},
+   "folders": [
+    "openspec/changes"
+   ],
+   "argv": [
+    "new",
+    "change",
+    "demo"
+   ],
+   "run": {
+    "exit": 0,
+    "stdout": "Created change 'demo' at openspec/changes/demo/\nSchema: spec-driven\nNext: openspec status --change demo\n",
+    "stderr": "- Creating change 'demo' with schema 'spec-driven'...\n"
+   },
+   "after": {
+    "files": {
+     "openspec/changes/demo/.openspec.yaml": "created:\nschema:\n",
+     "openspec/config.yaml": "schema: spec-driven\n"
+    },
+    "folders": [
+     "openspec/changes",
+     "openspec/changes/archive",
+     "openspec/changes/demo",
+     "openspec/specs"
+    ]
+   }
+  },
+  "no-config-schema": {
+   "files": {},
+   "folders": [
+    "openspec/changes"
+   ],
+   "argv": [
+    "new",
+    "change",
+    "demo",
+    "--schema",
+    "alt"
+   ],
+   "run": {
+    "exit": 0,
+    "stdout": "Created change 'demo' at openspec/changes/demo/\nSchema: alt\nNext: openspec status --change demo\n",
+    "stderr": "- Creating change 'demo' with schema 'alt'...\n"
+   },
+   "after": {
+    "files": {
+     "openspec/changes/demo/.openspec.yaml": "created:\nschema:\n",
+     "openspec/config.yaml": "schema: spec-driven\n"
+    },
+    "folders": [
+     "openspec/changes",
+     "openspec/changes/archive",
+     "openspec/changes/demo",
+     "openspec/schemas",
+     "openspec/specs"
+    ]
+   },
+   "projectSchema": "alt"
+  },
+  "config-yml": {
+   "files": {
+    "openspec/config.yml": "schema: spec-driven\n"
+   },
+   "folders": [
+    "openspec/changes"
+   ],
+   "argv": [
+    "new",
+    "change",
+    "demo"
+   ],
+   "run": {
+    "exit": 0,
+    "stdout": "Created change 'demo' at openspec/changes/demo/\nSchema: spec-driven\nNext: openspec status --change demo\n",
+    "stderr": "- Creating change 'demo' with schema 'spec-driven'...\n"
+   },
+   "after": {
+    "files": {
+     "openspec/changes/demo/.openspec.yaml": "created:\nschema:\n",
+     "openspec/config.yml": "schema: spec-driven\n"
+    },
+    "folders": [
+     "openspec/changes",
+     "openspec/changes/archive",
+     "openspec/changes/demo",
+     "openspec/specs"
+    ]
+   }
+  },
+  "config-only": {
+   "files": {
+    "openspec/config.yaml": "schema: spec-driven\n"
+   },
+   "folders": [],
+   "argv": [
+    "new",
+    "change",
+    "demo"
+   ],
+   "run": {
+    "exit": 0,
+    "stdout": "Created change 'demo' at openspec/changes/demo/\nSchema: spec-driven\nNext: openspec status --change demo\n",
+    "stderr": "- Creating change 'demo' with schema 'spec-driven'...\n"
+   },
+   "after": {
+    "files": {
+     "openspec/changes/demo/.openspec.yaml": "created:\nschema:\n",
+     "openspec/config.yaml": "schema: spec-driven\n"
+    },
+    "folders": [
+     "openspec/changes",
+     "openspec/changes/archive",
+     "openspec/changes/demo",
+     "openspec/specs"
+    ]
+   }
+  },
+  "exists": {
+   "files": {
+    "openspec/changes/demo/proposal.md": "## Why\n\nAlready here.\n"
+   },
+   "folders": [],
+   "argv": [
+    "new",
+    "change",
+    "demo"
+   ],
+   "run": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "- Creating change 'demo' with schema 'spec-driven'...\n✖ Error: Change 'demo' already exists at /fixture/demo-project/openspec/changes/demo\n"
+   },
+   "after": {
+    "files": {
+     "openspec/changes/demo/proposal.md": "## Why\n\nAlready here.\n"
+    },
+    "folders": [
+     "openspec/changes",
+     "openspec/changes/demo"
+    ]
+   }
+  },
+  "refused-name": {
+   "files": {},
+   "folders": [
+    "openspec/changes"
+   ],
+   "argv": [
+    "new",
+    "change",
+    "Bad_Name"
+   ],
+   "run": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "✖ Error: Change name must be lowercase (use kebab-case)\n"
+   },
+   "after": {
+    "files": {},
+    "folders": [
+     "openspec/changes"
+    ]
+   }
+  },
+  "store": {
+   "files": {
+    "openspec/config.yaml": "store: demo\n"
+   },
+   "folders": [],
+   "argv": [
+    "new",
+    "change",
+    "demo"
+   ],
+   "run": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "✖ Error: Declared in /fixture/demo-project/openspec/config.yaml: Store 'demo' does not have a healthy OpenSpec root at /fixture/store: Missing openspec/config.yaml or openspec/config.yml. Run openspec store doctor demo to inspect it.\nFix: Run openspec store doctor demo to inspect it.\n"
+   },
+   "after": {
+    "files": {
+     "openspec/config.yaml": "store: demo\n"
+    },
+    "folders": [
+     "store/openspec/changes"
+    ]
+   },
+   "storeBefore": {
+    "files": {},
+    "folders": [
+     "store/openspec/changes"
+    ]
+   }
+  },
+  "store-config": {
+   "files": {
+    "openspec/config.yaml": "store: demo\n"
+   },
+   "folders": [],
+   "argv": [
+    "new",
+    "change",
+    "demo"
+   ],
+   "run": {
+    "exit": 0,
+    "stdout": "Created change 'demo' at /fixture/store/openspec/changes/demo/\nSchema: spec-driven\nNext: openspec status --change demo --store demo\n",
+    "stderr": "Using OpenSpec root: demo (/fixture/store)\n- Creating change 'demo' with schema 'spec-driven'...\n"
+   },
+   "after": {
+    "files": {
+     "openspec/config.yaml": "store: demo\n",
+     "store/openspec/changes/demo/.openspec.yaml": "created:\nschema:\n",
+     "store/openspec/config.yaml": "schema: spec-driven\n"
+    },
+    "folders": [
+     "store/openspec/changes",
+     "store/openspec/changes/archive",
+     "store/openspec/changes/demo",
+     "store/openspec/specs"
+    ]
+   },
+   "storeBefore": {
+    "files": {
+     "store/openspec/config.yaml": "schema: spec-driven\n"
+    },
+    "folders": [
+     "store/openspec/changes"
+    ]
+   }
+  }
+ }
+}

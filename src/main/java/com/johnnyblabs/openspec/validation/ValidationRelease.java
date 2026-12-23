@@ -27,6 +27,12 @@ public final class ValidationRelease {
      * {@code getActiveChangeIds} skipped one; from it, {@code getAvailableChanges} takes every folder.
      */
     public static final String CHANGES_WITHOUT_PROPOSAL = "1.6.0";
+    /**
+     * From here {@code new change} completes the root it writes to: {@code specs/}, {@code changes/archive/}, and a
+     * {@code config.yaml} naming the root's default schema when there is no config ({@code change-utils.js}
+     * {@code createChange}, 1.5.0 lines 118-127).
+     */
+    public static final String NEW_CHANGE_COMPLETES_ROOT = "1.5.0";
     /** {@code skip_specs} in a change's metadata, honored from here (with its conflict and metadata errors). */
     public static final String SKIP_SPECS = "1.7.0";
     /** A main spec's placeholder Purpose is reported from here. */

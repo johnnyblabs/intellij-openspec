@@ -69,33 +69,78 @@ public final class ScaffoldingService {
      * schema: <name>} and read back the same ({@link com.johnnyblabs.openspec.util.ConfigYaml#writableSchema}: blank,
      * space-padded, {@code yes}, {@code a: b}), which names no listed schema, is refused. A name the CLI's check refuses
      * ({@link com.johnnyblabs.openspec.util.ChangeNames}, for the followed release) is refused in its words, never
-     * rewritten. Unlike the CLI, it doesn't write {@code openspec/config.yaml} when the project has none.
+     * rewritten, and so is a name a change already has. From 1.5.0 it then completes the resolved root as {@code
+     * createChange} does: {@code specs/}, {@code changes/archive/}, and {@code config.yaml} as {@code schema:
+     * spec-driven} (the root's default, never the change's schema) when neither {@code config.yaml} nor {@code
+     * config.yml} exists. Every check runs before the first write, and every write is one undoable command.
      */
     public VirtualFile createEmptyChange(String changeName, @Nullable String schema) throws IOException {
         // The name as given, refused as the CLI refuses it, before anything is written: never rewritten.
         String problem = com.johnnyblabs.openspec.util.ChangeNames.problem(changeName,
                 com.johnnyblabs.openspec.validation.ValidationRelease.followed(project));
         if (problem != null) throw new IOException(problem);
-        VirtualFile changesDir = OpenSpecFileUtil.getChangesDir(project);
-        if (changesDir == null) {
-            VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
-            if (root == null) throw new IOException("OpenSpec root not found");
-            changesDir = WriteAction.compute(() -> root.createChildDirectory(this, "changes"));
-        }
+        VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
+        if (root == null) throw new IOException("OpenSpec root not found");
+        refreshListings(root);
+        boolean completesRoot = com.johnnyblabs.openspec.validation.ValidationRelease.has(
+                com.johnnyblabs.openspec.validation.ValidationRelease.followed(project),
+                com.johnnyblabs.openspec.validation.ValidationRelease.NEW_CHANGE_COMPLETES_ROOT);
         String effective = schema != null && !schema.isBlank() ? schema : configSchema();
         if (!com.johnnyblabs.openspec.util.ConfigYaml.writableSchema(effective)) {
             throw new IOException("The schema '" + effective + "' the config names can't be a schema here: it is blank,"
                     + " has spaces around it, or would read back as something else. Fix the schema: line in the config.");
         }
-        VirtualFile finalChangesDir = changesDir;
-        // A user action creates it, so it's one undoable command with a name.
+        // After the name and schema checks, as createChange refuses it, and before any write. A file or dangling link at
+        // the name is refused here too; the CLI refuses it with mkdir's own error.
+        VirtualFile existingChanges = root.findChild("changes");
+        if (existingChanges != null && existingChanges.findChild(changeName) != null) {
+            throw new IOException("Change '" + changeName + "' already exists at " + existingChanges.getPath() + "/" + changeName);
+        }
+        // A file where a folder goes fails the CLI's mkdir too; here it fails before anything is written.
+        for (VirtualFile folder : new VirtualFile[]{existingChanges, root.findChild("specs"),
+                existingChanges == null ? null : existingChanges.findChild("archive")}) {
+            if (folder != null && !folder.isDirectory()) {
+                throw new IOException(folder.getPath() + " is a file, not a folder: OpenSpec needs a folder there.");
+            }
+        }
+        // A user action creates it, so it's one undoable command with a name: the change first, then the root's layout.
         return com.intellij.openapi.command.WriteCommandAction.writeCommandAction(project)
                 .withName("Create Change " + changeName)
                 .compute(() -> {
-                    VirtualFile changeDir = finalChangesDir.createChildDirectory(this, changeName);
+                    VirtualFile changesDir = childDirectory(root, "changes");
+                    VirtualFile changeDir = changesDir.createChildDirectory(this, changeName);
                     writeFile(changeDir, ".openspec.yaml", TemplateProvider.openspecYamlTemplate(effective));
+                    if (completesRoot) {
+                        childDirectory(root, "specs");
+                        childDirectory(changesDir, "archive");
+                        if (root.findChild("config.yaml") == null && root.findChild("config.yml") == null) {
+                            writeFile(root, "config.yaml", "schema: "
+                                    + com.johnnyblabs.openspec.util.ConfigYaml.DEFAULT_SCHEMA + "\n");
+                        }
+                    }
                     return changeDir;
                 });
+    }
+
+    /**
+     * Reloads what the root and its {@code changes/} hold from the disk, so the checks see a change or config written
+     * outside the IDE: the create calls would otherwise write over a file the cache doesn't know of. Behind a short
+     * cancellable progress, off the UI thread. A root outside the local file system (test fixtures) has no disk.
+     */
+    private void refreshListings(VirtualFile root) throws IOException {
+        if (!root.isInLocalFileSystem()) return;
+        boolean read = ProgressManager.getInstance().runProcessWithProgressSynchronously(() -> {
+            com.intellij.openapi.vfs.VfsUtil.markDirtyAndRefresh(false, false, true, root);
+            VirtualFile changes = root.findChild("changes");
+            if (changes != null) com.intellij.openapi.vfs.VfsUtil.markDirtyAndRefresh(false, false, true, changes);
+        }, "Reading the OpenSpec folder", true, project);
+        if (!read) throw new IOException("Cancelled before anything was created.");
+    }
+
+    /** {@code parent}'s child folder {@code name}, created when it's missing. Call in a write action. */
+    private VirtualFile childDirectory(VirtualFile parent, String name) throws IOException {
+        VirtualFile child = parent.findChild(name);
+        return child != null ? child : parent.createChildDirectory(this, name);
     }
 
     public VirtualFile createDeltaSpec(VirtualFile changeDir, String domain) throws IOException {

@@ -250,6 +250,120 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
         assertFalse(Files.exists(base.resolve("openspec/changes")));
     }
 
+    /**
+     * From 1.6.0 a followed store with its config but no {@code specs/} or {@code changes/archive/} is healthy, and
+     * {@code new change} completes it there: the {@code store-config} case of {@code new-change-layout}, replayed on
+     * the target release. The project's own openspec/ keeps only its pointer.
+     */
+    public void testANewChangeWithoutTheCliCompletesTheStore() throws Exception {
+        String release = com.johnnyblabs.openspec.validation.ValidationRelease.followed(getProject());
+        com.google.gson.JsonObject captured = com.google.gson.JsonParser.parseString(Files.readString(
+                        com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve(release)
+                                .resolve("new-change-layout/cases.json")))
+                .getAsJsonObject().getAsJsonObject("cases").getAsJsonObject("store-config");
+        assertEquals("the target creates the change in the store", 0,
+                captured.getAsJsonObject("run").get("exit").getAsInt());
+        Path store = store("demo", "demo");
+        deleteTree(store.resolve("openspec/specs"));
+        deleteTree(store.resolve("openspec/changes/archive"));
+        pointAt("demo");
+        resolveOffEdt();
+
+        getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
+                .createEmptyChange("demo", null);
+
+        java.util.Set<String> folders = new java.util.TreeSet<>();
+        java.util.Map<String, String> files = new java.util.TreeMap<>();
+        for (Path tree : List.of(base.resolve("openspec"), store.resolve("openspec"))) {
+            String prefix = tree.startsWith(store) ? "store/openspec/" : "openspec/";
+            try (var paths = Files.walk(tree)) {
+                for (Path p : (Iterable<Path>) paths.skip(1)::iterator) {
+                    String rel = prefix + tree.relativize(p).toString().replace('\\', '/');
+                    if (Files.isDirectory(p)) folders.add(rel);
+                    else if (!p.getFileName().toString().equals(".openspec.yaml")) files.put(rel, Files.readString(p));
+                }
+            }
+        }
+        java.util.Set<String> expectedFolders = new java.util.TreeSet<>();
+        captured.getAsJsonObject("after").getAsJsonArray("folders").forEach(e -> expectedFolders.add(e.getAsString()));
+        java.util.Map<String, String> expectedFiles = new java.util.TreeMap<>();
+        captured.getAsJsonObject("after").getAsJsonObject("files").entrySet().stream()
+                .filter(e -> !e.getKey().endsWith(".openspec.yaml"))
+                .forEach(e -> expectedFiles.put(e.getKey(), e.getValue().getAsString()));
+        assertEquals("the store completed, the project untouched", expectedFolders, folders);
+        assertEquals(expectedFiles, files);
+        assertTrue(Files.exists(store.resolve("openspec/changes/demo/.openspec.yaml")));
+    }
+
+    /**
+     * A change written to the store outside the IDE, which the file cache hasn't seen, is refused as existing, as the
+     * CLI refuses it, and nothing is written over it.
+     */
+    public void testAChangeTheCacheHasntSeenIsRefusedNotOverwritten() throws Exception {
+        Path store = store("demo", "demo");
+        pointAt("demo");
+        resolveOffEdt();
+        VirtualFile cached = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(store.resolve("openspec/changes"));
+        assertNotNull(cached);
+        // Its listing is loaded now, so a folder added on disk afterwards is unknown to the cache until a refresh.
+        assertNull(cached.findChild("demo"));
+        Files.createDirectories(store.resolve("openspec/changes/demo"));
+        Files.writeString(store.resolve("openspec/changes/demo/.openspec.yaml"), "schema: mine\n");
+
+        try {
+            getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
+                    .createEmptyChange("demo", null);
+            fail("written over an existing change");
+        } catch (java.io.IOException expected) {
+            assertTrue(expected.getMessage(), expected.getMessage().startsWith("Change 'demo' already exists at "));
+        }
+        assertEquals("schema: mine\n", Files.readString(store.resolve("openspec/changes/demo/.openspec.yaml")));
+    }
+
+    /**
+     * A followed store with no config is unhealthy, so nothing resolves and nothing is written: the {@code store} case
+     * of {@code new-change-layout}, which the CLI refuses on every release it's captured for.
+     */
+    public void testANewChangeIsRefusedForAStoreWithNoConfig() throws Exception {
+        String release = com.johnnyblabs.openspec.validation.ValidationRelease.followed(getProject());
+        com.google.gson.JsonObject captured = com.google.gson.JsonParser.parseString(Files.readString(
+                        com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve(release)
+                                .resolve("new-change-layout/cases.json")))
+                .getAsJsonObject().getAsJsonObject("cases").getAsJsonObject("store");
+        assertEquals("the target refuses it", 1, captured.getAsJsonObject("run").get("exit").getAsInt());
+        Path store = store("demo", "demo");
+        deleteTree(store.resolve("openspec/specs"));
+        deleteTree(store.resolve("openspec/changes/archive"));
+        Files.delete(store.resolve("openspec/config.yaml"));
+        pointAt("demo");
+        resolveOffEdt();
+
+        try {
+            getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
+                    .createEmptyChange("demo", null);
+            fail("created in an unhealthy store");
+        } catch (java.io.IOException expected) {
+            // refused
+        }
+        java.util.Set<String> folders = new java.util.TreeSet<>();
+        for (Path tree : List.of(base.resolve("openspec"), store.resolve("openspec"))) {
+            try (var paths = Files.walk(tree)) {
+                paths.skip(1).forEach(p -> folders.add((tree.startsWith(store) ? "store/openspec/" : "openspec/")
+                        + tree.relativize(p).toString().replace('\\', '/')));
+            }
+        }
+        java.util.Set<String> expected = new java.util.TreeSet<>();
+        captured.getAsJsonObject("after").getAsJsonArray("folders").forEach(e -> expected.add(e.getAsString()));
+        expected.addAll(captured.getAsJsonObject("after").getAsJsonObject("files").keySet());
+        assertEquals("both trees as they were", expected, folders);
+    }
+
+    private static void deleteTree(Path dir) throws java.io.IOException {
+        try (var paths = Files.walk(dir)) {
+            for (Path p : paths.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(p);
+        }
+    }
+
     public void testInitWritesTheProjectsOwnOpenspecEvenWithADefaultStore() throws Exception {
         store("demo", "demo");
         Files.createDirectories(machine.resolve("config/openspec"));

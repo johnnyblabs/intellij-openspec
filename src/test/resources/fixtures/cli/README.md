@@ -1240,6 +1240,14 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 - `add-invalid-lifecycle`: `preset add team <collection>` (text only; it has no `--json`) refuses a preset whose lifecycle block is invalid, exit 1, and `config-after.yaml` shows the config unchanged.
 - On 2.3.0, `presets:` is ignored (`lifecycle actions` has no `presets`), `preset` is an unknown command, the reads list the project's actions only, and `instructions create --schema` is refused (`change_error`, "Missing required option --change"): 2.3.0 reads `create` as the create surface only with neither `--change` nor `--schema` (`dist/cli/index.js:745`), while 2.4.0 needs only no `--change`.
 
+### `<version>/new-change-layout/`: what `new change` leaves in an incomplete project (1.3.0 to 2.4.1)
+
+`scripts/capture-new-change-layout.py` on 1.3.0, 1.4.1, 1.5.0, 1.6.0, 2.0.0 and 2.4.1, one `cases.json` each: per case the starting `files` and `folders`, the `argv`, the `run` (exit, stdout, stderr), and the tree `after` it under `openspec/` (a copied project schema's files left out; a change's `.openspec.yaml` reduced to its keys, since `created` is a date). Store cases put the store's tree under `store/`.
+
+- `no-config`, `no-config-schema` (with `--schema alt`, a project schema), `config-yml`, `config-only`: before 1.5.0 only the change is written; from 1.5.0 `specs/` and `changes/archive/` too, and `config.yaml` as `schema: spec-driven` when there's no config, even with `--schema alt`.
+- `exists` and `refused-name`: refused on every release, the tree unchanged.
+- `store` (from 1.5.0; the store has no config, `specs/` or `changes/archive/`): refused as unhealthy on every release. `store-config` (the store keeps its config): refused on 1.5.0, which needs the folders too; from 1.6.0 the change is created in the store and the store completed, the project's pointer config left as it was.
+
 ### `<version>/new-change-schema/`: the schema `new change` gives a change with no `--schema` (1.3.0 to 2.4.1)
 
 `scripts/capture-new-change-schema.py` on 1.3.0, 1.4.1, 1.5.0, 1.8.0, 1.9.0, 1.13.0, 2.0.0, 2.2.0, 2.3.0, 2.4.0 and 2.4.1, one `scenarios.json` each. Every layout is a project with a `changes/` folder and three project schemas, `alpha-flow`, `beta-flow` and `zeta-flow` (copies of spec-driven), under one of 27 config forms:
