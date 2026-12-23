@@ -236,6 +236,14 @@ public final class TaskFiles {
         return null;
     }
 
+    /**
+     * The files a schema's {@code generates} names under {@code changeDir}, as {@link #applySide} reads them: an
+     * existing file, or every file a glob matches ({@code **}{@code /} is zero or more folders), sorted.
+     */
+    public static List<Path> matching(Path changeDir, String generates) {
+        return outputs(changeDir, generates);
+    }
+
     /** {@code resolveArtifactOutputs}: an existing file, or every file the glob matches under the change. */
     private static List<Path> outputs(Path changeDir, String generates) {
         if (!isGlob(generates)) {

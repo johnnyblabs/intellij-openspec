@@ -92,9 +92,10 @@ public final class TaskProgress {
      * as the plugin's own reading gives none.
      */
     public record ApplyCounts(int complete, int total, boolean trackingConfigured, List<String> unreadable,
-                              @Nullable String instruction, com.johnnyblabs.openspec.util.@Nullable ApplyInputs inputs) {
+                              @Nullable String instruction, com.johnnyblabs.openspec.util.@Nullable ApplyInputs inputs,
+                              com.johnnyblabs.openspec.util.@Nullable ApplyContext context) {
         public ApplyCounts(int complete, int total, boolean trackingConfigured, List<String> unreadable) {
-            this(complete, total, trackingConfigured, unreadable, null, null);
+            this(complete, total, trackingConfigured, unreadable, null, null, null);
         }
     }
 
@@ -110,7 +111,8 @@ public final class TaskProgress {
                 if (state == null) return null;
                 return new ApplyCounts(state.complete(), state.total(), !Boolean.FALSE.equals(state.taskTrackingConfigured()),
                         state.unavailableTrackingFiles(), state.instruction(),
-                        com.johnnyblabs.openspec.util.ApplyInputs.read(run));
+                        com.johnnyblabs.openspec.util.ApplyInputs.read(run),
+                        com.johnnyblabs.openspec.util.ApplyContext.read(run));
             } catch (CliRunner.CliException e) {
                 return null;
             }
@@ -130,6 +132,40 @@ public final class TaskProgress {
         if (files == null) return new ApplyCounts(0, 0, false, List.of());
         int[] c = TaskFiles.count(files);
         return c == null ? null : new ApplyCounts(c[0], c[1], true, List.of());
+    }
+
+    /**
+     * The answer's context with the files its tasks are marked in: the tasks' {@code sourcePath} (1.14.0+); before
+     * that, the files the schema's {@code apply.tracks} names, read at the detected release, which the workflow calls
+     * "the tasks file". None when the CLI reports no tracking, or the schema configures none. Only Apply's prompt
+     * needs them, so only it resolves them (reading the schema from disk, off the EDT).
+     */
+    public static com.johnnyblabs.openspec.util.@Nullable ApplyContext withTrackedFiles(
+            Project project, String changeDir, com.johnnyblabs.openspec.util.@Nullable ApplyContext context) {
+        if (context == null || !context.taskSources().isEmpty() || Boolean.FALSE.equals(context.trackingConfigured())) {
+            return context;
+        }
+        return withTrackedFiles(context, Path.of(changeDir), openspecDir(project),
+                TaskFiles.Reading.detected(project.getService(CliDetectionService.class)));
+    }
+
+    /** {@link #withTrackedFiles(Project, String, com.johnnyblabs.openspec.util.ApplyContext)} at {@code reading}. */
+    public static com.johnnyblabs.openspec.util.ApplyContext withTrackedFiles(
+            com.johnnyblabs.openspec.util.ApplyContext context, Path changeDir, @Nullable Path openspec,
+            TaskFiles.Reading reading) {
+        if (!context.taskSources().isEmpty() || Boolean.FALSE.equals(context.trackingConfigured()) || openspec == null) {
+            return context;
+        }
+        try {
+            // The answer's own change folder, so the files take the path form its context files have.
+            Path dir = context.changeDir() != null ? Path.of(context.changeDir()) : changeDir;
+            TaskFiles.ApplySide side = TaskFiles.applySide(dir, openspec, reading);
+            if (!side.answered()) return context;
+            return side.files() == null ? context.withNoTracking()
+                    : context.withTrackedFiles(side.files().stream().map(Path::toString).toList());
+        } catch (RuntimeException e) {
+            return context;
+        }
     }
 
     private static @Nullable Path openspecDir(Project project) {

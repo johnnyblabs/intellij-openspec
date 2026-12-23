@@ -1615,17 +1615,6 @@ public class WorkflowActionPanel extends JPanel {
         });
     }
 
-    /**
-     * The CLI's apply inputs for the change, read when Apply runs, as the agent's apply workflow reads them: an answer
-     * read earlier may predate an edit to the config or a linked preset. Null with no CLI or no readable answer. Off
-     * the EDT.
-     */
-    private com.johnnyblabs.openspec.util.@Nullable ApplyInputs applyInputs(String changeName, String changeDir) {
-        com.johnnyblabs.openspec.services.TaskProgress.ApplyCounts c =
-                com.johnnyblabs.openspec.services.TaskProgress.applyCounts(project, changeName, changeDir);
-        return c == null ? null : c.inputs();
-    }
-
     /** {@code [complete, total]} as {@code instructions apply} counts them, or null when there's no count. Off the EDT. */
     private int[] applyCounts(String changeName, String changeDir) {
         com.johnnyblabs.openspec.services.TaskProgress.ApplyCounts c =
@@ -1694,9 +1683,22 @@ public class WorkflowActionPanel extends JPanel {
                 }
             }
             String shortHandoff = selectedHandoff;
+            // The full prompt reads the CLI's apply answer once, when Apply runs: its inputs, context files and the
+            // files its tasks are marked in.
+            com.johnnyblabs.openspec.services.TaskProgress.ApplyCounts answer = shortHandoff != null ? null
+                    : com.johnnyblabs.openspec.services.TaskProgress.applyCounts(project, changeName, changeDir);
+            com.johnnyblabs.openspec.util.ApplyContext applyContext = answer == null ? null
+                    : com.johnnyblabs.openspec.services.TaskProgress.withTrackedFiles(project, changeDir, answer.context());
             String prompt = shortHandoff != null ? shortHandoff
-                    : ApplyPromptBuilder.build(changeName, changeDir, applyInputs(changeName, changeDir),
-                            com.johnnyblabs.openspec.services.TaskProgress.cliDetected(project));
+                    : ApplyPromptBuilder.build(changeName, changeDir, answer == null ? null : answer.inputs(),
+                            com.johnnyblabs.openspec.services.TaskProgress.cliDetected(project), applyContext);
+            // A handoff's agent marks the file the CLI tracks; the panel names the one its watcher follows.
+            List<String> trackedNames = shortHandoff != null ? List.of(trackedTaskFile(changeDir))
+                    : ApplyPromptBuilder.trackedNames(applyContext, changeDir);
+            String trackedText = trackedNames.isEmpty() ? null : ApplyPromptBuilder.joinedNames(trackedNames);
+            // The watcher follows one file: the first tracked one.
+            String watchedText = trackedNames.isEmpty() ? null : trackedNames.getFirst();
+            boolean untracked = applyContext != null && Boolean.FALSE.equals(applyContext.trackingConfigured());
             // The plugin's own prompt carries no lifecycle actions; the agent's apply workflow does. Say so when the
             // project configures apply actions (or its lifecycle config is invalid).
             String lifecycleLine = com.johnnyblabs.openspec.dialogs.LifecycleNotice.applyGuidanceLine(
@@ -1709,7 +1711,7 @@ public class WorkflowActionPanel extends JPanel {
                 case CLIPBOARD -> {
                     String clipboardPrompt = prompt;
                     if (shortHandoff == null && !toolName.isBlank() && AiToolDetectionService.isCliTool(toolName)) {
-                        clipboardPrompt = ApplyPromptBuilder.appendSavePathHint(prompt, changeDir);
+                        clipboardPrompt = ApplyPromptBuilder.appendSavePathHint(prompt, changeDir, trackedNames);
                     }
                     lastPrompt = clipboardPrompt;
                     Toolkit.getDefaultToolkit().getSystemClipboard()
@@ -1718,9 +1720,10 @@ public class WorkflowActionPanel extends JPanel {
                         String toolLabel = toolName.isBlank() ? null : toolName;
                         AiToolDetectionService.ToolGuidance guidance =
                                 AiToolDetectionService.getToolGuidance(toolLabel != null ? toolLabel : "your AI tool");
-                        String detail = withLine(guidance.canAutoSave()
-                                ? guidance.pasteAction() + " \u2014 watching tasks.md for progress..."
-                                : guidance.pasteAction() + ". Save tasks.md when done.", lifecycleLine);
+                        String detail = withLine(trackedText == null ? guidance.pasteAction() + "."
+                                : guidance.canAutoSave()
+                                ? guidance.pasteAction() + " \u2014 watching " + watchedText + " for progress..."
+                                : guidance.pasteAction() + ". Save " + trackedText + " when done.", lifecycleLine);
                         showGuidancePopover(archiveIconButton,
                                 "\u2713 Implementation prompt copied", detail,
                                 () -> {
@@ -1728,7 +1731,7 @@ public class WorkflowActionPanel extends JPanel {
                                             .setContents(new StringSelection(lastPrompt), null);
                                     OpenSpecNotifier.info(project, "Generate", "Prompt re-copied to clipboard");
                                 });
-                        startTaskWatcher(changeName, changeDir);
+                        if (!untracked) startTaskWatcher(changeName, changeDir); // nothing to watch when nothing is tracked
                     });
                 }
                 case EDITOR_TAB -> ApplicationManager.getApplication().invokeLater(() -> {
@@ -1739,9 +1742,10 @@ public class WorkflowActionPanel extends JPanel {
                     new OpenFileDescriptor(project, scratch).navigate(true);
                     showGuidancePopover(archiveIconButton,
                             "\u2713 Opened in editor tab",
-                            withLine("Copy the prompt to your AI tool, then save tasks.md when done.", lifecycleLine),
+                            withLine(trackedText == null ? "Copy the prompt to your AI tool."
+                                    : "Copy the prompt to your AI tool, then save " + trackedText + " when done.", lifecycleLine),
                             null);
-                    startTaskWatcher(changeName, changeDir);
+                    if (!untracked) startTaskWatcher(changeName, changeDir); // nothing to watch when nothing is tracked
                 });
                 case DIRECT_API -> {
                     // Like Revise and Explore: the agent does the work, so the handoff is copied for the user to paste.
@@ -2917,11 +2921,20 @@ public class WorkflowActionPanel extends JPanel {
         return lastGuidanceLinks;
     }
 
+    /** The text of the last popover shown, for tests. */
+    private String lastGuidanceDetail = "";
+
+    @org.jetbrains.annotations.TestOnly
+    String lastGuidanceDetailForTest() {
+        return lastGuidanceDetail;
+    }
+
     private void showGuidancePopover(Component anchor, String title, String detail, Runnable copyAction,
                                      List<GuidanceLink> extraLinks) {
         dismissActivePopup();
 
         lastGuidanceLinks = List.copyOf(extraLinks);
+        lastGuidanceDetail = detail;
         JPanel content = guidanceContent(title, detail, copyAction, extraLinks);
 
         activeGuidancePopup = JBPopupFactory.getInstance()

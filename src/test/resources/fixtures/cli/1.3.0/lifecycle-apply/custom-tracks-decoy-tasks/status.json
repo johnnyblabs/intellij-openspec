@@ -1,0 +1,15 @@
+{
+  "changeName": "demo",
+  "schemaName": "todo-tracked",
+  "isComplete": true,
+  "applyRequires": [
+    "proposal"
+  ],
+  "artifacts": [
+    {
+      "id": "proposal",
+      "outputPath": "proposal.md",
+      "status": "done"
+    }
+  ]
+}

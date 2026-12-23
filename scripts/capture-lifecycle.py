@@ -324,6 +324,14 @@ APPLY_CASES = {
     "tracks-glob-all-done": ("glob-tracked", GLOB_TRACKED,
                              {"proposal.md": PROPOSAL, "todo/a.md": "- [x] a\n", "todo/b.md": "- [x] b\n"}),
     "no-tracks": ("untracked", UNTRACKED, {"proposal.md": PROPOSAL}),
+    # Every spec-driven artifact, two capabilities and a stray file: the order and extent of contextFiles.
+    "full-spec-driven": ("spec-driven", None,
+                         {**SPEC_DRIVEN_FILES, "design.md": "## Context\nDemo design.\n", "specs/cap-b/spec.md": DELTA,
+                          "tasks.md": "## 1. Work\n\n- [x] 1.1 One\n- [ ] 1.2 Two\n", "notes.md": "Stray notes.\n"}),
+    # A tracked todo.md beside a stray tasks.md the schema doesn't track.
+    "custom-tracks-decoy-tasks": ("todo-tracked", TODO_TRACKED,
+                                  {"proposal.md": PROPOSAL, "todo.md": "- [x] a\n- [ ] b\n",
+                                   "tasks.md": "- [ ] decoy\n"}),
     # A custom artifact named `create`: with --change, `instructions create` is an artifact read, not the create surface.
     "custom-create-artifact": ("create-artifact", CREATE_ARTIFACT,
                                {"proposal.md": PROPOSAL, "create.md": "- [ ] a\n"}),
