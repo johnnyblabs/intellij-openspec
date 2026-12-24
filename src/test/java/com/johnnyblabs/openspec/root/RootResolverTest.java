@@ -41,6 +41,20 @@ class RootResolverTest {
         assertEquals("unhealthy_store_root", resolve("app", "2.1.1").problem().code());
     }
 
+    /** An unreadable release is never stricter than the CLI: a store with only a config is healthy, as from 1.6.0. */
+    @Test
+    void anUnknownReleaseJudgesStoreHealthByTheNewestRule() throws IOException {
+        Path store = Files.createDirectories(w.resolve("bare/openspec"));
+        Files.writeString(store.resolve("config.yaml"), "schema: spec-driven\n");
+        assertNull(RootResolver.healthProblem(w.resolve("bare"), null));
+        assertNull(RootResolver.healthFailure(w.resolve("bare"), null));
+        assertEquals("Missing openspec/specs/. Missing openspec/changes/. Missing openspec/changes/archive/.",
+                RootResolver.healthProblem(w.resolve("bare"), "1.5.0"));
+        Files.writeString(store.resolve("changes"), "x");
+        assertNull(RootResolver.healthFailure(w.resolve("bare"), null), "no ENOTDIR from 1.6.0");
+        assertNotNull(RootResolver.healthFailure(w.resolve("bare"), "1.5.0"));
+    }
+
     @Test
     void aStoreReachedThroughASymlinkResolvesToItsRealPath() throws IOException {
         Path store = store("demo");

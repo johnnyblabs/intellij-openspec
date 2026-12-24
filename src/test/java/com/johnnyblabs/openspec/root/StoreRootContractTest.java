@@ -58,7 +58,7 @@ class StoreRootContractTest {
     @Test
     void everyReleaseTheResolverGatesOnIsCaptured() {
         List<String> captured = versions();
-        for (String required : List.of("1.5.0", "1.7.0", "1.13.0", "1.13.1", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1")) {
+        for (String required : List.of("1.5.0", "1.6.0", "1.7.0", "1.13.0", "1.13.1", "2.1.1", "2.2.0", "2.3.0", "2.4.0", "2.4.1")) {
             assertTrue(captured.contains(required), "missing store-root capture for " + required + ": " + captured);
         }
     }
@@ -123,6 +123,28 @@ class StoreRootContractTest {
             "binding-relative-path", "dedicated-bound-through-a-link", "binding-folder-unreadable", "unbound-hint-with-unreadable-registry",
             "bound-with-unreadable-registry");
 
+    /** Stores whose {@code openspec/} lacks or misshapes a planning folder: the health rule changes at 1.6.0. */
+    static final List<String> HEALTH_SCENARIOS = List.of("store-health-config-only", "store-health-no-archive",
+            "store-health-archive-is-a-file", "store-health-no-changes", "store-health-changes-is-a-file",
+            "store-health-three-reasons");
+
+    /** Before 1.6.0 a store with only a config is refused; from 1.6.0 it resolves: both sides are captured. */
+    @Test
+    void theStoreHealthRuleChangesAt160() throws IOException {
+        for (String name : List.of("store-health-config-only", "store-health-no-archive", "store-health-no-changes")) {
+            assertNotEquals(exit("1.5.0", name), exit("1.6.0", name), name);
+        }
+    }
+
+    private static int exit(String version, String name) throws IOException {
+        for (var e : JsonParser.parseString(Files.readString(FixtureVersions.CLI.resolve(version)
+                .resolve("store-root/scenarios.json"))).getAsJsonArray()) {
+            JsonObject s = e.getAsJsonObject();
+            if (s.get("name").getAsString().equals(name)) return s.get("exit").getAsInt();
+        }
+        throw new AssertionError(version + " has no " + name);
+    }
+
     /** Every release before 2.4.0 has one name set holding the map layouts; from 2.4.0 it gains exactly the dedicated ones. */
     @Test
     void eachReleaseHasExactlyItsScenarios() throws IOException {
@@ -134,7 +156,8 @@ class StoreRootContractTest {
             assertEquals(before, names, version + " has another set of scenarios than the releases before 2.4.0");
         }
         assertNotNull(before);
-        assertTrue(before.size() >= 54 && before.containsAll(MAP_SCENARIOS), before.toString());
+        assertTrue(before.size() >= 60 && before.containsAll(MAP_SCENARIOS) && before.containsAll(HEALTH_SCENARIOS),
+                before.toString());
         for (String version : versions()) {
             if (!com.johnnyblabs.openspec.util.CliVersion.atLeast(version, "2.4.0")) continue;
             Set<String> expected = new LinkedHashSet<>(before);

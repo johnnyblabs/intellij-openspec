@@ -3,7 +3,8 @@
 
 One scratch "world" holds every layout: a registered store, a project that points at it, a local planning tree that
 ignores a pointer, a root in a parent directory, a bare `openspec/`, an unknown and a malformed pointer, a store
-whose identity doesn't match its registry entry, and an unhealthy store. For each scenario this runs
+whose identity doesn't match its registry entry, an unhealthy store, and stores whose openspec/ lacks or misshapes
+specs/, changes/ or changes/archive/ (the health rule changes at 1.6.0). For each scenario this runs
 `openspec context --json` from the scenario's directory and records stdout, stderr and the exit code.
 
 Output, under src/test/resources/fixtures/cli/<version>/store-root/:
@@ -29,7 +30,7 @@ Machine paths are replaced with <W>. The world is built in a fresh temp director
 directories, so the real global OpenSpec state is untouched.
 
 Usage: CAPTURE_VERSION=2.1.1 scripts/capture-store-root.py   (a release installed into scratch, never npx)
-       CAPTURE_VERSIONS=1.5.0,1.7.0,1.13.0,1.13.1,1.15.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0,2.4.0,2.4.1 scripts/capture-store-root.py
+       CAPTURE_VERSIONS=1.5.0,1.6.0,1.7.0,1.13.0,1.13.1,1.15.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0,2.4.0,2.4.1 scripts/capture-store-root.py
 """
 import json
 import os
@@ -43,7 +44,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from openspec_capture import cli, integrity, isolated_env, assert_sanitized  # noqa: E402
 
-DEFAULT_VERSIONS = "1.5.0,1.7.0,1.13.0,1.13.1,1.15.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0,2.4.0,2.4.1"
+DEFAULT_VERSIONS = "1.5.0,1.6.0,1.7.0,1.13.0,1.13.1,1.15.0,2.0.0,2.1.0,2.1.1,2.2.0,2.3.0,2.4.0,2.4.1"
 
 SPEC = """# cap-a Specification
 
@@ -503,6 +504,30 @@ class World:
             ("extrakey", "extrakey"), ("filestore", "plainfile"))])
         for sid in ("impostor", "sick", "garbled", "noversion", "extrakey", "filestore"):
             self.write(f"{sid}app/openspec/config.yaml", f"store: {sid}\n")
+        # Store health (openspec-root.js inspectOpenSpecRoot): before 1.6.0 specs/, changes/ and changes/archive/
+        # are required; from 1.6.0 only the config, and each of them is refused only when it isn't a folder.
+        health = {
+            "hconfigonly": {"openspec/config.yaml": "schema: spec-driven\n"},
+            "hnoarchive": {"openspec/config.yaml": "schema: spec-driven\n", "openspec/specs/": None,
+                           "openspec/changes/": None},
+            "harchivefile": {"openspec/config.yaml": "schema: spec-driven\n", "openspec/specs/": None,
+                             "openspec/changes/archive": "not a folder\n"},
+            "hnochanges": {"openspec/config.yaml": "schema: spec-driven\n", "openspec/specs/": None},
+            "hchangesfile": {"openspec/config.yaml": "schema: spec-driven\n", "openspec/specs/": None,
+                             "openspec/changes": "not a folder\n"},
+            # Three reasons on every release, in the CLI's order: config, specs, changes.
+            "hmany": {"openspec/specs": "not a folder\n", "openspec/changes": "not a folder\n"},
+        }
+        for sid, layout in health.items():
+            self.write(f"stores/{sid}/.openspec-store/store.yaml", f"version: 1\nid: {sid}\n")
+            self.mkdir(f"stores/{sid}/openspec")
+            for rel, text in layout.items():
+                if text is None:
+                    self.mkdir(f"stores/{sid}/{rel}")
+                else:
+                    self.write(f"stores/{sid}/{rel}", text)
+            self.write(f"{sid}app/openspec/config.yaml", f"store: {sid}\n")
+        self.append_registry([(sid, self.w / "stores" / sid) for sid in health])
         phase = "broken"
         self.snapshot_phase(phase)
         self.context("identity-mismatch", "impostorapp", phase)
@@ -511,6 +536,12 @@ class World:
         self.context("store-metadata-without-version", "noversionapp", phase)
         self.context("store-metadata-with-unknown-key", "extrakeyapp", phase)
         self.context("store-root-is-a-file", "filestoreapp", phase)
+        self.context("store-health-config-only", "hconfigonlyapp", phase)
+        self.context("store-health-no-archive", "hnoarchiveapp", phase)
+        self.context("store-health-archive-is-a-file", "harchivefileapp", phase)
+        self.context("store-health-no-changes", "hnochangesapp", phase)
+        self.context("store-health-changes-is-a-file", "hchangesfileapp", phase)
+        self.context("store-health-three-reasons", "hmanyapp", phase)
 
     def tree(self):
         """Every directory and file, and each directory link as {link: target relative to the link's folder}."""

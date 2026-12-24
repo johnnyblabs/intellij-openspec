@@ -1,0 +1,1239 @@
+[
+  {
+    "name": "pointer-no-stores-registered",
+    "cwd": "lonely",
+    "phase": "empty",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_registered_stores",
+          "message": "Declared in <W>/lonely/openspec/config.yaml: Unknown store 'demo'. No stores are registered.",
+          "target": "store.id",
+          "fix": "Run openspec store setup demo or openspec store register <path> first."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-id-only",
+    "cwd": "mapid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-id-only-from-subdir",
+    "cwd": "mapid/src/deep",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-shared",
+    "cwd": "mapshared",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapshared/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapshared/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-unbound",
+    "cwd": "mapded",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapded/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapded/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-unbound-unregistered-store",
+    "cwd": "mapdedlone",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapdedlone/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapdedlone/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-unknown-key",
+    "cwd": "mapunknownkey",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapunknownkey/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapunknownkey/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-unknown-checkout",
+    "cwd": "mapbadcheckout",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapbadcheckout/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapbadcheckout/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-null-checkout",
+    "cwd": "mapnullcheckout",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapnullcheckout/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapnullcheckout/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-without-id",
+    "cwd": "mapnoid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapnoid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapnoid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-numeric-id",
+    "cwd": "mapnumid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapnumid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapnumid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-empty",
+    "cwd": "mapempty",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapempty/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapempty/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-invalid-store-id",
+    "cwd": "mapbadid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapbadid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapbadid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-invalid-store-id",
+    "cwd": "mapdedbadid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapdedbadid/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapdedbadid/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-unknown-store",
+    "cwd": "mapghost",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapghost/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapghost/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "map-dedicated-beside-planning",
+    "cwd": "mapdedplanning",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/mapdedplanning",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: ignoring invalid store: field in <W>/mapdedplanning/openspec/config.yaml (must be a single store id string).",
+    "exit": 0
+  },
+  {
+    "name": "map-dedicated-local-is-a-file",
+    "cwd": "mapdedlocalfile",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/mapdedlocalfile/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/mapdedlocalfile/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "declared",
+    "cwd": "app",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "declared",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "declared-from-subdir",
+    "cwd": "app/src/deep",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "declared",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "nearest",
+    "cwd": "plain",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/plain",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "nearest-ancestor",
+    "cwd": "plain/sub/deep",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/plain",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "nearest-ignores-pointer",
+    "cwd": "realapp",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/realapp",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: <W>/realapp/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.",
+    "exit": 0
+  },
+  {
+    "name": "unknown-store",
+    "cwd": "ghost",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unknown_store",
+          "message": "Declared in <W>/ghost/openspec/config.yaml: Unknown store 'ghost'. Registered stores: demo.",
+          "target": "store.id",
+          "fix": "Register the store (openspec store register <path> --id ghost) or edit <W>/ghost/openspec/config.yaml to name a registered store."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "malformed-pointer",
+    "cwd": "bad",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/bad/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/bad/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "no-root-stores-registered",
+    "cwd": "noroot",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_root_with_registered_stores",
+          "message": "No OpenSpec root found in the current directory or its ancestors. Registered stores: demo. Pass --store <id> to use one, or run openspec init to create a local root.",
+          "target": "openspec.root",
+          "fix": "Rerun with --store <id> (registered: demo) or run openspec init."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "empty-openspec-dir",
+    "cwd": "emptyspec",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_root_with_registered_stores",
+          "message": "No OpenSpec root found in the current directory or its ancestors. Registered stores: demo. Pass --store <id> to use one, or run openspec init to create a local root.",
+          "target": "openspec.root",
+          "fix": "Rerun with --store <id> (registered: demo) or run openspec init."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "pointer-in-config-yml",
+    "cwd": "ymlapp",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "declared",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "empty-store-key",
+    "cwd": "emptykey",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/emptykey/openspec/config.yaml: the store key must be a single store id string.",
+          "target": "store.pointer",
+          "fix": "Edit <W>/emptykey/openspec/config.yaml so the store key is a registered store id, or remove it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "unparseable-config",
+    "cwd": "badyaml",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/badyaml/openspec/config.yaml: the config file could not be read as YAML.",
+          "target": "store.pointer",
+          "fix": "Fix the YAML syntax in <W>/badyaml/openspec/config.yaml."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "invalid-store-id",
+    "cwd": "badid",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_id",
+          "message": "Declared in <W>/badid/openspec/config.yaml: Store id must be kebab-case with lowercase letters, numbers, and single hyphen separators",
+          "target": "store.id",
+          "fix": "Use kebab-case with lowercase letters, numbers, and single hyphen separators."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "pointer-beside-lifecycle-alias",
+    "cwd": "lifealias",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/lifealias/openspec/config.yaml: the config file could not be read as YAML.",
+          "target": "store.pointer",
+          "fix": "Fix the YAML syntax in <W>/lifealias/openspec/config.yaml."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "pointer-beside-lifecycle-syntax-error",
+    "cwd": "lifesyntax",
+    "phase": "stores",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_pointer",
+          "message": "Invalid store declaration in <W>/lifesyntax/openspec/config.yaml: the config file could not be read as YAML.",
+          "target": "store.pointer",
+          "fix": "Fix the YAML syntax in <W>/lifesyntax/openspec/config.yaml."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-marker-in-changes",
+    "cwd": "markchanges",
+    "phase": "marker",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/markchanges",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-in-changes-from-subdir",
+    "cwd": "markchanges/sub/deep",
+    "phase": "marker",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/markchanges",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-in-specs",
+    "cwd": "markspecs",
+    "phase": "marker",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/markspecs",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-beside-pointer",
+    "cwd": "markptr",
+    "phase": "marker",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/markptr",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: <W>/markptr/openspec/config.yaml declares store 'demo', but this directory is a real OpenSpec root; the declaration is ignored.",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-below-a-planning-tree",
+    "cwd": "outer/inner",
+    "phase": "marker",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/outer/inner",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-with-plain-specs",
+    "cwd": "markboth",
+    "phase": "marker",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/markboth",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-with-config",
+    "cwd": "markcfg",
+    "phase": "marker",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/markcfg",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-beside-unknown-pointer",
+    "cwd": "markghost",
+    "phase": "marker",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/markghost",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: <W>/markghost/openspec/config.yaml declares store 'ghost', but this directory is a real OpenSpec root; the declaration is ignored.",
+    "exit": 0
+  },
+  {
+    "name": "store-marker-beside-malformed-pointer",
+    "cwd": "markbad",
+    "phase": "marker",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/markbad",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "Warning: ignoring invalid store: field in <W>/markbad/openspec/config.yaml (must be a single store id string).",
+    "exit": 0
+  },
+  {
+    "name": "global-default",
+    "cwd": "noroot",
+    "phase": "default",
+    "default_store": true,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_root_with_registered_stores",
+          "message": "No OpenSpec root found in the current directory or its ancestors. Registered stores: demo. Pass --store <id> to use one, or run openspec init to create a local root.",
+          "target": "openspec.root",
+          "fix": "Rerun with --store <id> (registered: demo) or run openspec init."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "global-default-empty-openspec-dir",
+    "cwd": "emptyspec",
+    "phase": "default",
+    "default_store": true,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_root_with_registered_stores",
+          "message": "No OpenSpec root found in the current directory or its ancestors. Registered stores: demo. Pass --store <id> to use one, or run openspec init to create a local root.",
+          "target": "openspec.root",
+          "fix": "Rerun with --store <id> (registered: demo) or run openspec init."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "global-default-loses-to-nearest",
+    "cwd": "plain",
+    "phase": "default",
+    "default_store": true,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/plain",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "global-default-loses-to-pointer",
+    "cwd": "app",
+    "phase": "default",
+    "default_store": true,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/demo",
+        "source": "declared",
+        "store_id": "demo",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "global-default-beside-store-marker",
+    "cwd": "markchanges",
+    "phase": "default",
+    "default_store": true,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/markchanges",
+        "source": "nearest",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "stale-default-store",
+    "cwd": "noroot",
+    "phase": "stale-default",
+    "default_store": true,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_root_with_registered_stores",
+          "message": "No OpenSpec root found in the current directory or its ancestors. Registered stores: demo. Pass --store <id> to use one, or run openspec init to create a local root.",
+          "target": "openspec.root",
+          "fix": "Rerun with --store <id> (registered: demo) or run openspec init."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "empty-default-store",
+    "cwd": "noroot",
+    "phase": "empty-default",
+    "default_store": true,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "no_root_with_registered_stores",
+          "message": "No OpenSpec root found in the current directory or its ancestors. Registered stores: demo. Pass --store <id> to use one, or run openspec init to create a local root.",
+          "target": "openspec.root",
+          "fix": "Rerun with --store <id> (registered: demo) or run openspec init."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "identity-mismatch",
+    "cwd": "impostorapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "store_identity_mismatch",
+          "message": "Declared in <W>/impostorapp/openspec/config.yaml: Store 'impostor' metadata id 'demo' does not match its registered id. Run openspec store doctor impostor to inspect it.",
+          "target": "store.metadata",
+          "fix": "Run openspec store doctor impostor to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "unhealthy-store",
+    "cwd": "sickapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/sickapp/openspec/config.yaml: Store 'sick' does not have a healthy OpenSpec root at <W>/stores/sick: Missing openspec/ directory. Run openspec store doctor sick to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor sick to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "unparseable-store-metadata",
+    "cwd": "garbledapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_metadata",
+          "message": "Declared in <W>/garbledapp/openspec/config.yaml: Invalid store metadata state: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nid: [unclosed\n\n^\n",
+          "target": "store.metadata",
+          "fix": "Repair .openspec-store/store.yaml."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-metadata-without-version",
+    "cwd": "noversionapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_metadata",
+          "message": "Declared in <W>/noversionapp/openspec/config.yaml: Invalid store metadata state: version: Invalid input: expected 1",
+          "target": "store.metadata",
+          "fix": "Repair .openspec-store/store.yaml."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-metadata-with-unknown-key",
+    "cwd": "extrakeyapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "invalid_store_metadata",
+          "message": "Declared in <W>/extrakeyapp/openspec/config.yaml: Invalid store metadata state: root: Unrecognized key: \"colour\"",
+          "target": "store.metadata",
+          "fix": "Repair .openspec-store/store.yaml."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-root-is-a-file",
+    "cwd": "filestoreapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "context_failed",
+          "message": "ENOTDIR: not a directory, open '<W>/stores/plainfile/.openspec-store/store.yaml'"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-config-only",
+    "cwd": "hconfigonlyapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/hconfigonly",
+        "source": "declared",
+        "store_id": "hconfigonly",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-health-no-archive",
+    "cwd": "hnoarchiveapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/hnoarchive",
+        "source": "declared",
+        "store_id": "hnoarchive",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-health-archive-is-a-file",
+    "cwd": "harchivefileapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/harchivefileapp/openspec/config.yaml: Store 'harchivefile' does not have a healthy OpenSpec root at <W>/stores/harchivefile: openspec/changes/archive/ exists but is not a directory. Run openspec store doctor harchivefile to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor harchivefile to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-no-changes",
+    "cwd": "hnochangesapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/hnochanges",
+        "source": "declared",
+        "store_id": "hnochanges",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-health-changes-is-a-file",
+    "cwd": "hchangesfileapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/hchangesfileapp/openspec/config.yaml: Store 'hchangesfile' does not have a healthy OpenSpec root at <W>/stores/hchangesfile: openspec/changes/ exists but is not a directory. Run openspec store doctor hchangesfile to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor hchangesfile to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-three-reasons",
+    "cwd": "hmanyapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/hmanyapp/openspec/config.yaml: Store 'hmany' does not have a healthy OpenSpec root at <W>/stores/hmany: Missing openspec/config.yaml or openspec/config.yml. openspec/specs/ exists but is not a directory. openspec/changes/ exists but is not a directory. Run openspec store doctor hmany to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor hmany to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  }
+]

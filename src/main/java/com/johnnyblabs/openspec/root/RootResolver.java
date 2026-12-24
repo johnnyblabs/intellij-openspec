@@ -49,6 +49,12 @@ public final class RootResolver {
     public static final String DEFAULT_STORE = "1.7.0";
 
     public static final String STORE_METADATA = ".openspec-store/store.yaml";
+    /**
+     * From here a store's {@code openspec/} needs only a config: {@code specs/}, {@code changes/} and, when
+     * {@code changes/} is a folder, {@code changes/archive/} are refused only when they aren't folders (1.6.0
+     * {@code dist/core/openspec-root.js} {@code inspectOptionalPlanningDirectory}). Before it all three must be folders.
+     */
+    public static final String PLANNING_FOLDERS_OPTIONAL = "1.6.0";
     /** The store map form and dedicated checkouts apply from here. */
     public static final String STORE_CHECKOUTS = "2.4.0";
     /** The CLI's local state under {@code openspec/} (upstream's {@code getLocalStateDir}); never planning. */
@@ -479,12 +485,14 @@ public final class RootResolver {
         }
         if (Files.exists(storeRoot) && !Files.isDirectory(storeRoot)) {
             // Upstream fails reading the metadata through a file and reports the raw error, with no origin prefix.
-            return RootResolution.problem(new RootResolution.Problem("context_failed",
+            return RootResolution.problem(new RootResolution.Problem(CONTEXT_FAILED,
                     "ENOTDIR: not a directory, open '" + storeRoot.resolve(STORE_METADATA) + "'", null, id));
         }
-        RootResolution.Problem problem = inspectStore(id, storeRoot);
+        RootResolution.Problem problem = inspectStore(id, storeRoot, inputs.followedRelease());
         if (problem != null) {
-            return RootResolution.problem(origin(problem, id, declaredIn));
+            // A run that fails outright reports the raw error, with no origin prefix.
+            return RootResolution.problem(CONTEXT_FAILED.equals(problem.code())
+                    ? new RootResolution.Problem(problem.code(), problem.message(), null, id) : origin(problem, id, declaredIn));
         }
         return new RootResolution(canonical(storeRoot), source, id, null, null);
     }
@@ -518,7 +526,12 @@ public final class RootResolver {
      * nothing else) and carry a valid id.
      */
     static @Nullable RootResolution.Problem inspectStore(String id, Path storeRoot) {
-        Inspection inspection = inspect(id, storeRoot);
+        return inspectStore(id, storeRoot, null);
+    }
+
+    /** {@link #inspectStore(String, Path)} as {@code release} judges the store's health. */
+    static @Nullable RootResolution.Problem inspectStore(String id, Path storeRoot, @Nullable String release) {
+        Inspection inspection = inspect(id, storeRoot, release);
         return switch (inspection.kind()) {
             case OK -> null;
             case METADATA_MISSING -> new RootResolution.Problem("store_identity_mismatch",
@@ -549,7 +562,12 @@ public final class RootResolver {
         }
     }
 
+    /** {@link #inspect(String, Path, String)} by the newest health rule: a dedicated checkout exists only from 2.4.0. */
     static Inspection inspect(String id, Path storeRoot) {
+        return inspect(id, storeRoot, null);
+    }
+
+    static Inspection inspect(String id, Path storeRoot, @Nullable String release) {
         Path metadata = storeRoot.resolve(STORE_METADATA);
         if (!Files.isRegularFile(metadata)) return Inspection.of(InspectionKind.METADATA_MISSING, null);
         Object raw;
@@ -564,7 +582,9 @@ public final class RootResolver {
         RootResolution.Problem idProblem = storeIdProblem(actual);
         if (idProblem != null) return Inspection.error(idProblem);
         if (!id.equals(actual)) return Inspection.of(InspectionKind.ID_MISMATCH, actual);
-        String health = healthProblem(storeRoot);
+        RootResolution.Problem failure = healthFailure(storeRoot, release);
+        if (failure != null) return Inspection.error(failure);
+        String health = healthProblem(storeRoot, release);
         return health == null ? Inspection.of(InspectionKind.OK, null) : Inspection.of(InspectionKind.UNHEALTHY, health);
     }
 
@@ -596,25 +616,63 @@ public final class RootResolver {
                         + doctorFix(id), doctorFix(id));
     }
 
-    /** Upstream's {@code inspectOpenSpecRoot}: the root and {@code openspec/} are directories, a config file is
-     * present, and {@code specs/} or {@code changes/}, when present, are directories. */
-    static @Nullable String healthProblem(Path storeRoot) {
+    static final String CONTEXT_FAILED = "context_failed";
+
+    /** Whether {@code release} requires {@code specs/}, {@code changes/} and {@code changes/archive/}; an unknown one doesn't. */
+    static boolean requiresPlanningFolders(@Nullable String release) {
+        return release != null && !CliVersion.atLeast(release, PLANNING_FOLDERS_OPTIONAL);
+    }
+
+    /**
+     * Upstream's {@code inspectOpenSpecRoot}: the root and {@code openspec/} are directories and a config file is
+     * present; {@code specs/}, {@code changes/} and {@code changes/archive/} are folders before 1.6.0, and from it are
+     * refused only when they exist as something else (the archive only when {@code changes/} is a folder). Every problem
+     * found, in upstream's order and words, joined by a space as {@code inspectRegisteredStore} joins them.
+     */
+    static @Nullable String healthProblem(Path storeRoot, @Nullable String release) {
         if (!Files.exists(storeRoot)) return "Store root does not exist.";
         if (!Files.isDirectory(storeRoot)) return "Store root is not a directory.";
         Path openspec = storeRoot.resolve(OPENSPEC_DIR);
         if (!Files.exists(openspec)) return "Missing openspec/ directory.";
         if (!Files.isDirectory(openspec)) return "openspec/ exists but is not a directory.";
+        List<String> problems = new java.util.ArrayList<>();
         Path yaml = openspec.resolve("config.yaml");
         Path yml = openspec.resolve("config.yml");
         if (!Files.isRegularFile(yaml) && !Files.isRegularFile(yml)) {
-            return Files.exists(yaml) || Files.exists(yml) ? "OpenSpec config path exists but is not a file."
-                    : "Missing openspec/config.yaml or openspec/config.yml.";
+            problems.add(Files.exists(yaml) || Files.exists(yml) ? "OpenSpec config path exists but is not a file."
+                    : "Missing openspec/config.yaml or openspec/config.yml.");
         }
-        for (String sub : new String[]{"specs", "changes"}) {
-            Path p = openspec.resolve(sub);
-            if (Files.exists(p) && !Files.isDirectory(p)) return "openspec/" + sub + " exists but is not a directory.";
+        boolean required = requiresPlanningFolders(release);
+        planningFolder(storeRoot, "openspec/specs", required, problems);
+        planningFolder(storeRoot, "openspec/changes", required, problems);
+        if (required || Files.isDirectory(openspec.resolve("changes"))) {
+            planningFolder(storeRoot, "openspec/changes/archive", required, problems);
         }
-        return null;
+        return problems.isEmpty() ? null : String.join(" ", problems);
+    }
+
+    private static void planningFolder(Path storeRoot, String relative, boolean required, List<String> problems) {
+        Path path = storeRoot.resolve(relative);
+        if (Files.isDirectory(path)) return;
+        if (Files.exists(path)) {
+            problems.add(relative + "/ exists but is not a directory.");
+        } else if (required) {
+            problems.add("Missing " + relative + "/.");
+        }
+    }
+
+    /**
+     * Before 1.6.0 the archive is looked at even under a {@code changes} that isn't a folder, and that {@code stat}
+     * fails the run (1.5.0 {@code openspec-root.js:93-103}, {@code pathKind} rethrowing ENOTDIR): the raw error, no code
+     * of its own.
+     */
+    static RootResolution.@Nullable Problem healthFailure(Path storeRoot, @Nullable String release) {
+        if (!requiresPlanningFolders(release)) return null;
+        Path openspec = storeRoot.resolve(OPENSPEC_DIR);
+        Path changes = openspec.resolve("changes");
+        if (!Files.isDirectory(openspec) || !Files.exists(changes) || Files.isDirectory(changes)) return null;
+        return new RootResolution.Problem(CONTEXT_FAILED,
+                "ENOTDIR: not a directory, stat '" + changes.resolve("archive") + "'", null);
     }
 
     private static String doctorFix(String id) {

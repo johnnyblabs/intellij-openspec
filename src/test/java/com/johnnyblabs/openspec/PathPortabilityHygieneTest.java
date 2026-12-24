@@ -35,7 +35,9 @@ class PathPortabilityHygieneTest {
 
     // "<file>: <literal>" pairs whose actual side is a String getter, not a File or Path, so it reads the same on Windows.
     private static final Set<String> STRING_PATHS = Set.of(
-            "model/ModelTest.java: /project/openspec/changes/my-feature" // Change.getPath() returns the String it was given
+            "model/ModelTest.java: /project/openspec/changes/my-feature", // Change.getPath() returns the String it was given
+            // The CLI's own message text: relative folder names it writes with '/' on every platform.
+            "root/RootResolverTest.java: Missing openspec/specs/. Missing openspec/changes/. Missing openspec/changes/archive/."
     );
 
     private static final String FIXTURES_RULE = "src/test/resources/fixtures/** -text";

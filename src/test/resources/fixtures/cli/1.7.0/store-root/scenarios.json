@@ -1106,5 +1106,128 @@
     },
     "stderr": "",
     "exit": 1
+  },
+  {
+    "name": "store-health-config-only",
+    "cwd": "hconfigonlyapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/hconfigonly",
+        "source": "declared",
+        "store_id": "hconfigonly",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-health-no-archive",
+    "cwd": "hnoarchiveapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/hnoarchive",
+        "source": "declared",
+        "store_id": "hnoarchive",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-health-archive-is-a-file",
+    "cwd": "harchivefileapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/harchivefileapp/openspec/config.yaml: Store 'harchivefile' does not have a healthy OpenSpec root at <W>/stores/harchivefile: openspec/changes/archive/ exists but is not a directory. Run openspec store doctor harchivefile to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor harchivefile to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-no-changes",
+    "cwd": "hnochangesapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": {
+        "path": "<W>/stores/hnochanges",
+        "source": "declared",
+        "store_id": "hnochanges",
+        "role": "openspec_root"
+      },
+      "members": [],
+      "status": []
+    },
+    "stderr": "",
+    "exit": 0
+  },
+  {
+    "name": "store-health-changes-is-a-file",
+    "cwd": "hchangesfileapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/hchangesfileapp/openspec/config.yaml: Store 'hchangesfile' does not have a healthy OpenSpec root at <W>/stores/hchangesfile: openspec/changes/ exists but is not a directory. Run openspec store doctor hchangesfile to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor hchangesfile to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-three-reasons",
+    "cwd": "hmanyapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/hmanyapp/openspec/config.yaml: Store 'hmany' does not have a healthy OpenSpec root at <W>/stores/hmany: Missing openspec/config.yaml or openspec/config.yml. openspec/specs/ exists but is not a directory. openspec/changes/ exists but is not a directory. Run openspec store doctor hmany to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor hmany to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
   }
 ]

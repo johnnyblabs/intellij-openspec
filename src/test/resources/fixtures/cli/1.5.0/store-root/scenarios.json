@@ -1112,5 +1112,133 @@
     },
     "stderr": "",
     "exit": 1
+  },
+  {
+    "name": "store-health-config-only",
+    "cwd": "hconfigonlyapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/hconfigonlyapp/openspec/config.yaml: Store 'hconfigonly' does not have a healthy OpenSpec root at <W>/stores/hconfigonly: Missing openspec/specs/. Missing openspec/changes/. Missing openspec/changes/archive/. Run openspec store doctor hconfigonly to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor hconfigonly to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-no-archive",
+    "cwd": "hnoarchiveapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/hnoarchiveapp/openspec/config.yaml: Store 'hnoarchive' does not have a healthy OpenSpec root at <W>/stores/hnoarchive: Missing openspec/changes/archive/. Run openspec store doctor hnoarchive to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor hnoarchive to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-archive-is-a-file",
+    "cwd": "harchivefileapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/harchivefileapp/openspec/config.yaml: Store 'harchivefile' does not have a healthy OpenSpec root at <W>/stores/harchivefile: openspec/changes/archive/ exists but is not a directory. Run openspec store doctor harchivefile to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor harchivefile to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-no-changes",
+    "cwd": "hnochangesapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "unhealthy_store_root",
+          "message": "Declared in <W>/hnochangesapp/openspec/config.yaml: Store 'hnochanges' does not have a healthy OpenSpec root at <W>/stores/hnochanges: Missing openspec/changes/. Missing openspec/changes/archive/. Run openspec store doctor hnochanges to inspect it.",
+          "target": "openspec.root",
+          "fix": "Run openspec store doctor hnochanges to inspect it."
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-changes-is-a-file",
+    "cwd": "hchangesfileapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "context_failed",
+          "message": "ENOTDIR: not a directory, stat '<W>/stores/hchangesfile/openspec/changes/archive'"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
+  },
+  {
+    "name": "store-health-three-reasons",
+    "cwd": "hmanyapp",
+    "phase": "broken",
+    "default_store": false,
+    "store_flag": null,
+    "context": {
+      "root": null,
+      "members": [],
+      "status": [
+        {
+          "severity": "error",
+          "code": "context_failed",
+          "message": "ENOTDIR: not a directory, stat '<W>/stores/hmany/openspec/changes/archive'"
+        }
+      ]
+    },
+    "stderr": "",
+    "exit": 1
   }
 ]
