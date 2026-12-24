@@ -811,6 +811,10 @@ When Apply delivers the plugin's own full prompt and the detected CLI's `instruc
 - **WHEN** no CLI is detected, or its answer can't be read
 - **THEN** the prompt SHALL include the change's design, specs and tasks and name `tasks.md`, as before
 
+#### Scenario: A glob in apply.tracks before 1.13.2
+- **WHEN** the detected CLI is older than 1.13.2 and the schema's `apply.tracks` is a glob such as `work/*.md`
+- **THEN** the prompt and the panel SHALL treat it as one file of that exact name, as that release does, and SHALL NOT name the files the glob matches; from 1.13.2 they SHALL name every file it matches
+
 ### Requirement: A link at the archive target counts as taken
 
 When the plugin checks whether a change's archive folder exists, a symbolic link at that name SHALL count as an existing folder on every release, whether or not it resolves, so the change is never moved or renamed onto it. The refusal SHALL follow the release's order: before any spec is written from 1.8.0 and with no CLI, after the specs are written before 1.8.0.
