@@ -1,45 +1,52 @@
 {
   "changes": [
     {
-      "name": "t-nested-glob",
-      "completedTasks": 2,
-      "totalTasks": 4,
-      "lastModified": "2026-12-10T22:48:09.837Z",
-      "status": "in-progress"
-    },
-    {
       "name": "t-todo-file",
       "completedTasks": 1,
       "totalTasks": 3,
-      "lastModified": "2026-12-10T22:48:09.837Z",
+      "lastModified": "2026-12-24T18:52:49.683Z",
+      "status": "in-progress"
+    },
+    {
+      "name": "t-glob-tracks-unmatched",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-24T18:52:49.682Z",
+      "status": "complete"
+    },
+    {
+      "name": "t-nested-glob",
+      "completedTasks": 2,
+      "totalTasks": 4,
+      "lastModified": "2026-12-24T18:52:49.682Z",
       "status": "in-progress"
     },
     {
       "name": "t-glob-matches-nothing",
       "completedTasks": 1,
       "totalTasks": 2,
-      "lastModified": "2026-12-10T22:48:09.836Z",
+      "lastModified": "2026-12-24T18:52:49.681Z",
       "status": "in-progress"
-    },
-    {
-      "name": "t-unreadable",
-      "completedTasks": 0,
-      "totalTasks": 0,
-      "lastModified": "2026-12-10T22:48:09.835Z",
-      "status": "no-tasks"
     },
     {
       "name": "t-tracks-unmatched",
       "completedTasks": 1,
       "totalTasks": 1,
-      "lastModified": "2026-12-10T22:48:09.834Z",
+      "lastModified": "2026-12-24T18:52:49.680Z",
       "status": "complete"
+    },
+    {
+      "name": "t-unreadable",
+      "completedTasks": 0,
+      "totalTasks": 0,
+      "lastModified": "2026-12-24T18:52:49.680Z",
+      "status": "no-tasks"
     },
     {
       "name": "t-no-apply-block",
       "completedTasks": 1,
       "totalTasks": 2,
-      "lastModified": "2026-12-10T22:48:09.833Z",
+      "lastModified": "2026-12-24T18:52:49.678Z",
       "status": "in-progress"
     }
   ],

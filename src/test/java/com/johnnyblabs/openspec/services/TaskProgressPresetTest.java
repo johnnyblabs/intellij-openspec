@@ -154,6 +154,18 @@ class TaskProgressPresetTest {
                 new TaskFiles.Reading(TaskFiles.Reading.detected(detected(true, BEFORE)).release(), at.reading.dataDir())));
     }
 
+    /** Apply's prompt and the panel's watched file read at the detected CLI's release: a 1.13.1 CLI reads a glob literally. */
+    @Test
+    void theTrackedFilesAreReadAtTheProjectsDetectedRelease() {
+        com.intellij.openapi.project.Project project = org.mockito.Mockito.mock(com.intellij.openapi.project.Project.class);
+        CliDetectionService detection = detected(true, "1.13.1");
+        org.mockito.Mockito.when(project.getService(CliDetectionService.class)).thenReturn(detection);
+        assertEquals("1.13.1", TaskProgress.reading(project).release());
+        CliDetectionService none = detected(false, "1.13.1");
+        org.mockito.Mockito.when(project.getService(CliDetectionService.class)).thenReturn(none);
+        assertEquals(com.johnnyblabs.openspec.util.PluginVersions.targetCliVersion(), TaskProgress.reading(project).release(), "no CLI: the target");
+    }
+
     private static CliDetectionService detected(boolean available, String version) {
         CliDetectionService d = org.mockito.Mockito.mock(CliDetectionService.class);
         org.mockito.Mockito.when(d.isAvailable()).thenReturn(available);

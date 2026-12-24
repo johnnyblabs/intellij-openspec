@@ -1,0 +1,48 @@
+{
+  "changeName": "t-glob-tracks-unmatched",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-glob-tracks-unmatched",
+  "schemaName": "glob-tracks-unmatched",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-glob-tracks-unmatched/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/t-glob-tracks-unmatched/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 3,
+    "complete": 1,
+    "remaining": 2
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "wa1",
+      "done": true,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-glob-tracks-unmatched/work/a.md",
+      "line": 1
+    },
+    {
+      "id": "2",
+      "description": "wa2",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-glob-tracks-unmatched/work/a.md",
+      "line": 2
+    },
+    {
+      "id": "3",
+      "description": "wb1",
+      "done": false,
+      "sourcePath": "/fixture/demo-project/openspec/changes/t-glob-tracks-unmatched/work/b.md",
+      "line": 1
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "instruction": "Work through the tasks.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

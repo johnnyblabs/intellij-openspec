@@ -282,6 +282,90 @@ class TaskProgressContractTest {
         }
     }
 
+    /**
+     * The files the plugin says each release's {@code instructions apply} reads (Apply's prompt and the panel's watched
+     * file, at the detected release) against what that release read from the same tree: its tasks, in order, its
+     * progress, and from 1.14.0 each task's {@code sourcePath}. Before 1.13.2 a glob {@code apply.tracks} is one path,
+     * so it tracks nothing; from 1.13.2 it tracks every file it matches.
+     */
+    @Test
+    void theApplySideReadsTracksAsEachReleaseDoes(@TempDir Path tmp) throws IOException {
+        List<String> releases = FixtureVersions.versionsWith("task-progress/tracks", RELEASES);
+        assertEquals(RELEASES, releases, "every release captured the tracks project");
+        Set<String> globs = Set.of("t-nested-glob", "t-glob-tracks-unmatched", "t-glob-matches-nothing");
+        List<String> wrong = new ArrayList<>();
+        int globsBefore = 0;
+        int globsFrom = 0;
+        for (String v : releases) {
+            Path openspec = copyTree(dir(v, "tracks").resolve("openspec"), tmp.resolve(v).resolve("openspec"));
+            List<String> changes = applyChanges(v, "tracks");
+            assertTrue(changes.containsAll(globs) && changes.size() >= 7, v + ": " + changes);
+            for (String name : changes) {
+                if (name.equals(UNREADABLE)) continue;
+                JsonObject oracle = JsonParser.parseString(Files.readString(dir(v, "tracks").resolve("apply")
+                        .resolve(name + ".json"))).getAsJsonObject();
+                Path change = openspec.resolve("changes").resolve(name);
+                TaskFiles.Reading reading = new TaskFiles.Reading(v, tmp.resolve("no-data"));
+                TaskFiles.ApplySide side = TaskFiles.applySide(change, openspec, reading);
+                String at = v + "/" + name;
+                if (!side.answered()) {
+                    wrong.add(at + ": no answer");
+                    continue;
+                }
+                List<String> descriptions = new ArrayList<>();
+                oracle.getAsJsonArray("tasks").forEach(t -> descriptions.add(t.getAsJsonObject().get("description").getAsString()));
+                if (side.files() == null) {
+                    if (!descriptions.isEmpty()) wrong.add(at + ": no tracking, but the release read " + descriptions);
+                    if (!TaskFiles.trackedTaskFiles(change, openspec, reading).isEmpty()) wrong.add(at + ": names a file");
+                    continue;
+                }
+                List<String> port = new ArrayList<>();
+                for (Path f : side.files()) {
+                    for (String line : Files.readString(f).split("\n")) {
+                        java.util.regex.Matcher m = TASK.matcher(line);
+                        if (m.matches()) port.add(m.group(1));
+                    }
+                }
+                if (!descriptions.equals(port)) wrong.add(at + ": tasks " + descriptions + " vs " + port);
+                JsonObject p = oracle.getAsJsonObject("progress");
+                int[] counted = TaskFiles.count(side.files());
+                if (counted[0] != p.get("complete").getAsInt() || counted[1] != p.get("total").getAsInt()) {
+                    wrong.add(at + ": progress " + p + " vs " + java.util.Arrays.toString(counted));
+                }
+                List<String> sources = new ArrayList<>();
+                oracle.getAsJsonArray("tasks").forEach(t -> {
+                    JsonObject o = t.getAsJsonObject();
+                    if (o.has("sourcePath")) {
+                        String rel = change.getFileName() + "/";
+                        String path = o.get("sourcePath").getAsString();
+                        String file = path.substring(path.indexOf(rel) + rel.length());
+                        if (!sources.contains(file)) sources.add(file);
+                    }
+                });
+                List<String> named = side.files().stream()
+                        .map(f -> change.relativize(f).toString().replace('\\', '/')).toList();
+                if (CliVersion.atLeast(v, "1.14.0") && !sources.equals(named)) {
+                    wrong.add(at + ": sourcePath " + sources + " vs " + named);
+                }
+                if (!named.equals(TaskFiles.trackedTaskFiles(change, openspec, reading))) {
+                    wrong.add(at + ": a handoff names " + TaskFiles.trackedTaskFiles(change, openspec, reading) + " vs " + named);
+                }
+                String watched = TaskFiles.trackedTaskFile(change, openspec, reading);
+                String expected = named.isEmpty() ? "tasks.md" : named.getFirst();
+                if (!expected.equals(watched)) wrong.add(at + ": watched " + watched + " vs " + expected);
+                if (globs.contains(name) && !name.equals("t-glob-matches-nothing")) {
+                    if (CliVersion.atLeast(v, TaskFiles.GLOB_TRACKS_FLOOR)) globsFrom++;
+                    else globsBefore++;
+                }
+            }
+        }
+        assertEquals(List.of(), wrong, String.join("\n", wrong));
+        assertTrue(globsBefore >= 14 && globsFrom >= 10, globsBefore + " before, " + globsFrom + " from 1.13.2");
+    }
+
+    /** A task line as the tracks project writes them: one marker, one box, its text. */
+    private static final java.util.regex.Pattern TASK = java.util.regex.Pattern.compile("^- \\[.\\] (.+)$");
+
     /** The boundaries the plugin no longer ports, captured on both sides, so the readers above see each one. */
     @Test
     void theBoundariesAreCapturedOnBothSides() throws IOException {
@@ -290,9 +374,11 @@ class TaskProgressContractTest {
         assertBoundary("edges", "e-link-after-box", "1.13.0", "1.13.1");
         assertBoundary("tracks", "t-todo-file", "1.5.0", "1.6.0");
         // apply reads a glob's files from 1.13.2
-        int[] before = applyProgress("1.13.1", "tracks", "t-nested-glob");
-        int[] after = applyProgress("1.13.2", "tracks", "t-nested-glob");
-        assertFalse(java.util.Arrays.equals(before, after), "1.13.1 vs 1.13.2");
+        for (String change : List.of("t-nested-glob", "t-glob-tracks-unmatched")) {
+            int[] before = applyProgress("1.13.1", "tracks", change);
+            int[] after = applyProgress("1.13.2", "tracks", change);
+            assertFalse(java.util.Arrays.equals(before, after), change + ": 1.13.1 vs 1.13.2");
+        }
     }
 
     private static void assertBoundary(String project, String change, String before, String after) throws IOException {

@@ -194,6 +194,34 @@ class ApplyPromptContextFilesContractTest {
         assertTrue(rebuilt(c).contains("### specs/top.md\n\nTop-level spec.\n"), rebuilt(c));
     }
 
+    /**
+     * Before 1.13.2 the CLI reads a glob {@code apply.tracks} as one path and tracks nothing (blocked, the file is
+     * missing), so the prompt includes and names none of the glob's files; from 1.14.0 the tasks' {@code sourcePath}
+     * names them.
+     */
+    @Test
+    void aGlobTracksBefore1132IsntNamedOrIncluded() throws IOException {
+        int before = 0;
+        int after = 0;
+        for (String release : FixtureVersions.versionsWith("lifecycle-apply", RELEASES)) {
+            Case c = replay(release, "tracks-glob");
+            List<String> named = ApplyPromptBuilder.trackedNames(c.context, c.changeDir.toString());
+            if (CliVersion.atLeast(release, "1.13.2")) {
+                assertEquals(List.of("todo/a.md", "todo/b.md"), named, release);
+                assertTrue(c.prompt.contains("### todo/a.md\n"), release + "\n" + c.prompt);
+                after++;
+            } else {
+                assertEquals(ApplyState.State.BLOCKED, c.state.state(), release);
+                assertEquals(List.of(), c.context.trackedFiles(), release);
+                assertEquals(List.of(), named, release);
+                assertFalse(c.prompt.contains("todo/a.md"), release + "\n" + c.prompt);
+                assertFalse(c.prompt.contains("todo/b.md"), release + "\n" + c.prompt);
+                before++;
+            }
+        }
+        assertTrue(before >= 2 && after >= 6, before + " before 1.13.2, " + after + " after");
+    }
+
     @Test
     void theSavePathHintNamesTheTrackedFiles() throws IOException {
         Case custom = replay("2.4.1", "custom-tracks-decoy-tasks");

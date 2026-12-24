@@ -139,6 +139,62 @@ class TaskFilesTest {
         assertEquals(List.of(), TaskFiles.applySide(c, openspec()).files());
     }
 
+    private static TaskFiles.Reading at(String release) {
+        return TaskFiles.Reading.at(release);
+    }
+
+    /** Before 1.13.2 apply reads {@code apply.tracks} as one path (1.13.1 {@code instructions.js:401-402}). */
+    @Test
+    void aGlobTracksIsOnePathBefore1132() throws IOException {
+        schema("glob", "work/*.md");
+        Path c = change("c");
+        write(c.resolve(".openspec.yaml"), "schema: glob\n");
+        write(c.resolve("work/a.md"), "- [x] a\n");
+        write(c.resolve("work/b.md"), "- [ ] b\n");
+        TaskFiles.ApplySide before = TaskFiles.applySide(c, openspec(), at("1.13.1"));
+        assertTrue(before.answered());
+        assertEquals(List.of(), before.files(), "tracked, and the file is missing: not untracked");
+        assertEquals("tasks.md", TaskFiles.trackedTaskFile(c, openspec(), at("1.13.1")));
+        assertEquals(List.of(), TaskFiles.trackedTaskFiles(c, openspec(), at("1.13.1")), "a handoff names no file");
+        assertEquals(List.of("work/a.md", "work/b.md"), TaskFiles.trackedTaskFiles(c, openspec(), at("1.13.2")));
+        assertEquals(List.of(c.resolve("work/a.md"), c.resolve("work/b.md")),
+                TaskFiles.applySide(c, openspec(), at("1.13.2")).files());
+        assertEquals("work/a.md", TaskFiles.trackedTaskFile(c, openspec(), at("1.13.2")));
+    }
+
+    /** A file named with the wildcard itself is the one path the release reads ({@code existsSync}). */
+    @Test
+    void aFileNamedAsTheGlobIsTheTrackedFileBefore1132() throws IOException {
+        org.junit.jupiter.api.Assumptions.assumeFalse(
+                System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("win"),
+                "Windows can't name a file with *");
+        schema("glob", "work/*.md");
+        Path c = change("c");
+        write(c.resolve(".openspec.yaml"), "schema: glob\n");
+        write(c.resolve("work/a.md"), "- [x] a\n");
+        write(c.resolve("work/*.md"), "- [ ] star\n");
+        assertEquals(List.of(c.resolve("work/*.md")), TaskFiles.applySide(c, openspec(), at("1.13.1")).files());
+        assertEquals("work/*.md", TaskFiles.trackedTaskFile(c, openspec(), at("1.13.1")));
+    }
+
+    /**
+     * A name no file can have (a NUL; {@code *} on Windows) is a missing file, not a failure, as 1.3.0–1.7.0's
+     * {@code existsSync} reports it. From 1.8.0 the CLI refuses such a schema, a recorded gap.
+     */
+    @Test
+    void aNameNoFileCanHaveIsAMissingFile() throws IOException {
+        for (String tracks : List.of("work/*\\0.md", "a\\0.md")) {
+            schema("nul", tracks);
+            Path c = change("c");
+            write(c.resolve(".openspec.yaml"), "schema: nul\n");
+            for (String release : List.of("1.7.0")) {
+                TaskFiles.ApplySide side = TaskFiles.applySide(c, openspec(), at(release));
+                assertTrue(side.answered(), tracks + " at " + release);
+                assertEquals(List.of(), side.files(), tracks + " at " + release);
+            }
+        }
+    }
+
     @Test
     void theGlobForms() {
         assertTrue(TaskFiles.globPattern("**/tasks.md").matcher("tasks.md").matches(), "** is zero folders too");

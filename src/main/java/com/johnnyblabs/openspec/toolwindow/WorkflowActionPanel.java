@@ -1692,8 +1692,8 @@ public class WorkflowActionPanel extends JPanel {
             String prompt = shortHandoff != null ? shortHandoff
                     : ApplyPromptBuilder.build(changeName, changeDir, answer == null ? null : answer.inputs(),
                             com.johnnyblabs.openspec.services.TaskProgress.cliDetected(project), applyContext);
-            // A handoff's agent marks the file the CLI tracks; the panel names the one its watcher follows.
-            List<String> trackedNames = shortHandoff != null ? List.of(trackedTaskFile(changeDir))
+            // A handoff's agent marks the files the CLI tracks: the panel names those that exist, as the full prompt does.
+            List<String> trackedNames = shortHandoff != null ? trackedTaskFiles(changeDir)
                     : ApplyPromptBuilder.trackedNames(applyContext, changeDir);
             String trackedText = trackedNames.isEmpty() ? null : ApplyPromptBuilder.joinedNames(trackedNames);
             // The watcher follows one file: the first tracked one.
@@ -1835,14 +1835,29 @@ public class WorkflowActionPanel extends JPanel {
      * The first file the change's schema tracks for apply, relative to the change, or {@code tasks.md}. Read from disk
      * even with a CLI, so at the detected release (the target without one): a 2.4 preset change tracks its preset's.
      */
+    /**
+     * The tracked files that exist, as {@link #trackedTaskFile} reads them: what the panel names for an agent's own apply
+     * workflow. None when nothing is tracked or no tracked file exists (OpenSpec then reports the change blocked).
+     */
+    private List<String> trackedTaskFiles(String changeDir) {
+        try {
+            if (project.isDisposed()) return List.of("tasks.md");
+            String openspec = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project);
+            if (openspec == null) return List.of("tasks.md");
+            return com.johnnyblabs.openspec.util.TaskFiles.trackedTaskFiles(Path.of(changeDir), Path.of(openspec),
+                    com.johnnyblabs.openspec.services.TaskProgress.reading(project));
+        } catch (RuntimeException e) {
+            return List.of("tasks.md");
+        }
+    }
+
     private String trackedTaskFile(String changeDir) {
         try {
             if (project.isDisposed()) return "tasks.md";
             String openspec = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project);
             if (openspec == null) return "tasks.md";
             return com.johnnyblabs.openspec.util.TaskFiles.trackedTaskFile(Path.of(changeDir), Path.of(openspec),
-                    com.johnnyblabs.openspec.util.TaskFiles.Reading.detected(
-                            project.getService(com.johnnyblabs.openspec.services.CliDetectionService.class)));
+                    com.johnnyblabs.openspec.services.TaskProgress.reading(project));
         } catch (RuntimeException e) {
             return "tasks.md";
         }

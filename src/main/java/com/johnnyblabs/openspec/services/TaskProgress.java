@@ -145,8 +145,15 @@ public final class TaskProgress {
         if (context == null || !context.taskSources().isEmpty() || Boolean.FALSE.equals(context.trackingConfigured())) {
             return context;
         }
-        return withTrackedFiles(context, Path.of(changeDir), openspecDir(project),
-                TaskFiles.Reading.detected(project.getService(CliDetectionService.class)));
+        return withTrackedFiles(context, Path.of(changeDir), openspecDir(project), reading(project));
+    }
+
+    /**
+     * The release the plugin reads a change's tracked files by when a CLI answers for it: the detected CLI's, else the
+     * target's. Apply's prompt and the panel's watched file both use it, so they name what that CLI reads.
+     */
+    public static TaskFiles.Reading reading(Project project) {
+        return TaskFiles.Reading.detected(project.getService(CliDetectionService.class));
     }
 
     /** {@link #withTrackedFiles(Project, String, com.johnnyblabs.openspec.util.ApplyContext)} at {@code reading}. */

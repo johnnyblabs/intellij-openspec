@@ -20,7 +20,8 @@ import java.util.Map;
  *       {@code generates} matches is counted, else the top-level {@code tasks.md} (an unresolvable schema, no such
  *       artifact, or a glob matching nothing).</li>
  *   <li>{@link #applySide}: {@code commands/workflow/instructions.js} ({@code instructions apply}): every file
- *       {@code apply.tracks} itself matches, with no fallback; no {@code apply.tracks} means no task tracking.</li>
+ *       {@code apply.tracks} itself matches, with no fallback; no {@code apply.tracks} means no task tracking. Before
+ *       1.13.2 the value is one path, a glob included ({@link #GLOB_TRACKS_FLOOR}).</li>
  * </ul>
  * The schema is the change's ({@code .openspec.yaml}), else the project's ({@code config.yaml}), else
  * {@code spec-driven}; it is read from {@code openspec/schemas/<name>/schema.yaml}, else the built-in
@@ -68,6 +69,11 @@ public final class TaskFiles {
         boolean readsMetadata() {
             return CliVersion.atLeast(release, METADATA_FLOOR);
         }
+
+        /** From 1.13.2 apply reads every file {@code apply.tracks} matches; before it, the value is one path. */
+        boolean globTracks() {
+            return CliVersion.atLeast(release, GLOB_TRACKS_FLOOR);
+        }
     }
 
     /**
@@ -102,7 +108,8 @@ public final class TaskFiles {
         Resolution r = resolve(changeDir, openspecDir, reading);
         if (!r.answered || r.refused) return ApplySide.NO_ANSWER;
         String tracks = r.schema == null ? TASKS_MD : tracks(r.schema);
-        return new ApplySide(true, tracks == null ? null : outputs(changeDir, tracks));
+        if (tracks == null) return new ApplySide(true, null);
+        return new ApplySide(true, reading.globTracks() ? outputs(changeDir, tracks) : literal(changeDir, tracks));
     }
 
     /**
@@ -175,6 +182,13 @@ public final class TaskFiles {
     /** The release from which a change file the CLI can't read is refused, not passed over for the config's schema. */
     static final String METADATA_FLOOR = "1.4.0";
 
+    /**
+     * The release from which {@code instructions apply} reads every file {@code apply.tracks} matches (1.13.2
+     * {@code instructions.js:404}, {@code resolveArtifactOutputs}); before it, the value is joined to the change as one
+     * path and tracked if that file exists (1.13.1 {@code :401-402}), so a glob there tracks nothing.
+     */
+    static final String GLOB_TRACKS_FLOOR = "1.13.2";
+
     private static final java.util.regex.Pattern CREATED = java.util.regex.Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
     private static boolean nonEmptyText(@Nullable Object value) {
@@ -197,6 +211,21 @@ public final class TaskFiles {
                     : changeDir.relativize(files.getFirst()).toString().replace('\\', '/');
         } catch (RuntimeException e) {
             return TASKS_MD;
+        }
+    }
+
+    /**
+     * The files {@code instructions apply} tracks for the change that exist, relative to it with forward slashes: what
+     * the panel names when an agent's own apply workflow runs. None when nothing is tracked, or no tracked file exists
+     * (the CLI then reports the change blocked); {@code tasks.md} when the schema can't be read here.
+     */
+    public static List<String> trackedTaskFiles(Path changeDir, Path openspecDir, Reading reading) {
+        try {
+            List<Path> files = applySide(changeDir, openspecDir, reading).files();
+            return files == null ? List.of()
+                    : files.stream().map(f -> changeDir.relativize(f).toString().replace('\\', '/')).toList();
+        } catch (RuntimeException e) {
+            return List.of(TASKS_MD);
         }
     }
 
@@ -246,10 +275,7 @@ public final class TaskFiles {
 
     /** {@code resolveArtifactOutputs}: an existing file, or every file the glob matches under the change. */
     private static List<Path> outputs(Path changeDir, String generates) {
-        if (!isGlob(generates)) {
-            Path file = changeDir.resolve(generates).normalize();
-            return Files.isRegularFile(file) && file.startsWith(changeDir.normalize()) ? List.of(file) : List.of();
-        }
+        if (!isGlob(generates)) return literal(changeDir, generates);
         java.util.regex.Pattern pattern = globPattern(generates.replace('\\', '/'));
         List<Path> files = new ArrayList<>();
         try (java.util.stream.Stream<Path> walk = Files.walk(changeDir)) {
@@ -260,6 +286,22 @@ public final class TaskFiles {
             return List.of();
         }
         return files;
+    }
+
+    /**
+     * {@code path} joined to the change as one path, wildcards and all: that file when it exists inside the change,
+     * else none. A name this system can't hold ({@code *} on Windows, a NUL) is read as no file, as {@code existsSync}
+     * reports it. From 1.8.0 the CLI refuses a schema whose {@code apply.tracks} is absolute, has a {@code ..} segment
+     * or a NUL ({@code relativePathSchema}), which isn't checked here (a recorded gap).
+     */
+    private static List<Path> literal(Path changeDir, String path) {
+        Path file;
+        try {
+            file = changeDir.resolve(path).normalize();
+        } catch (java.nio.file.InvalidPathException e) {
+            return List.of();
+        }
+        return Files.isRegularFile(file) && file.startsWith(changeDir.normalize()) ? List.of(file) : List.of();
     }
 
     /**

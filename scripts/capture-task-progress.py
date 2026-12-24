@@ -28,7 +28,8 @@ Projects:
                        schema.yaml or no templates, a schema in another case or named as a path, a bad repo link, bad
                        settings, an invalid schema, and a config that doesn't parse, with and without presets
     tracks             custom schemas: a nested glob, a todo.md with no tasks.md, no apply block, tracks naming no
-                       artifact, a glob matching nothing, and a tracked file made unreadable while the CLI runs
+                       artifact, a glob matching nothing, a glob tracks naming no artifact, and a tracked file made
+                       unreadable while the CLI runs
 
 Paths are sanitized to /fixture/demo-project and /fixture/home. Packages come from the shared scratch cache, never npx.
 
@@ -107,6 +108,17 @@ def schema_tracks_unmatched(name):
             "apply:\n  requires: [proposal]\n  tracks: todo.md\n  instruction: Work through todo.md.\n")
 
 
+def schema_glob_tracks_unmatched(name):
+    # apply.tracks is a glob no artifact generates: list falls back to tasks.md; apply reads it as one literal path
+    # before 1.13.2 (blocked, the file is missing) and as a glob from 1.13.2.
+    return (f"name: {name}\nversion: 1\ndescription: Task progress capture\nartifacts:\n"
+            "  - id: proposal\n    generates: proposal.md\n    description: The proposal\n"
+            "    template: proposal.md\n    instruction: Write the proposal.\n"
+            "  - id: tasks\n    generates: tasks.md\n    description: The tasks\n"
+            "    template: tasks.md\n    instruction: Write the tasks.\n    requires: [proposal]\n"
+            "apply:\n  requires: [tasks]\n  tracks: \"work/*.md\"\n  instruction: Work through the tasks.\n")
+
+
 # change -> (schema name, schema text, files)
 TRACKS = {
     # No apply block: the artifact with id `tasks` is tracked.
@@ -124,6 +136,11 @@ TRACKS = {
                                {"tasks.md": "- [x] t\n- [ ] u\n"}),
     "t-nested-glob": ("nested-glob", schema("nested-glob", "tasks", "**/tasks.md"),
                       {"tasks.md": "- [x] top\n- [ ] top two\n", "part/tasks.md": "- [x] nested\n- [ ] nested two\n"}),
+    # Each file has its own counts, so a literal reading (0/0), the glob (1/3), tasks.md (1/1) and only the first
+    # file (1/2) all differ.
+    "t-glob-tracks-unmatched": ("glob-tracks-unmatched", schema_glob_tracks_unmatched("glob-tracks-unmatched"),
+                                {"work/a.md": "- [x] wa1\n- [ ] wa2\n", "work/b.md": "- [ ] wb1\n",
+                                 "tasks.md": "- [x] t1\n"}),
     "t-todo-file": ("todo-file", schema("todo-file", "todo", "todo.md"),
                     {"todo.md": "- [x] a\n- [ ] b\n- [ ] c\n"}),
 }

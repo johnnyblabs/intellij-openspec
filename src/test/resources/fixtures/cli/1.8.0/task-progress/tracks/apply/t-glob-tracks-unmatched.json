@@ -1,0 +1,25 @@
+{
+  "changeName": "t-glob-tracks-unmatched",
+  "changeDir": "/fixture/demo-project/openspec/changes/t-glob-tracks-unmatched",
+  "schemaName": "glob-tracks-unmatched",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/t-glob-tracks-unmatched/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/t-glob-tracks-unmatched/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "state": "blocked",
+  "instruction": "The *.md file is missing and must be created.\nUse openspec-continue-change to generate the tracking file.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}
