@@ -62,6 +62,11 @@ public final class TemplateProvider {
                 """.formatted(domain);
     }
 
+    /** {@link #openspecYamlTemplate(String)}, then {@code skip_specs: true} when asked, where {@code createChange} puts it. */
+    public static String openspecYamlTemplate(String schema, boolean skipsSpecs) {
+        return openspecYamlTemplate(schema) + (skipsSpecs ? "skip_specs: true\n" : "");
+    }
+
     public static String openspecYamlTemplate(String schema) {
         // Matches real `openspec new change`: the effective schema, an UNQUOTED created date, no status.
         // (The plugin no longer writes the invented `openspec-change` schema value or `status:` field —

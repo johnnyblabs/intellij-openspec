@@ -72,7 +72,9 @@ public final class ScaffoldingService {
      * rewritten, and so is a name a change already has. From 1.5.0 it then completes the resolved root as {@code
      * createChange} does: {@code specs/}, {@code changes/archive/}, and {@code config.yaml} as {@code schema:
      * spec-driven} (the root's default, never the change's schema) when neither {@code config.yaml} nor {@code
-     * config.yml} exists. Every check runs before the first write, and every write is one undoable command.
+     * config.yml} exists. From 1.10.0 it writes {@code skip_specs: true} after {@code created:} when the change's
+     * schema has no artifact that generates specs ({@link com.johnnyblabs.openspec.util.SchemaSpecsArtifact}). Every
+     * check runs before the first write, and every write is one undoable command.
      */
     public VirtualFile createEmptyChange(String changeName, @Nullable String schema) throws IOException {
         // The name as given, refused as the CLI refuses it, before anything is written: never rewritten.
@@ -81,11 +83,11 @@ public final class ScaffoldingService {
         if (problem != null) throw new IOException(problem);
         VirtualFile root = OpenSpecFileUtil.getOpenSpecRoot(project);
         if (root == null) throw new IOException("OpenSpec root not found");
-        refreshListings(root);
-        boolean completesRoot = com.johnnyblabs.openspec.validation.ValidationRelease.has(
-                com.johnnyblabs.openspec.validation.ValidationRelease.followed(project),
+        String followed = com.johnnyblabs.openspec.validation.ValidationRelease.followed(project);
+        Prepared prepared = prepare(root, schema, followed);
+        boolean completesRoot = com.johnnyblabs.openspec.validation.ValidationRelease.has(followed,
                 com.johnnyblabs.openspec.validation.ValidationRelease.NEW_CHANGE_COMPLETES_ROOT);
-        String effective = schema != null && !schema.isBlank() ? schema : configSchema();
+        String effective = prepared.schema();
         if (!com.johnnyblabs.openspec.util.ConfigYaml.writableSchema(effective)) {
             throw new IOException("The schema '" + effective + "' the config names can't be a schema here: it is blank,"
                     + " has spaces around it, or would read back as something else. Fix the schema: line in the config.");
@@ -109,7 +111,8 @@ public final class ScaffoldingService {
                 .compute(() -> {
                     VirtualFile changesDir = childDirectory(root, "changes");
                     VirtualFile changeDir = changesDir.createChildDirectory(this, changeName);
-                    writeFile(changeDir, ".openspec.yaml", TemplateProvider.openspecYamlTemplate(effective));
+                    writeFile(changeDir, ".openspec.yaml", TemplateProvider.openspecYamlTemplate(effective,
+                            prepared.skipsSpecs()));
                     if (completesRoot) {
                         childDirectory(root, "specs");
                         childDirectory(changesDir, "archive");
@@ -122,19 +125,97 @@ public final class ScaffoldingService {
                 });
     }
 
+    /** The change's schema, and whether {@code new change} would mark the change {@code skip_specs: true}. */
+    private record Prepared(String schema, boolean skipsSpecs) {
+    }
+
     /**
      * Reloads what the root and its {@code changes/} hold from the disk, so the checks see a change or config written
-     * outside the IDE: the create calls would otherwise write over a file the cache doesn't know of. Behind a short
-     * cancellable progress, off the UI thread. A root outside the local file system (test fixtures) has no disk.
+     * outside the IDE (the create calls would otherwise write over a file the cache doesn't know of); then resolves the
+     * change's schema and, from 1.10.0, reads it for a specs artifact. Behind a short cancellable progress, off the UI
+     * thread. A root outside the local file system (test fixtures) has no disk to refresh, so it runs in place.
      */
-    private void refreshListings(VirtualFile root) throws IOException {
-        if (!root.isInLocalFileSystem()) return;
-        boolean read = ProgressManager.getInstance().runProcessWithProgressSynchronously(() -> {
-            com.intellij.openapi.vfs.VfsUtil.markDirtyAndRefresh(false, false, true, root);
-            VirtualFile changes = root.findChild("changes");
-            if (changes != null) com.intellij.openapi.vfs.VfsUtil.markDirtyAndRefresh(false, false, true, changes);
-        }, "Reading the OpenSpec folder", true, project);
-        if (!read) throw new IOException("Cancelled before anything was created.");
+    private Prepared prepare(VirtualFile root, @Nullable String schema, String followed) throws IOException {
+        java.util.function.Supplier<Prepared> read = () -> {
+            if (root.isInLocalFileSystem()) {
+                com.intellij.openapi.vfs.VfsUtil.markDirtyAndRefresh(false, false, true, root);
+                if (!root.isValid()) return null;
+                VirtualFile changes = root.findChild("changes");
+                if (changes != null) com.intellij.openapi.vfs.VfsUtil.markDirtyAndRefresh(false, false, true, changes);
+            }
+            String effective = schema != null && !schema.isBlank() ? schema : configSchema();
+            boolean skips = com.johnnyblabs.openspec.validation.ValidationRelease.has(followed,
+                    com.johnnyblabs.openspec.validation.ValidationRelease.NEW_CHANGE_SKIPS_SPECS)
+                    && com.johnnyblabs.openspec.util.SchemaSpecsArtifact.skipsSpecs(effective,
+                    name -> projectSchema(root, name), name -> userSchema(name));
+            return new Prepared(effective, skips);
+        };
+        if (!root.isInLocalFileSystem()) return read.get();
+        com.intellij.openapi.util.Ref<Prepared> out = new com.intellij.openapi.util.Ref<>();
+        boolean done = ProgressManager.getInstance().runProcessWithProgressSynchronously(() -> out.set(read.get()),
+                "Reading the OpenSpec folder", true, project);
+        if (!done) throw new IOException("Cancelled before anything was created.");
+        // The refresh found the root gone (deleted or moved outside the IDE): nothing to create the change in.
+        if (out.isNull() || !root.isValid()) throw new IOException("OpenSpec root not found");
+        return out.get();
+    }
+
+    /**
+     * The root's {@code schemas/<name>/schema.yaml}: from the disk for a root on it (the refresh above isn't recursive,
+     * so the VFS may not know the file), else (an in-memory test root) as the VFS holds it.
+     */
+    private com.johnnyblabs.openspec.util.SchemaSpecsArtifact.@Nullable Found projectSchema(VirtualFile root, String name) {
+        java.nio.file.Path disk = root.getFileSystem().getNioPath(root);
+        if (disk != null) return schemaFile(disk.resolve("schemas").resolve(name).resolve("schema.yaml"));
+        return ApplicationManager.getApplication().runReadAction(
+                (com.intellij.openapi.util.Computable<com.johnnyblabs.openspec.util.SchemaSpecsArtifact.Found>) () -> {
+                    VirtualFile file = root.findFileByRelativePath("schemas/" + name + "/schema.yaml");
+                    if (file == null) return null;
+                    if (file.isDirectory()) return new com.johnnyblabs.openspec.util.SchemaSpecsArtifact.Found(null);
+                    try {
+                        return new com.johnnyblabs.openspec.util.SchemaSpecsArtifact.Found(
+                                com.intellij.openapi.vfs.VfsUtilCore.loadText(file));
+                    } catch (IOException e) {
+                        return new com.johnnyblabs.openspec.util.SchemaSpecsArtifact.Found(null);
+                    }
+                });
+    }
+
+    /** The user's {@code <data>/schemas/<name>/schema.yaml}, read from the disk. */
+    private com.johnnyblabs.openspec.util.SchemaSpecsArtifact.@Nullable Found userSchema(String name) {
+        java.nio.file.Path file;
+        try {
+            file = com.johnnyblabs.openspec.root.OpenSpecRootResolver.getInstance(project).dataPaths()
+                    .globalDataDir().resolve("schemas").resolve(name).resolve("schema.yaml");
+        } catch (ProcessCanceledException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            return null;
+        }
+        return schemaFile(file);
+    }
+
+    /**
+     * A {@code schema.yaml} on the disk, as {@code getSchemaCandidateDir} takes it: null when nothing is there
+     * ({@code existsSync}), or when it resolves outside its folder through a link ({@code assertPathWithin}), so the
+     * next location is tried; else its text, or a {@link com.johnnyblabs.openspec.util.SchemaSpecsArtifact.Found} with
+     * none when it can't be read.
+     */
+    private static com.johnnyblabs.openspec.util.SchemaSpecsArtifact.@Nullable Found schemaFile(java.nio.file.Path file) {
+        try {
+            if (!java.nio.file.Files.exists(file)) return null;
+            try {
+                if (!file.toRealPath().startsWith(file.getParent().toRealPath())) return null;
+            } catch (IOException e) {
+                return null; // can't be shown to stay in its folder
+            }
+            return new com.johnnyblabs.openspec.util.SchemaSpecsArtifact.Found(java.nio.file.Files.isRegularFile(file)
+                    ? java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8) : null);
+        } catch (ProcessCanceledException e) {
+            throw e;
+        } catch (IOException | RuntimeException e) {
+            return new com.johnnyblabs.openspec.util.SchemaSpecsArtifact.Found(null);
+        }
     }
 
     /** {@code parent}'s child folder {@code name}, created when it's missing. Call in a write action. */

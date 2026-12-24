@@ -33,6 +33,11 @@ public final class ValidationRelease {
      * {@code createChange}, 1.5.0 lines 118-127).
      */
     public static final String NEW_CHANGE_COMPLETES_ROOT = "1.5.0";
+    /**
+     * From here {@code new change} writes {@code skip_specs: true} for a schema with no artifact that generates specs
+     * ({@code change-utils.js} {@code createChange}, 1.10.0 line 123; {@code SchemaSpecsArtifact}).
+     */
+    public static final String NEW_CHANGE_SKIPS_SPECS = "1.10.0";
     /** {@code skip_specs} in a change's metadata, honored from here (with its conflict and metadata errors). */
     public static final String SKIP_SPECS = "1.7.0";
     /** A main spec's placeholder Purpose is reported from here. */

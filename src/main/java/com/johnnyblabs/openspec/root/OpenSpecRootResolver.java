@@ -273,10 +273,21 @@ public final class OpenSpecRootResolver implements Disposable {
         }
     }
 
+    /** The CLI's global data folders on this machine, as the root's resolution reads them (a test may point them elsewhere). */
+    public com.johnnyblabs.openspec.coordination.CoordinationPaths dataPaths() {
+        return inputs.apply(ValidationRelease.followed(project)).dataPaths();
+    }
+
     /** Point the machine-wide inputs (registry, global config) somewhere else; the argument is the followed release. */
     @TestOnly
     public void setInputsForTests(Function<String, RootResolver.Inputs> inputs) {
         this.inputs = inputs;
+    }
+
+    /** The machine's own inputs again, after {@link #setInputsForTests}. */
+    @TestOnly
+    public void resetInputsForTests() {
+        this.inputs = this::hostInputs;
     }
 
     /** Back to the state before the first resolution, without scheduling one. */

@@ -52,6 +52,8 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
     private Path base;
     private OpenSpecRootResolver resolver;
     private final AtomicInteger inputReads = new AtomicInteger();
+    /** Whether each read of the machine-wide inputs ran on the UI thread. */
+    private final List<Boolean> inputsOnEdt = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
     @Override
     protected void setUp() throws Exception {
@@ -63,6 +65,7 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
         resolver = OpenSpecRootResolver.getInstance(getProject());
         resolver.setInputsForTests(release -> {
             inputReads.incrementAndGet();
+            inputsOnEdt.add(ApplicationManager.getApplication().isDispatchThread());
             return new RootResolver.Inputs(machine.resolve("config/openspec/config.json"),
                     CoordinationPaths.resolve(Map.of("XDG_DATA_HOME", machine.resolve("data").toString())::get,
                             false, null),
@@ -293,6 +296,172 @@ public class StoreRootPlatformTest extends HeavyPlatformTestCase {
         assertEquals("the store completed, the project untouched", expectedFolders, folders);
         assertEquals(expectedFiles, files);
         assertTrue(Files.exists(store.resolve("openspec/changes/demo/.openspec.yaml")));
+    }
+
+    /** A schema of the {@code new-change-skip-specs} capture, as the script wrote it, for {@code release}. */
+    private static String capturedSchema(String release, String caseName, String key) throws Exception {
+        return com.google.gson.JsonParser.parseString(Files.readString(com.johnnyblabs.openspec.util.FixtureVersions.CLI
+                        .resolve(release).resolve("new-change-skip-specs/cases.json")))
+                .getAsJsonObject().getAsJsonObject("cases").getAsJsonObject(caseName)
+                .getAsJsonObject("schemaTexts").get(key).getAsString();
+    }
+
+    /**
+     * The store's own schema, written on disk after the root resolved, so the file cache hasn't seen it, marks the change
+     * {@code skip_specs: true} on the target release, as {@code new change} does from 1.10.0.
+     */
+    public void testANewChangeReadsTheStoresSchemaFromTheDisk() throws Exception {
+        String release = com.johnnyblabs.openspec.validation.ValidationRelease.followed(getProject());
+        Path store = store("demo", "demo");
+        pointAt("demo");
+        resolveOffEdt();
+        // The schema's folder is in the file cache, its listing loaded and empty: only the disk knows the file.
+        Files.createDirectories(store.resolve("openspec/schemas/nospecs"));
+        VirtualFile cached = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(
+                store.resolve("openspec/schemas/nospecs"));
+        assertNotNull(cached);
+        assertEquals(0, cached.getChildren().length);
+        Files.writeString(store.resolve("openspec/schemas/nospecs/schema.yaml"),
+                capturedSchema(release, "no-specs", "project/nospecs"));
+
+        getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
+                .createEmptyChange("demo", "nospecs");
+
+        assertEquals("schema: nospecs\ncreated: <date>\nskip_specs: true\n",
+                Files.readString(store.resolve("openspec/changes/demo/.openspec.yaml"))
+                        .replaceAll("(?m)^created: .*$", "created: <date>"));
+        assertFalse("nothing written in the project", Files.exists(base.resolve("openspec/changes")));
+    }
+
+    /** The user's schema, in the CLI's data folder this machine gives it, counts when the store has none of that name. */
+    public void testANewChangeReadsTheUsersSchema() throws Exception {
+        String release = com.johnnyblabs.openspec.validation.ValidationRelease.followed(getProject());
+        Path store = store("demo", "demo");
+        pointAt("demo");
+        resolveOffEdt();
+        Path user = machine.resolve("data/openspec/schemas/nospecs");
+        Files.createDirectories(user);
+        Files.writeString(user.resolve("schema.yaml"), capturedSchema(release, "user", "user/nospecs"));
+        inputsOnEdt.clear();
+
+        getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
+                .createEmptyChange("demo", "nospecs");
+
+        assertTrue(Files.readString(store.resolve("openspec/changes/demo/.openspec.yaml")).endsWith("skip_specs: true\n"));
+        assertFalse("the user's schema was looked up", inputsOnEdt.isEmpty());
+        assertFalse("and off the UI thread, behind the progress: " + inputsOnEdt, inputsOnEdt.contains(Boolean.TRUE));
+    }
+
+    /**
+     * A {@code schema.yaml} that is a folder still decides, as {@code existsSync} finds it, and can't be read: the
+     * store's passes no marker on to the user's schema, and the user's alone gives none.
+     */
+    public void testASchemaYamlThatIsAFolderGivesNoMarker() throws Exception {
+        String release = com.johnnyblabs.openspec.validation.ValidationRelease.followed(getProject());
+        Path store = store("demo", "demo");
+        pointAt("demo");
+        resolveOffEdt();
+        Path user = machine.resolve("data/openspec/schemas/nospecs");
+        Files.createDirectories(user);
+        Files.writeString(user.resolve("schema.yaml"), capturedSchema(release, "user", "user/nospecs"));
+        Files.createDirectories(store.resolve("openspec/schemas/nospecs/schema.yaml"));
+        Files.createDirectories(machine.resolve("data/openspec/schemas/other/schema.yaml"));
+        var scaffolding = getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class);
+
+        scaffolding.createEmptyChange("demo", "nospecs");
+        scaffolding.createEmptyChange("demo-two", "other");
+
+        for (String change : List.of("demo", "demo-two")) {
+            assertFalse(change, Files.readString(store.resolve("openspec/changes/" + change + "/.openspec.yaml"))
+                    .contains("skip_specs"));
+        }
+    }
+
+    /**
+     * The {@code linked-out} and {@code linked-in} cases of {@code new-change-skip-specs} on the target release, with real
+     * links in the store: a {@code schema.yaml} that links outside its folder is passed over for the user's schema, as
+     * {@code getSchemaCandidateDir} passes over it; one that links inside it is read.
+     */
+    public void testASchemaYamlLinkedOutsideItsFolderIsPassedOver() throws Exception {
+        String release = com.johnnyblabs.openspec.validation.ValidationRelease.followed(getProject());
+        com.google.gson.JsonObject cases = com.google.gson.JsonParser.parseString(Files.readString(
+                        com.johnnyblabs.openspec.util.FixtureVersions.CLI.resolve(release)
+                                .resolve("new-change-skip-specs/cases.json")))
+                .getAsJsonObject().getAsJsonObject("cases");
+        Path store = store("demo", "demo");
+        pointAt("demo");
+        resolveOffEdt();
+        var scaffolding = getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class);
+        for (String name : List.of("linked-out", "linked-in")) {
+            com.google.gson.JsonObject c = cases.getAsJsonObject(name);
+            assertEquals(name, 0, c.getAsJsonObject("run").get("exit").getAsInt());
+            Path folder = store.resolve("openspec/schemas/nospecs");
+            for (Path old : List.of(store.resolve("openspec/schemas"), machine.resolve("data/openspec/schemas"))) {
+                if (Files.exists(old)) deleteTree(old);
+            }
+            Files.createDirectories(folder);
+            boolean out = "out".equals(c.get("link").getAsString());
+            Path target = out ? store.resolve("openspec/linked-nospecs.yaml") : folder.resolve("real.yaml");
+            Files.writeString(target, c.getAsJsonObject("schemaTexts").get("project/nospecs").getAsString());
+            try {
+                Files.createSymbolicLink(folder.resolve("schema.yaml"),
+                        Path.of(out ? "../../linked-nospecs.yaml" : "real.yaml"));
+            } catch (java.io.IOException | UnsupportedOperationException e) {
+                return; // This machine can't create symbolic links (Windows without the privilege): nothing to replay.
+            }
+            if (c.getAsJsonObject("schemaTexts").has("user/nospecs")) {
+                Path user = machine.resolve("data/openspec/schemas/nospecs");
+                Files.createDirectories(user);
+                Files.writeString(user.resolve("schema.yaml"),
+                        c.getAsJsonObject("schemaTexts").get("user/nospecs").getAsString());
+            }
+            String change = "demo-" + name;
+            scaffolding.createEmptyChange(change, "nospecs");
+            assertEquals(name, c.get("metadata").getAsString(),
+                    Files.readString(store.resolve("openspec/changes/" + change + "/.openspec.yaml"))
+                            .replaceAll("(?m)^created: .*$", "created: <date>"));
+        }
+    }
+
+    /** A root deleted outside the IDE before New Change is reported as missing, not as an IDE error. */
+    public void testARootDeletedOutsideTheIdeIsReportedNotThrown() throws Exception {
+        Path store = store("demo", "demo");
+        pointAt("demo");
+        resolveOffEdt();
+        assertNotNull(LocalFileSystem.getInstance().refreshAndFindFileByNioFile(store.resolve("openspec")));
+        deleteTree(store.resolve("openspec"));
+        try {
+            getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
+                    .createEmptyChange("demo", null);
+            fail("created in a deleted root");
+        } catch (java.io.IOException expected) {
+            assertEquals("OpenSpec root not found", expected.getMessage());
+        }
+        assertFalse(Files.exists(store.resolve("openspec")));
+    }
+
+    /** Before 1.10.0 the same schema gets no marker, as 1.3.0 to 1.9.x write none. */
+    public void testBefore1100ANewChangeHasNoMarker() throws Exception {
+        com.johnnyblabs.openspec.services.CliDetectionService cli = getProject().getService(
+                com.johnnyblabs.openspec.services.CliDetectionService.class);
+        com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeAvailable(cli, "1.9.0");
+        try {
+            Path store = store("demo", "demo");
+            pointAt("demo");
+            resolveOffEdt();
+            Files.createDirectories(store.resolve("openspec/schemas/nospecs"));
+            Files.writeString(store.resolve("openspec/schemas/nospecs/schema.yaml"),
+                    capturedSchema("1.9.0", "no-specs", "project/nospecs"));
+
+            getProject().getService(com.johnnyblabs.openspec.scaffolding.ScaffoldingService.class)
+                    .createEmptyChange("demo", "nospecs");
+
+            assertEquals("schema: nospecs\ncreated: <date>\n",
+                    Files.readString(store.resolve("openspec/changes/demo/.openspec.yaml"))
+                            .replaceAll("(?m)^created: .*$", "created: <date>"));
+        } finally {
+            com.johnnyblabs.openspec.services.CliDetectionTestSupport.fakeUnavailable(cli);
+        }
     }
 
     /**

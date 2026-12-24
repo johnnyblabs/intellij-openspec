@@ -1248,6 +1248,19 @@ These captures re-run the families that existed on 2.3.0. The models 2.4 adds (p
 - `exists` and `refused-name`: refused on every release, the tree unchanged.
 - `store` (from 1.5.0; the store has no config, `specs/` or `changes/archive/`): refused as unhealthy on every release. `store-config` (the store keeps its config): refused on 1.5.0, which needs the folders too; from 1.6.0 the change is created in the store and the store completed, the project's pointer config left as it was.
 
+### `<version>/new-change-skip-specs/`: when `new change` marks a change `skip_specs: true` (1.3.0 to 2.4.1)
+
+`scripts/capture-new-change-skip-specs.py` on 1.3.0, 1.9.0, 1.10.0, 2.0.0 and 2.4.1, one `cases.json` each: per case the project's and the user's schemas (each the release's `spec-driven` renamed, its `specs` artifact's `generates` replaced, and every file's text under `schemaTexts`), the config, the `argv`, the `run`, and the `.openspec.yaml` written (`created:` replaced by `<date>`).
+
+- Before 1.10.0 no case gets the marker. From 1.10.0 `no-specs` (`deltas/**/*.md`), `bare-specs` (`specs`), `nested` (`notes/specs/**/*.md`), `config` (the config's schema) and `user` (only the user's schema) get `skip_specs: true` after `created:`.
+- `dot-specs` (`./specs/**/*.md`), `backslash` (`specs\**\*.md`), `shadowed` (the project's schema of the name has specs, the user's doesn't) and `built-in` get none.
+- `linked-out` (the project's `schema.yaml` is a link to a file outside its folder, so the user's schema, with specs, is read) gets none; `linked-in` (a link to a file in the same folder) gets the marker. The case's `link` says which.
+- Refused: `yaml-suffix` and `config-yaml-suffix` (the name as `nospecs.yaml`) and `unknown` on every release; `up-dir` (`x/../specs/**/*.md`), `absolute` (`/abs/x.md`) and `broken-shadow` (a project schema that doesn't parse over a valid user one) from 1.10.0, which reads the schema.
+
+### `../node/posix-normalize.json`: Node's `path.posix.normalize`
+
+`scripts/capture-posix-normalize.py` runs Node's own `path.posix.normalize` over the paths `SchemaSpecsArtifactTest` checks the plugin's port against, and records each answer and whether OpenSpec's `isSpecsArtifactPath` would count it as specs (backslashes made slashes first). The Node version is recorded; the function hasn't changed across the Node releases OpenSpec supports.
+
 ### `<version>/new-change-schema/`: the schema `new change` gives a change with no `--schema` (1.3.0 to 2.4.1)
 
 `scripts/capture-new-change-schema.py` on 1.3.0, 1.4.1, 1.5.0, 1.8.0, 1.9.0, 1.13.0, 2.0.0, 2.2.0, 2.3.0, 2.4.0 and 2.4.1, one `scenarios.json` each. Every layout is a project with a `changes/` folder and three project schemas, `alpha-flow`, `beta-flow` and `zeta-flow` (copies of spec-driven), under one of 27 config forms:

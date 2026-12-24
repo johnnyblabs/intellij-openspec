@@ -1,0 +1,145 @@
+{
+ "node": "24.22.2",
+ "cases": [
+  {
+   "input": "specs/**/*.md",
+   "normalized": "specs/**/*.md",
+   "specs": true
+  },
+  {
+   "input": "./specs/**/*.md",
+   "normalized": "specs/**/*.md",
+   "specs": true
+  },
+  {
+   "input": "specs",
+   "normalized": "specs",
+   "specs": false
+  },
+  {
+   "input": "./specs",
+   "normalized": "specs",
+   "specs": false
+  },
+  {
+   "input": "specs/",
+   "normalized": "specs/",
+   "specs": true
+  },
+  {
+   "input": "specs/.",
+   "normalized": "specs",
+   "specs": false
+  },
+  {
+   "input": "specs/./",
+   "normalized": "specs/",
+   "specs": true
+  },
+  {
+   "input": "x/../specs/a",
+   "normalized": "specs/a",
+   "specs": true
+  },
+  {
+   "input": "../specs/a",
+   "normalized": "../specs/a",
+   "specs": false
+  },
+  {
+   "input": "a/../../specs/x",
+   "normalized": "../specs/x",
+   "specs": false
+  },
+  {
+   "input": "/specs/a",
+   "normalized": "/specs/a",
+   "specs": false
+  },
+  {
+   "input": "//specs/a",
+   "normalized": "/specs/a",
+   "specs": false
+  },
+  {
+   "input": "specs//a",
+   "normalized": "specs/a",
+   "specs": true
+  },
+  {
+   "input": "",
+   "normalized": ".",
+   "specs": false
+  },
+  {
+   "input": "./",
+   "normalized": "./",
+   "specs": false
+  },
+  {
+   "input": "..",
+   "normalized": "..",
+   "specs": false
+  },
+  {
+   "input": "../..",
+   "normalized": "../..",
+   "specs": false
+  },
+  {
+   "input": "/..",
+   "normalized": "/",
+   "specs": false
+  },
+  {
+   "input": "/",
+   "normalized": "/",
+   "specs": false
+  },
+  {
+   "input": "notes/specs/a",
+   "normalized": "notes/specs/a",
+   "specs": false
+  },
+  {
+   "input": "SPECS/a",
+   "normalized": "SPECS/a",
+   "specs": false
+  },
+  {
+   "input": ".specs/a",
+   "normalized": ".specs/a",
+   "specs": false
+  },
+  {
+   "input": "specs.md",
+   "normalized": "specs.md",
+   "specs": false
+  },
+  {
+   "input": "specs\\**\\*.md",
+   "normalized": "specs\\**\\*.md",
+   "specs": true
+  },
+  {
+   "input": ".\\specs\\x.md",
+   "normalized": ".\\specs\\x.md",
+   "specs": true
+  },
+  {
+   "input": "notes\\specs\\x.md",
+   "normalized": "notes\\specs\\x.md",
+   "specs": false
+  },
+  {
+   "input": "a/./b/../../specs/c/",
+   "normalized": "specs/c/",
+   "specs": true
+  },
+  {
+   "input": "specs/../specs/a",
+   "normalized": "specs/a",
+   "specs": true
+  }
+ ]
+}
