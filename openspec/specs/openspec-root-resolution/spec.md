@@ -67,7 +67,7 @@ The plugin SHALL honor a `store:` pointer only from CLI 1.5.0 and the global `de
 
 ### Requirement: Store root checks and problems
 
-A store root SHALL be used only when the id is registered, `<store>/.openspec-store/store.yaml` names the same id, and `<store>/openspec` is a directory with a config file. Otherwise the plugin SHALL resolve no root and show the problem with the CLI's code (`unknown_store`, `invalid_store_pointer`, `store_identity_mismatch` or `unhealthy_store_root`) and a fix. A dedicated checkout follows its own requirement instead.
+A store root SHALL be used only when the id is registered, `<store>/.openspec-store/store.yaml` names the same id, and `<store>/openspec` is healthy as the followed release judges it. Otherwise the plugin SHALL resolve no root and show the problem with the CLI's code (`unknown_store`, `invalid_store_pointer`, `store_identity_mismatch` or `unhealthy_store_root`) and a fix; a run the CLI fails gives its `context_failed` error. A dedicated checkout follows its own requirement.
 
 #### Scenario: Declared store is not registered
 - **WHEN** the project config declares `store: demo` and no store `demo` is registered
@@ -84,6 +84,22 @@ A store root SHALL be used only when the id is registered, `<store>/.openspec-st
 #### Scenario: Unhealthy store root
 - **WHEN** the registered store has no `openspec/` directory or no config file in it
 - **THEN** the plugin SHALL show an `unhealthy_store_root` problem
+
+#### Scenario: A store without its planning folders before OpenSpec 1.6.0
+- **WHEN** the followed release is older than 1.6.0 and the store's `openspec/` has a config but has no `specs/`, `changes/` or `changes/archive/`
+- **THEN** the plugin SHALL show an `unhealthy_store_root` problem; from 1.6.0 the store SHALL resolve
+
+#### Scenario: A planning path that isn't a folder
+- **WHEN** `openspec/specs` or `openspec/changes`, or `openspec/changes/archive` when `changes/` is a folder, exists as something other than a folder
+- **THEN** the plugin SHALL show an `unhealthy_store_root` problem, except as the next scenario says
+
+#### Scenario: A changes path that is a file before OpenSpec 1.6.0
+- **WHEN** the followed release is older than 1.6.0 and the store's `openspec/changes` is a file
+- **THEN** the plugin SHALL show the CLI's `context_failed` error, `ENOTDIR: not a directory, stat '<store>/openspec/changes/archive'`, with no fix and no origin prefix
+
+#### Scenario: Every reason the CLI gives
+- **WHEN** a store root has more than one problem, such as no config and `specs` as a file
+- **THEN** the problem SHALL list every reason in the CLI's order and words, joined by a space
 
 ### Requirement: Every surface uses the resolved root
 
