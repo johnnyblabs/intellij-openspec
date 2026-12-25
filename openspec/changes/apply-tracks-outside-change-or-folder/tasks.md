@@ -20,7 +20,7 @@
 ## Notes
 
 - Every captured outcome matched the source reading in the proposal; the design needed no correction from the captures.
-- A folder at the tracked path at the target release reaches the artifact gate first: the target reports the change blocked with its tasks artifact missing (captured), so Apply shows "Not all artifacts are complete", not "file missing" (`ApplyPathRulesOnDiskTest`).
+- A folder at the tracked path at the target release: the target reports the change blocked with its tasks artifact missing (captured), and with no CLI Apply says so ("Finish tasks … first"), delivering nothing (`ApplyPathRulesOnDiskTest`, which also keeps an installed CLI from answering the artifact check).
 - A linked preset's schema isn't checked for the path rule: from 2.4.0 a preset schema that doesn't load stops the whole root, which belongs to the recorded gap that the plugin doesn't check a collection's `schema.yaml` (`docs/cli-parity.md`).
 - A detected CLI whose version is missing or isn't a version is read by the target release with the path rule off, so an unreadable version never makes the plugin stricter than the CLI it runs.
 - The workflow panel's task watcher now also counts an edit to a tracked file outside the change, which before 1.8.0 `../todo.md` can name (`ArtifactFileWatcher.watches`).

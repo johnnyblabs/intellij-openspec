@@ -55,6 +55,8 @@ public class ApplyPathRulesOnDiskTest extends HeavyPlatformTestCase {
         try {
             OpenSpecApplyAction.setForTest(null, null, null);
             OpenSpecApplyAction.setHandoffForTest(null);
+            getProject().getService(com.johnnyblabs.openspec.services.ArtifactOrchestrationService.class)
+                    .setStatusCliForTest(null);
         } finally {
             super.tearDown();
         }
@@ -71,6 +73,13 @@ public class ApplyPathRulesOnDiskTest extends HeavyPlatformTestCase {
             public void notify(@org.jetbrains.annotations.NotNull Notification n) {
                 notices.add(n.getContent());
             }
+        });
+        // The artifact check runs `openspec status` whatever detection says: no CLI answers it here either, so a CLI
+        // installed on the machine running the test can't decide the outcome.
+        com.johnnyblabs.openspec.services.ArtifactOrchestrationService orchestration =
+                getProject().getService(com.johnnyblabs.openspec.services.ArtifactOrchestrationService.class);
+        orchestration.setStatusCliForTest((p, args) -> {
+            throw new com.johnnyblabs.openspec.util.CliRunner.CliException("no CLI in this test");
         });
         OpenSpecApplyAction.setForTest((p, args) -> {
                     throw new AssertionError("no CLI is run");
@@ -100,8 +109,8 @@ public class ApplyPathRulesOnDiskTest extends HeavyPlatformTestCase {
                         + "its schema, or stops on a linked preset. Install OpenSpec to see why."),
                 runApply("p-tracks-outside", delivered, handedOff));
         assertTrue(delivered + " " + handedOff, delivered.isEmpty() && handedOff.isEmpty());
-        // The target release answers blocked, its tasks artifact missing (captured): the artifact gate's notice.
-        assertEquals(List.of("Not all artifacts are complete for \"p-tracks-folder\". Generate artifacts first."),
+        // The target release answers blocked, its tasks artifact missing (captured), as the port reads it.
+        assertEquals(List.of("Finish tasks for \"p-tracks-folder\" first."),
                 runApply("p-tracks-folder", delivered, handedOff));
         assertTrue(delivered + " " + handedOff, delivered.isEmpty() && handedOff.isEmpty());
     }
