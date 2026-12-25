@@ -40,6 +40,21 @@ public final class ApplyGate {
         };
     }
 
+    /**
+     * The workflow panel's stop when it would deliver without the selected tool's short handoff: the notice the Apply
+     * action shows for want of an apply answer, or {@code null} to go on. A refusal stops; with no state it follows
+     * {@link #decide}: no CLI gives no answer, and a detected CLI's goes on only to a workflow or to tasks.md.
+     * @param workflowFound whether the panel hands off to an apply workflow (Direct API), not its own full prompt
+     */
+    public static @Nullable String panelStop(String changeName, @Nullable String refusal, @Nullable String error,
+                                             boolean stateMissing, boolean cliDetected, boolean workflowFound,
+                                             boolean tasksMdPresent) {
+        if (refusal != null) return refusedMessage(changeName, refusal);
+        if (!stateMissing) return null;
+        if (cliDetected && (workflowFound || tasksMdPresent)) return null;
+        return noAnswerMessage(changeName, error, cliDetected);
+    }
+
     static final int MAX_ISSUES = 3;
 
     /**

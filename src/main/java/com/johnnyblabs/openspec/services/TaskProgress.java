@@ -104,21 +104,49 @@ public final class TaskProgress {
      * {@code null} when a detected CLI's answer can't be read.
      */
     public static @Nullable ApplyCounts applyCounts(Project project, String changeName, String changeDir) {
+        return applyAnswer(project, changeName, changeDir).counts();
+    }
+
+    /**
+     * One apply read: the counts, or why there are none.
+     * @param refusal      the detected CLI's own refusal of the change ({@link com.johnnyblabs.openspec.util.CliRefusal})
+     * @param error        with no readable answer and no refusal, the CLI's error line, or why its run failed
+     * @param cliDetected  whether the answer, or its absence, is the CLI's rather than the plugin's own reading
+     * @param stateMissing whether there is no apply state at all, as Apply reads it: a detected CLI gave none it could
+     *                     read, or with no CLI the target release would give none. Not with no {@code openspec/} folder,
+     *                     nor with an answer whose files can't be counted: Apply has a state then.
+     */
+    public record ApplyAnswer(@Nullable ApplyCounts counts, @Nullable String refusal, @Nullable String error,
+                              boolean cliDetected, boolean stateMissing) {}
+
+    /** The change's apply read: the detected CLI's {@code instructions apply}, or with no CLI the target release's. Off the EDT. */
+    public static ApplyAnswer applyAnswer(Project project, String changeName, String changeDir) {
         if (cliAvailable(project)) {
             try {
-                CliRunner.CliResult run = cli.run(project, CliCommands.instructions("apply", changeName));
-                ApplyState state = ApplyState.read(run);
-                if (state == null) return null;
-                return new ApplyCounts(state.complete(), state.total(), !Boolean.FALSE.equals(state.taskTrackingConfigured()),
-                        state.unavailableTrackingFiles(), state.instruction(),
-                        com.johnnyblabs.openspec.util.ApplyInputs.read(run),
-                        com.johnnyblabs.openspec.util.ApplyContext.read(run));
+                return answerFrom(cli.run(project, CliCommands.instructions("apply", changeName)));
             } catch (CliRunner.CliException e) {
-                return null;
+                String message = e.getMessage() == null ? null : e.getMessage().lines()
+                        .map(String::strip).filter(l -> !l.isEmpty()).findFirst().orElse(null);
+                return new ApplyAnswer(null, null, message, true, true);
             }
         }
         Path openspec = openspecDir(project);
-        return openspec == null ? null : diskApplyCounts(Path.of(changeDir), openspec, targetIn(project));
+        return openspec == null ? new ApplyAnswer(null, null, null, false, false)
+                : diskApplyAnswer(Path.of(changeDir), openspec, targetIn(project));
+    }
+
+    /** A detected CLI's {@code instructions apply} run as an apply read. */
+    static ApplyAnswer answerFrom(CliRunner.CliResult run) {
+        ApplyState state = ApplyState.read(run);
+        if (state == null) {
+            String refusal = com.johnnyblabs.openspec.util.CliRefusal.of(run);
+            return new ApplyAnswer(null, refusal,
+                    refusal != null ? null : com.johnnyblabs.openspec.util.CliRefusal.errorLine(run.stderr()), true, true);
+        }
+        return new ApplyAnswer(new ApplyCounts(state.complete(), state.total(),
+                !Boolean.FALSE.equals(state.taskTrackingConfigured()), state.unavailableTrackingFiles(), state.instruction(),
+                com.johnnyblabs.openspec.util.ApplyInputs.read(run), com.johnnyblabs.openspec.util.ApplyContext.read(run)),
+                null, null, true, false);
     }
 
     /**
@@ -126,12 +154,17 @@ public final class TaskProgress {
      * (it stops on the root's preset links, or refuses the change), no tracking when the schema configures none.
      */
     static @Nullable ApplyCounts diskApplyCounts(Path changeDir, Path openspec, TaskFiles.Reading reading) {
+        return diskApplyAnswer(changeDir, openspec, reading).counts();
+    }
+
+    /** {@link #diskApplyCounts} as an apply read: no state where the target release gives no answer. */
+    static ApplyAnswer diskApplyAnswer(Path changeDir, Path openspec, TaskFiles.Reading reading) {
         TaskFiles.ApplySide side = TaskFiles.applySide(changeDir, openspec, reading);
-        if (!side.answered()) return null;
+        if (!side.answered()) return new ApplyAnswer(null, null, null, false, true);
         List<Path> files = side.files();
-        if (files == null) return new ApplyCounts(0, 0, false, List.of());
+        if (files == null) return new ApplyAnswer(new ApplyCounts(0, 0, false, List.of()), null, null, false, false);
         int[] c = TaskFiles.count(files);
-        return c == null ? null : new ApplyCounts(c[0], c[1], true, List.of());
+        return new ApplyAnswer(c == null ? null : new ApplyCounts(c[0], c[1], true, List.of()), null, null, false, false);
     }
 
     /**

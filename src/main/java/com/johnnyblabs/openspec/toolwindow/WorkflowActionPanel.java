@@ -1685,13 +1685,27 @@ public class WorkflowActionPanel extends JPanel {
             String shortHandoff = selectedHandoff;
             // The full prompt reads the CLI's apply answer once, when Apply runs: its inputs, context files and the
             // files its tasks are marked in.
-            com.johnnyblabs.openspec.services.TaskProgress.ApplyCounts answer = shortHandoff != null ? null
-                    : com.johnnyblabs.openspec.services.TaskProgress.applyCounts(project, changeName, changeDir);
+            com.johnnyblabs.openspec.services.TaskProgress.ApplyAnswer read = shortHandoff != null ? null
+                    : com.johnnyblabs.openspec.services.TaskProgress.applyAnswer(project, changeName, changeDir);
+            com.johnnyblabs.openspec.services.TaskProgress.ApplyCounts answer = read == null ? null : read.counts();
+            // Direct API hands off to any tool's apply workflow, found once here for the stop and the delivery.
+            WorkflowInvocation.Found directFound = mode == DeliveryMode.DIRECT_API
+                    ? WorkflowInvocation.find(project, WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL) : null;
+            // Without an apply answer, stop where the Apply action stops, before anything is recorded or delivered.
+            if (read != null) {
+                String stop = com.johnnyblabs.openspec.actions.ApplyGate.panelStop(changeName, read.refusal(), read.error(),
+                        read.stateMissing(), read.cliDetected(), directFound != null,
+                        java.nio.file.Files.exists(java.nio.file.Path.of(changeDir, "tasks.md")));
+                if (stop != null) {
+                    OpenSpecNotifier.warn(project, "Apply", stop);
+                    return;
+                }
+            }
             com.johnnyblabs.openspec.util.ApplyContext applyContext = answer == null ? null
                     : com.johnnyblabs.openspec.services.TaskProgress.withTrackedFiles(project, changeDir, answer.context());
             String prompt = shortHandoff != null ? shortHandoff
                     : ApplyPromptBuilder.build(changeName, changeDir, answer == null ? null : answer.inputs(),
-                            com.johnnyblabs.openspec.services.TaskProgress.cliDetected(project), applyContext);
+                            read.cliDetected(), applyContext);
             // A handoff's agent marks the files the CLI tracks: the panel names those that exist, as the full prompt does.
             List<String> trackedNames = shortHandoff != null ? trackedTaskFiles(changeDir)
                     : ApplyPromptBuilder.trackedNames(applyContext, changeDir);
@@ -1750,8 +1764,7 @@ public class WorkflowActionPanel extends JPanel {
                 });
                 case DIRECT_API -> {
                     // Like Revise and Explore: the agent does the work, so the handoff is copied for the user to paste.
-                    WorkflowInvocation.Found found = WorkflowInvocation.find(project,
-                            WorkflowInvocation.APPLY, WorkflowInvocation.APPLY_SKILL);
+                    WorkflowInvocation.Found found = directFound;
                     if (found == null) {
                         // Any tool's workflow would do here, so the selected tool's setup is never the cause.
                         MissingWorkflow.show(project, "Apply", MissingWorkflow.message("Apply", WorkflowInvocation.APPLY,

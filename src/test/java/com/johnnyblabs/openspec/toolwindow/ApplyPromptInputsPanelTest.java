@@ -117,12 +117,33 @@ public class ApplyPromptInputsPanelTest extends ContinueIconButtonTestBase {
         assertFalse(prompt, prompt.contains("Run the linter"));
     }
 
-    public void testAnAnswerItCantReadSaysTheInputsArentIncluded() throws Exception {
-        cli("2.3.0/apply-inputs/preset-and-project/instructions-apply-preset"); // 2.3.0 refuses a change without a schema
-        String prompt = apply(DeliveryMode.CLIPBOARD);
-        assertTrue(prompt, prompt.contains("This prompt leaves out the project's context and apply guidance from OpenSpec: "
-                + "its apply instructions for \"" + CHANGE + "\" couldn't be read."));
-        assertFalse(prompt, prompt.contains("## Project Context"));
+    /**
+     * A refusal (2.3.0 refuses a change without a schema) stops with the CLI's message and copies nothing. An answer
+     * that can't be read, with tasks.md, still goes without inputs: {@code ApplyNoAnswerPanelTest}, on disk.
+     */
+    public void testARefusalCopiesNoPrompt() throws Exception {
+        cli("2.3.0/apply-inputs/preset-and-project/instructions-apply-preset");
+        List<String> notices = new java.util.concurrent.CopyOnWriteArrayList<>();
+        getProject().getMessageBus().connect(getTestRootDisposable()).subscribe(com.intellij.notification.Notifications.TOPIC,
+                new com.intellij.notification.Notifications() {
+                    @Override
+                    public void notify(@org.jetbrains.annotations.NotNull com.intellij.notification.Notification n) {
+                        notices.add(n.getContent());
+                    }
+                });
+        workflowPanel.setDeliveryModeForTest(DeliveryMode.CLIPBOARD);
+        workflowPanel.setToolNameForTest("Claude Code");
+        workflowPanel.applyForTest();
+        long end = System.currentTimeMillis() + 10_000;
+        do {
+            PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+            Thread.sleep(20);
+        } while (!workflowPanel.idleForTest() && System.currentTimeMillis() < end);
+        PlatformTestUtil.dispatchAllEventsInIdeEventQueue();
+        assertNull("no prompt was copied", workflowPanel.lastPromptForTest());
+        assertEquals(1, notices.size());
+        assertTrue(notices.get(0), notices.get(0).startsWith("OpenSpec stopped on \"" + CHANGE + "\": "));
+        assertEquals("one apply read", 1, runs.size());
     }
 
     public void testEachApplyReadsTheInputsAnew() throws Exception {

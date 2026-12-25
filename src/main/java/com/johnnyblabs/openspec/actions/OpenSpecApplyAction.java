@@ -139,15 +139,11 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
                 CliRunner.CliResult run = applyCli.run(project, CliCommands.instructions("apply", changeName));
                 ApplyState state = ApplyState.read(run);
                 if (state != null) return new Answer(state, null, null, true);
-                if (com.johnnyblabs.openspec.util.CliJson.read(run) instanceof com.johnnyblabs.openspec.util.CliJson.Failed f
-                        && f.kind() == com.johnnyblabs.openspec.util.CliJson.Kind.ENVELOPE) {
-                    return new Answer(null, f.describe(), null, true);
-                }
-                // Before 1.5.0 the CLI's own errors are text on stderr, "✖ Error: <message>" (ora's fail), with a
-                // non-zero exit: as definite as the envelope. A crash prints its own name ("TypeError: …") instead.
-                String own = run.exitCode() != 0 ? ownError(run.stderr()) : null;
-                if (own != null) return new Answer(null, own, null, true);
-                return new Answer(null, null, errorLine(run.stderr()), true);
+                // The envelope from 1.5.0; before it "✖ Error: <message>" on stderr (ora's fail) with a non-zero exit:
+                // as definite as the envelope. A crash prints its own name ("TypeError: …") instead.
+                String refusal = com.johnnyblabs.openspec.util.CliRefusal.of(run);
+                if (refusal != null) return new Answer(null, refusal, null, true);
+                return new Answer(null, null, com.johnnyblabs.openspec.util.CliRefusal.errorLine(run.stderr()), true);
             } catch (CliRunner.CliException e) {
                 return new Answer(null, null, e.getMessage() == null ? null : e.getMessage().lines()
                         .map(String::strip).filter(l -> !l.isEmpty()).findFirst().orElse(null), true);
@@ -157,38 +153,6 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
         if (openspec == null) return new Answer(ApplyState.fromTasks(null), null, null, false);
         return new Answer(diskState(Path.of(changeDir), Path.of(openspec),
                 com.johnnyblabs.openspec.services.TaskProgress.targetIn(project)), null, null, false);
-    }
-
-    /**
-     * The CLI's own error before 1.5.0: its message from the {@code ✖ Error:} line on (ora's symbol; {@code × Error:}
-     * where the terminal has no Unicode, as on Windows), every line after it included, without colour codes. Null
-     * when stderr has no such line.
-     */
-    static @org.jetbrains.annotations.Nullable String ownError(@org.jetbrains.annotations.Nullable String stderr) {
-        if (stderr == null) return null;
-        java.util.List<String> lines = com.johnnyblabs.openspec.util.CliText.stripAnsi(stderr).lines().toList();
-        for (int i = 0; i < lines.size(); i++) {
-            String line = lines.get(i).strip();
-            for (String symbol : java.util.List.of("✖ Error:", "× Error:")) {
-                if (!line.startsWith(symbol)) continue;
-                java.util.List<String> message = new java.util.ArrayList<>(lines.subList(i, lines.size()));
-                message.set(0, line.substring(symbol.length()).strip());
-                String text = String.join("\n", message).strip();
-                return text.isEmpty() ? null : text;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * An error line on stderr when the run gave no answer (a crash): the first line that carries {@code Error:},
-     * without colour codes. Null when no line does (an update notice isn't one).
-     */
-    static @org.jetbrains.annotations.Nullable String errorLine(@org.jetbrains.annotations.Nullable String stderr) {
-        if (stderr == null) return null;
-        return com.johnnyblabs.openspec.util.CliText.stripAnsi(stderr).lines().map(String::strip)
-                .filter(l -> l.contains("Error:"))
-                .findFirst().orElse(null);
     }
 
     /**

@@ -38,6 +38,8 @@ public class ApplyMissingWorkflowPanelTest extends ContinueIconButtonTestBase {
     private boolean profileSaved = true;
     private boolean profileHasApply = true;
 
+    private static final String READY_ANSWER = "2.4.1/apply-inputs/context-and-guidance/instructions-apply";
+
     @Override
     String statusFixture() {
         return "1.7.0/status-with-context.json";
@@ -52,6 +54,10 @@ public class ApplyMissingWorkflowPanelTest extends ContinueIconButtonTestBase {
         home = Files.createTempDirectory("apply-missing-home");
         GlobalSkillsCacheTestSupport.setHome(GlobalSkillsCache.getInstance(getProject()), () -> home);
         MissingWorkflow.setProfileSavedForTest(() -> profileSaved);
+        // The CLI's apply answer is a captured, readable one: these tests are about the workflow, not the answer.
+        com.johnnyblabs.openspec.services.TaskProgress.setForTest((p, args) -> new com.johnnyblabs.openspec.util.CliRunner.CliResult(
+                Integer.parseInt(com.johnnyblabs.openspec.util.CliFixtures.text(READY_ANSWER + ".exit").strip()),
+                com.johnnyblabs.openspec.util.CliFixtures.text(READY_ANSWER + ".json"), ""), true);
         WorkflowProfileService profile = mock(WorkflowProfileService.class);
         when(profile.isWorkflowEnabled("apply")).thenAnswer(inv -> profileHasApply);
         ServiceContainerUtil.replaceService(getProject(), WorkflowProfileService.class, profile, getTestRootDisposable());
@@ -67,6 +73,7 @@ public class ApplyMissingWorkflowPanelTest extends ContinueIconButtonTestBase {
     protected void tearDown() throws Exception {
         try {
             MissingWorkflow.setProfileSavedForTest(null);
+            com.johnnyblabs.openspec.services.TaskProgress.setForTest(null, null);
             GlobalSkillsCacheTestSupport.setHome(GlobalSkillsCache.getInstance(getProject()), null);
             CliDetectionTestSupport.fakeUnavailable(getProject().getService(CliDetectionService.class));
             clearToolFolders();
