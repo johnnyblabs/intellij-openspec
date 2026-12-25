@@ -1,0 +1,19 @@
+name: p-tracks-outside-folder
+version: 1
+description: Task progress capture
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: The proposal
+    template: proposal.md
+    instruction: Write the proposal.
+  - id: tasks
+    generates: "../p-tracks-abs"
+    description: The tasks
+    template: "tasks.md"
+    instruction: Write the tasks.
+    requires: [proposal]
+apply:
+  requires: [tasks]
+  tracks: "../p-tracks-abs"
+  instruction: Work through the tasks.

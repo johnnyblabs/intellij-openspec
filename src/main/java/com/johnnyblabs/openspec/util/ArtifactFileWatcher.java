@@ -27,6 +27,8 @@ public class ArtifactFileWatcher implements Disposable {
 
     private final String changeDir;
     private final String outputPath;
+    /** {@code outputPath} resolved against the change, normalized, with {@code /}: it may lie outside the change. */
+    private final String trackedPath;
     private final Runnable onFileDetected;
     private final Runnable onTimeout;
 
@@ -39,6 +41,7 @@ public class ArtifactFileWatcher implements Disposable {
                                Runnable onFileDetected, Runnable onTimeout) {
         this.changeDir = changeDir;
         this.outputPath = outputPath;
+        this.trackedPath = java.nio.file.Path.of(changeDir).resolve(outputPath).normalize().toString().replace('\\', '/');
         this.onFileDetected = onFileDetected;
         this.onTimeout = onTimeout;
     }
@@ -53,7 +56,7 @@ public class ArtifactFileWatcher implements Disposable {
                         for (VFileEvent event : events) {
                             if (event instanceof VFileCreateEvent || event instanceof VFileContentChangeEvent) {
                                 String path = event.getPath();
-                                if (path != null && path.startsWith(changeDir)) {
+                                if (watches(path)) {
                                     fireDetected();
                                     return;
                                 }
@@ -66,8 +69,7 @@ public class ArtifactFileWatcher implements Disposable {
         refreshTimer = new Timer(REFRESH_INTERVAL_MS, e -> {
             if (disposed) return;
             ApplicationManager.getApplication().executeOnPooledThread(() -> {
-                String fullPath = changeDir + "/" + outputPath;
-                VirtualFile file = LocalFileSystem.getInstance().refreshAndFindFileByPath(fullPath);
+                VirtualFile file = LocalFileSystem.getInstance().refreshAndFindFileByPath(trackedPath);
                 if (file != null && file.exists() && file.getLength() > 0) {
                     fireDetected();
                 }
@@ -84,6 +86,14 @@ public class ArtifactFileWatcher implements Disposable {
         });
         timeoutTimer.setRepeats(false);
         timeoutTimer.start();
+    }
+
+    /**
+     * Whether a created or changed file at {@code path} counts: anything in the change, or the tracked file itself,
+     * which before OpenSpec 1.8.0 can sit outside it ({@code apply.tracks: ../todo.md}).
+     */
+    boolean watches(@org.jetbrains.annotations.Nullable String path) {
+        return path != null && (path.startsWith(changeDir) || path.equals(trackedPath));
     }
 
     private void fireDetected() {

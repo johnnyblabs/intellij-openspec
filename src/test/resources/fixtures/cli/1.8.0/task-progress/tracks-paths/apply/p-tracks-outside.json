@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "Invalid schema at '/fixture/demo-project/openspec/schemas/p-tracks-outside/schema.yaml': Invalid schema: artifacts.1.generates: generates field must be a relative path inside its allowed directory, apply.tracks: apply.tracks must be a relative path inside its allowed directory"
+    }
+  ]
+}

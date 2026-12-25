@@ -1,0 +1,24 @@
+name: p-generates-abs
+version: 1
+description: Task progress capture
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: The proposal
+    template: proposal.md
+    instruction: Write the proposal.
+  - id: tasks
+    generates: "todo.md"
+    description: The tasks
+    template: "tasks.md"
+    instruction: Write the tasks.
+    requires: [proposal]
+  - id: notes
+    generates: "/notes.md"
+    description: Notes
+    template: proposal.md
+    instruction: Write notes.
+apply:
+  requires: [tasks]
+  tracks: "todo.md"
+  instruction: Work through the tasks.

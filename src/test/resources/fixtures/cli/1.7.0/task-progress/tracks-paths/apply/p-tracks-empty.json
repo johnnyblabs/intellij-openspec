@@ -1,0 +1,25 @@
+{
+  "changeName": "p-tracks-empty",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-tracks-empty",
+  "schemaName": "p-tracks-empty",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/p-tracks-empty/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/p-tracks-empty/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "state": "ready",
+  "instruction": "Work through the tasks.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

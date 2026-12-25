@@ -1,0 +1,33 @@
+{
+  "changeName": "p-generates-abs",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-generates-abs",
+  "schemaName": "p-generates-abs",
+  "contextFiles": {
+    "proposal": "/fixture/demo-project/openspec/changes/p-generates-abs/proposal.md",
+    "tasks": "/fixture/demo-project/openspec/changes/p-generates-abs/todo.md"
+  },
+  "progress": {
+    "total": 3,
+    "complete": 1,
+    "remaining": 2
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": true
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": false
+    },
+    {
+      "id": "3",
+      "description": "c",
+      "done": false
+    }
+  ],
+  "state": "ready",
+  "instruction": "Work through the tasks."
+}

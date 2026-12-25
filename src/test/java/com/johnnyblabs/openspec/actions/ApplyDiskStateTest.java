@@ -52,6 +52,7 @@ class ApplyDiskStateTest {
                 projects.remove(TaskProgressCaptures.SYMLINKED);
             }
             projects.add(TaskProgressCaptures.NO_SCHEMA);
+            projects.add(TaskProgressCaptures.PATHS);
             for (String project : projects) {
                 Path captured = TaskProgressCaptures.dir(v, project);
                 Path root = TaskProgressCaptures.copyTree(captured, tmp.resolve(v).resolve(project));
@@ -64,6 +65,10 @@ class ApplyDiskStateTest {
                 if (difference) differences++;
                 for (String change : TaskProgressCaptures.applyChanges(v, project)) {
                     String where = v + " " + project + "/" + change;
+                    if (change.equals(TaskProgressCaptures.BACKSLASH) && java.io.File.separatorChar == '\\'
+                            && !com.johnnyblabs.openspec.util.CliVersion.atLeast(v, "1.8.0")) {
+                        continue; // captured on POSIX, where the backslash is a name of its own
+                    }
                     ApplyState state = OpenSpecApplyAction.diskState(root.resolve("openspec/changes").resolve(change),
                             root.resolve("openspec"), reading);
                     if (difference) {
@@ -115,9 +120,11 @@ class ApplyDiskStateTest {
         assertEquals(List.of(), wrong, String.join("\n", wrong));
         // The captured outcomes, exactly: a reader that always or never answers fails, and so does a lost capture.
         // Re-capturing changes them; update them from the run.
-        assertEquals(143, ready, "ready answers compared");
+        // tracks-paths adds 55 answers (the backslash case's 5 before 1.8.0 are skipped on Windows) and 101 refusals.
+        int backslashSkips = java.io.File.separatorChar == '\\' ? 5 : 0;
+        assertEquals(143 + 55 - backslashSkips, ready, "ready and blocked answers compared");
         assertEquals(42, allDone, "all_done answers compared");
-        assertEquals(192, none, "no-state answers compared");
+        assertEquals(192 + 101, none, "no-state answers compared");
         assertEquals(60, noSchemaNone, "no-schema refusals compared");
         assertEquals(2 * FixtureVersions.atLeast(TaskProgressCaptures.PRESET_RELEASES, OperationLifecycle.PRESET_FLOOR).size(),
                 differences, "the recorded differences are the only projects the port answers where the CLI stops");

@@ -1,0 +1,19 @@
+name: p-tracks-nul
+version: 1
+description: Task progress capture
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: The proposal
+    template: proposal.md
+    instruction: Write the proposal.
+  - id: tasks
+    generates: "todo\0.md"
+    description: The tasks
+    template: "tasks.md"
+    instruction: Write the tasks.
+    requires: [proposal]
+apply:
+  requires: [tasks]
+  tracks: "todo\0.md"
+  instruction: Work through the tasks.

@@ -75,7 +75,7 @@ public final class SchemaSpecsArtifact {
     }
 
     /**
-     * {@code relativePathSchema} ({@code dist/core/artifact-graph/types.js}, the same from 1.10.0): non-empty, not
+     * {@code relativePathSchema} (1.8.0 {@code dist/core/artifact-graph/types.js:3-34}, unchanged since): non-empty, not
      * absolute on either platform or with a drive, no {@code ..} segment, no NUL.
      */
     static boolean relativeInside(String generates) {

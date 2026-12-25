@@ -44,4 +44,21 @@ class ArtifactFileWatcherTest {
             verify(connection).disconnect();
         }
     }
+
+    /**
+     * A tracked file outside the change (before OpenSpec 1.8.0, {@code apply.tracks: ../outside.md}): an event for that
+     * file counts, as any file in the change does, but not one for another file beside it.
+     */
+    @Test
+    void anEventForATrackedFileOutsideTheChangeCounts() {
+        java.nio.file.Path change = java.nio.file.Path.of(System.getProperty("java.io.tmpdir"), "w", "changes", "demo");
+        String dir = change.toString().replace('\\', '/');
+        String outside = change.getParent().resolve("outside.md").toString().replace('\\', '/');
+        String beside = change.getParent().resolve("other.md").toString().replace('\\', '/');
+        ArtifactFileWatcher watcher = new ArtifactFileWatcher(dir, "../outside.md", () -> { }, () -> { });
+        org.junit.jupiter.api.Assertions.assertTrue(watcher.watches(outside));
+        org.junit.jupiter.api.Assertions.assertTrue(watcher.watches(dir + "/tasks.md"));
+        org.junit.jupiter.api.Assertions.assertFalse(watcher.watches(beside));
+        org.junit.jupiter.api.Assertions.assertFalse(watcher.watches(null));
+    }
 }

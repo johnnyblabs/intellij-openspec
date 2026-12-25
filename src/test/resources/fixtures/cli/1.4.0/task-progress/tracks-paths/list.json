@@ -1,0 +1,88 @@
+{
+  "changes": [
+    {
+      "name": "p-template-outside",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.016Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-generates-abs",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.015Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-backslash",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.014Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-folder",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.014Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-dot",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.013Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-empty",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.013Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-nul",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.012Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-dotdot-inside",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.011Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-outside-folder",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.011Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-outside-absent",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.010Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-abs",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.009Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-outside",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:09.009Z",
+      "status": "complete"
+    }
+  ]
+}

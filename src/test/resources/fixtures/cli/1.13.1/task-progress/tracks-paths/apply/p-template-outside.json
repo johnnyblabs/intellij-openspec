@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "Invalid schema at '/fixture/demo-project/openspec/schemas/p-template-outside/schema.yaml': Invalid schema: artifacts.1.template: template field must be a relative path inside its allowed directory"
+    }
+  ]
+}

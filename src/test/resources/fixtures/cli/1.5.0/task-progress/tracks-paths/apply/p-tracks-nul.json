@@ -1,0 +1,25 @@
+{
+  "changeName": "p-tracks-nul",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-tracks-nul",
+  "schemaName": "p-tracks-nul",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/p-tracks-nul/proposal.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "state": "blocked",
+  "missingArtifacts": [
+    "tasks"
+  ],
+  "instruction": "Cannot apply this change yet. Missing artifacts: tasks.\nUse the openspec-continue-change skill to create the missing artifacts first.",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

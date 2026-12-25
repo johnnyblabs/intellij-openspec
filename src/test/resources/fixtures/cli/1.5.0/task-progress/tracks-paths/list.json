@@ -1,0 +1,92 @@
+{
+  "changes": [
+    {
+      "name": "p-template-outside",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.957Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-generates-abs",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.956Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-folder",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.956Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-backslash",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.955Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-dot",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.954Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-empty",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.954Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-dotdot-inside",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.953Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-nul",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.953Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-outside-folder",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.952Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-outside",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.951Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-outside-absent",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.951Z",
+      "status": "complete"
+    },
+    {
+      "name": "p-tracks-abs",
+      "completedTasks": 1,
+      "totalTasks": 1,
+      "lastModified": "2026-12-25T15:19:16.950Z",
+      "status": "complete"
+    }
+  ],
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

@@ -73,13 +73,13 @@ public final class ApplyGate {
     /**
      * The notice when there is no apply state and no tool has the apply workflow. With a detected CLI: that OpenSpec
      * gave none, with its own first line when it gave one (escaped), and where to see why. With no CLI, the plugin's
-     * own reading found a change OpenSpec would refuse or stop on (its change file or a linked preset).
+     * own reading found a change OpenSpec would refuse or stop on (its change file or its schema, or a linked preset it stops on).
      */
     public static String noAnswerMessage(String changeName, @Nullable String error, boolean cliDetected) {
         String name = escape(changeName);
         if (!cliDetected) {
-            return "OpenSpec would give no apply state for \"" + name + "\": it refuses the change file or stops on a "
-                    + "linked preset. Install OpenSpec to see why.";
+            return "OpenSpec would give no apply state for \"" + name + "\": it refuses the change file or its schema, or "
+                    + "stops on a linked preset. Install OpenSpec to see why.";
         }
         return "OpenSpec gave no apply state for \"" + name + "\""
                 + (error == null || error.isBlank() ? "." : ": " + escape(error.strip()))

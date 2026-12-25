@@ -30,10 +30,13 @@ Projects:
     tracks             custom schemas: a nested glob, a todo.md with no tasks.md, no apply block, tracks naming no
                        artifact, a glob matching nothing, a glob tracks naming no artifact, and a tracked file made
                        unreadable while the CLI runs
+    tracks-paths       path fields: apply.tracks absolute, outside the change (a file, none, a folder), with a ..
+                       segment inside it, a NUL, empty, ".", a leading backslash, a folder at the tracked path, and
+                       another artifact's generates or the tracked one's template outside its folder
 
 Paths are sanitized to /fixture/demo-project and /fixture/home. Packages come from the shared scratch cache, never npx.
 
-Usage: scripts/capture-task-progress.py 1.3.0 1.5.0 1.6.0 1.7.0 1.8.0 1.13.0 1.13.1 1.13.2 1.14.0 2.3.0 2.4.0 2.4.1
+Usage: scripts/capture-task-progress.py 1.3.0 1.4.0 1.5.0 1.6.0 1.7.0 1.8.0 1.13.0 1.13.1 1.13.2 1.14.0 2.3.0 2.4.0 2.4.1
 """
 import re
 import shutil
@@ -144,6 +147,51 @@ TRACKS = {
     "t-todo-file": ("todo-file", schema("todo-file", "todo", "todo.md"),
                     {"todo.md": "- [x] a\n- [ ] b\n- [ ] c\n"}),
 }
+
+
+
+def schema_paths(name, tracks, generates=None, other=None, template="tasks.md"):
+    """apply.tracks (written into the YAML as given, inside double quotes) and the tasks artifact's generates, which
+    equals it unless named; `other` adds a third artifact with that generates, outside apply.requires."""
+    generates = tracks if generates is None else generates
+    extra = (f"  - id: notes\n    generates: \"{other}\"\n    description: Notes\n"
+             "    template: proposal.md\n    instruction: Write notes.\n") if other else ""
+    return (f"name: {name}\nversion: 1\ndescription: Task progress capture\nartifacts:\n"
+            "  - id: proposal\n    generates: proposal.md\n    description: The proposal\n"
+            "    template: proposal.md\n    instruction: Write the proposal.\n"
+            f"  - id: tasks\n    generates: \"{generates}\"\n    description: The tasks\n"
+            f"    template: \"{template}\"\n    instruction: Write the tasks.\n    requires: [proposal]\n"
+            + extra +
+            f"apply:\n  requires: [tasks]\n  tracks: \"{tracks}\"\n  instruction: Work through the tasks.\n")
+
+
+# The tracked file and tasks.md count differently, so counting one can't look like counting the other.
+TRACKED, PLAIN = "- [x] a\n- [ ] b\n- [ ] c\n", "- [x] t\n"
+# change -> (schema text, files under the change). Path fields the CLI refuses from 1.8.0 (relativePathSchema), the
+# path.join reading before it, and a folder at the tracked path (EISDIR before 1.13.2). Their own project: a release
+# that stops `list` on one of them can't spoil the tracks captures. Files outside the change are in PATHS_BESIDE.
+PATHS = {
+    "p-tracks-abs": (schema_paths("p-tracks-abs", "/todo.md"), {"todo.md": TRACKED, "tasks.md": PLAIN}),
+    "p-tracks-outside": (schema_paths("p-tracks-outside", "../outside.md"), {"tasks.md": PLAIN}),
+    "p-tracks-outside-absent": (schema_paths("p-tracks-outside-absent", "../absent.md"), {"tasks.md": PLAIN}),
+    # .. naming a folder: another change's.
+    "p-tracks-outside-folder": (schema_paths("p-tracks-outside-folder", "../p-tracks-abs"), {"tasks.md": PLAIN}),
+    "p-tracks-dotdot-inside": (schema_paths("p-tracks-dotdot-inside", "sub/../todo.md"),
+                               {"todo.md": TRACKED, "tasks.md": PLAIN}),
+    # The YAML escape \0, so the file holds no NUL byte and still parses.
+    "p-tracks-nul": (schema_paths("p-tracks-nul", "todo\\0.md"), {"todo.md": TRACKED, "tasks.md": PLAIN}),
+    "p-tracks-empty": (schema_paths("p-tracks-empty", "", generates="tasks.md"), {"tasks.md": PLAIN}),
+    "p-tracks-dot": (schema_paths("p-tracks-dot", "."), {"tasks.md": PLAIN}),
+    # \todo.md: a name of its own on POSIX, todo.md in the change on Windows; no file has the literal name.
+    "p-tracks-backslash": (schema_paths("p-tracks-backslash", "\\\\todo.md"), {"todo.md": TRACKED, "tasks.md": PLAIN}),
+    "p-tracks-folder": (schema_paths("p-tracks-folder", "todo.md"), {"todo.md/inner.md": TRACKED, "tasks.md": PLAIN}),
+    "p-generates-abs": (schema_paths("p-generates-abs", "todo.md", other="/notes.md"),
+                        {"todo.md": TRACKED, "tasks.md": PLAIN}),
+    "p-template-outside": (schema_paths("p-template-outside", "todo.md", template="../outside.md"),
+                           {"todo.md": TRACKED, "tasks.md": PLAIN}),
+}
+# Beside the change folders, under openspec/changes/.
+PATHS_BESIDE = {"outside.md": TRACKED}
 
 
 # Preset changes (CLI 2.4.0+): a change's schema comes from its preset first. Each collection sits in the project and
@@ -423,6 +471,18 @@ def build(name, project):
                               ("tasks.md", tasks)):
                 write(project, f"openspec/changes/{change}/{rel}", text)
         return sorted(EDGES)
+    if name == "tracks-paths":
+        for change, (schema_text, files) in PATHS.items():
+            write(project, f"openspec/schemas/{change}/schema.yaml", schema_text)
+            write(project, f"openspec/schemas/{change}/templates/proposal.md", "## Why\n")
+            write(project, f"openspec/schemas/{change}/templates/tasks.md", "- [ ] item\n")
+            write(project, f"openspec/changes/{change}/.openspec.yaml", f"schema: {change}\ncreated: 2026-12-25\n")
+            write(project, f"openspec/changes/{change}/proposal.md", PROPOSAL)
+            for rel, text in files.items():
+                write(project, f"openspec/changes/{change}/{rel}", text)
+        for rel, text in PATHS_BESIDE.items():
+            write(project, f"openspec/changes/{rel}", text)
+        return sorted(PATHS)
     for change, (schema_name, schema_text, files) in TRACKS.items():
         write(project, f"openspec/schemas/{schema_name}/schema.yaml", schema_text)
         write(project, f"openspec/schemas/{schema_name}/templates/proposal.md", "## Why\n")
@@ -546,7 +606,7 @@ PRESET_RELEASES = ("2.3.0", "2.4.0", "2.4.1")
 def main(versions):
     with tempfile.TemporaryDirectory() as tmp:
         for v in versions:
-            for name in ("grammar", "markers", "edges", "tracks", "no-schema") + (tuple(PRESET_PROJECTS) if v in PRESET_RELEASES else ()):
+            for name in ("grammar", "markers", "edges", "tracks", "tracks-paths", "no-schema") + (tuple(PRESET_PROJECTS) if v in PRESET_RELEASES else ()):
                 capture(v, name, Path(tmp))
             write_fixture(FIXTURES / v / "task-progress" / "version.txt", v + "\n")
 

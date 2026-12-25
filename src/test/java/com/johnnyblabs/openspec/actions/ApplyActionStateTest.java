@@ -299,10 +299,13 @@ public class ApplyActionStateTest extends OpenSpecIntegrationTestBase {
         apply(() -> {
             throw new AssertionError("no CLI is run");
         }, true);
-        assertEquals(List.of("OpenSpec would give no apply state for \"demo\": it refuses the change file or stops on a "
-                + "linked preset. Install OpenSpec to see why."), notices);
+        assertEquals(List.of(NO_CLI_NO_ANSWER), notices);
         assertTrue(delivered.isEmpty() && handedOff.isEmpty());
     }
+
+    /** The no-CLI no-answer notice, as the user reads it: the causes it names include the schema. */
+    private static final String NO_CLI_NO_ANSWER = "OpenSpec would give no apply state for \"demo\": it refuses the "
+            + "change file or its schema, or stops on a linked preset. Install OpenSpec to see why.";
 
     /**
      * The CLI refuses the change in its JSON (captured: a {@code created} that isn't a date, on every release that

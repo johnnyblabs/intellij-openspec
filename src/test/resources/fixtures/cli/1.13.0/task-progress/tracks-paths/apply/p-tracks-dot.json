@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "EISDIR: illegal operation on a directory, read"
+    }
+  ]
+}

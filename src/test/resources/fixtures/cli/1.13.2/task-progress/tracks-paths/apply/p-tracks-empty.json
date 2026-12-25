@@ -1,0 +1,9 @@
+{
+  "status": [
+    {
+      "severity": "error",
+      "code": "change_error",
+      "message": "Invalid schema at '/fixture/demo-project/openspec/schemas/p-tracks-empty/schema.yaml': Invalid schema: apply.tracks: apply.tracks is required"
+    }
+  ]
+}

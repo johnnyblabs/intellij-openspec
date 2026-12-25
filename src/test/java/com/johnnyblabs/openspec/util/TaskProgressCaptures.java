@@ -17,6 +17,16 @@ public final class TaskProgressCaptures {
     public static final List<String> RELEASES = FixtureVersions.versionsWith("task-progress", List.of("1.3.0", "1.4.0", "1.5.0", "1.6.0",
             "1.7.0", "1.8.0", "1.13.0", "1.13.1", "1.13.2", "1.14.0", "2.3.0", "2.4.0", "2.4.1"));
     public static final Set<String> PROJECTS = Set.of("grammar", "markers", "edges", "tracks");
+    /**
+     * A schema's path fields per release, captured on every release: refused from 1.8.0, joined as {@code path.join}
+     * before it, and a folder at the tracked path.
+     */
+    public static final String PATHS = "tracks-paths";
+    /**
+     * Its leading backslash is a name of its own on POSIX, where it was captured, and a separator on Windows: replayed
+     * only off Windows before 1.8.0.
+     */
+    public static final String BACKSLASH = "p-tracks-backslash";
     /** Change files with no usable {@code schema:}, captured on every release. */
     public static final String NO_SCHEMA = "no-schema";
     /** The releases the preset projects ran on: one before presets, and those with them. */

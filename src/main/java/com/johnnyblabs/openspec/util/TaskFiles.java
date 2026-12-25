@@ -42,17 +42,32 @@ public final class TaskFiles {
     /**
      * The release whose rules the plugin reads a change by, and the CLI's global data directory, where a git preset
      * collection is downloaded. The release decides only whether a change's preset counts (from 2.4.0); the rest is the
-     * target release's reading.
+     * target release's reading. {@code versionUnknown}: a CLI is detected but its version can't be read, so
+     * {@code release} is the target release, and a rule that would make the plugin stricter than the CLI it runs (the
+     * 1.8.0 path rule) is left off.
      */
-    public record Reading(String release, Path dataDir) {
+    public record Reading(String release, Path dataDir, boolean versionUnknown) {
+        /** {@code release} read by its rules, its version known. */
+        public Reading(String release, Path dataDir) {
+            this(release, dataDir, false);
+        }
+
         /** The plugin's target release, with the data directory this machine gives the CLI. */
         public static Reading target() {
             return at(null);
         }
 
-        /** The detected CLI's release when one is available, else the target release. */
+        /**
+         * The detected CLI's release when one is available, else the target release. A detected CLI whose version
+         * is missing or isn't a version is read by the target release, marked {@link #versionUnknown}.
+         */
         public static Reading detected(@Nullable com.johnnyblabs.openspec.services.CliDetectionService detection) {
-            return at(detection != null && detection.isAvailable() ? detection.getDetectedVersion() : null);
+            if (detection == null || !detection.isAvailable()) return at(null);
+            String version = detection.getDetectedVersion();
+            // Detection keeps --version's output even when it isn't a version; a version starts with a digit.
+            boolean known = version != null && !version.isEmpty() && Character.isDigit(version.charAt(0));
+            Reading reading = at(known ? version : null);
+            return known ? reading : new Reading(reading.release(), reading.dataDir(), true);
         }
 
         /** {@code release}, or the target release when it's unknown (no CLI detected). */
@@ -74,6 +89,14 @@ public final class TaskFiles {
         boolean globTracks() {
             return CliVersion.atLeast(release, GLOB_TRACKS_FLOOR);
         }
+
+        /**
+         * From 1.8.0 a schema's path fields must be relative paths inside their folder ({@code relativePathSchema});
+         * before it, a value is joined to the change as {@code path.join} joins it.
+         */
+        boolean pathRule() {
+            return !versionUnknown && CliVersion.atLeast(release, PATH_RULE_FLOOR);
+        }
     }
 
     /**
@@ -94,7 +117,7 @@ public final class TaskFiles {
         Resolution r = resolve(changeDir, openspecDir, reading);
         if (!r.answered) return null;
         String generates = r.schema == null ? null : trackedGenerates(r.schema);
-        List<Path> files = generates == null ? List.of() : outputs(changeDir, generates);
+        List<Path> files = generates == null ? List.of() : outputs(changeDir, generates, reading);
         return files.isEmpty() ? List.of(changeDir.resolve(TASKS_MD)) : files;
     }
 
@@ -108,8 +131,13 @@ public final class TaskFiles {
         Resolution r = resolve(changeDir, openspecDir, reading);
         if (!r.answered || r.refused) return ApplySide.NO_ANSWER;
         String tracks = r.schema == null ? TASKS_MD : tracks(r.schema);
-        if (tracks == null) return new ApplySide(true, null);
-        return new ApplySide(true, reading.globTracks() ? outputs(changeDir, tracks) : literal(changeDir, tracks));
+        // Before 1.8.0 an empty value is no tracking ({@code if (tracksFile)}); from it the schema check refuses it.
+        if (tracks == null || tracks.isEmpty()) return new ApplySide(true, null);
+        if (reading.globTracks()) return new ApplySide(true, outputs(changeDir, tracks, reading));
+        // Before 1.13.2 the value is one path, read with readFile: a folder there fails the run (EISDIR).
+        Path file = joined(changeDir, tracks, reading);
+        if (file != null && Files.isDirectory(file)) return ApplySide.NO_ANSWER;
+        return new ApplySide(true, literal(changeDir, tracks, reading));
     }
 
     /**
@@ -146,16 +174,45 @@ public final class TaskFiles {
                 // those aren't read here.
                 Map<?, ?> schema = schemaNamed(own, openspecDir, false);
                 if (schema == null && !userSchema(own, reading.dataDir())) return Resolution.REFUSED;
-                return new Resolution(true, false, schema);
+                return checked(schema, reading);
             }
             // Before 1.4.0 a change file that can't be read, or names no schema there is, falls back to the config's.
             if (meta != null && meta.get("schema") instanceof String own) {
                 Map<?, ?> schema = schemaNamed(own, openspecDir, false);
-                if (schema != null) return new Resolution(true, false, schema);
+                if (schema != null) return checked(schema, reading);
             }
         }
         String name = schemaName(openspecDir.resolve("config.yaml"));
-        return new Resolution(true, false, schemaNamed(name != null ? name : BUILT_IN, openspecDir, true));
+        return checked(schemaNamed(name != null ? name : BUILT_IN, openspecDir, true), reading);
+    }
+
+    /**
+     * A project schema as the release loads it: from 1.8.0 one whose {@code apply.tracks}, or an artifact's
+     * {@code generates} or {@code template}, isn't a relative path inside its folder fails to load, so {@code list}
+     * counts {@code tasks.md} and {@code apply} gives no answer, as for a change file it can't read. Only the path rule
+     * is checked; a field that isn't text isn't. A linked preset's schema isn't checked here: the CLI stops the whole
+     * root on one that doesn't load, a recorded gap ({@link LinkedPresets}).
+     */
+    private static Resolution checked(@Nullable Map<?, ?> schema, Reading reading) {
+        return schema != null && reading.pathRule() && !pathsInside(schema)
+                ? Resolution.REFUSED : new Resolution(true, false, schema);
+    }
+
+    private static boolean pathsInside(Map<?, ?> schema) {
+        if (schema.get("apply") instanceof Map<?, ?> apply && apply.get("tracks") instanceof String t
+                && !SchemaSpecsArtifact.relativeInside(t)) {
+            return false;
+        }
+        if (!(schema.get("artifacts") instanceof List<?> artifacts)) return true;
+        for (Object o : artifacts) {
+            if (!(o instanceof Map<?, ?> artifact)) continue;
+            for (String field : List.of("generates", "template")) {
+                if (artifact.get(field) instanceof String value && !SchemaSpecsArtifact.relativeInside(value)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -188,6 +245,13 @@ public final class TaskFiles {
      * path and tracked if that file exists (1.13.1 {@code :401-402}), so a glob there tracks nothing.
      */
     static final String GLOB_TRACKS_FLOOR = "1.13.2";
+
+    /**
+     * The release from which a schema's {@code generates}, {@code template} and {@code apply.tracks} must be relative
+     * paths inside their folder ({@code relativePathSchema}, 1.8.0 {@code core/artifact-graph/types.js:3-34}); a schema
+     * that breaks it doesn't load.
+     */
+    static final String PATH_RULE_FLOOR = "1.8.0";
 
     private static final java.util.regex.Pattern CREATED = java.util.regex.Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
@@ -270,12 +334,12 @@ public final class TaskFiles {
      * existing file, or every file a glob matches ({@code **}{@code /} is zero or more folders), sorted.
      */
     public static List<Path> matching(Path changeDir, String generates) {
-        return outputs(changeDir, generates);
+        return outputs(changeDir, generates, Reading.target());
     }
 
     /** {@code resolveArtifactOutputs}: an existing file, or every file the glob matches under the change. */
-    private static List<Path> outputs(Path changeDir, String generates) {
-        if (!isGlob(generates)) return literal(changeDir, generates);
+    private static List<Path> outputs(Path changeDir, String generates, Reading reading) {
+        if (!isGlob(generates)) return literal(changeDir, generates, reading);
         java.util.regex.Pattern pattern = globPattern(generates.replace('\\', '/'));
         List<Path> files = new ArrayList<>();
         try (java.util.stream.Stream<Path> walk = Files.walk(changeDir)) {
@@ -289,19 +353,42 @@ public final class TaskFiles {
     }
 
     /**
-     * {@code path} joined to the change as one path, wildcards and all: that file when it exists inside the change,
-     * else none. A name this system can't hold ({@code *} on Windows, a NUL) is read as no file, as {@code existsSync}
-     * reports it. From 1.8.0 the CLI refuses a schema whose {@code apply.tracks} is absolute, has a {@code ..} segment
-     * or a NUL ({@code relativePathSchema}), which isn't checked here (a recorded gap).
+     * {@code path} joined to the change as one path, wildcards and all: that file when it exists, else none. A folder
+     * there is no file. A name this system can't hold ({@code *} on Windows, a NUL) is read as no file, as
+     * {@code existsSync} reports it.
      */
-    private static List<Path> literal(Path changeDir, String path) {
+    private static List<Path> literal(Path changeDir, String path, Reading reading) {
+        Path file = joined(changeDir, path, reading);
+        return file != null && Files.isRegularFile(file) ? List.of(file) : List.of();
+    }
+
+    /**
+     * {@code path} joined to the change as the release joins it, or null when it names no path here. From 1.8.0 the
+     * schema check has refused a value that leaves the change, so one that still does (through {@code ..} after
+     * normalizing) is none. Before 1.8.0 it is Node's {@code path.join}: leading {@code /} are dropped, and on Windows
+     * leading {@code \} too, so {@code /todo.md} names {@code todo.md} in the change; a {@code ..} may leave it. A
+     * value still absolute after that (a drive letter on Windows, where Node makes an invalid path) is none. Symbolic
+     * links aren't followed for the check (a recorded gap: from 1.8.0 the CLI refuses one that leaves the change).
+     */
+    static @Nullable Path joined(Path changeDir, String path, Reading reading) {
+        String value = path;
+        if (!reading.pathRule()) {
+            int i = 0;
+            while (i < value.length() && (value.charAt(i) == '/'
+                    || (value.charAt(i) == '\\' && java.io.File.separatorChar == '\\'))) {
+                i++;
+            }
+            value = value.substring(i);
+        }
         Path file;
         try {
-            file = changeDir.resolve(path).normalize();
+            Path relative = changeDir.getFileSystem().getPath(value);
+            if (relative.isAbsolute() || relative.getRoot() != null) return null;
+            file = changeDir.resolve(relative).normalize();
         } catch (java.nio.file.InvalidPathException e) {
-            return List.of();
+            return null;
         }
-        return Files.isRegularFile(file) && file.startsWith(changeDir.normalize()) ? List.of(file) : List.of();
+        return !reading.pathRule() || file.startsWith(changeDir.normalize()) ? file : null;
     }
 
     /**

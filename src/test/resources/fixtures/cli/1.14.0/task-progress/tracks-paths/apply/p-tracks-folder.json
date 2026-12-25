@@ -1,0 +1,29 @@
+{
+  "changeName": "p-tracks-folder",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-tracks-folder",
+  "schemaName": "p-tracks-folder",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/p-tracks-folder/proposal.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "taskTrackingConfigured": true,
+  "state": "blocked",
+  "missingArtifacts": [
+    "tasks"
+  ],
+  "missingPrerequisites": [
+    "tasks"
+  ],
+  "instruction": "Cannot apply this change yet. Missing artifacts: tasks.\nCreate it with `openspec instructions tasks --change p-tracks-folder` (`openspec status --change p-tracks-folder` shows what is left).",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

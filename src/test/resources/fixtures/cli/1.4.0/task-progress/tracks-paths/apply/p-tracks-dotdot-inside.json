@@ -1,0 +1,37 @@
+{
+  "changeName": "p-tracks-dotdot-inside",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-tracks-dotdot-inside",
+  "schemaName": "p-tracks-dotdot-inside",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/p-tracks-dotdot-inside/proposal.md"
+    ],
+    "tasks": [
+      "/fixture/demo-project/openspec/changes/p-tracks-dotdot-inside/todo.md"
+    ]
+  },
+  "progress": {
+    "total": 3,
+    "complete": 1,
+    "remaining": 2
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "a",
+      "done": true
+    },
+    {
+      "id": "2",
+      "description": "b",
+      "done": false
+    },
+    {
+      "id": "3",
+      "description": "c",
+      "done": false
+    }
+  ],
+  "state": "ready",
+  "instruction": "Work through the tasks."
+}

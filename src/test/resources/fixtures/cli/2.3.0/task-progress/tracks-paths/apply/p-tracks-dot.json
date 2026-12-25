@@ -1,0 +1,29 @@
+{
+  "changeName": "p-tracks-dot",
+  "changeDir": "/fixture/demo-project/openspec/changes/p-tracks-dot",
+  "schemaName": "p-tracks-dot",
+  "contextFiles": {
+    "proposal": [
+      "/fixture/demo-project/openspec/changes/p-tracks-dot/proposal.md"
+    ]
+  },
+  "progress": {
+    "total": 0,
+    "complete": 0,
+    "remaining": 0
+  },
+  "tasks": [],
+  "taskTrackingConfigured": true,
+  "state": "blocked",
+  "missingArtifacts": [
+    "tasks"
+  ],
+  "missingPrerequisites": [
+    "tasks"
+  ],
+  "instruction": "Cannot apply this change yet. Missing artifacts: tasks.\nCreate it with `openspec instructions tasks --change p-tracks-dot` (`openspec status --change p-tracks-dot` shows what is left).",
+  "root": {
+    "path": "/fixture/demo-project",
+    "source": "nearest"
+  }
+}

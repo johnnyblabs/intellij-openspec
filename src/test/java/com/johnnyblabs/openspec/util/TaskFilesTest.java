@@ -34,9 +34,9 @@ class TaskFilesTest {
                 + "  - id: tasks\n    generates: \"" + tracks + "\"\napply:\n  tracks: \"" + tracks + "\"\n");
     }
 
-    private static void write(Path file, String text) throws IOException {
+    private static Path write(Path file, String text) throws IOException {
         Files.createDirectories(file.getParent());
-        Files.writeString(file, text);
+        return Files.writeString(file, text);
     }
 
     @Test
@@ -131,12 +131,104 @@ class TaskFilesTest {
     }
 
     @Test
-    void aPathOutsideTheChangeIsNotRead() throws IOException {
+    void aPathOutsideTheChangeIsReadBefore180AndRefusedFromIt() throws IOException {
         schema("escape", "../other/tasks.md");
         Path c = change("c");
         write(c.resolve(".openspec.yaml"), "schema: escape\n");
         write(change("other").resolve("tasks.md"), "- [ ] a\n");
-        assertEquals(List.of(), TaskFiles.applySide(c, openspec()).files());
+        // From 1.8.0 (the target too) the schema doesn't load: no answer, and list counts tasks.md.
+        assertFalse(TaskFiles.applySide(c, openspec()).answered());
+        assertFalse(TaskFiles.applySide(c, openspec(), at("1.8.0")).answered());
+        assertEquals(List.of(c.resolve("tasks.md")), TaskFiles.listSide(c, openspec(), at("1.8.0")));
+        // Before it, path.join reads the file outside the change, on both sides.
+        Path outside = openspec().resolve("changes/other/tasks.md").normalize();
+        assertEquals(List.of(outside), TaskFiles.applySide(c, openspec(), at("1.7.0")).files());
+        assertEquals(List.of(outside), TaskFiles.listSide(c, openspec(), at("1.7.0")));
+        assertEquals(List.of("../other/tasks.md"), TaskFiles.trackedTaskFiles(c, openspec(), at("1.7.0")));
+    }
+
+    /**
+     * A drive-letter value before 1.8.0: Node's POSIX {@code path.join} keeps it as a name in the change, its win32 one
+     * makes a path that can't exist, so on Windows it names no file.
+     */
+    @Test
+    void aDriveLetterTracksIsANameOnPosixAndNoFileOnWindows() throws IOException {
+        schema("drive", "C:\\\\todo.md");
+        Path c = change("c");
+        write(c.resolve(".openspec.yaml"), "schema: drive\n");
+        write(c.resolve("todo.md"), "- [ ] a\n");
+        if (java.io.File.separatorChar == '\\') {
+            assertEquals(List.of(), TaskFiles.applySide(c, openspec(), at("1.7.0")).files());
+            // A drive path to a file that exists is still no file: win32 path.join puts it under the change.
+            Path real = write(openspec().resolve("real.md"), "- [ ] real\n");
+            schema("drive", real.toAbsolutePath().toString().replace("\\", "\\\\"));
+            assertEquals(List.of(), TaskFiles.applySide(c, openspec(), at("1.7.0")).files());
+        } else {
+            write(c.resolve("C:\\todo.md"), "- [ ] literal\n");
+            assertEquals(List.of(c.resolve("C:\\todo.md")), TaskFiles.applySide(c, openspec(), at("1.7.0")).files());
+        }
+        assertFalse(TaskFiles.applySide(c, openspec(), at("1.8.0")).answered(), "refused from 1.8.0");
+    }
+
+    /**
+     * A detected CLI whose version can't be read is read by the target release, but without the 1.8.0 path rule: the
+     * CLI it runs may track {@code /todo.md}, so the plugin joins it rather than refuse a schema that CLI may accept.
+     */
+    @Test
+    void anUnknownCliVersionDoesNotRefuseAPathField() throws IOException {
+        schema("abs", "/todo.md");
+        Path c = change("c");
+        write(c.resolve(".openspec.yaml"), "schema: abs\n");
+        write(c.resolve("todo.md"), "- [ ] a\n");
+        assertFalse(TaskFiles.applySide(c, openspec()).answered(), "the target release refuses it");
+        TaskFiles.Reading unknown = new TaskFiles.Reading(PluginVersions.targetCliVersion(), openspec().resolve("data"), true);
+        assertEquals(List.of(c.resolve("todo.md")), TaskFiles.applySide(c, openspec(), unknown).files());
+        assertEquals(List.of(c.resolve("todo.md")), TaskFiles.listSide(c, openspec(), unknown));
+    }
+
+    /**
+     * A leading backslash before 1.8.0: win32 {@code path.join} drops it, so on Windows {@code \\todo.md} is
+     * {@code todo.md} in the change; on POSIX it's a name of its own, which no file has here (blocked).
+     */
+    @Test
+    void aLeadingBackslashIsDroppedOnlyOnWindows() throws IOException {
+        schema("backslash", "\\\\todo.md");
+        Path c = change("c");
+        write(c.resolve(".openspec.yaml"), "schema: backslash\n");
+        write(c.resolve("todo.md"), "- [ ] a\n");
+        List<Path> files = TaskFiles.applySide(c, openspec(), at("1.7.0")).files();
+        if (java.io.File.separatorChar == '\\') assertEquals(List.of(c.resolve("todo.md")), files);
+        else assertEquals(List.of(), files);
+        assertFalse(TaskFiles.applySide(c, openspec(), at("1.8.0")).answered(), "refused from 1.8.0");
+    }
+
+    /** A project schema named by {@code config.yaml} (the change names none) is checked too: refused from 1.8.0. */
+    @Test
+    void theConfigsSchemaIsCheckedToo() throws IOException {
+        schema("cfg-outside", "../x.md");
+        write(openspec().resolve("config.yaml"), "schema: cfg-outside\n");
+        Path c = change("c");
+        write(c.resolve("tasks.md"), "- [ ] a\n");
+        write(openspec().resolve("changes/x.md"), "- [ ] outside\n");
+        assertFalse(TaskFiles.applySide(c, openspec(), at("1.8.0")).answered());
+        assertEquals(List.of(c.resolve("tasks.md")), TaskFiles.listSide(c, openspec(), at("1.8.0")));
+        assertEquals(List.of(openspec().resolve("changes/x.md").normalize()),
+                TaskFiles.applySide(c, openspec(), at("1.7.0")).files());
+    }
+
+    /** An empty {@code apply.tracks}: before 1.8.0 no tracking ({@code if (tracksFile)}), from it a refused schema. */
+    @Test
+    void anEmptyTracksIsNoTrackingBefore180() throws IOException {
+        Path dir = Files.createDirectories(openspec().resolve("schemas/empty"));
+        Files.writeString(dir.resolve("schema.yaml"), "name: empty\nversion: 1\nartifacts:\n"
+                + "  - id: tasks\n    generates: tasks.md\napply:\n  tracks: \"\"\n");
+        Path c = change("c");
+        write(c.resolve(".openspec.yaml"), "schema: empty\n");
+        write(c.resolve("tasks.md"), "- [ ] a\n");
+        TaskFiles.ApplySide before = TaskFiles.applySide(c, openspec(), at("1.7.0"));
+        assertTrue(before.answered());
+        assertNull(before.files(), "no task tracking, not a missing file");
+        assertFalse(TaskFiles.applySide(c, openspec(), at("1.8.0")).answered());
     }
 
     private static TaskFiles.Reading at(String release) {
@@ -179,7 +271,7 @@ class TaskFilesTest {
 
     /**
      * A name no file can have (a NUL; {@code *} on Windows) is a missing file, not a failure, as 1.3.0–1.7.0's
-     * {@code existsSync} reports it. From 1.8.0 the CLI refuses such a schema, a recorded gap.
+     * {@code existsSync} reports it. From 1.8.0 the CLI refuses a schema with a NUL ({@code relativePathSchema}).
      */
     @Test
     void aNameNoFileCanHaveIsAMissingFile() throws IOException {
@@ -192,6 +284,7 @@ class TaskFilesTest {
                 assertTrue(side.answered(), tracks + " at " + release);
                 assertEquals(List.of(), side.files(), tracks + " at " + release);
             }
+            assertFalse(TaskFiles.applySide(c, openspec(), at("1.8.0")).answered(), tracks + ": refused from 1.8.0");
         }
     }
 
