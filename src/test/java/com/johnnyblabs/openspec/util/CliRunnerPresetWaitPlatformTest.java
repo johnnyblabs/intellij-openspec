@@ -112,6 +112,17 @@ public class CliRunnerPresetWaitPlatformTest extends BasePlatformTestCase {
                 pending.stream().map(PresetDownloads.Pending::folder).toList());
     }
 
+    /** A relative XDG_DATA_HOME is the CLI's folder in the directory it runs in, here the project. */
+    public void testARelativeXdgDataHomeIsUnderTheRunsDirectory() throws Exception {
+        Path project = project("schema: spec-driven\n" + LINKS);
+        CliDetectionTestSupport.fakeAvailable(detection, "2.4.0");
+        GeneralCommandLine cmd = new GeneralCommandLine("openspec").withEnvironment("XDG_DATA_HOME", "rel/data");
+        List<PresetDownloads.Pending> pending = offEdt(() -> CliRunner.pendingDownloads(detection,
+                CliArgs.command("list").flag("--json"), cmd, project.toString()));
+        assertEquals(List.of(PresetDownloads.collectionDir(project.resolve("rel/data/openspec"), REPO, SHA)),
+                pending.stream().map(PresetDownloads.Pending::folder).toList());
+    }
+
     public void testADownloadedCommitIsNotWaitedFor() throws Exception {
         Path project = project("schema: spec-driven\n" + LINKS);
         Files.createDirectories(expectedFolder());

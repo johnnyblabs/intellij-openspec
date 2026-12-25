@@ -408,7 +408,7 @@ public final class SpecSyncService {
     public RetirementMarkers.SchemaCheck schemaCheck() {
         Path openspec = Path.of(com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project));
         return schemaCheck(openspec,
-                com.johnnyblabs.openspec.coordination.CoordinationPaths.resolve().globalDataDir().resolve("schemas"),
+                com.johnnyblabs.openspec.coordination.CoordinationPaths.forProject(project).globalDataDir().resolve("schemas"),
                 this::cliValidatesSchema);
     }
 

@@ -168,16 +168,18 @@ class CoordinationServiceParsingTest {
 
     @Test
     void coordinationPathsResolvesXdgThenPlatformFallbacks() {
-        CoordinationPaths xdg = CoordinationPaths.resolve(k -> "XDG".equals(k) ? null
-                : "XDG_DATA_HOME".equals(k) ? "/x" : null, false, "/home/u");
-        assertEquals(Path.of("/x", "openspec"), xdg.globalDataDir());
-
-        CoordinationPaths unix = CoordinationPaths.resolve(k -> null, false, "/home/u");
-        assertEquals(Path.of("/home/u", ".local", "share", "openspec"), unix.globalDataDir());
-
-        CoordinationPaths win = CoordinationPaths.resolve(
-                k -> "LOCALAPPDATA".equals(k) ? "C:\\Users\\u\\AppData\\Local" : null, true, "C:\\Users\\u");
-        assertNotNull(win.globalDataDir());
-        assertTrue(win.globalDataDir().toString().contains("openspec"));
+        // The CLI's strings (a Windows one isn't a path on macOS or Linux), and the path on the host they belong to.
+        assertEquals("/x/openspec", new com.johnnyblabs.openspec.services.CliMachineEnvironment(
+                java.util.Map.of("XDG_DATA_HOME", "/x"), false, "/home/u", null).globalDataDirString());
+        assertEquals("/home/u/.local/share/openspec", new com.johnnyblabs.openspec.services.CliMachineEnvironment(
+                java.util.Map.of(), false, "/home/u", null).globalDataDirString());
+        assertEquals("C:\\Users\\u\\AppData\\Local\\openspec", new com.johnnyblabs.openspec.services.CliMachineEnvironment(
+                java.util.Map.of("LOCALAPPDATA", "C:\\Users\\u\\AppData\\Local"), true, "C:\\Users\\u", null).globalDataDirString());
+        if (java.io.File.separatorChar != '\\') {
+            CoordinationPaths xdg = CoordinationPaths.resolve(k -> "XDG_DATA_HOME".equals(k) ? "/x" : null, false, "/home/u");
+            assertEquals(Path.of("/x", "openspec"), xdg.globalDataDir());
+            CoordinationPaths unix = CoordinationPaths.resolve(k -> null, false, "/home/u");
+            assertEquals(Path.of("/home/u", ".local", "share", "openspec"), unix.globalDataDir());
+        }
     }
 }

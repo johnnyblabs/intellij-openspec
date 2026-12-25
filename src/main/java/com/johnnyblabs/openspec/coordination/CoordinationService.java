@@ -77,9 +77,11 @@ public final class CoordinationService {
         this.pathsOverride = paths;
     }
 
-    private CoordinationPaths paths() {
+    CoordinationPaths paths() {
         CoordinationPaths override = pathsOverride;
-        return override != null ? override : CoordinationPaths.resolve();
+        if (override != null) return override;
+        // The CLI runs in the project, where a relative data dir resolves.
+        return CoordinationPaths.forProject(project);
     }
 
     /**

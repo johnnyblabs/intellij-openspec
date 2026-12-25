@@ -33,6 +33,8 @@ class OpenSpecRootLiteralHygieneTest {
     static final Map<String, String> EXEMPT = Map.ofEntries(
             entry("com/johnnyblabs/openspec/coordination/CoordinationPaths.java:\"openspec\"",
                     "the CLI's global data directory name"),
+            entry("com/johnnyblabs/openspec/services/CliMachineEnvironment.java:\"openspec\"",
+                    "the CLI's global data directory name, as getGlobalDataDir joins it"),
             entry("com/johnnyblabs/openspec/util/CliRunner.java:\"openspec\"", "the CLI binary name"),
             entry("com/johnnyblabs/openspec/util/TerminalCommand.java:\"openspec\"", "the CLI binary name a terminal finds on its PATH"),
             entry("com/johnnyblabs/openspec/services/CliDetectionService.java:\"openspec\"", "the CLI binary name"),

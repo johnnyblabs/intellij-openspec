@@ -1,19 +1,22 @@
 package com.johnnyblabs.openspec.coordination;
 
-import com.intellij.openapi.util.SystemInfo;
+import com.johnnyblabs.openspec.services.CliMachineEnvironment;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Function;
 
 /**
  * Resolves the OpenSpec global data dir and the locations of the coordination collections
- * underneath it, mirroring the CLI's {@code getGlobalDataDir}:
+ * underneath it, by the CLI's {@code getGlobalDataDir} over the environment the CLI is given
+ * ({@link CliMachineEnvironment#globalDataDirString}):
  *
  * <ul>
- *   <li>{@code $XDG_DATA_HOME/openspec} when {@code XDG_DATA_HOME} is set (all platforms);</li>
- *   <li>otherwise {@code %LOCALAPPDATA%\openspec} on Windows;</li>
- *   <li>otherwise {@code ~/.local/share/openspec} on Unix/macOS.</li>
+ *   <li>{@code $XDG_DATA_HOME/openspec} when {@code XDG_DATA_HOME} is not empty (all platforms);</li>
+ *   <li>otherwise on Windows {@code %LOCALAPPDATA%\openspec} when not empty, else {@code <home>\AppData\Local\openspec};</li>
+ *   <li>otherwise {@code <home>/.local/share/openspec} on Unix/macOS.</li>
  * </ul>
  *
  * <p>Workspaces live under {@code workspaces/} and context stores under
@@ -44,25 +47,47 @@ public final class CoordinationPaths {
         this.globalDataDir = globalDataDir;
     }
 
-    /** Resolves using the real process environment and host platform. */
+    /** The folder name used when the CLI's data dir can't be a path here: one no tool creates, so nothing is read. */
+    static final String UNREADABLE = ".openspec-data-path-unreadable";
+
+    /** The data dir of the CLI the plugin runs, with no project: a relative one against the IDE's folder. Off the EDT. */
     public static CoordinationPaths resolve() {
-        return resolve(System::getenv, SystemInfo.isWindows, System.getProperty("user.home"));
+        return resolve((Path) null);
     }
 
-    /** Test-friendly resolver: explicit env lookup, platform flag, and home dir. */
+    /** The data dir of the CLI the plugin runs in {@code cwd} (the project), where a relative one resolves. Off the EDT. */
+    public static CoordinationPaths resolve(@Nullable Path cwd) {
+        return of(CliMachineEnvironment.current(cwd));
+    }
+
+    /** The folder a CLI the plugin runs for {@code project} runs in: the project's, or {@code null} when it has none. */
+    public static @Nullable Path projectDir(com.intellij.openapi.project.Project project) {
+        String base = project.getBasePath();
+        return base != null ? Path.of(base) : null;
+    }
+
+    /** The data dir of the CLI the plugin runs for {@code project}, a relative one resolved in the project. Off the EDT. */
+    public static CoordinationPaths forProject(com.intellij.openapi.project.Project project) {
+        return resolve(projectDir(project));
+    }
+
+    /** The data dir the CLI given {@code machine} uses. */
+    public static CoordinationPaths of(CliMachineEnvironment machine) {
+        Path dir = machine.globalDataDir();
+        if (dir != null) return new CoordinationPaths(dir);
+        // A value this platform can't hold as a path: the CLI's folder can't be read here, so read where none is.
+        Path base = machine.cwd() != null ? machine.cwd() : Path.of("").toAbsolutePath();
+        return new CoordinationPaths(base.resolve(UNREADABLE).resolve(GLOBAL_DATA_DIR_NAME));
+    }
+
+    /** Test-friendly resolver: explicit env lookup, platform flag, and home dir ({@code null}: an empty one). */
     public static CoordinationPaths resolve(Function<String, String> env, boolean windows, @Nullable String home) {
-        String xdg = env.apply("XDG_DATA_HOME");
-        if (xdg != null && !xdg.isBlank()) {
-            return new CoordinationPaths(Path.of(xdg, GLOBAL_DATA_DIR_NAME));
+        Map<String, String> vars = new HashMap<>();
+        for (String name : new String[]{"XDG_DATA_HOME", "LOCALAPPDATA"}) {
+            String value = env.apply(name);
+            if (value != null) vars.put(name, value);
         }
-        if (windows) {
-            String localAppData = env.apply("LOCALAPPDATA");
-            if (localAppData != null && !localAppData.isBlank()) {
-                return new CoordinationPaths(Path.of(localAppData, GLOBAL_DATA_DIR_NAME));
-            }
-        }
-        String resolvedHome = home != null ? home : ".";
-        return new CoordinationPaths(Path.of(resolvedHome, ".local", "share", GLOBAL_DATA_DIR_NAME));
+        return of(new CliMachineEnvironment(vars, windows, home != null ? home : "", null));
     }
 
     public Path globalDataDir() {

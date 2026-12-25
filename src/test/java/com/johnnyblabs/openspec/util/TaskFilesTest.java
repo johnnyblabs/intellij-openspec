@@ -216,6 +216,23 @@ class TaskFilesTest {
                 TaskFiles.applySide(c, openspec(), at("1.7.0")).files());
     }
 
+    /** A reading for a CLI run in a folder reads a relative data dir there, detected CLI or not. */
+    @Test
+    void aReadingForAFolderReadsARelativeDataDirThere() {
+        Path project = openspec().resolve("project");
+        com.johnnyblabs.openspec.services.CliMachineEnvironment.setCurrentForTest(cwd ->
+                new com.johnnyblabs.openspec.services.CliMachineEnvironment(java.util.Map.of("XDG_DATA_HOME", "rel"),
+                        java.io.File.separatorChar == '\\', "home", cwd));
+        try {
+            Path data = project.resolve("rel").resolve("openspec");
+            assertEquals(data, TaskFiles.Reading.at("2.4.1", project).dataDir());
+            assertEquals(data, TaskFiles.Reading.detected(null, project).dataDir());
+            assertEquals(PluginVersions.targetCliVersion(), TaskFiles.Reading.detected(null, project).release());
+        } finally {
+            com.johnnyblabs.openspec.services.CliMachineEnvironment.setCurrentForTest(null);
+        }
+    }
+
     /** An empty {@code apply.tracks}: before 1.8.0 no tracking ({@code if (tracksFile)}), from it a refused schema. */
     @Test
     void anEmptyTracksIsNoTrackingBefore180() throws IOException {

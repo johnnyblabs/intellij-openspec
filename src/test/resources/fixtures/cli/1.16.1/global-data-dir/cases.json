@@ -1,0 +1,280 @@
+{
+  "version": "1.16.1",
+  "functionSha256": "c8324ef457a59327e9387817c2a1d982f889e8a2e38cbf433cc4de49b04147db",
+  "cases": {
+    "posix-default": {
+      "platform": "linux",
+      "env": {},
+      "home": "/home/me",
+      "options": "/home/me/.local/share/openspec",
+      "defaults": "/home/me/.local/share/openspec"
+    },
+    "posix-xdg-set": {
+      "platform": "linux",
+      "env": {
+        "XDG_DATA_HOME": "/data/xdg"
+      },
+      "home": "/home/me",
+      "options": "/data/xdg/openspec",
+      "defaults": "/data/xdg/openspec"
+    },
+    "posix-xdg-empty": {
+      "platform": "linux",
+      "env": {
+        "XDG_DATA_HOME": ""
+      },
+      "home": "/home/me",
+      "options": "/home/me/.local/share/openspec",
+      "defaults": "/home/me/.local/share/openspec"
+    },
+    "posix-xdg-spaces": {
+      "platform": "linux",
+      "env": {
+        "XDG_DATA_HOME": "  "
+      },
+      "home": "/home/me",
+      "options": "  /openspec",
+      "defaults": "  /openspec"
+    },
+    "posix-xdg-trailing-slash": {
+      "platform": "linux",
+      "env": {
+        "XDG_DATA_HOME": "/data/xdg/"
+      },
+      "home": "/home/me",
+      "options": "/data/xdg/openspec",
+      "defaults": "/data/xdg/openspec"
+    },
+    "posix-xdg-dotdot": {
+      "platform": "linux",
+      "env": {
+        "XDG_DATA_HOME": "/data/a/../xdg//b"
+      },
+      "home": "/home/me",
+      "options": "/data/xdg/b/openspec",
+      "defaults": "/data/xdg/b/openspec"
+    },
+    "posix-xdg-relative": {
+      "platform": "linux",
+      "env": {
+        "XDG_DATA_HOME": "rel/data"
+      },
+      "home": "/home/me",
+      "options": "rel/data/openspec",
+      "defaults": "rel/data/openspec"
+    },
+    "posix-xdg-leading-dotdot": {
+      "platform": "linux",
+      "env": {
+        "XDG_DATA_HOME": "../data"
+      },
+      "home": "/home/me",
+      "options": "../data/openspec",
+      "defaults": "../data/openspec"
+    },
+    "posix-xdg-double-slash": {
+      "platform": "linux",
+      "env": {
+        "XDG_DATA_HOME": "//data"
+      },
+      "home": "/home/me",
+      "options": "/data/openspec",
+      "defaults": "/data/openspec"
+    },
+    "posix-home-empty": {
+      "platform": "linux",
+      "env": {},
+      "home": "",
+      "options": ".local/share/openspec",
+      "defaults": ".local/share/openspec"
+    },
+    "posix-localappdata-ignored": {
+      "platform": "linux",
+      "env": {
+        "LOCALAPPDATA": "/lad"
+      },
+      "home": "/home/me",
+      "options": "/home/me/.local/share/openspec",
+      "defaults": "/home/me/.local/share/openspec"
+    },
+    "darwin-default": {
+      "platform": "darwin",
+      "env": {},
+      "home": "/Users/me",
+      "options": "/Users/me/.local/share/openspec",
+      "defaults": "/Users/me/.local/share/openspec"
+    },
+    "win-lad-set": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "C:\\Users\\Me\\AppData\\Local"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "C:\\Users\\Me\\AppData\\Local\\openspec",
+      "defaults": "C:\\Users\\Me\\AppData\\Local\\openspec"
+    },
+    "win-lad-empty": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": ""
+      },
+      "home": "C:\\Users\\Me",
+      "options": "C:\\Users\\Me\\AppData\\Local\\openspec",
+      "defaults": "C:\\Users\\Me\\AppData\\Local\\openspec"
+    },
+    "win-lad-unset": {
+      "platform": "win32",
+      "env": {},
+      "home": "C:\\Users\\Me",
+      "options": "C:\\Users\\Me\\AppData\\Local\\openspec",
+      "defaults": "C:\\Users\\Me\\AppData\\Local\\openspec"
+    },
+    "win-lad-spaces": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": " "
+      },
+      "home": "C:\\Users\\Me",
+      "options": " \\openspec",
+      "defaults": " \\openspec"
+    },
+    "win-lad-forward-slashes": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "C:/Users/Me/AppData/Local"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "C:\\Users\\Me\\AppData\\Local\\openspec",
+      "defaults": "C:\\Users\\Me\\AppData\\Local\\openspec"
+    },
+    "win-lad-trailing-separator": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "D:\\Local\\"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "D:\\Local\\openspec",
+      "defaults": "D:\\Local\\openspec"
+    },
+    "win-lad-dotdot": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "D:\\a\\..\\Local"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "D:\\Local\\openspec",
+      "defaults": "D:\\Local\\openspec"
+    },
+    "win-lad-unc": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "\\\\server\\share\\Local"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "\\\\server\\share\\Local\\openspec",
+      "defaults": "\\\\server\\share\\Local\\openspec"
+    },
+    "win-lad-three-backslashes": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "\\\\\\server\\share\\Local"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "\\server\\share\\Local\\openspec",
+      "defaults": "\\server\\share\\Local\\openspec"
+    },
+    "win-lad-unc-no-share": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "\\\\server"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "\\\\server\\openspec\\",
+      "defaults": "\\\\server\\openspec\\"
+    },
+    "win-lad-drive-relative": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "C:Local"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "C:Local\\openspec",
+      "defaults": "C:Local\\openspec"
+    },
+    "win-lad-relative-dotdot": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "..\\Local"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "..\\Local\\openspec",
+      "defaults": "..\\Local\\openspec"
+    },
+    "win-xdg-over-lad": {
+      "platform": "win32",
+      "env": {
+        "XDG_DATA_HOME": "D:\\xdg",
+        "LOCALAPPDATA": "C:\\lad"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "D:\\xdg\\openspec",
+      "defaults": "D:\\xdg\\openspec"
+    },
+    "win-xdg-posix-path": {
+      "platform": "win32",
+      "env": {
+        "XDG_DATA_HOME": "/data/xdg"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "\\data\\xdg\\openspec",
+      "defaults": "\\data\\xdg\\openspec"
+    },
+    "win-xdg-empty": {
+      "platform": "win32",
+      "env": {
+        "XDG_DATA_HOME": "",
+        "LOCALAPPDATA": "C:\\lad"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "C:\\lad\\openspec",
+      "defaults": "C:\\lad\\openspec"
+    },
+    "win-home-empty": {
+      "platform": "win32",
+      "env": {},
+      "home": "",
+      "options": "AppData\\Local\\openspec",
+      "defaults": "AppData\\Local\\openspec"
+    },
+    "win-home-forward-slashes": {
+      "platform": "win32",
+      "env": {},
+      "home": "C:/Users/Me",
+      "options": "C:\\Users\\Me\\AppData\\Local\\openspec",
+      "defaults": "C:\\Users\\Me\\AppData\\Local\\openspec"
+    },
+    "win-home-backslash": {
+      "platform": "win32",
+      "env": {},
+      "home": "\\",
+      "options": "\\AppData\\Local\\openspec",
+      "defaults": "\\AppData\\Local\\openspec"
+    },
+    "win-home-forward-slash": {
+      "platform": "win32",
+      "env": {},
+      "home": "/",
+      "options": "\\AppData\\Local\\openspec",
+      "defaults": "\\AppData\\Local\\openspec"
+    },
+    "win-lad-double-slash-only": {
+      "platform": "win32",
+      "env": {
+        "LOCALAPPDATA": "//"
+      },
+      "home": "C:\\Users\\Me",
+      "options": "\\openspec",
+      "defaults": "\\openspec"
+    }
+  }
+}

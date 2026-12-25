@@ -69,9 +69,10 @@ public final class RootResolver {
 
         /** {@link #host(String)} for a CLI run in {@code cwd} (the project), where a relative config folder resolves. */
         public static Inputs host(@Nullable String followedRelease, @Nullable Path cwd) {
-            return new Inputs(GlobalConfigPaths.configFile(
-                    com.johnnyblabs.openspec.services.CliMachineEnvironment.current(cwd)), CoordinationPaths.resolve(),
-                    followedRelease);
+            // One environment for both: the CLI run in cwd reads its config and its data dir from the same one.
+            com.johnnyblabs.openspec.services.CliMachineEnvironment machine =
+                    com.johnnyblabs.openspec.services.CliMachineEnvironment.current(cwd);
+            return new Inputs(GlobalConfigPaths.configFile(machine), CoordinationPaths.of(machine), followedRelease);
         }
     }
 

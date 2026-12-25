@@ -156,7 +156,7 @@ public class OpenSpecApplyAction extends OpenSpecBaseAction {
         String openspec = com.johnnyblabs.openspec.util.OpenSpecFileUtil.openspecPath(project);
         if (openspec == null) return new Answer(ApplyState.fromTasks(null), null, null, false);
         return new Answer(diskState(Path.of(changeDir), Path.of(openspec),
-                com.johnnyblabs.openspec.util.TaskFiles.Reading.target()), null, null, false);
+                com.johnnyblabs.openspec.services.TaskProgress.targetIn(project)), null, null, false);
     }
 
     /**

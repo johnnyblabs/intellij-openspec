@@ -175,13 +175,15 @@ public final class CliRunner {
             if (detection == null || !detection.isAvailable()) return List.of();
             String version = detection.getDetectedVersion();
             if (version == null || !CliFlags.preparesPresets(args.command(), version)) return List.of();
-            Map<String, String> env = cmd.getEffectiveEnvironment();
-            boolean windows = com.intellij.openapi.util.SystemInfo.isWindows;
-            String home = env.get(windows ? "USERPROFILE" : "HOME");
-            com.johnnyblabs.openspec.coordination.CoordinationPaths paths = com.johnnyblabs.openspec.coordination
-                    .CoordinationPaths.resolve(env::get, windows, home != null ? home : System.getProperty("user.home"));
             if (workDir == null) return List.of();
             java.nio.file.Path dir = java.nio.file.Path.of(workDir);
+            // The data dir the run's own environment gives the CLI, by the CLI's rule (its home folder included).
+            Map<String, String> env = cmd.getEffectiveEnvironment();
+            boolean windows = com.intellij.openapi.util.SystemInfo.isWindows;
+            com.johnnyblabs.openspec.coordination.CoordinationPaths paths = com.johnnyblabs.openspec.coordination
+                    .CoordinationPaths.of(new com.johnnyblabs.openspec.services.CliMachineEnvironment(env, windows,
+                            com.johnnyblabs.openspec.services.CliMachineEnvironment.homedir(env, windows,
+                                    System.getProperty("user.home")), dir));
             // The store registry and the downloads both under the data folder the run's environment gives the CLI.
             var host = com.johnnyblabs.openspec.root.RootResolver.Inputs.host(version, dir);
             java.nio.file.Path root = com.johnnyblabs.openspec.root.RootResolver.resolve(dir,

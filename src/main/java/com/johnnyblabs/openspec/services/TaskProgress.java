@@ -74,7 +74,7 @@ public final class TaskProgress {
             return counts;
         }
         Path openspec = openspecDir(project);
-        return openspec == null ? counts : diskListCounts(openspec, changes, TaskFiles.Reading.target());
+        return openspec == null ? counts : diskListCounts(openspec, changes, targetIn(project));
     }
 
     /** With no CLI, each change's list counts as {@code reading} reads them; none when the CLI would stop. */
@@ -118,7 +118,7 @@ public final class TaskProgress {
             }
         }
         Path openspec = openspecDir(project);
-        return openspec == null ? null : diskApplyCounts(Path.of(changeDir), openspec, TaskFiles.Reading.target());
+        return openspec == null ? null : diskApplyCounts(Path.of(changeDir), openspec, targetIn(project));
     }
 
     /**
@@ -148,12 +148,18 @@ public final class TaskProgress {
         return withTrackedFiles(context, Path.of(changeDir), openspecDir(project), reading(project));
     }
 
+    /** The target release's reading for a CLI run in the project, where a relative data dir resolves. */
+    public static TaskFiles.Reading targetIn(Project project) {
+        return TaskFiles.Reading.at(null, com.johnnyblabs.openspec.coordination.CoordinationPaths.projectDir(project));
+    }
+
     /**
      * The release the plugin reads a change's tracked files by when a CLI answers for it: the detected CLI's, else the
      * target's. Apply's prompt and the panel's watched file both use it, so they name what that CLI reads.
      */
     public static TaskFiles.Reading reading(Project project) {
-        return TaskFiles.Reading.detected(project.getService(CliDetectionService.class));
+        return TaskFiles.Reading.detected(project.getService(CliDetectionService.class),
+                com.johnnyblabs.openspec.coordination.CoordinationPaths.projectDir(project));
     }
 
     /** {@link #withTrackedFiles(Project, String, com.johnnyblabs.openspec.util.ApplyContext)} at {@code reading}. */

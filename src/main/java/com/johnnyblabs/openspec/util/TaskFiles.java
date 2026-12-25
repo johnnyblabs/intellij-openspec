@@ -62,18 +62,32 @@ public final class TaskFiles {
          * is missing or isn't a version is read by the target release, marked {@link #versionUnknown}.
          */
         public static Reading detected(@Nullable com.johnnyblabs.openspec.services.CliDetectionService detection) {
-            if (detection == null || !detection.isAvailable()) return at(null);
+            return detected(detection, null);
+        }
+
+        /** {@link #detected(com.johnnyblabs.openspec.services.CliDetectionService)} for a CLI run in {@code cwd}. */
+        public static Reading detected(@Nullable com.johnnyblabs.openspec.services.CliDetectionService detection,
+                                       @Nullable Path cwd) {
+            if (detection == null || !detection.isAvailable()) return at(null, cwd);
             String version = detection.getDetectedVersion();
             // Detection keeps --version's output even when it isn't a version; a version starts with a digit.
             boolean known = version != null && !version.isEmpty() && Character.isDigit(version.charAt(0));
-            Reading reading = at(known ? version : null);
+            Reading reading = at(known ? version : null, cwd);
             return known ? reading : new Reading(reading.release(), reading.dataDir(), true);
         }
 
         /** {@code release}, or the target release when it's unknown (no CLI detected). */
         public static Reading at(@Nullable String release) {
+            return at(release, null);
+        }
+
+        /**
+         * {@link #at(String)} for a CLI run in {@code cwd} (the project), where a relative data dir resolves; with no
+         * project, the IDE's folder.
+         */
+        public static Reading at(@Nullable String release, @Nullable Path cwd) {
             return new Reading(release != null ? release : PluginVersions.targetCliVersion(),
-                    com.johnnyblabs.openspec.coordination.CoordinationPaths.resolve().globalDataDir());
+                    com.johnnyblabs.openspec.coordination.CoordinationPaths.resolve(cwd).globalDataDir());
         }
 
         boolean presets() {

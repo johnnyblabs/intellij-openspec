@@ -21,7 +21,7 @@ class MachineEnvironmentSourceGuardTest {
     static final Path MAIN = Path.of("src/main/java/com/johnnyblabs/openspec");
     static final List<String> READERS = List.of("services/HomeSkills.java", "services/MachineSkillFolders.java",
             "services/MachineToolMarkers.java", "services/InstallToolTicks.java", "services/GlobalSkillsCache.java",
-            "services/SavedSkillsScope.java", "services/CliMachineEnvironment.java", "root/GlobalConfigPaths.java",
+            "services/SavedSkillsScope.java", "services/CliMachineEnvironment.java", "root/GlobalConfigPaths.java", "coordination/CoordinationPaths.java",
             "dialogs/ManageAiToolsDialog.java");
 
     @Test
